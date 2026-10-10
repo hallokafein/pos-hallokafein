@@ -96,20 +96,37 @@ WHERE COALESCE(g."id", '') <> '' AND COALESCE(o."id", '') <> ''
 ORDER BY m."outlet_id", g."id", o."id", m."code";
 
 INSERT INTO "menu_modifier_groups" ("id", "outlet_id", "menu_item_id", "group_id", "required", "min_selections", "max_selections", "sort_order", "created_at", "updated_at")
-SELECT gen_random_uuid(), m."outlet_id", m."id", g."id", COALESCE(g."required", false), CASE WHEN COALESCE(g."required", false) THEN 1 ELSE 0 END, COALESCE(g."maxSelections", 1), g.ordinality - 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+SELECT gen_random_uuid(), m."outlet_id", m."id", g."value"->>'id', COALESCE((g."value"->>'required')::BOOLEAN, false), CASE WHEN COALESCE((g."value"->>'required')::BOOLEAN, false) THEN 1 ELSE 0 END, COALESCE((g."value"->>'maxSelections')::INTEGER, 1), (g.ordinality - 1)::INTEGER, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
 FROM "menu_items" m
-CROSS JOIN LATERAL jsonb_to_recordset(CASE WHEN jsonb_typeof(m."modifier_groups") = 'array' THEN m."modifier_groups" ELSE '[]'::jsonb END)
-  WITH ORDINALITY AS g("id" TEXT, "title" TEXT, "required" BOOLEAN, "maxSelections" INTEGER, "options" JSONB, ordinality)
-WHERE EXISTS (SELECT 1 FROM "modifier_groups" mg WHERE mg."id" = g."id" AND mg."outlet_id" = m."outlet_id")
+CROSS JOIN LATERAL jsonb_array_elements(
+  CASE
+    WHEN jsonb_typeof(m."modifier_groups") = 'array' THEN m."modifier_groups"
+    ELSE '[]'::jsonb
+  END
+) WITH ORDINALITY AS g("value", ordinality)
+WHERE EXISTS (
+  SELECT 1
+  FROM "modifier_groups" mg
+  WHERE mg."id" = (g."value"->>'id')
+    AND mg."outlet_id" = m."outlet_id"
+)
 ON CONFLICT ("outlet_id", "menu_item_id", "group_id") DO NOTHING;
 
 INSERT INTO "menu_modifier_group_options" ("outlet_id", "menu_group_id", "modifier_id", "group_id", "sort_order")
-SELECT m."outlet_id", mmg."id", o."id", g."id", o.ordinality - 1
+SELECT m."outlet_id", mmg."id", o."value"->>'id', g."value"->>'id', (o.ordinality - 1)::INTEGER
 FROM "menu_items" m
-CROSS JOIN LATERAL jsonb_to_recordset(CASE WHEN jsonb_typeof(m."modifier_groups") = 'array' THEN m."modifier_groups" ELSE '[]'::jsonb END)
-  AS g("id" TEXT, "title" TEXT, "required" BOOLEAN, "maxSelections" INTEGER, "options" JSONB)
-JOIN "menu_modifier_groups" mmg ON mmg."outlet_id" = m."outlet_id" AND mmg."menu_item_id" = m."id" AND mmg."group_id" = g."id"
-CROSS JOIN LATERAL jsonb_to_recordset(CASE WHEN jsonb_typeof(g."options") = 'array' THEN g."options" ELSE '[]'::jsonb END)
-  WITH ORDINALITY AS o("id" TEXT, "name" TEXT, "priceAdjustment" INTEGER, ordinality)
-JOIN "modifier_options" mo ON mo."outlet_id" = m."outlet_id" AND mo."group_id" = g."id" AND mo."id" = o."id"
+CROSS JOIN LATERAL jsonb_array_elements(
+  CASE
+    WHEN jsonb_typeof(m."modifier_groups") = 'array' THEN m."modifier_groups"
+    ELSE '[]'::jsonb
+  END
+) AS g("value")
+JOIN "menu_modifier_groups" mmg ON mmg."outlet_id" = m."outlet_id" AND mmg."menu_item_id" = m."id" AND mmg."group_id" = (g."value"->>'id')
+CROSS JOIN LATERAL jsonb_array_elements(
+  CASE
+    WHEN jsonb_typeof(g."value"->'options') = 'array' THEN g."value"->'options'
+    ELSE '[]'::jsonb
+  END
+) WITH ORDINALITY AS o("value", ordinality)
+JOIN "modifier_options" mo ON mo."outlet_id" = m."outlet_id" AND mo."group_id" = (g."value"->>'id') AND mo."id" = (o."value"->>'id')
 ON CONFLICT DO NOTHING;
