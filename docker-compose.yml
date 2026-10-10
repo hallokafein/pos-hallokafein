@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: pos
       POSTGRES_PASSWORD: pos_local_only
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - hallo_kafein_postgres:/var/lib/postgresql
     healthcheck:

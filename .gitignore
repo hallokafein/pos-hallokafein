@@ -12,7 +12,8 @@ apps/api/dist-recover/
 apps/mobile/build/
 coverage/
 
-# Research references and generated review/release artifacts
+# Documentation and research material kept locally, not published with application source
+/docs/
 /references/
 /artifacts/
 /release-artifacts/

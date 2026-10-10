@@ -13,6 +13,7 @@
 **/*.db-journal
 **/*.log
 backups/
+/docs/
 /references/
 /artifacts/
 /release-artifacts/
