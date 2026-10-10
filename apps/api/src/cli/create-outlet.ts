@@ -12,10 +12,18 @@ import {
 } from '../auth/outlet-provisioning.js';
 import { PrismaClient } from '../generated/prisma/client.js';
 
+const cliEntryPath = process.argv[1] ?? '';
+const cliEntryName = path.basename(cliEntryPath).replace(/\.(?:js|ts)$/, '');
 const apiDirectory =
-  process.argv[1] && path.basename(process.argv[1]) === 'create-outlet.ts'
-    ? path.resolve(path.dirname(process.argv[1]), '../..')
+  cliEntryName === 'create-outlet'
+    ? path.resolve(path.dirname(cliEntryPath), '../..')
     : process.cwd();
+
+export function isCreateOutletEntrypoint(entryPath: string): boolean {
+  return (
+    path.basename(entryPath).replace(/\.(?:js|ts)$/, '') === 'create-outlet'
+  );
+}
 
 export class OutletInputError extends Error {
   constructor(message: string) {
@@ -229,7 +237,7 @@ async function run(): Promise<void> {
   }
 }
 
-if (path.basename(process.argv[1] ?? '') === 'create-outlet.ts') {
+if (isCreateOutletEntrypoint(cliEntryPath)) {
   run().catch((error: unknown) => {
     console.error(
       error instanceof Error

@@ -1,10 +1,23 @@
 import {
+  isCreateOutletEntrypoint,
   OutletInputError,
   safeOutletCliError,
   validateOutletInput,
 } from './create-outlet.js';
 
 describe('outlet provisioning CLI', () => {
+  it('recognizes both TypeScript and compiled JavaScript CLI entrypoints', () => {
+    expect(
+      isCreateOutletEntrypoint('/workspace/apps/api/src/cli/create-outlet.ts'),
+    ).toBe(true);
+    expect(
+      isCreateOutletEntrypoint('/workspace/apps/api/dist/cli/create-outlet.js'),
+    ).toBe(true);
+    expect(isCreateOutletEntrypoint('/workspace/apps/api/dist/main.js')).toBe(
+      false,
+    );
+  });
+
   it('trims names and normalizes the Owner email before database insertion', () => {
     expect(
       validateOutletInput({
