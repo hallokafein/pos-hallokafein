@@ -1,0 +1,41 @@
+flowchart TD
+accTitle: Alur Order dan Pemenuhan Pesanan POS [ROADMAP — KONSEPTUAL, BUKAN IMPLEMENTASI RUNTIME]
+accDescr: Proses order sejak pemeriksaan menu dan reservasi sampai pembayaran, fulfillment, konsumsi stok, pembatalan, refund, serta pelaporan waste.
+%% STATUS: ROADMAP — KONSEPTUAL, BUKAN IMPLEMENTASI RUNTIME.
+
+  A([Mulai order]) --> B[Kasir pilih item / modifier]
+  B --> C{Menu aktif dan tersedia?}
+  C -- Tidak --> D[Catat lost-demand event tanpa sale]
+  D --> E([Selesai: tidak ada transaksi])
+  C -- Ya --> F[Ambil versi harga, menu, resep efektif]
+  F --> G[Hitung total dan kebutuhan stok dari snapshot]
+  G --> H{Stok cukup untuk reservasi atomik?}
+  H -- Tidak --> I[Perbarui availability / alasan stockout]
+  I --> D
+  H -- Ya --> J[Buat order dan reservasi lot FEFO]
+  J --> N[Buat order pending payment; simpan snapshot sale dan estimasi HPP]
+  N --> K{Semua tender berhasil?}
+  K -- Tidak --> L[Catat status parsial; retry atau void/refund tender tertangkap]
+  L --> L2[Lepas reservasi saat order dibatalkan; simpan payment events]
+  L2 --> M([Order tidak diterima])
+  K -- Ya --> N2[Validasi total tender tertangkap = total order; terima order]
+  N2 --> O[Barista membuat pesanan]
+  O --> P{Pesanan selesai?}
+  P -- Batal sebelum dibuat --> Q[Catat cancel; lepas reservasi]
+  Q --> R{Perlu refund pembayaran?}
+  R -- Ya --> S[Catat refund event terpisah]
+  R -- Tidak --> T([Tutup order batal])
+  S --> T
+  P -- Ya --> U[Konversi reservasi menjadi konsumsi stok]
+  U --> V[Konversi alokasi lot FEFO yang direservasi ke ledger; valuasi dengan MWA saat posting]
+  V --> W[Catat fulfillment dan COGS aktual]
+  W --> X{Ada selisih kuantitas atau produk gagal?}
+  X -- Tidak --> Y([Order selesai])
+  X -- Ya: bahan standar sudah terpakai --> Y
+  X -- Ya --> Z[Barista ajukan waste / variance terkait order]
+  Z --> AA[Owner meninjau; posting hanya delta yang belum tercatat]
+  AA --> Y
+  W --> AB{Refund penuh/sebagian setelah fulfillment?}
+  AB -- Ya --> AC[Catat refund event; stok tidak otomatis kembali]
+  AB -- Tidak --> Y
+  AC --> Y

@@ -1,0 +1,15 @@
+.git
+.gitignore
+**/.env
+**/.env.*
+!apps/api/.env.example
+!apps/api/.env.production.example
+**/key.properties
+**/*.jks
+**/*.keystore
+backups/
+apps/mobile/
+apps/pos2/
+**/node_modules/
+**/dist/
+**/*.log

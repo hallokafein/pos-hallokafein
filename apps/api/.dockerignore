@@ -1,0 +1,11 @@
+node_modules
+apps/api/node_modules
+apps/api/dist
+apps/api/.env
+apps/api/.env.*
+!apps/api/.env.example
+apps/mobile
+apps/pos2
+.git
+**/*.log
+**/*.db

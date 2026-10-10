@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: hallo-kafein-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hallo_kafein
+      POSTGRES_USER: pos
+      POSTGRES_PASSWORD: pos_local_only
+    ports:
+      - "5433:5432"
+    volumes:
+      - hallo_kafein_postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pos -d hallo_kafein"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  hallo_kafein_postgres:

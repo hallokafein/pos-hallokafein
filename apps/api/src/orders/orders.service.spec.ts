@@ -1,0 +1,590 @@
+import { jest } from '@jest/globals';
+import { ConflictException } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import { Prisma } from '../generated/prisma/client.js';
+import { OrdersService } from './orders.service.js';
+import { CreateOrderDto } from './order.dto.js';
+
+describe('OrdersService', () => {
+  const findUnique = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const create = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const findMany = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const menuFindMany = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const inventoryFindMany = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const inventoryUpdateMany = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const reservationFindMany = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const rawExecute = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const reservationCreate = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const transaction = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const prisma = {
+    order: { findUnique, create, findMany },
+    menuItem: { findMany: menuFindMany },
+    inventoryItem: { findMany: inventoryFindMany },
+    $transaction: transaction,
+  };
+  const service = new OrdersService(prisma as never);
+
+  const inventoryRecipeLine = {
+    inventoryItemId: 'beans-id',
+    modifierId: '',
+    quantity: new Prisma.Decimal(18),
+    inventoryItem: {
+      id: 'beans-id',
+      code: 'beans',
+      name: 'Coffee beans',
+      baseUnit: 'GRAM',
+      isActive: true,
+    },
+  };
+
+  const espressoSubrecipeLine = {
+    inventoryItemId: 'beans-id',
+    modifierId: '',
+    quantity: new Prisma.Decimal(18),
+    inventoryItem: {
+      id: 'beans-id',
+      code: 'beans',
+      name: 'Coffee beans',
+      baseUnit: 'GRAM',
+      averageUnitCost: new Prisma.Decimal(3),
+      isActive: true,
+    },
+  };
+
+  const milkRecipeLine = {
+    inventoryItemId: 'milk-id',
+    modifierId: '',
+    quantity: new Prisma.Decimal(150),
+    inventoryItem: {
+      id: 'milk-id',
+      code: 'milk',
+      name: 'Milk',
+      baseUnit: 'MILLILITER',
+      averageUnitCost: new Prisma.Decimal(2),
+      isActive: true,
+    },
+  };
+
+  const product = {
+    id: 'db-product-id',
+    code: 'espresso',
+    name: 'Espresso dari katalog',
+    category: 'Kopi',
+    description: '',
+    accent: 0xffb8865a,
+    price: new Prisma.Decimal(100),
+    status: 'ACTIVE',
+    inventoryTracked: true,
+    inventoryRecipes: [
+      {
+        lines: [inventoryRecipeLine],
+        components: [],
+      },
+    ],
+    recipeLines: [],
+    modifierGroups: [
+      {
+        id: 'milk',
+        title: 'Susu',
+        required: true,
+        maxSelections: 1,
+        options: [
+          { id: 'fresh', name: 'Susu segar', priceAdjustment: 0 },
+          { id: 'oat', name: 'Oat milk', priceAdjustment: 80 },
+        ],
+      },
+    ],
+  };
+
+  const input: CreateOrderDto = {
+    idempotencyKey: 'order-device-0001',
+    createdAt: '2026-10-02T10:00:00.000Z',
+    paymentMethod: 'QRIS' as CreateOrderDto['paymentMethod'],
+    fulfillmentStatus: 'COMPLETED' as CreateOrderDto['fulfillmentStatus'],
+    subtotal: 360,
+    discount: 0,
+    serviceCharge: 0,
+    tax: 40,
+    total: 400,
+    amountReceived: undefined,
+    change: undefined,
+    lines: [
+      {
+        productId: 'espresso',
+        name: 'Nama hasil manipulasi',
+        quantity: 2,
+        unitPrice: 180,
+        total: 360,
+        modifierIds: ['oat'],
+        options: ['Oat milk'],
+      },
+    ],
+  };
+
+  const orderHash = (order: CreateOrderDto) => {
+    const stable = (value: unknown): string => {
+      if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`;
+      if (value !== null && typeof value === 'object') {
+        const object = value as Record<string, unknown>;
+        return `{${Object.keys(object)
+          .filter((key) => object[key] !== undefined)
+          .sort()
+          .map((key) => `${JSON.stringify(key)}:${stable(object[key])}`)
+          .join(',')}}`;
+      }
+      return JSON.stringify(value);
+    };
+    return createHash('sha256')
+      .update(
+        stable({
+          idempotencyKey: order.idempotencyKey,
+          createdAt: order.createdAt,
+          paymentMethod: order.paymentMethod,
+          subtotal: order.subtotal,
+          discount: order.discount,
+          serviceCharge: order.serviceCharge,
+          tax: order.tax,
+          total: order.total,
+          amountReceived: order.amountReceived,
+          change: order.change,
+          lines: order.lines,
+        }),
+      )
+      .digest('hex');
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    menuFindMany.mockResolvedValue([product]);
+    rawExecute.mockResolvedValue(1);
+    inventoryUpdateMany.mockResolvedValue({ count: 1 });
+    reservationFindMany.mockResolvedValue([]);
+    reservationCreate.mockResolvedValue({});
+    transaction.mockImplementation(async (...args: never[]) => {
+      const [operation] = args as unknown as [
+        (tx: {
+          $executeRaw: typeof rawExecute;
+          inventoryItem: {
+            findFirst: typeof inventoryFindMany;
+            updateMany: typeof inventoryUpdateMany;
+          };
+          order: { create: typeof create };
+          inventoryReservation: {
+            create: typeof reservationCreate;
+            findMany: typeof reservationFindMany;
+          };
+        }) => Promise<unknown>,
+      ];
+      return operation({
+        $executeRaw: rawExecute,
+        inventoryItem: {
+          findFirst: inventoryFindMany,
+          updateMany: inventoryUpdateMany,
+        },
+        order: { create },
+        inventoryReservation: {
+          create: reservationCreate,
+          findMany: reservationFindMany,
+        },
+      });
+    });
+  });
+
+  it('uses catalog prices, labels, and server-calculated totals', async () => {
+    create.mockResolvedValueOnce({
+      id: 'persisted-order-id',
+      idempotencyKey: input.idempotencyKey,
+      createdAt: new Date(input.createdAt),
+      paymentMethod: 'QRIS',
+      fulfillmentStatus: 'PROCESSING',
+      subtotalAmount: 360,
+      discountAmount: 0,
+      serviceCharge: 0,
+      taxAmount: 40,
+      totalAmount: 400,
+      amountReceived: null,
+      changeAmount: null,
+      lines: [
+        {
+          id: 'line-id',
+          productId: 'espresso',
+          name: product.name,
+          quantity: 2,
+          unitPrice: 180,
+          total: 360,
+          options: ['Oat milk'],
+          modifierIds: ['oat'],
+        },
+      ],
+    });
+
+    await service.create('outlet-id', input);
+
+    expect(transaction).toHaveBeenCalledWith(expect.any(Function), {
+      isolationLevel: 'Serializable',
+    });
+    expect(rawExecute).toHaveBeenCalledTimes(1);
+    expect(reservationCreate).toHaveBeenCalledWith({
+      data: {
+        outletId: 'outlet-id',
+        orderLineId: 'line-id',
+        inventoryItemId: 'beans-id',
+        quantity: new Prisma.Decimal(36),
+      },
+    });
+    expect(menuFindMany).toHaveBeenCalledWith({
+      where: {
+        outletId: 'outlet-id',
+        code: { in: ['espresso'] },
+        status: 'ACTIVE',
+      },
+      include: {
+        inventoryRecipes: {
+          include: {
+            lines: { include: { inventoryItem: true } },
+            components: {
+              include: {
+                componentRecipe: {
+                  include: {
+                    lines: { include: { inventoryItem: true } },
+                    components: { select: { id: true } },
+                  },
+                },
+              },
+            },
+          },
+        },
+        recipeLines: { include: { inventoryItem: true } },
+      },
+    });
+    const createArgs = create.mock.calls[0][0] as {
+      data: {
+        fulfillmentStatus: string;
+        subtotalAmount: number;
+        discountAmount: number;
+        serviceCharge: number;
+        taxAmount: number;
+        totalAmount: number;
+        amountReceived: number | null;
+        changeAmount: number | null;
+        lines: { create: Array<Record<string, unknown>> };
+      };
+    };
+    expect(createArgs.data.serviceCharge).toBe(0);
+    expect(createArgs.data).toMatchObject({
+      fulfillmentStatus: 'PROCESSING',
+      subtotalAmount: 360,
+      discountAmount: 0,
+      serviceCharge: 0,
+      taxAmount: 40,
+      totalAmount: 400,
+      amountReceived: null,
+      changeAmount: null,
+    });
+    expect(createArgs.data.lines.create).toEqual([
+      {
+        menuItem: {
+          connect: {
+            id_outletId: { id: 'db-product-id', outletId: 'outlet-id' },
+          },
+        },
+        productId: 'espresso',
+        name: product.name,
+        quantity: 2,
+        unitPrice: 180,
+        total: 360,
+        discountAmount: 0,
+        options: ['Oat milk'],
+        modifierIds: ['oat'],
+        recipeSnapshot: [
+          {
+            inventoryItemId: 'beans-id',
+            code: 'beans',
+            name: 'Coffee beans',
+            baseUnit: 'GRAM',
+            quantity: '18',
+          },
+        ],
+        categorySnapshot: 'Kopi',
+        hppSnapshot: null,
+      },
+    ]);
+  });
+
+  it('expands one subrecipe into a flattened base-stock and HPP snapshot', async () => {
+    menuFindMany.mockResolvedValueOnce([
+      {
+        ...product,
+        inventoryRecipes: [
+          {
+            lines: [milkRecipeLine],
+            components: [
+              {
+                quantity: new Prisma.Decimal(1),
+                componentRecipe: {
+                  name: 'Espresso',
+                  lines: [espressoSubrecipeLine],
+                  components: [],
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+    create.mockResolvedValueOnce({
+      id: 'persisted-order-id',
+      idempotencyKey: input.idempotencyKey,
+      createdAt: new Date(input.createdAt),
+      paymentMethod: 'QRIS',
+      fulfillmentStatus: 'PROCESSING',
+      subtotalAmount: 360,
+      discountAmount: 0,
+      serviceCharge: 0,
+      taxAmount: 40,
+      totalAmount: 400,
+      amountReceived: null,
+      changeAmount: null,
+      lines: [{ id: 'line-id' }],
+    });
+
+    await service.create('outlet-id', input);
+
+    const createArgs = create.mock.calls[0][0] as {
+      data: { lines: { create: Array<Record<string, unknown>> } };
+    };
+    expect(createArgs.data.lines.create[0]).toMatchObject({
+      hppSnapshot: 354,
+      recipeSnapshot: [
+        {
+          inventoryItemId: 'milk-id',
+          code: 'milk',
+          name: 'Milk',
+          baseUnit: 'MILLILITER',
+          quantity: '150',
+        },
+        {
+          inventoryItemId: 'beans-id',
+          code: 'beans',
+          name: 'Coffee beans',
+          baseUnit: 'GRAM',
+          quantity: '18',
+        },
+      ],
+    });
+    expect(createArgs.data.lines.create[0].recipeSnapshot).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          inventoryItemId: 'milk-id',
+          quantity: '150',
+        }),
+        expect.objectContaining({
+          inventoryItemId: 'beans-id',
+          quantity: '18',
+        }),
+      ]),
+    );
+  });
+
+  it('reserves aggregate recipe quantities atomically before persisting the order', async () => {
+    create.mockResolvedValueOnce({
+      id: 'reserved-order',
+      idempotencyKey: input.idempotencyKey,
+      createdAt: new Date(input.createdAt),
+      paymentMethod: 'QRIS',
+      fulfillmentStatus: 'PROCESSING',
+      subtotalAmount: 360,
+      discountAmount: 0,
+      serviceCharge: 0,
+      taxAmount: 40,
+      totalAmount: 400,
+      amountReceived: null,
+      changeAmount: null,
+      lines: [{ id: 'reserved-line' }],
+    });
+
+    await service.create('outlet-id', input);
+
+    expect(rawExecute).toHaveBeenCalledTimes(1);
+    expect(reservationCreate).toHaveBeenCalledTimes(1);
+    expect(reservationCreate).toHaveBeenCalledWith({
+      data: {
+        outletId: 'outlet-id',
+        orderLineId: 'reserved-line',
+        inventoryItemId: 'beans-id',
+        quantity: new Prisma.Decimal(36),
+      },
+    });
+  });
+
+  it('reuses the same request key and payload after an unknown checkout outcome', async () => {
+    const orderResponse = {
+      idempotencyKey: input.idempotencyKey,
+      createdAt: new Date(input.createdAt),
+      paymentMethod: 'QRIS',
+      fulfillmentStatus: 'PROCESSING',
+      subtotalAmount: 360,
+      discountAmount: 0,
+      serviceCharge: 0,
+      taxAmount: 40,
+      totalAmount: 400,
+      amountReceived: null,
+      changeAmount: null,
+      discountPresetId: null,
+      lines: [
+        {
+          id: 'retry-line',
+          productId: 'espresso',
+          quantity: 2,
+          options: ['Oat milk'],
+          modifierIds: ['oat'],
+        },
+      ],
+    };
+    create.mockResolvedValueOnce(orderResponse);
+    await service.create('outlet-id', input);
+    findUnique.mockResolvedValueOnce(orderResponse);
+
+    await expect(service.create('outlet-id', input)).resolves.toMatchObject({
+      id: input.idempotencyKey,
+    });
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(rawExecute).toHaveBeenCalledTimes(1);
+    expect(reservationCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a stock-short order before creating an order or reservations', async () => {
+    rawExecute.mockResolvedValueOnce(0);
+    inventoryFindMany.mockResolvedValueOnce({
+      onHand: new Prisma.Decimal(100),
+      reservedQuantity: new Prisma.Decimal(90),
+    });
+
+    await expect(service.create('outlet-id', input)).rejects.toThrow(
+      '10 available, 36 required',
+    );
+    expect(create).not.toHaveBeenCalled();
+    expect(reservationCreate).not.toHaveBeenCalled();
+  });
+
+  it('rejects forged line price snapshots instead of persisting them', async () => {
+    const forged = {
+      ...input,
+      lines: [{ ...input.lines[0], unitPrice: 1, total: 2 }],
+    };
+
+    await expect(service.create('outlet-id', forged)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('rejects stale menu prices for pending offline orders', async () => {
+    const stale = {
+      ...input,
+      lines: [{ ...input.lines[0], unitPrice: 150, total: 300 }],
+    };
+
+    await expect(service.create('outlet-id', stale)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('rejects products outside the outlet or unavailable products', async () => {
+    menuFindMany.mockResolvedValueOnce([]);
+
+    await expect(service.create('outlet-id', input)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('rejects unknown or invalid modifier selections', async () => {
+    const invalid = {
+      ...input,
+      lines: [
+        { ...input.lines[0], modifierIds: ['forged'], options: undefined },
+      ],
+    };
+
+    await expect(service.create('outlet-id', invalid)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('requires cash tender at least equal to the server-computed total', async () => {
+    const underpaid = {
+      ...input,
+      paymentMethod: 'CASH' as CreateOrderDto['paymentMethod'],
+      amountReceived: 399,
+      lines: [{ ...input.lines[0], unitPrice: 180, total: 360 }],
+    };
+
+    await expect(service.create('outlet-id', underpaid)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('returns an identical persisted legacy order after a menu price changes', async () => {
+    findUnique.mockResolvedValueOnce({
+      idempotencyKey: input.idempotencyKey,
+      idempotencyHash: orderHash(input),
+      createdAt: new Date(input.createdAt),
+      paymentMethod: 'QRIS',
+      fulfillmentStatus: 'PROCESSING',
+      subtotalAmount: 360,
+      discountAmount: 0,
+      serviceCharge: 0,
+      taxAmount: 40,
+      totalAmount: 400,
+      amountReceived: null,
+      changeAmount: null,
+      lines: [
+        {
+          productId: 'espresso',
+          name: product.name,
+          quantity: 2,
+          unitPrice: 180,
+          total: 360,
+          options: ['Oat milk'],
+          modifierIds: ['oat'],
+        },
+      ],
+    });
+
+    const result = await service.create('outlet-id', input);
+
+    expect(result.total).toBe(400);
+    expect(menuFindMany).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('returns the mobile idempotency key as the pagination cursor', async () => {
+    findMany.mockResolvedValueOnce([
+      {
+        idempotencyKey: 'HK-device-001',
+        createdAt: new Date(input.createdAt),
+        paymentMethod: 'QRIS',
+        fulfillmentStatus: 'PROCESSING',
+        subtotalAmount: 200,
+        discountAmount: 0,
+        serviceCharge: 0,
+        taxAmount: 22,
+        totalAmount: 222,
+        amountReceived: null,
+        changeAmount: null,
+        lines: [],
+      },
+    ]);
+
+    const page = await service.list('outlet-id', { limit: '1' });
+
+    expect(page.nextCursor).toBe('HK-device-001');
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ take: 1, where: { outletId: 'outlet-id' } }),
+    );
+  });
+});

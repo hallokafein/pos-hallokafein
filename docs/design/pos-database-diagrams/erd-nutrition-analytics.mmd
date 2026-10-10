@@ -1,0 +1,313 @@
+erDiagram
+accTitle: ERD Nutrisi dan Analitik Hallo.Kafein POS [ROADMAP — KONSEPTUAL, BUKAN IMPLEMENTASI RUNTIME]
+accDescr: Struktur bukti nutrisi dan perhitungan resep, quality gate ELT, fakta data mart, availability, lost demand, serta forecast.
+%% STATUS: ROADMAP — KONSEPTUAL, BUKAN IMPLEMENTASI RUNTIME.
+
+  NUTRIENT_DEFINITION ||--o{ NUTRIENT_VALUE : measures
+  EVIDENCE_SOURCE ||--o{ NUTRIENT_PROFILE_VERSION : supports
+  INVENTORY_ITEM ||--o{ NUTRIENT_PROFILE_VERSION : has_profile
+  UNIT ||--o{ NUTRIENT_PROFILE_VERSION : label_basis_unit
+  UNIT ||--o{ NUTRITION_CALCULATION : serving_unit
+  UNIT ||--o{ NUTRITION_INPUT_PROFILE : ingredient_unit
+  UNIT ||--o{ DIM_INVENTORY_ITEM : base_unit
+  UNIT ||--o{ FORECAST_VALUE : forecast_quantity_unit
+  NUTRIENT_PROFILE_VERSION ||--|{ NUTRIENT_VALUE : contains
+  RECIPE_VERSION ||--o{ NUTRITION_CALCULATION : calculated_for
+  NUTRITION_CALCULATION ||--|{ NUTRITION_VALUE : outputs
+  NUTRITION_CALCULATION ||--|{ NUTRITION_INPUT_PROFILE : derives_from
+  NUTRIENT_PROFILE_VERSION ||--o{ NUTRITION_INPUT_PROFILE : consumed_as_input
+  NUTRITION_CALCULATION ||--o{ NUTRITION_INPUT_PROFILE : subrecipe_source
+  NUTRITION_CALCULATION ||--o{ LABEL_REVIEW : reviewed_as
+  EVIDENCE_SOURCE ||--o{ LABEL_REVIEW : review_evidence
+  LABEL_RULESET ||--o{ LABEL_REVIEW : evaluated_by
+  LABEL_RULESET ||--o{ MENU_CLASSIFICATION : defines
+  MENU_VERSION ||--o{ MENU_CLASSIFICATION : classified
+  MENU_ITEM ||--o{ AVAILABILITY_EVENT : availability_history
+  MENU_VERSION ||--o{ AVAILABILITY_EVENT : version_scope
+  MENU_ITEM ||--o{ LOST_DEMAND_EVENT : unavailable_attempts
+  MENU_VERSION ||--o{ LOST_DEMAND_EVENT : attempted_version
+  ELT_BATCH ||--o{ DATA_QUALITY_RESULT : checked_by
+  ELT_BATCH ||--o{ MART_SALE_LINE_FACT : loads
+  ELT_BATCH ||--o{ MART_REFUND_FACT : loads
+  ELT_BATCH ||--o{ MART_STOCK_FACT : loads
+  ELT_BATCH ||--o{ MART_INVENTORY_SNAPSHOT_FACT : loads
+  ELT_BATCH ||--o{ MART_AVAILABILITY_FACT : loads
+  ELT_BATCH ||--o{ MART_LOST_DEMAND_FACT : loads
+  ELT_BATCH ||--o{ FORECAST_RUN : supplies
+  DIM_DATE ||--o{ MART_SALE_LINE_FACT : dates
+  DIM_MENU_VERSION ||--o{ MART_SALE_LINE_FACT : describes
+  DIM_DATE ||--o{ MART_REFUND_FACT : refund_date
+  DIM_MENU_VERSION ||--o{ MART_REFUND_FACT : refunded_menu
+  DIM_DATE ||--o{ MART_INVENTORY_SNAPSHOT_FACT : snapshot_date
+  DIM_INVENTORY_ITEM ||--o{ MART_INVENTORY_SNAPSHOT_FACT : inventory_item
+  OUTLET ||--o{ MART_INVENTORY_SNAPSHOT_FACT : outlet_scope
+  DIM_DATE ||--o{ MART_AVAILABILITY_FACT : dates
+  DIM_MENU_VERSION ||--o{ MART_AVAILABILITY_FACT : describes
+  DIM_MENU_VERSION ||--o{ MART_LOST_DEMAND_FACT : requested
+  AVAILABILITY_EVENT ||--o{ MART_AVAILABILITY_FACT : materialized_as
+  INVENTORY_ITEM ||--o{ AVAILABILITY_EVENT : may_cause_stockout
+  LOST_DEMAND_EVENT ||--o{ MART_LOST_DEMAND_FACT : materialized_as
+  REFUND_EVENT ||--o{ MART_REFUND_FACT : materialized_as
+  FORECAST_RUN ||--|{ FORECAST_VALUE : produces
+  DIM_DATE ||--o{ FORECAST_VALUE : target_period
+  OUTLET ||--o{ FORECAST_VALUE : target_outlet
+  DIM_MENU_VERSION ||--o{ FORECAST_VALUE : target_menu
+  DIM_INVENTORY_ITEM ||--o{ FORECAST_VALUE : target_stock_item
+  FORECAST_RUN ||--o{ FORECAST_EVALUATION : evaluated_by
+
+  UNIT {
+    uuid unit_id PK
+    string code UK
+    string dimension
+  }
+  EVIDENCE_SOURCE {
+    uuid evidence_source_id PK
+    string source_kind
+    string reference_uri
+    datetime captured_at
+    string verification_status
+  }
+  NUTRIENT_DEFINITION {
+    uuid nutrient_definition_id PK
+    string code UK
+    string display_name
+    string canonical_unit
+  }
+  NUTRIENT_PROFILE_VERSION {
+    uuid nutrient_profile_version_id PK
+    uuid inventory_item_id FK
+    uuid evidence_source_id FK
+    string product_brand
+    string product_variant
+    int version_no
+    decimal basis_quantity
+    uuid basis_unit_id FK
+    string basis_note
+    datetime captured_at
+    datetime verified_at
+    string status
+  }
+  NUTRIENT_VALUE {
+    uuid nutrient_profile_version_id PK,FK
+    uuid nutrient_definition_id PK,FK
+    decimal value
+    string value_status
+  }
+  NUTRITION_CALCULATION {
+    uuid nutrition_calculation_id PK
+    uuid recipe_version_id FK
+    uuid menu_version_id FK
+    string method_version
+    string modifier_selection_fingerprint
+    decimal serving_quantity
+    uuid serving_unit_id FK
+    datetime calculated_at
+    string status
+    string evidence_completeness
+  }
+  NUTRITION_INPUT_PROFILE {
+    uuid nutrition_calculation_id PK,FK
+    uuid recipe_line_id PK,FK
+    uuid nutrient_profile_version_id FK
+    uuid source_subrecipe_calculation_id FK
+    decimal ingredient_quantity
+    uuid ingredient_unit_id FK
+    decimal contribution_factor
+    string input_status
+  }
+  NUTRITION_VALUE {
+    uuid nutrition_calculation_id PK,FK
+    uuid nutrient_definition_id PK,FK
+    decimal value_per_serving
+    string value_status
+  }
+  LABEL_RULESET {
+    uuid ruleset_id PK
+    int version_no
+    string jurisdiction
+    string scope_note
+    datetime effective_from
+    datetime effective_to
+    string approval_status
+  }
+  LABEL_REVIEW {
+    uuid label_review_id PK
+    uuid nutrition_calculation_id FK
+    uuid ruleset_id FK
+    uuid evidence_source_id FK
+    string review_status
+    string evidence_reference
+    uuid reviewed_by FK
+    datetime reviewed_at
+  }
+  MENU_CLASSIFICATION {
+    uuid classification_id PK
+    uuid menu_version_id FK
+    uuid ruleset_id FK
+    string category
+    string result_status
+    datetime evaluated_at
+  }
+  AVAILABILITY_EVENT {
+    uuid availability_event_id PK
+    uuid menu_item_id FK
+    uuid menu_version_id FK
+    datetime valid_from
+    datetime valid_to
+    string availability_status
+    string reason
+    uuid related_inventory_item_id FK
+    uuid changed_by FK
+  }
+  LOST_DEMAND_EVENT {
+    uuid lost_demand_event_id PK
+    uuid menu_item_id FK
+    uuid menu_version_id FK
+    datetime occurred_at
+    string unavailable_reason
+    string source_context
+    string deduplication_key
+  }
+  ELT_BATCH {
+    uuid elt_batch_id PK
+    datetime source_cutoff
+    datetime started_at
+    datetime completed_at
+    string status
+    int source_row_count
+    int rejected_row_count
+  }
+  DATA_QUALITY_RESULT {
+    uuid quality_result_id PK
+    uuid elt_batch_id FK
+    string check_name
+    string result_status
+    int affected_rows
+    string details
+  }
+  DIM_DATE {
+    int date_key PK
+    date calendar_date
+    string business_day_name
+    boolean is_holiday
+  }
+  DIM_INVENTORY_ITEM {
+    uuid inventory_item_key PK
+    uuid source_inventory_item_id
+    string item_name
+    string item_kind
+    string base_unit
+    datetime valid_from
+    datetime valid_to
+  }
+  DIM_MENU_VERSION {
+    uuid menu_version_key PK
+    uuid menu_item_id
+    uuid source_menu_version_id
+    int version_no
+    string menu_name
+    string category_name
+    datetime valid_from
+    datetime valid_to
+  }
+  MART_SALE_LINE_FACT {
+    uuid sale_line_fact_id PK
+    uuid elt_batch_id FK
+    int business_date_key FK
+    uuid menu_version_key FK
+    string sale_id
+    decimal fulfilled_quantity
+    decimal gross_amount
+    decimal discount_amount
+    decimal net_sales_at_sale
+    decimal estimated_cogs
+    decimal actual_cogs
+  }
+  MART_REFUND_FACT {
+    uuid refund_fact_id PK
+    uuid elt_batch_id FK
+    int refund_date_key FK
+    int original_sale_date_key FK
+    uuid menu_version_key FK
+    string refund_event_id
+    decimal refund_amount
+    decimal refunded_quantity
+  }
+  MART_STOCK_FACT {
+    uuid stock_fact_id PK
+    uuid elt_batch_id FK
+    uuid outlet_id FK
+    uuid stock_movement_id FK
+    int date_key FK
+    uuid inventory_item_id
+    string movement_kind
+    decimal quantity_delta
+    decimal value_delta
+    decimal waste_value
+  }
+  MART_INVENTORY_SNAPSHOT_FACT {
+    uuid inventory_snapshot_fact_id PK
+    uuid elt_batch_id FK
+    uuid outlet_id FK
+    int date_key FK
+    uuid inventory_item_key FK
+    decimal on_hand_quantity
+    decimal reserved_quantity
+    decimal available_quantity
+    decimal mwa_unit_cost
+    decimal inventory_value
+    boolean stockout_flag
+  }
+  MART_AVAILABILITY_FACT {
+    uuid availability_fact_id PK
+    uuid elt_batch_id FK
+    uuid outlet_id FK
+    int date_key FK
+    uuid menu_version_key FK
+    datetime interval_start
+    datetime interval_end
+    string availability_status
+    string reason
+  }
+  MART_LOST_DEMAND_FACT {
+    uuid lost_demand_fact_id PK
+    uuid elt_batch_id FK
+    int date_key FK
+    uuid menu_version_key FK
+    datetime occurred_at
+    string unavailable_reason
+    int event_count
+  }
+  FORECAST_RUN {
+    uuid forecast_run_id PK
+    uuid elt_batch_id FK
+    string model_name
+    string model_version
+    datetime data_cutoff
+    string grain
+    int horizon_periods
+    datetime created_at
+    string status
+  }
+  FORECAST_VALUE {
+    uuid forecast_value_id PK
+    uuid forecast_run_id FK
+    uuid outlet_id FK
+    int target_date_key FK
+    uuid menu_version_key FK
+    uuid inventory_item_key FK
+    string target_kind
+    string target_unit
+    decimal predicted_quantity
+    decimal lower_bound
+    decimal upper_bound
+  }
+  FORECAST_EVALUATION {
+    uuid evaluation_id PK
+    uuid forecast_run_id FK
+    string metric_name
+    decimal metric_value
+    string baseline_name
+    decimal baseline_value
+    datetime evaluated_at
+  }

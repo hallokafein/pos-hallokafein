@@ -1,0 +1,40 @@
+sequenceDiagram
+accTitle: Sequence Penerimaan Barang POS [ROADMAP — KONSEPTUAL, BUKAN IMPLEMENTASI RUNTIME]
+accDescr: Urutan pencatatan penerimaan dan biaya sementara atau final, pembaruan MWA, serta alokasi variance biaya.
+%% STATUS: ROADMAP — KONSEPTUAL, BUKAN IMPLEMENTASI RUNTIME.
+
+  actor Owner
+  participant Purchase as Purchasing
+  participant Supplier
+  participant Stock as Receipt & Stock Ledger
+  participant Cost as Costing (MWA)
+  participant Audit as Audit Trail
+
+  Owner->>Purchase: Create/approve purchase order
+  Purchase-->>Supplier: Order goods
+  Supplier-->>Owner: Deliver items and available documents
+  Owner->>Purchase: Record package size, pack count, price per package, accepted quantity, lot and expiry
+  Purchase->>Purchase: Convert accepted packages to item base unit using effective conversion
+  Purchase->>Stock: Post accepted base quantities and create lot records
+  Stock->>Stock: Validate dimensional conversion, conversion snapshot and duplicate receipt reference
+  Stock-->>Cost: Send receipt movement and accepted quantity in base unit
+  Cost->>Cost: Calculate expected price/base unit = package price / base quantity per package
+  Owner->>Cost: Enter item discounts, freight/direct costs, tax components
+  alt Final invoice and landed cost known
+    Cost->>Cost: Exclude recoverable tax and include allowed direct costs
+    Cost->>Stock: Post value and MWA event linked to receipt movement
+    Cost->>Cost: Update moving weighted average atomically
+  else Final cost not yet known
+    Owner->>Cost: Supply provisional cost and evidence/status
+    Cost->>Stock: Post provisional value and MWA event linked to receipt movement
+    Cost->>Cost: Update provisional MWA and mark dependent cost snapshots
+  end
+  Cost->>Audit: Record actor, timestamp, source document, cost components
+  opt Invoice/freight becomes final later
+    Owner->>Cost: Enter final invoice and landed-cost components
+    Cost->>Cost: Compare final cost to provisional value and calculate variance
+    Cost->>Stock: Allocate variance explicitly to remaining stock and consumed cost
+    Note over Cost,Stock: Allocation follows approved accounting-period policy. Do not overwrite historical values
+    Stock->>Audit: Append adjustment movements and references
+    Cost->>Audit: Close reconciliation with reason and evidence
+  end

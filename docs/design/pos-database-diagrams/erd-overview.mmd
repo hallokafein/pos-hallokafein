@@ -1,0 +1,135 @@
+erDiagram
+accTitle: ERD Overview Hallo.Kafein POS [ROADMAP — KONSEPTUAL, BUKAN IMPLEMENTASI RUNTIME]
+accDescr: Gambaran entitas inti outlet, katalog, inventori, pengadaan, penjualan, nutrisi, dan analitik beserta relasi antardomain.
+%% STATUS: ROADMAP — KONSEPTUAL, BUKAN IMPLEMENTASI RUNTIME.
+
+  OUTLET ||--o{ USER_ACCOUNT : employs
+  OUTLET ||--o{ SUPPLIER : uses
+  OUTLET ||--o{ PURCHASE_ORDER : places
+  OUTLET ||--o{ STOCK_LOT : holds
+  OUTLET ||--o{ STOCK_MOVEMENT : records
+  OUTLET ||--o{ INVENTORY_TRANSACTION : controls
+  OUTLET ||--o{ INVENTORY_BALANCE : projects
+  UNIT ||--o{ INVENTORY_BALANCE : quantity_basis
+  UNIT ||--o{ ITEM_PURCHASE_UNIT : package_measure
+  UNIT ||--o{ ITEM_PURCHASE_UNIT : base_measure
+  UNIT ||--o{ RECEIPT_LINE : base_quantity_unit
+  OUTLET ||--o{ MENU_CATEGORY : groups
+  MENU_CATEGORY ||--o{ MENU_ITEM : categorizes
+  MENU_ITEM ||--o{ MENU_VERSION : versions
+  MENU_VERSION }o--|| RECIPE_VERSION : uses
+  RECIPE_VERSION ||--o{ RECIPE_LINE : contains
+  RECIPE_LINE }o--|| INVENTORY_ITEM : consumes
+  INVENTORY_ITEM ||--o{ STOCK_LOT : stored_in
+  INGREDIENT_CATEGORY ||--o{ INVENTORY_ITEM : groups
+  UNIT ||--o{ INVENTORY_ITEM : base_unit
+  INVENTORY_ITEM ||--o{ STOCK_MOVEMENT : moves_through
+  UNIT ||--o{ STOCK_MOVEMENT : movement_quantity_unit
+  UNIT ||--o{ STOCK_RESERVATION_LINE : reserved_quantity_unit
+  UNIT ||--o{ SALE_LINE_CONSUMPTION : consumed_quantity_unit
+  INVENTORY_ITEM ||--o{ INVENTORY_BALANCE : projected_balance
+  INVENTORY_ITEM ||--o{ COST_VALUATION_EVENT : valued_by
+  INVENTORY_TRANSACTION ||--o{ COST_VALUATION_EVENT : records_costing
+  RECEIPT_LINE ||--o{ COST_VALUATION_EVENT : receipt_cost_basis
+  COST_VARIANCE_ALLOCATION }o--o| COST_VALUATION_EVENT : targets_stock_remainder
+  COST_VARIANCE_ALLOCATION }o--o| SALE_LINE_CONSUMPTION : targets_prior_cogs
+  INVENTORY_TRANSACTION ||--|{ STOCK_MOVEMENT : posts
+  SUPPLIER ||--o{ PURCHASE_ORDER : receives_order
+  GOODS_RECEIPT ||--o{ COST_RECONCILIATION : cost_review
+  COST_RECONCILIATION ||--o{ COST_VARIANCE_ALLOCATION : allocates_variance
+  COST_RECONCILIATION ||--o| COST_VARIANCE_UNALLOCATED : tracks_unallocated
+  PURCHASE_ORDER ||--o{ GOODS_RECEIPT : fulfilled_by
+  INVENTORY_ITEM ||--o{ ITEM_PURCHASE_UNIT : pack_options
+  ITEM_PURCHASE_UNIT ||--o{ PURCHASE_ORDER_LINE : ordered_as_package
+  ITEM_PURCHASE_UNIT ||--o{ RECEIPT_LINE : accepted_as_package
+  GOODS_RECEIPT ||--|{ RECEIPT_LINE : contains
+  RECEIPT_LINE }o--|| INVENTORY_ITEM : receives
+  SALE ||--|{ SALE_LINE : contains
+  MENU_VERSION ||--o{ SALE_LINE : snapshotted_as
+  MENU_ITEM ||--o{ MENU_PRICE_VERSION : price_history
+  MODIFIER_OPTION ||--o{ MODIFIER_OPTION_PRICE_VERSION : price_history
+  SALE ||--o{ PAYMENT : settles
+  SALE ||--o{ REFUND_EVENT : reversed_by
+  SALE ||--o{ FULFILLMENT_EVENT : progresses_through
+  SALE ||--o{ STOCK_RESERVATION : has
+  SALE ||--o{ INVENTORY_TRANSACTION : consumption_postings
+  STOCK_RESERVATION ||--|{ STOCK_RESERVATION_LINE : allocates
+  SALE_LINE ||--o{ STOCK_RESERVATION_LINE : reserves
+  SALE_LINE ||--o{ SALE_LINE_CONSUMPTION : actual_cogs_from
+  SALE_LINE_CONSUMPTION }o--|| STOCK_MOVEMENT : allocated_from
+  MENU_ITEM ||--o{ AVAILABILITY_EVENT : availability_history
+  INVENTORY_ITEM ||--o{ AVAILABILITY_EVENT : may_cause_stockout
+  MENU_ITEM ||--o{ LOST_DEMAND_EVENT : lost_demand
+  MENU_VERSION ||--o{ LOST_DEMAND_EVENT : attempted_version
+  MENU_VERSION ||--o{ AVAILABILITY_EVENT : version_scope
+  REFUND_EVENT ||--o{ SALE_LINE_REFUND_ALLOCATION : allocates
+  SALE_LINE ||--o{ SALE_LINE_REFUND_ALLOCATION : refunded_line
+  USER_ACCOUNT ||--o{ STOCK_EXCEPTION_PROPOSAL : proposes_or_reviews
+  STOCK_EXCEPTION_PROPOSAL ||--o| STOCK_MOVEMENT : approved_as
+  STOCK_EXCEPTION_PROPOSAL ||--o| INVENTORY_TRANSACTION : posted_as
+  STOCK_LOT ||--o{ STOCK_MOVEMENT : tracked_by
+  INVENTORY_ITEM ||--o{ NUTRIENT_PROFILE_VERSION : has_verified_profile
+  EVIDENCE_SOURCE ||--o{ NUTRIENT_PROFILE_VERSION : supports
+  NUTRIENT_PROFILE_VERSION ||--|{ NUTRIENT_VALUE : defines
+  RECIPE_VERSION ||--o{ NUTRITION_CALCULATION : estimated_by
+  NUTRITION_CALCULATION ||--|{ NUTRITION_VALUE : outputs
+  ELT_BATCH ||--o{ DATA_QUALITY_RESULT : validates
+  ELT_BATCH ||--o{ FORECAST_RUN : provides_input_to
+  FORECAST_RUN ||--|{ FORECAST_VALUE : predicts
+
+  OUTLET {
+    uuid outlet_id PK
+    string name
+    string timezone
+    string business_day_cutoff
+  }
+  USER_ACCOUNT {
+    uuid user_id PK
+    uuid outlet_id FK
+    string role
+    string status
+  }
+  MENU_ITEM {
+    uuid menu_item_id PK
+    uuid menu_category_id FK
+    string stable_code
+    string status
+  }
+  INVENTORY_ITEM {
+    uuid inventory_item_id PK
+    uuid ingredient_category_id FK
+    uuid base_unit_id FK
+    string item_kind
+  }
+  ITEM_PURCHASE_UNIT {
+    uuid item_purchase_unit_id PK
+    uuid inventory_item_id FK
+    uuid purchase_unit_id FK
+    uuid base_unit_id FK
+    string package_name
+    decimal base_quantity_per_package
+    datetime effective_from
+    datetime effective_to
+  }
+  INVENTORY_BALANCE {
+    uuid outlet_id PK,FK
+    uuid inventory_item_id PK,FK
+    uuid base_unit_id FK
+    decimal on_hand_quantity
+    decimal reserved_quantity
+    decimal available_quantity
+    decimal inventory_value
+    decimal mwa_unit_cost
+  }
+  SALE {
+    uuid sale_id PK
+    uuid outlet_id FK
+    datetime accepted_at
+    string business_date
+    string status
+  }
+  ELT_BATCH {
+    uuid elt_batch_id PK
+    datetime source_cutoff
+    string status
+  }

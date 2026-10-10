@@ -1,0 +1,81 @@
+usecase-beta
+direction LR
+accTitle: Use Case POS Hallo.Kafein — Fitur Berjalan dan Roadmap [IMPLEMENTED SUBSET + ROADMAP]
+accDescr: Use case aktif dan konsep roadmap dipisahkan secara eksplisit. QRIS dicatat manual, resep Inventory bisa ditautkan ke menu, dan belum ada payment provider, refund atau reservasi order.
+%% STATUS: IMPLEMENTED SUBSET + ROADMAP.
+
+%% Status: fitur berjalan diberi [AKTIF]; ide yang belum dibangun diberi [ROADMAP].
+actor Owner
+actor Barista
+
+systemBoundary POS["Batas Sistem: Hallo.Kafein POS"]
+  O1("[AKTIF] Lihat laporan operasional yang tersedia")
+  O2("[AKTIF] Kelola menu, harga, dan modifier — Owner")
+  O3("[AKTIF] Kelola resep Inventory bersama")
+  O4("[AKTIF] Kelola bahan, biaya, stok, dan reorder level bersama")
+  O5("[AKTIF] Kelola supplier dan catat penerimaan bersama")
+  O6("[AKTIF] Lihat riwayat mutasi stok")
+  O7("[AKTIF] Buat order dan pilih modifier")
+  O8("[AKTIF] Catat pembayaran Tunai atau QRIS manual")
+  O9("[AKTIF] Lihat antrean dan tandai order selesai")
+  O10("[AKTIF] Lihat menu dan resep Inventory")
+  O11("[AKTIF] Lihat riwayat transaksi operasional")
+  O12("[AKTIF] Atur ketersediaan menu — Owner")
+  O13("[AKTIF] Buat menu tertaut saat menyimpan resep")
+  O14("[AKTIF] Tentukan harga/margin menu — Owner")
+  R1("[ROADMAP] Approval draft resep")
+  R2("[ROADMAP] Tender ganda, payment event, atau provider")
+  R3("[ROADMAP] Reservasi stok dan konsumsi lot FEFO")
+  R4("[ROADMAP] Void/refund dan ledger pembalikan")
+  R5("[ROADMAP] Approval waste/selisih")
+  R6("[ROADMAP] Nutrisi tervalidasi dan klaim pelanggan")
+  R7("[ROADMAP] BI/ELT/forecast/ML")
+  R8("[ROADMAP] Purchase order dan batch subresep")
+  UCOrderValidation("Validasi menu, harga, resep, modifier di server")
+  UCFulfillment("Simpan fulfillment dan konsumsi stok sesuai resep")
+end
+
+Owner --> O1
+Owner --> O2
+Owner --> O3
+Owner --> O4
+Owner --> O5
+Owner --> O6
+Owner --> O7
+Owner --> O8
+Owner --> O9
+Owner --> O10
+Owner --> O11
+Owner --> O12
+Owner --> O13
+Owner --> O14
+Owner --> R1
+Owner --> R5
+Owner --> R6
+Owner --> R7
+Barista --> O3
+Barista --> O4
+Barista --> O5
+Barista --> O6
+Barista --> O7
+Barista --> O8
+Barista --> O9
+Barista --> O10
+Barista --> O11
+Barista --> O13
+Barista --> R1
+Barista --> R2
+Barista --> R3
+Barista --> R4
+Barista --> R5
+Barista --> R7
+O7 ..> : include UCOrderValidation
+O9 ..> : include UCFulfillment
+
+note for O3 "Owner dan Barista memiliki akses Inventory yang sama. Resep dapat dibuat/diubah langsung; tidak ada approval draft."
+note for O13 "Resep bisa memakai menu yang sudah ada atau membuat menu baru yang langsung tertaut."
+note for O14 "Harga rekomendasi dihitung dari HPP pada margin default 60%; hanya Owner yang dapat menentukan harga/margin."
+note for O8 "QRIS adalah metode yang dicatat operator; POS tidak memverifikasi pembayaran ke provider."
+note for O9 "Status order hanya PROCESSING/COMPLETED. Penyelesaian mengonsumsi resep dan mencatat mutasi stok bila resep tertaut."
+note for R1 "Konsep roadmap, bukan prasyarat perubahan resep yang berlaku sekarang."
+note for R3 "Lot paket tersegel/terbuka bukan reservasi FEFO untuk penjualan; API tidak melakukan reservation pada saat order."

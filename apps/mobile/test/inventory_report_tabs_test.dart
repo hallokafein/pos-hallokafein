@@ -1,0 +1,365 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hallo_kafein_pos/features/pos/inventory_report_tabs.dart';
+import 'package:hallo_kafein_pos/features/pos/pos_api_client.dart';
+import 'package:hallo_kafein_pos/features/pos/pos_controller.dart';
+import 'package:hallo_kafein_pos/features/pos/pos_order_repository.dart';
+import 'package:hallo_kafein_pos/main.dart' show posOrderRepositoryProvider;
+import 'package:hallo_kafein_pos/features/pos/pos_session.dart';
+import 'package:hallo_kafein_pos/features/pos/queue_history_screen.dart';
+
+void main() {
+  testWidgets('inventory report converts base quantities into flexible packs',
+      (tester) async {
+    final api = _InventoryReportApi();
+    final container = _container(api);
+    addTearDown(container.dispose);
+    addTearDown(api.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: InventoryStockReportTab()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('10 box'), findsOneWidget,
+        reason: '9800 ml / 980 ml per box is ten whole boxes');
+    expect(find.textContaining('Batas restock 10.000 ml'), findsOneWidget);
+    expect(find.text('SEGERA RESTOCK'), findsOneWidget);
+    expect(find.text('STOK TERSEDIA'), findsOneWidget);
+    expect(find.text('9.800 ml total · 1 box = 980 ml'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('stock history matches the compact filtered empty state',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(273, 300);
+    final api = _InventoryReportApi(emptyMovements: true);
+    final container = _container(api);
+    addTearDown(container.dispose);
+    addTearDown(api.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: InventoryStockReportTab()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pemakaian & riwayat stok'), findsOneWidget);
+    expect(find.text('Semua bahan'), findsOneWidget);
+    expect(find.text('Pilih tanggal'), findsOneWidget);
+    expect(find.text('Belum ada pergerakan stok pada filter ini.'),
+        findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('report-stock-item-filter')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('stock history connects recipe usage to its menu and UTC time',
+      (tester) async {
+    final api = _InventoryReportApi(linkedSaleMovement: true);
+    final container = _container(api);
+    addTearDown(container.dispose);
+    addTearDown(api.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: InventoryStockReportTab()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Menu/resep: Latte'), findsOneWidget);
+    expect(find.text('Bahan keluar: Susu full cream · 36 ml'), findsOneWidget);
+    expect(find.text('Terpakai per menu: 18 ml × 2 menu'), findsOneWidget);
+    expect(
+        find.text('Komposisi resep: Susu full cream · 18 ml'), findsOneWidget);
+    expect(find.textContaining('2026-10-01T10:00:00.000Z UTC'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('stock history labels package waste clearly', (tester) async {
+    final api = _InventoryReportApi(wasteMovement: true);
+    final container = _container(api);
+    addTearDown(container.dispose);
+    addTearDown(api.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: InventoryStockReportTab()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Stok dibuang / kedaluwarsa'), findsOneWidget);
+    expect(
+        find.text('Bahan keluar: Susu full cream · 9.800 ml'), findsOneWidget);
+    expect(find.text('-9.800 ml'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('report navigation groups stock history, sales, and BI',
+      (tester) async {
+    final api = _InventoryReportApi();
+    final container = _container(api);
+    addTearDown(container.dispose);
+    addTearDown(api.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: BusinessIntelligenceScreen(isOwner: true)),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Laporan'), findsOneWidget);
+    expect(find.text('Bahan Baku'), findsOneWidget);
+    expect(find.text('Penjualan'), findsOneWidget);
+    expect(find.text('Transaksi'), findsNothing,
+        reason: 'transactions are embedded within the sales report, not a tab');
+    expect(find.text('Analisis BI'), findsNothing);
+    expect(find.text('Business Intelligence'), findsNothing);
+    expect(find.text('Stok bahan baku'), findsOneWidget);
+
+    expect(find.text('Stok masuk'), findsOneWidget);
+    expect(
+        find.text('Bahan keluar: Susu full cream · 9.800 ml'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Penjualan'));
+    await tester.tap(find.text('Penjualan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ringkasan finansial server'), findsOneWidget);
+    expect(find.text('Margin produk · snapshot HPP'), findsOneWidget);
+    expect(find.textContaining('prediksi'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+ProviderContainer _container(_InventoryReportApi api) => ProviderContainer(
+      overrides: [
+        posApiClientProvider.overrideWithValue(api),
+        posSessionProvider.overrideWith(_OwnerSessionNotifier.new),
+        posControllerProvider.overrideWith(_EmptyOrdersController.new),
+        posOrderRepositoryProvider.overrideWith((ref) {
+          final repository = MemoryPosOrderRepository();
+          ref.onDispose(repository.close);
+          return repository;
+        }),
+      ],
+    );
+
+class _EmptyOrdersController extends PosController {
+  @override
+  Future<PosState> build() async => const PosState();
+}
+
+class _OwnerSessionNotifier extends PosSessionNotifier {
+  @override
+  PosSession? build() => PosSession(
+        accessToken: 'owner-token',
+        email: 'owner@example.test',
+        name: 'Owner',
+        role: 'OWNER',
+        accountRole: 'OWNER',
+        ownerModeExpiresAt: DateTime.now().add(const Duration(minutes: 15)),
+        outletId: 'outlet-1',
+        outletName: 'Outlet',
+        expiresAt: DateTime.now().add(const Duration(days: 1)),
+      );
+}
+
+class _InventoryReportApi extends PosApiClient {
+  _InventoryReportApi({
+    this.emptyMovements = false,
+    this.wasteMovement = false,
+    this.linkedSaleMovement = false,
+  }) : super(baseUrl: 'https://pos.example.test', dio: _dio());
+
+  final bool emptyMovements;
+  final bool wasteMovement;
+  final bool linkedSaleMovement;
+
+  static final _adapter = _ReportAdapter();
+  static Dio _dio() => Dio(BaseOptions(baseUrl: 'https://pos.example.test'))
+    ..httpClientAdapter = _adapter;
+
+  @override
+  bool get isOfflineSession => false;
+
+  @override
+  Future<Map<String, dynamic>> fetchSalesReport({
+    String? from,
+    String? to,
+    bool allHistory = false,
+    bool ownerAnalysis = false,
+  }) async =>
+      {
+        'period': {
+          'from': '2026-10-01T00:00:00.000Z',
+          'toExclusive': '2026-10-02T00:00:00.000Z',
+          'timezone': 'Asia/Jakarta',
+          'localFrom': '2026-10-01',
+          'localTo': '2026-10-01',
+        },
+        'summary': {
+          'transactions': 0,
+          'payments': {
+            'total': 0,
+            'cash': {'count': 0, 'amount': 0},
+            'qris': {
+              'count': 0,
+              'amount': 0,
+              'label': 'QRIS dicatat manual — belum terverifikasi',
+            },
+          },
+        },
+        'dataQuality': {'timezoneWarning': null},
+        'operational': {
+          'daily': const [],
+          'products': const [],
+          'categories': const [],
+          'hours': const [],
+          'weekdays': const [],
+        },
+        if (ownerAnalysis)
+          'owner': {
+            'revenue': {'gross': 0, 'refunds': 0, 'net': 0, 'voided': 0},
+            'averageOrderValue': null,
+            'growth': {'percent': null, 'note': 'Baseline tidak tersedia.'},
+            'categories': const [],
+            'products': const [],
+            'hours': const [],
+            'weekdays': const [],
+            'payments': {
+              'cash': {'count': 0, 'amount': 0},
+              'qris': {'count': 0, 'amount': 0},
+              'qrisNote': 'QRIS dicatat manual — belum terverifikasi.',
+            },
+            'profitabilityCoverage': {
+              'ratio': 0,
+              'hppLines': 0,
+              'lines': 0,
+            },
+            'inventoryVsSales': const [],
+          },
+      };
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchInventoryItems() async => [
+        {
+          'id': 'milk-1',
+          'name': 'Susu full cream',
+          'category': 'Susu',
+          'baseUnit': 'MILLILITER',
+          'packageLabel': 'box',
+          'packageQuantity': '980.000',
+          'onHand': '9800.000',
+          'reorderLevel': '10000.000',
+          'isActive': true,
+        },
+        {
+          'id': 'beans-1',
+          'name': 'Biji kopi',
+          'baseUnit': 'GRAM',
+          'packageLabel': 'pack',
+          'packageQuantity': 500,
+          'onHand': 1000,
+          'reorderLevel': 250,
+          'isActive': true,
+        },
+      ];
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchInventoryMovements({
+    String? inventoryItemId,
+    DateTime? from,
+    DateTime? to,
+  }) async =>
+      emptyMovements
+          ? []
+          : [
+              {
+                'id': 'movement-1',
+                'kind': linkedSaleMovement
+                    ? 'SALE_CONSUMPTION'
+                    : wasteMovement
+                        ? 'WASTE'
+                        : 'RECEIPT',
+                'quantityDelta': linkedSaleMovement
+                    ? '-36.000'
+                    : wasteMovement
+                        ? '-9800.000'
+                        : '9800.000',
+                'reason': 'Pembelian',
+                'createdAt': '2026-10-01T10:00:00.000Z',
+                'inventoryItemId': 'milk-1',
+                if (wasteMovement || linkedSaleMovement)
+                  'orderLine': {
+                    'name': 'Latte',
+                    'quantity': 2,
+                    'recipeSnapshot': [
+                      {
+                        'name': 'Susu full cream',
+                        'code': 'milk',
+                        'inventoryItemId': 'milk-1',
+                        'quantity': '18',
+                        'baseUnit': 'MILLILITER',
+                      },
+                    ],
+                  },
+                'inventoryItem': {
+                  'id': 'milk-1',
+                  'code': 'milk',
+                  'name': 'Susu full cream',
+                  'baseUnit': 'MILLILITER',
+                },
+              },
+            ];
+
+  @override
+  Future<Map<String, dynamic>> updateInventoryItem(
+    String id,
+    Map<String, Object?> changes,
+  ) async =>
+      {
+        'id': id,
+        ...changes,
+      };
+}
+
+class _ReportAdapter implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async =>
+      ResponseBody.fromString(
+        jsonEncode([]),
+        200,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType]
+        },
+      );
+
+  @override
+  void close({bool force = false}) {}
+}

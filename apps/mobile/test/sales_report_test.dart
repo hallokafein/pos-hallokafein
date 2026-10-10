@@ -1,0 +1,359 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hallo_kafein_pos/features/pos/pos_api_client.dart';
+import 'package:hallo_kafein_pos/features/pos/pos_controller.dart';
+import 'package:hallo_kafein_pos/features/pos/pos_order_repository.dart';
+import 'package:hallo_kafein_pos/features/pos/pos_session.dart';
+import 'package:hallo_kafein_pos/features/pos/queue_history_screen.dart';
+import 'package:hallo_kafein_pos/main.dart' show posOrderRepositoryProvider;
+
+void main() {
+  testWidgets(
+      'Barista sees server totals and operational details, not BI money',
+      (tester) async {
+    final api = _SalesReportApi(owner: false);
+    final container = _container(api, owner: false);
+    addTearDown(container.dispose);
+    addTearDown(api.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: BusinessIntelligenceScreen(isOwner: false)),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Penjualan'));
+    await tester.tap(find.text('Penjualan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 transaksi · data server tersinkron'), findsOneWidget);
+    expect(
+        find.text('QRIS dicatat manual — belum terverifikasi'), findsOneWidget);
+    expect(find.byKey(const ValueKey('sales-menu-card-0')), findsOneWidget);
+    expect(find.text('3 unit'), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('sales-ledger-report')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sales-ledger-summary')), findsOneWidget);
+    expect(find.text('Catatan penjualan'), findsOneWidget);
+    expect(find.text('TOTAL PEMBAYARAN TERCATAT'), findsOneWidget);
+    expect(find.byKey(const ValueKey('barista-total')), findsOneWidget);
+    expect(find.text('Rp990.000'), findsOneWidget,
+        reason: 'The Barista may see the approved combined payment total.');
+    expect(find.text('Ringkasan finansial server'), findsNothing);
+    expect(find.byKey(const ValueKey('bi-export-transactions')), findsNothing);
+    expect(find.byKey(const ValueKey('bi-export-report')), findsNothing);
+    expect(find.byKey(const ValueKey('sales-trend-chart')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('sales-trend-selected-day')), findsOneWidget);
+    expect(find.textContaining('2026-10-01 · 2 transaksi · 3 unit'),
+        findsOneWidget);
+    expect(api.lastQuery?['allHistory'], isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Owner sees BI analysis inline in Penjualan and selects period',
+      (tester) async {
+    final api = _SalesReportApi(owner: true);
+    final container = _container(api, owner: true);
+    addTearDown(container.dispose);
+    addTearDown(api.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: BusinessIntelligenceScreen(isOwner: true)),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Analisis BI'), findsNothing);
+    expect(find.text('Data outlet'), findsOneWidget);
+    await tester.ensureVisible(find.text('Penjualan'));
+    await tester.tap(find.text('Penjualan'));
+    await tester.pumpAndSettle();
+
+    expect(api.lastQuery?['ownerAnalysis'], isTrue);
+    expect(find.text('Catatan penjualan'), findsOneWidget);
+    expect(find.byKey(const ValueKey('sales-ledger-trend-section')),
+        findsOneWidget);
+    expect(find.text('Ringkasan finansial server'), findsOneWidget);
+    expect(find.text('Margin produk · snapshot HPP'), findsOneWidget);
+    expect(find.byKey(const ValueKey('owner-sales-analysis')), findsOneWidget);
+    expect(find.byKey(const ValueKey('bi-export-analysis')), findsNothing);
+    expect(find.byKey(const ValueKey('bi-export-menu')), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const ValueKey('bi-period-today')));
+    await tester.tap(find.byKey(const ValueKey('bi-period-today')));
+    await tester.pumpAndSettle();
+    expect(api.lastQuery, {
+      'from': _today(),
+      'to': _today(),
+      'ownerAnalysis': true,
+    });
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sales ledger adapts to phone and tablet widths without overflow',
+      (tester) async {
+    final api = _SalesReportApi(owner: false);
+    final container = _container(api, owner: false);
+    addTearDown(container.dispose);
+    addTearDown(api.close);
+
+    for (final size in [const Size(360, 800), const Size(900, 900)]) {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          home: Scaffold(body: BusinessIntelligenceScreen(isOwner: false)),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Penjualan'));
+      await tester.tap(find.text('Penjualan'));
+      await tester.pumpAndSettle();
+
+      final report = find.byKey(const ValueKey('sales-ledger-report'));
+      expect(report, findsOneWidget);
+      expect(tester.getSize(report).width, size.width);
+      expect(
+          find.byKey(const ValueKey('sales-ledger-summary')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sales-trend-chart')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sales-menu-card-0')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+}
+
+String _today() {
+  final today = DateTime.now();
+  return '${today.year.toString().padLeft(4, '0')}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+}
+
+ProviderContainer _container(_SalesReportApi api, {required bool owner}) =>
+    ProviderContainer(overrides: [
+      posApiClientProvider.overrideWithValue(api),
+      posSessionProvider.overrideWith(() => _SessionNotifier(owner: owner)),
+      posControllerProvider.overrideWith(_EmptyOrdersController.new),
+      posOrderRepositoryProvider.overrideWith((ref) {
+        final repository = MemoryPosOrderRepository();
+        ref.onDispose(repository.close);
+        return repository;
+      }),
+    ]);
+
+class _SessionNotifier extends PosSessionNotifier {
+  _SessionNotifier({required this.owner});
+  final bool owner;
+
+  @override
+  PosSession? build() => PosSession(
+        accessToken: 'report-token',
+        email: 'test@example.test',
+        name: owner ? 'Owner' : 'Barista',
+        role: owner ? 'OWNER' : 'BARISTA',
+        accountRole: owner ? 'OWNER' : 'BARISTA',
+        ownerModeExpiresAt:
+            owner ? DateTime.now().add(const Duration(minutes: 15)) : null,
+        outletId: 'outlet-1',
+        outletName: 'Outlet',
+        expiresAt: DateTime.now().add(const Duration(days: 1)),
+      );
+}
+
+class _EmptyOrdersController extends PosController {
+  @override
+  Future<PosState> build() async => const PosState();
+}
+
+class _SalesReportApi extends PosApiClient {
+  _SalesReportApi({required this.owner})
+      : super(baseUrl: 'https://pos.example.test', dio: _dio());
+
+  final bool owner;
+  Map<String, dynamic>? lastQuery;
+
+  static Dio _dio() {
+    final dio = Dio(BaseOptions(baseUrl: 'https://pos.example.test'));
+    dio.httpClientAdapter = _SalesReportAdapter((request) async {
+      return ResponseBody.fromString(jsonEncode({}), 200, headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      });
+    });
+    return dio;
+  }
+
+  @override
+  bool get isOfflineSession => false;
+
+  @override
+  Future<Map<String, dynamic>> fetchSalesReport({
+    String? from,
+    String? to,
+    bool allHistory = false,
+    bool ownerAnalysis = false,
+  }) async {
+    lastQuery = {
+      if (from != null) 'from': from,
+      if (to != null) 'to': to,
+      if (allHistory) 'allHistory': true,
+      'ownerAnalysis': ownerAnalysis,
+    };
+    return _sampleResponse(owner: ownerAnalysis || owner);
+  }
+
+  static Map<String, dynamic> _sampleResponse({bool owner = false}) => {
+        'period': {
+          'from': '2026-10-01T00:00:00.000Z',
+          'toExclusive': '2026-10-02T00:00:00.000Z',
+          'timezone': 'Asia/Jakarta',
+          'localFrom': '2026-10-01',
+          'localTo': '2026-10-01',
+        },
+        'dataQuality': {
+          'timezoneWarning': null,
+          'acceptedTransactions': 2,
+          'voidedTransactions': 0,
+          'pendingTransactions': 0,
+          'categorySnapshotCoverage': 1,
+        },
+        'summary': {
+          'transactions': 2,
+          'payments': {
+            'total': 990000,
+            'cash': {'count': 1, 'amount': 300000},
+            'qris': {
+              'count': 1,
+              'amount': 690000,
+              'label': 'QRIS dicatat manual — belum terverifikasi',
+            },
+          },
+        },
+        'operational': {
+          'trendInterval': 'day',
+          'trend': [
+            {
+              'date': '2026-10-01',
+              'label': '2026-10-01',
+              'transactions': 2,
+              'units': 3,
+            },
+          ],
+          'daily': [
+            {'date': '2026-10-01', 'transactions': 2, 'units': 3},
+          ],
+          'products': [
+            {'name': 'Latte', 'productId': 'latte', 'units': 3},
+          ],
+          'categories': [
+            {'category': 'Coffee', 'units': 3},
+          ],
+          'hours': [
+            {'hour': 10, 'transactions': 2, 'units': 3},
+          ],
+          'weekdays': [
+            {'weekday': 'Thu', 'transactions': 2, 'units': 3},
+          ],
+        },
+        if (owner)
+          'owner': {
+            'revenue': {
+              'gross': 1000000,
+              'refunds': 10000,
+              'net': 990000,
+              'voided': 0
+            },
+            'averageOrderValue': 495000,
+            'growth': {
+              'previousNet': 900000,
+              'percent': 10,
+              'comparable': true,
+              'note': null
+            },
+            'categories': [
+              {
+                'category': 'Coffee',
+                'units': 3,
+                'gross': 1000000,
+                'net': 990000
+              },
+            ],
+            'products': [
+              {
+                'name': 'Latte',
+                'units': 3,
+                'gross': 1000000,
+                'net': 990000,
+                'hpp': 300000,
+                'grossProfit': 690000,
+                'marginPercent': 69.7
+              },
+            ],
+            'hours': [
+              {
+                'hour': 10,
+                'transactions': 2,
+                'units': 3,
+                'gross': 1000000,
+                'net': 990000
+              },
+            ],
+            'weekdays': [
+              {
+                'weekday': 'Thu',
+                'transactions': 2,
+                'units': 3,
+                'gross': 1000000,
+                'net': 990000
+              },
+            ],
+            'payments': {
+              'cash': {'count': 1, 'amount': 300000},
+              'qris': {'count': 1, 'amount': 690000},
+              'qrisNote': 'QRIS dicatat manual — belum terverifikasi.',
+            },
+            'profitabilityCoverage': {
+              'lines': 1,
+              'hppLines': 1,
+              'ratio': 1,
+              'refundAllocationEventsMissing': 0
+            },
+            'inventoryVsSales': [
+              {
+                'inventoryItemId': 'milk',
+                'name': 'Susu',
+                'unit': 'ml',
+                'theoreticalUsage': 50,
+                'movementUsage': 48,
+                'saleMovement': 48,
+                'waste': 2,
+                'adjustment': 0
+              },
+            ],
+          },
+      };
+}
+
+class _SalesReportAdapter implements HttpClientAdapter {
+  _SalesReportAdapter(this.respond);
+  final Future<ResponseBody> Function(RequestOptions request) respond;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) =>
+      respond(options);
+
+  @override
+  void close({bool force = false}) {}
+}

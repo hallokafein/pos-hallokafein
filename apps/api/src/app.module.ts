@@ -1,0 +1,23 @@
+import { Module } from '@nestjs/common';
+import { AppController } from './app.controller';
+import { AuthModule } from './auth/auth.module.js';
+import { OrdersModule } from './orders/orders.module.js';
+import { MenuModule } from './menu/menu.module.js';
+import { PrismaModule } from './prisma/prisma.module.js';
+import { InventoryModule } from './inventory/inventory.module.js';
+import { DataTransferModule } from './data-transfer/data-transfer.module.js';
+import { SalesReportModule } from './reports/sales-report.module.js';
+
+@Module({
+  imports: [
+    PrismaModule,
+    AuthModule,
+    OrdersModule,
+    MenuModule,
+    InventoryModule,
+    DataTransferModule,
+    SalesReportModule,
+  ],
+  controllers: [AppController],
+})
+export class AppModule {}

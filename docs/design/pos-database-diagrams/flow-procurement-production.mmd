@@ -1,0 +1,34 @@
+flowchart TD
+accTitle: Alur Pengadaan dan Produksi Subresep [ROADMAP — KONSEPTUAL, BUKAN IMPLEMENTASI RUNTIME]
+accDescr: Proses purchase order, penerimaan dan rekonsiliasi biaya, serta penggunaan lot FEFO untuk menghasilkan batch subresep.
+%% STATUS: ROADMAP — KONSEPTUAL, BUKAN IMPLEMENTASI RUNTIME.
+
+  A([Owner membuat PO]) --> B[Kirim PO ke supplier]
+  B --> C[Input harga per kemasan, isi per kemasan, dan jumlah kemasan]
+  C --> D[Konversi kemasan ke unit dasar item: mis. 1 kotak susu 1.000 ml = 1.000 ml]
+  D --> E{Barang diterima sesuai kondisi?}
+  E -- Tidak --> F[Catat selisih / penolakan pada penerimaan]
+  E -- Ya --> G[Catat kuantitas diterima dalam unit dasar dan komponen biaya]
+  F --> G
+  G --> H{Invoice dan landed cost final tersedia?}
+  H -- Tidak --> I[Posting penerimaan dengan biaya sementara + status/sumber]
+  H -- Ya --> J[Hitung biaya landed: barang setelah diskon + biaya langsung + pajak tak pulih]
+  I --> K[Buat lot; tulis movement dalam unit dasar; perbarui MWA per unit dasar]
+  J --> K
+  K --> L{Invoice/ongkir final datang kemudian?}
+  L -- Ya --> M[Rekonsiliasi komponen dan hitung variance]
+  M --> N[Alokasikan variance eksplisit: stok tersisa / biaya terpakai sesuai kebijakan periode]
+  N --> O[Tutup rekonsiliasi dengan audit trail]
+  L -- Tidak --> O
+  O --> P{Butuh produksi subresep?}
+  P -- Tidak --> Q([Selesai penerimaan])
+  P -- Ya --> R[Owner pilih versi resep dan buat batch produksi]
+  R --> S[Alokasikan lot FEFO untuk batch; catat pemakaian aktual]
+  S --> T[Posting input movement dan valuasi biaya dengan MWA item]
+  T --> U[Catat yield hasil baik, waste dan waktu produksi]
+  U --> V{Yield baik lebih besar dari nol?}
+  V -- Tidak --> W[Catat kegagalan batch; tidak membuat stok hasil]
+  W --> Q
+  V -- Ya --> X[Hitung biaya/unit hasil = total biaya input aktual / hasil baik]
+  X --> Y[Buat lot subresep; tulis output movement dan trace ke batch]
+  Y --> Q

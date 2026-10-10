@@ -1,0 +1,299 @@
+erDiagram
+accTitle: ERD Pengadaan dan Inventori Hallo.Kafein POS [ROADMAP — KONSEPTUAL, BUKAN IMPLEMENTASI RUNTIME]
+accDescr: Struktur purchase order, penerimaan, biaya landed, lot, reservasi, ledger movement, valuasi MWA, dan produksi batch.
+%% STATUS: ROADMAP — KONSEPTUAL, BUKAN IMPLEMENTASI RUNTIME.
+
+  OUTLET ||--o{ PURCHASE_ORDER : places
+  OUTLET ||--o{ STOCK_LOT : holds
+  OUTLET ||--o{ STOCK_MOVEMENT : records
+  SUPPLIER ||--o{ PURCHASE_ORDER : supplies
+  PURCHASE_ORDER ||--|{ PURCHASE_ORDER_LINE : requests
+  PURCHASE_ORDER ||--o{ GOODS_RECEIPT : received_in
+  GOODS_RECEIPT ||--|{ RECEIPT_LINE : contains
+  PURCHASE_ORDER_LINE ||--o{ RECEIPT_LINE : received_against
+  UNIT ||--o{ ITEM_PURCHASE_UNIT : package_unit
+  UNIT ||--o{ ITEM_PURCHASE_UNIT : base_unit
+  UNIT ||--o{ RECEIPT_LINE : base_quantity_unit
+  UNIT ||--o{ STOCK_MOVEMENT : quantity_basis
+  UNIT ||--o{ STOCK_RESERVATION_LINE : quantity_basis
+  UNIT ||--o{ SALE_LINE_CONSUMPTION : quantity_basis
+  GOODS_RECEIPT ||--o| INVENTORY_TRANSACTION : posts_stock
+  RECEIPT_LINE ||--|| STOCK_LOT : creates
+  STOCK_LOT }o--|| INVENTORY_ITEM : holds
+  INVENTORY_ITEM ||--o{ ITEM_PURCHASE_UNIT : pack_options
+  INVENTORY_ITEM ||--o{ PURCHASE_ORDER_LINE : ordered_item
+  INVENTORY_ITEM ||--o{ RECEIPT_LINE : received_item
+  ITEM_PURCHASE_UNIT ||--o{ PURCHASE_ORDER_LINE : priced_as_package
+  ITEM_PURCHASE_UNIT ||--o{ RECEIPT_LINE : received_as_package
+  GOODS_RECEIPT ||--o{ RECEIPT_COST_COMPONENT : has_cost_components
+  RECEIPT_COST_COMPONENT ||--o{ COST_COMPONENT_ALLOCATION : allocated_by
+  RECEIPT_LINE ||--o{ COST_COMPONENT_ALLOCATION : receives_cost
+  RECEIPT_COST_COMPONENT }o--o| RECEIPT_LINE : directly_prices
+  GOODS_RECEIPT ||--o{ COST_RECONCILIATION : finalized_by
+  COST_RECONCILIATION ||--o{ COST_VARIANCE_ALLOCATION : allocates
+  COST_VARIANCE_ALLOCATION }o--o| COST_VALUATION_EVENT : targets_stock_remainder
+  COST_VARIANCE_ALLOCATION }o--o| SALE_LINE_CONSUMPTION : targets_prior_cogs
+  OUTLET ||--o{ COST_VARIANCE_ALLOCATION : scopes_variance
+  INVENTORY_ITEM ||--o{ COST_VARIANCE_ALLOCATION : item_variance
+  COST_RECONCILIATION ||--o| COST_VARIANCE_UNALLOCATED : tracks_remainder
+  STOCK_LOT ||--o{ STOCK_MOVEMENT : traced_by
+  INVENTORY_TRANSACTION ||--|{ STOCK_MOVEMENT : records
+  INVENTORY_TRANSACTION ||--o{ COST_VALUATION_EVENT : costing_for_transaction
+  RECEIPT_LINE ||--o{ COST_VALUATION_EVENT : receipt_cost_basis
+  USER_ACCOUNT ||--o{ INVENTORY_TRANSACTION : initiates
+  INVENTORY_ITEM ||--o{ STOCK_MOVEMENT : has_ledger
+  OUTLET ||--o{ INVENTORY_BALANCE : balance_scope
+  INVENTORY_ITEM ||--o{ INVENTORY_BALANCE : current_projection
+  UNIT ||--o{ INVENTORY_BALANCE : quantity_basis
+  SALE_LINE ||--o{ SALE_LINE_CONSUMPTION : costed_from
+  STOCK_MOVEMENT ||--o{ SALE_LINE_CONSUMPTION : allocated_to_sale
+  INVENTORY_ITEM ||--o{ COST_VALUATION_EVENT : valued_by
+  STOCK_MOVEMENT ||--o| COST_VALUATION_EVENT : triggers_cost_event
+  SALE ||--o{ STOCK_RESERVATION : has
+  STOCK_RESERVATION ||--|{ STOCK_RESERVATION_LINE : includes
+  SALE_LINE ||--o{ STOCK_RESERVATION_LINE : reserves_for
+  INVENTORY_ITEM ||--o{ STOCK_RESERVATION_LINE : reserved_item
+  STOCK_RESERVATION_LINE ||--o{ RESERVATION_LOT_ALLOCATION : allocates_lot
+  STOCK_LOT ||--o{ RESERVATION_LOT_ALLOCATION : held_from
+  PRODUCTION_BATCH ||--|| INVENTORY_TRANSACTION : posts_as
+  PRODUCTION_BATCH ||--|{ PRODUCTION_BATCH_INPUT : consumes
+  STOCK_MOVEMENT ||--o| PRODUCTION_BATCH_INPUT : input_issue
+  PRODUCTION_BATCH ||--o| PRODUCTION_BATCH_OUTPUT : produces
+  STOCK_MOVEMENT ||--o| PRODUCTION_BATCH_OUTPUT : output_receipt
+  STOCK_LOT ||--o| PRODUCTION_BATCH_OUTPUT : output_lot
+  USER_ACCOUNT ||--o{ STOCK_MOVEMENT : posts
+  USER_ACCOUNT ||--o{ STOCK_EXCEPTION_PROPOSAL : submits
+  USER_ACCOUNT ||--o{ STOCK_EXCEPTION_PROPOSAL : reviews
+  SALE_LINE ||--o{ STOCK_EXCEPTION_PROPOSAL : contextualizes
+  STOCK_EXCEPTION_PROPOSAL ||--o| STOCK_MOVEMENT : approved_as
+  STOCK_EXCEPTION_PROPOSAL ||--o| INVENTORY_TRANSACTION : posted_as
+
+  SUPPLIER {
+    uuid supplier_id PK
+    uuid outlet_id FK
+    string name
+    string status
+  }
+  PURCHASE_ORDER {
+    uuid purchase_order_id PK
+    uuid outlet_id FK
+    uuid supplier_id FK
+    string document_number
+    datetime ordered_at
+    string status
+  }
+  PURCHASE_ORDER_LINE {
+    uuid purchase_order_line_id PK
+    uuid purchase_order_id FK
+    uuid inventory_item_id FK
+    uuid item_purchase_unit_id FK
+    decimal ordered_package_count
+    decimal base_quantity_per_package_snapshot
+    decimal expected_package_price
+    string currency
+  }
+  GOODS_RECEIPT {
+    uuid goods_receipt_id PK
+    uuid purchase_order_id FK
+    string supplier_document_number
+    datetime received_at
+    string costing_status
+    uuid received_by FK
+  }
+  RECEIPT_LINE {
+    uuid receipt_line_id PK
+    uuid goods_receipt_id FK
+    uuid purchase_order_line_id FK
+    uuid inventory_item_id FK
+    uuid item_purchase_unit_id FK
+    decimal accepted_package_count
+    decimal base_quantity_per_package_snapshot
+    decimal received_package_price
+    string currency
+    decimal accepted_base_quantity
+    decimal rejected_base_quantity
+    uuid base_unit_id FK
+    string lot_code
+    date expiry_date
+  }
+  ITEM_PURCHASE_UNIT {
+    uuid item_purchase_unit_id PK
+    uuid inventory_item_id FK
+    uuid purchase_unit_id FK
+    uuid base_unit_id FK
+    string package_name
+    decimal base_quantity_per_package
+    boolean is_default
+    datetime effective_from
+    datetime effective_to
+    string evidence_note
+  }
+  RECEIPT_COST_COMPONENT {
+    uuid cost_component_id PK
+    uuid goods_receipt_id FK
+    uuid source_receipt_line_id FK
+    string component_kind
+    decimal amount
+    string currency
+    boolean recoverable_tax
+    string allocation_basis
+    string status
+  }
+  COST_COMPONENT_ALLOCATION {
+    uuid cost_component_allocation_id PK
+    uuid cost_component_id FK
+    uuid receipt_line_id FK
+    decimal allocated_amount
+    string allocation_basis
+  }
+  STOCK_LOT {
+    uuid stock_lot_id PK
+    uuid outlet_id FK
+    uuid inventory_item_id FK
+    uuid receipt_line_id FK
+    string lot_code
+    date expiry_date
+    datetime received_at
+  }
+  INVENTORY_TRANSACTION {
+    uuid inventory_transaction_id PK
+    uuid outlet_id FK
+    uuid sale_id FK
+    uuid goods_receipt_id FK
+    uuid production_batch_id FK
+    uuid stock_exception_proposal_id FK
+    string transaction_kind
+    datetime occurred_at
+    uuid actor_id FK
+    string reason
+    string idempotency_key
+  }
+  INVENTORY_BALANCE {
+    uuid outlet_id PK,FK
+    uuid inventory_item_id PK,FK
+    uuid base_unit_id FK
+    decimal on_hand_quantity
+    decimal reserved_quantity
+    decimal available_quantity
+    decimal inventory_value
+    decimal mwa_unit_cost
+    bigint last_ledger_sequence
+    datetime updated_at
+  }
+  STOCK_MOVEMENT {
+    uuid stock_movement_id PK
+    uuid inventory_transaction_id FK
+    uuid outlet_id FK
+    uuid inventory_item_id FK
+    uuid stock_lot_id FK
+    string movement_kind
+    decimal quantity_delta
+    uuid unit_id FK
+    decimal mwa_unit_cost_snapshot
+    decimal value_delta
+    bigint ledger_sequence
+    datetime occurred_at
+    uuid posted_by FK
+    string reason
+  }
+  STOCK_RESERVATION {
+    uuid reservation_id PK
+    uuid sale_id FK
+    datetime expires_at
+    string status
+    datetime reserved_at
+    datetime released_at
+  }
+  STOCK_RESERVATION_LINE {
+    uuid reservation_line_id PK
+    uuid reservation_id FK
+    uuid sale_line_id FK
+    uuid inventory_item_id FK
+    decimal reserved_quantity
+    uuid unit_id FK
+    string status
+  }
+  SALE_LINE_CONSUMPTION {
+    uuid sale_line_consumption_id PK
+    uuid sale_line_id FK
+    uuid stock_movement_id FK
+    decimal consumed_quantity
+    uuid unit_id FK
+    decimal unit_cost_snapshot
+    decimal extended_cogs
+  }
+  COST_VALUATION_EVENT {
+    uuid cost_valuation_event_id PK
+    uuid outlet_id FK
+    uuid inventory_item_id FK
+    bigint ledger_sequence
+    uuid stock_movement_id FK
+    uuid receipt_line_id FK
+    string event_kind
+    decimal quantity_after
+    decimal inventory_value_after
+    decimal mwa_unit_cost_after
+    datetime valued_at
+  }
+  RESERVATION_LOT_ALLOCATION {
+    uuid reservation_line_id PK,FK
+    uuid stock_lot_id PK,FK
+    decimal allocated_quantity
+  }
+  COST_RECONCILIATION {
+    uuid reconciliation_id PK
+    uuid goods_receipt_id FK
+    datetime finalized_at
+    string invoice_reference
+    string status
+  }
+  COST_VARIANCE_UNALLOCATED {
+    uuid reconciliation_id PK,FK
+    decimal remaining_amount
+    string reason
+    string status
+    datetime reviewed_at
+  }
+  COST_VARIANCE_ALLOCATION {
+    uuid variance_allocation_id PK
+    uuid reconciliation_id FK
+    uuid outlet_id FK
+    uuid inventory_item_id FK
+    uuid cost_valuation_event_id FK
+    uuid sale_line_consumption_id FK
+    string target_kind
+    decimal value_delta
+    string accounting_period
+    string allocation_reason
+  }
+  PRODUCTION_BATCH_INPUT {
+    uuid production_batch_input_id PK
+    uuid production_batch_id FK
+    uuid stock_movement_id FK
+    uuid inventory_item_id FK
+    decimal actual_quantity
+    decimal unit_cost_snapshot
+    decimal extended_input_cost
+  }
+  PRODUCTION_BATCH_OUTPUT {
+    uuid production_batch_output_id PK
+    uuid production_batch_id FK
+    uuid stock_movement_id FK
+    uuid stock_lot_id FK
+    decimal good_yield_quantity
+    decimal cost_per_base_unit
+  }
+  STOCK_EXCEPTION_PROPOSAL {
+    uuid proposal_id PK
+    uuid inventory_transaction_id FK
+    uuid proposed_by FK
+    uuid reviewed_by FK
+    uuid sale_line_id FK
+    string exception_kind
+    decimal actual_quantity
+    uuid unit_id FK
+    string reason
+    string review_status
+    datetime proposed_at
+    datetime reviewed_at
+  }

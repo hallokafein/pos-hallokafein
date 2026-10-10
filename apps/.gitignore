@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+apps/api/node_modules/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+
+# Build output
+apps/api/dist/
+apps/mobile/build/
+coverage/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+!.env.local.example
+!.env.production.example
+
+# Production signing material
+**/key.properties
+**/*.jks
+**/*.keystore
+
+# Local database and logs
+backups/
+*.db
+*.db-journal
+*.log
+
+# Platform and editor metadata
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Android signing — jangan pernah commit
+**/key.properties
+**/*.jks
+**/*.keystore
+
+# Mobile local secrets
+apps/mobile/android/app/src/main/java/**/local.properties
+apps/mobile/android/local.properties

@@ -1,0 +1,64 @@
+sequenceDiagram
+accTitle: Sequence Order dan Penyelesaian POS [ROADMAP + IMPLEMENTED SUBSET — FLOW CAMPURAN]
+accDescr: Urutan interaksi aktor, domain POS, pembayaran, serta stok untuk order sukses, tender gagal, exception, dan refund.
+%% STATUS: ROADMAP + IMPLEMENTED SUBSET — FLOW CAMPURAN.
+
+  actor Barista
+  participant POS as POS / Order Domain
+  participant Menu as Menu & Recipe Versions
+  participant Stock as Reservation & Stock Ledger
+  participant Pay as Payment Provider
+  participant Bar as Barista Fulfillment
+  participant Owner as Owner Review
+
+  Barista->>POS: Submit items + modifiers (idempotency key)
+  POS->>Menu: Resolve effective menu, item-price, modifier-price and recipe versions
+  Menu-->>POS: Approved versions + modifier effects
+  POS->>POS: Validate active availability, calculate totals and estimated HPP
+  POS->>Stock: Atomically reserve required quantities and allocate lots FEFO
+  Note over POS,Stock: Reservation holds physical lots; it does not post consumption or determine MWA valuation
+  alt Insufficient stock or menu unavailable
+    Stock-->>POS: Reservation rejected
+    POS->>POS: Record unavailable interval / lost-demand event (no sale)
+    POS-->>Barista: Explain unavailable, no charge
+  else Reserved
+    Stock-->>POS: Reservation id + lot allocations
+    POS->>POS: Persist pending-payment sale + immutable line snapshots
+    POS->>Pay: Capture one or more tenders and record each payment allocation
+    alt Any tender fails / partial capture
+      Pay-->>POS: Failed or partially captured tender events
+      POS->>POS: Keep order pending, retry or void/refund captured tenders
+      POS->>Stock: Release reservation only when order is canceled
+      POS-->>Barista: Show payment state, never mark unpaid order accepted
+    else All tenders succeed
+      Pay-->>POS: Settled tender references
+      POS->>POS: Validate allocated captured total equals order amount, then mark accepted
+      POS-->>Barista: Accepted receipt and fulfillment status
+      Barista->>Bar: Send accepted order to preparation queue
+      Bar->>POS: Mark line/order in progress
+      Bar->>POS: Mark completed (or report exception)
+      POS->>Stock: Convert reservation into consumption atomically
+      Note over POS,Stock: If payment succeeds but order persistence fails, reconcile idempotently. Refund/void captured payment or recover pending order, never silently lose it
+      Stock->>Stock: Confirm reserved FEFO lot quantities and append issue movements
+      Stock->>Stock: Serialize valuation by inventory item and record MWA event
+      Stock->>Stock: Allocate issue movements to sale line and store actual COGS snapshot
+      Stock-->>POS: Consumption movements + COGS snapshot
+      POS->>POS: Append fulfillment event and retain estimasi HPP separately
+      opt Waste or actual usage variance reported
+        Bar->>POS: Submit waste/variance proposal linked to order
+        POS-->>Owner: Queue proposal, do not silently alter recipe/ledger
+        Owner->>POS: Review and approve/reject with reason
+        opt Approved delta not already consumed
+          POS->>Stock: Post only incremental quantity delta and link approval and original issue
+        end
+        Note over POS,Stock: If standard inputs were already issued, classifying the finished drink as waste records loss attribution only. Do not issue the same ingredients again
+      end
+      opt Refund after acceptance/completion
+        Barista->>POS: Request full/partial refund with reason
+        POS->>POS: Validate configured refund policy and captured balance, then append reversal event
+        POS->>Pay: Refund against original tender(s)
+        Pay-->>POS: Refund result
+        POS->>POS: Append refund event, never imply stock restoration
+      end
+    end
+  end

@@ -1,0 +1,37 @@
+{
+  "name": "hallo-kafein-pos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mobile POS for Hallo.Kafein",
+  "workspaces": [
+    "apps/api"
+  ],
+  "overrides": {
+    "prisma": {
+      "mysql2": "3.24.5"
+    },
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.0"
+    },
+    "exceljs": {
+      "uuid": "11.1.1"
+    }
+  },
+  "scripts": {
+    "dev:api": "npm run start:dev --workspace @hallo-kafein/api",
+    "build:api": "npm run build --workspace @hallo-kafein/api",
+    "test:api": "npm run test --workspace @hallo-kafein/api",
+    "test:integration:postgres": "npm run test:integration:postgres --workspace @hallo-kafein/api",
+    "lint:api": "npm run lint --workspace @hallo-kafein/api",
+    "db:generate": "npm run db:generate --workspace @hallo-kafein/api",
+    "db:migrate": "npm run db:migrate --workspace @hallo-kafein/api",
+    "db:deploy": "npm run db:deploy --workspace @hallo-kafein/api",
+    "db:studio": "npm run db:studio --workspace @hallo-kafein/api",
+    "db:seed": "npm run db:seed --workspace @hallo-kafein/api",
+    "outlet:create": "npm run outlet:create --workspace @hallo-kafein/api",
+    "user:deactivate:test": "npm --workspace @hallo-kafein/api run user:deactivate:test --"
+  },
+  "engines": {
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
+  }
+}

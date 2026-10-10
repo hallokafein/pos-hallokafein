@@ -1,0 +1,614 @@
+import 'dart:convert';
+
+enum PaymentMethod { cash, qris }
+
+enum FulfillmentStatus { processing, completed }
+
+enum SyncStatus { pending, synced, failed }
+
+class ModifierOption {
+  const ModifierOption({
+    required this.id,
+    required this.name,
+    this.priceAdjustment = 0,
+  });
+
+  final String id;
+  final String name;
+  final int priceAdjustment;
+
+  factory ModifierOption.fromJson(Map<String, dynamic> json) => ModifierOption(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        priceAdjustment: json['priceAdjustment'] as int,
+      );
+}
+
+class ModifierGroup {
+  const ModifierGroup({
+    required this.id,
+    required this.title,
+    required this.options,
+    this.required = false,
+    this.maxSelections = 1,
+  });
+
+  final String id;
+  final String title;
+  final List<ModifierOption> options;
+  final bool required;
+  final int maxSelections;
+
+  factory ModifierGroup.fromJson(Map<String, dynamic> json) => ModifierGroup(
+        id: json['id'] as String,
+        title: json['title'] as String,
+        required: json['required'] as bool,
+        maxSelections: json['maxSelections'] as int,
+        options: (json['options'] as List<dynamic>)
+            .map((option) =>
+                ModifierOption.fromJson(option as Map<String, dynamic>))
+            .toList(growable: false),
+      );
+}
+
+class Product {
+  const Product({
+    required this.id,
+    required this.name,
+    required this.category,
+    required this.description,
+    required this.price,
+    required this.accent,
+    required this.modifierGroups,
+    this.available = true,
+    this.stockLabel = 'Tersedia',
+    this.featured = false,
+    this.hpp,
+    this.targetMarginPercent = 60,
+  });
+
+  final String id;
+  final String name;
+  final String category;
+  final String description;
+  final int price;
+  final int accent;
+  final List<ModifierGroup> modifierGroups;
+  final bool available;
+  final String stockLabel;
+  final bool featured;
+  final int? hpp;
+  final int targetMarginPercent;
+
+  factory Product.fromCatalogJson(Map<String, dynamic> json) => Product(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        category: json['category'] as String? ?? 'Menu',
+        description: json['description'] as String? ?? '',
+        price: json['price'] as int,
+        accent: json['accent'] as int? ?? 0xffb8865a,
+        available: json['active'] as bool,
+        targetMarginPercent: json['targetMarginPercent'] as int? ?? 60,
+        modifierGroups: (json['modifierGroups'] as List<dynamic>? ?? const [])
+            .map((group) =>
+                ModifierGroup.fromJson(group as Map<String, dynamic>))
+            .toList(growable: false),
+      );
+
+  Map<String, Object?> toServerCacheJson() => {
+        ...toMenuJson(),
+        'id': id,
+        'active': available,
+      };
+
+  Map<String, Object?> toMenuJson() => {
+        'code': id,
+        'name': name,
+        'category': category,
+        'description': description,
+        'price': price,
+        'accent': accent,
+        'targetMarginPercent': targetMarginPercent,
+        'modifierGroups': modifierGroups
+            .map((group) => {
+                  'id': group.id,
+                  'title': group.title,
+                  'required': group.required,
+                  'maxSelections': group.maxSelections,
+                  'options': group.options
+                      .map((option) => {
+                            'id': option.id,
+                            'name': option.name,
+                            'priceAdjustment': option.priceAdjustment,
+                          })
+                      .toList(growable: false),
+                })
+            .toList(growable: false),
+      };
+
+  factory Product.fromServerJson(Map<String, dynamic> json) => Product(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        category: json['category'] as String? ?? 'Menu',
+        description: json['description'] as String? ?? '',
+        price: json['price'] as int,
+        accent: json['accent'] as int? ?? 0xffb8865a,
+        available: json['active'] as bool,
+        targetMarginPercent: json['targetMarginPercent'] as int? ?? 60,
+        modifierGroups: (json['modifierGroups'] as List<dynamic>? ?? const [])
+            .map((group) =>
+                ModifierGroup.fromJson(group as Map<String, dynamic>))
+            .toList(growable: false),
+      );
+
+  Product copyWith({
+    int? price,
+    int? hpp,
+    int? targetMarginPercent,
+    String? name,
+    String? category,
+    String? description,
+    bool? available,
+    List<ModifierGroup>? modifierGroups,
+  }) =>
+      Product(
+        id: id,
+        name: name ?? this.name,
+        category: category ?? this.category,
+        description: description ?? this.description,
+        price: price ?? this.price,
+        accent: accent,
+        modifierGroups: modifierGroups ?? this.modifierGroups,
+        available: available ?? this.available,
+        stockLabel: stockLabel,
+        featured: featured,
+        hpp: hpp ?? this.hpp,
+        targetMarginPercent: targetMarginPercent ?? this.targetMarginPercent,
+      );
+}
+
+class Ingredient {
+  const Ingredient({
+    required this.id,
+    required this.name,
+    required this.packageQuantity,
+    required this.packagePrice,
+    required this.unit,
+    this.costPerUnitOverride,
+  });
+
+  final String id;
+  final String name;
+  final double packageQuantity;
+  final int packagePrice;
+  final String unit;
+
+  /// Server inventory cost per base unit. When set, it takes precedence over
+  /// [packagePrice] / [packageQuantity] so weighted-average costs with
+  /// fractional rupiah values flow into HPP without rounding loss.
+  final double? costPerUnitOverride;
+
+  double get costPerUnit =>
+      costPerUnitOverride ??
+      (packageQuantity <= 0 ? 0 : packagePrice / packageQuantity);
+}
+
+class RecipeLine {
+  const RecipeLine({
+    required this.productId,
+    required this.ingredientId,
+    required this.quantity,
+    this.modifierId = '',
+  });
+
+  final String productId;
+  final String ingredientId;
+  final double quantity;
+
+  /// Modifier variant this line applies to, when the recipe tracks the same
+  /// ingredient differently per option (for example milk for a hot variant).
+  /// Empty for base recipe lines.
+  final String modifierId;
+
+  String get identity => '$ingredientId:$modifierId';
+}
+
+class RecipeCostLine {
+  const RecipeCostLine({
+    required this.ingredient,
+    required this.quantity,
+    required this.cost,
+  });
+
+  final Ingredient ingredient;
+  final double quantity;
+  final int cost;
+}
+
+class RecipeCostBreakdown {
+  const RecipeCostBreakdown({
+    required this.lines,
+    required this.missingIngredientCount,
+  });
+
+  final List<RecipeCostLine> lines;
+  final int missingIngredientCount;
+
+  bool get isComplete => missingIngredientCount == 0 && lines.isNotEmpty;
+}
+
+class MenuPricing {
+  const MenuPricing({
+    required this.productId,
+    required this.hpp,
+    required this.targetMarginPercent,
+    required this.salePrice,
+  });
+
+  final String productId;
+  final int hpp;
+  final int targetMarginPercent;
+  final int salePrice;
+}
+
+int roundIngredientCost(double costPerBaseUnit, double quantity) =>
+    (costPerBaseUnit * quantity).round();
+
+int calculateRecipeHpp({
+  required List<RecipeLine> recipeLines,
+  required List<Ingredient> ingredients,
+}) {
+  final ingredientById = {
+    for (final ingredient in ingredients) ingredient.id: ingredient
+  };
+  return recipeLines.fold(0, (total, line) {
+    final ingredient = ingredientById[line.ingredientId];
+    if (ingredient == null ||
+        line.quantity <= 0 ||
+        line.quantity > ingredient.packageQuantity) {
+      return total;
+    }
+    return total + roundIngredientCost(ingredient.costPerUnit, line.quantity);
+  });
+}
+
+RecipeCostBreakdown recipeCostBreakdown({
+  required List<RecipeLine> recipeLines,
+  required List<Ingredient> ingredients,
+}) {
+  final ingredientById = {
+    for (final ingredient in ingredients) ingredient.id: ingredient
+  };
+  final lines = recipeLines
+      .where((line) =>
+          ingredientById.containsKey(line.ingredientId) &&
+          line.quantity > 0 &&
+          line.quantity <= ingredientById[line.ingredientId]!.packageQuantity)
+      .map((line) {
+    final ingredient = ingredientById[line.ingredientId]!;
+    return RecipeCostLine(
+      ingredient: ingredient,
+      quantity: line.quantity,
+      cost: roundIngredientCost(ingredient.costPerUnit, line.quantity),
+    );
+  }).toList(growable: false);
+  return RecipeCostBreakdown(
+    lines: lines,
+    missingIngredientCount: recipeLines.length - lines.length,
+  );
+}
+
+int? recommendedSalePrice({
+  required int hpp,
+  required int targetMarginPercent,
+}) {
+  if (hpp <= 0 || targetMarginPercent < 0 || targetMarginPercent >= 100) {
+    return null;
+  }
+  return (hpp * 100 / (100 - targetMarginPercent)).round();
+}
+
+class CartLine {
+  const CartLine({
+    required this.id,
+    required this.product,
+    required this.options,
+    required this.quantity,
+  });
+
+  final String id;
+  final Product product;
+  final List<ModifierOption> options;
+  final int quantity;
+
+  int get unitPrice =>
+      product.price +
+      options.fold(0, (total, option) => total + option.priceAdjustment);
+  int get lineTotal => unitPrice * quantity;
+
+  CartLine copyWith({
+    Product? product,
+    int? quantity,
+    List<ModifierOption>? options,
+  }) =>
+      CartLine(
+        id: id,
+        product: product ?? this.product,
+        options: options ?? this.options,
+        quantity: quantity ?? this.quantity,
+      );
+}
+
+class PosBillBreakdown {
+  const PosBillBreakdown({
+    required this.subtotal,
+    required this.discount,
+    required this.tax,
+    required this.total,
+  });
+
+  static const discountPercent = 0;
+  static const taxPercent = 11;
+
+  final int subtotal;
+  final int discount;
+  final int tax;
+  final int total;
+
+  factory PosBillBreakdown.fromSubtotal(int subtotal, {int discount = 0}) {
+    final safeDiscount = discount.clamp(0, subtotal);
+    final tax = _roundedPercent(subtotal - safeDiscount, taxPercent);
+    return PosBillBreakdown(
+      subtotal: subtotal,
+      discount: safeDiscount,
+      tax: tax,
+      total: subtotal - safeDiscount + tax,
+    );
+  }
+}
+
+int _roundedPercent(int amount, int percent) => (amount * percent + 50) ~/ 100;
+
+class OrderLineSnapshot {
+  const OrderLineSnapshot({
+    this.id,
+    required this.productId,
+    required this.name,
+    required this.quantity,
+    required this.unitPrice,
+    required this.total,
+    required this.options,
+    this.modifierIds = const [],
+    this.categorySnapshot,
+    this.hppSnapshot,
+  });
+
+  final String? id;
+  final String productId;
+  final String name;
+  final int quantity;
+  final int unitPrice;
+  final int total;
+  final List<String> options;
+  final List<String> modifierIds;
+  final String? categorySnapshot;
+  final int? hppSnapshot;
+
+  Map<String, Object?> toJson() => {
+        if (id != null) 'id': id,
+        'productId': productId,
+        'name': name,
+        'quantity': quantity,
+        'unitPrice': unitPrice,
+        'total': total,
+        'options': options,
+        'modifierIds': modifierIds,
+        if (categorySnapshot != null) 'categorySnapshot': categorySnapshot,
+        if (hppSnapshot != null) 'hppSnapshot': hppSnapshot,
+      };
+
+  factory OrderLineSnapshot.fromJson(Map<String, dynamic> json) =>
+      OrderLineSnapshot(
+        id: json['id'] as String?,
+        productId: json['productId'] as String,
+        name: json['name'] as String,
+        quantity: json['quantity'] as int,
+        unitPrice: json['unitPrice'] as int,
+        total: json['total'] as int,
+        options: (json['options'] as List<dynamic>).cast<String>(),
+        modifierIds:
+            (json['modifierIds'] as List<dynamic>? ?? const []).cast<String>(),
+        categorySnapshot: json['categorySnapshot'] as String?,
+        hppSnapshot: json['hppSnapshot'] as int?,
+      );
+}
+
+class PosOrder {
+  const PosOrder({
+    required this.id,
+    required this.createdAt,
+    required this.lines,
+    required this.total,
+    this.subtotal,
+    this.discount = 0,
+    this.serviceCharge = 0,
+    this.tax = 0,
+    required this.paymentMethod,
+    required this.fulfillmentStatus,
+    required this.syncStatus,
+    this.amountReceived,
+    this.change,
+    this.discountPresetId,
+    this.discountSnapshot,
+    this.serverReceivedAt,
+    this.financialDisposition,
+    this.financialEvents = const [],
+  });
+
+  final String id;
+  final DateTime createdAt;
+  final List<OrderLineSnapshot> lines;
+  final int total;
+  final int? subtotal;
+  final int discount;
+  final int serviceCharge;
+  final int tax;
+  final PaymentMethod paymentMethod;
+
+  int get subtotalAmount =>
+      subtotal ?? lines.fold(0, (sum, line) => sum + line.total);
+  final FulfillmentStatus fulfillmentStatus;
+  final SyncStatus syncStatus;
+  final int? amountReceived;
+  final int? change;
+  final String? discountPresetId;
+  final Map<String, dynamic>? discountSnapshot;
+  final DateTime? serverReceivedAt;
+  final String? financialDisposition;
+  final List<Map<String, dynamic>> financialEvents;
+
+  int get recordedRefundAmount =>
+      financialEvents.where((event) => event['type'] == 'REFUND').fold<int>(
+          0, (sum, event) => sum + ((event['amount'] as num?)?.toInt() ?? 0));
+
+  String? get voidReason {
+    for (final event in financialEvents) {
+      if (event['type'] == 'VOID') return event['reason'] as String?;
+    }
+    return null;
+  }
+
+  PosOrder copyWith({
+    FulfillmentStatus? fulfillmentStatus,
+    SyncStatus? syncStatus,
+    String? discountPresetId,
+    Map<String, dynamic>? discountSnapshot,
+    DateTime? serverReceivedAt,
+    String? financialDisposition,
+    List<Map<String, dynamic>>? financialEvents,
+  }) =>
+      PosOrder(
+        id: id,
+        createdAt: createdAt,
+        lines: lines,
+        total: total,
+        subtotal: subtotalAmount,
+        discount: discount,
+        serviceCharge: serviceCharge,
+        tax: tax,
+        paymentMethod: paymentMethod,
+        fulfillmentStatus: fulfillmentStatus ?? this.fulfillmentStatus,
+        syncStatus: syncStatus ?? this.syncStatus,
+        amountReceived: amountReceived,
+        change: change,
+        discountPresetId: discountPresetId ?? this.discountPresetId,
+        discountSnapshot: discountSnapshot ?? this.discountSnapshot,
+        serverReceivedAt: serverReceivedAt ?? this.serverReceivedAt,
+        financialDisposition: financialDisposition ?? this.financialDisposition,
+        financialEvents: financialEvents ?? this.financialEvents,
+      );
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'createdAt': createdAt.toIso8601String(),
+        'lines': lines.map((line) => line.toJson()).toList(),
+        'subtotal': subtotalAmount,
+        'discount': discount,
+        'serviceCharge': serviceCharge,
+        'tax': tax,
+        'total': total,
+        'paymentMethod': paymentMethod.name,
+        'fulfillmentStatus': fulfillmentStatus.name,
+        'syncStatus': syncStatus.name,
+        'amountReceived': amountReceived,
+        'change': change,
+        if (discountPresetId != null) 'discountPresetId': discountPresetId,
+        if (discountSnapshot != null) 'discountSnapshot': discountSnapshot,
+        if (serverReceivedAt != null)
+          'serverReceivedAt': serverReceivedAt!.toUtc().toIso8601String(),
+        if (financialDisposition != null)
+          'financialDisposition': financialDisposition,
+        if (financialEvents.isNotEmpty) 'financialEvents': financialEvents,
+      };
+
+  String encode() => jsonEncode(toJson());
+
+  factory PosOrder.decode(String payload) =>
+      PosOrder.fromJson(jsonDecode(payload) as Map<String, dynamic>);
+
+  factory PosOrder.fromJson(Map<String, dynamic> json) => PosOrder(
+        id: json['id'] as String,
+        createdAt: DateTime.parse(json['createdAt'] as String),
+        lines: (json['lines'] as List<dynamic>)
+            .map((line) =>
+                OrderLineSnapshot.fromJson(line as Map<String, dynamic>))
+            .toList(),
+        total: json['total'] as int,
+        subtotal: json['subtotal'] as int? ??
+            (json['lines'] as List<dynamic>).fold<int>(
+                0,
+                (sum, line) =>
+                    sum + ((line as Map<String, dynamic>)['total'] as int)),
+        discount: json['discount'] as int? ?? 0,
+        serviceCharge: json['serviceCharge'] as int? ?? 0,
+        tax: json['tax'] as int? ?? 0,
+        paymentMethod:
+            PaymentMethod.values.byName(json['paymentMethod'] as String),
+        fulfillmentStatus: FulfillmentStatus.values
+            .byName(json['fulfillmentStatus'] as String),
+        syncStatus: SyncStatus.values.byName(json['syncStatus'] as String),
+        amountReceived: json['amountReceived'] as int?,
+        change: json['change'] as int?,
+        discountPresetId: json['discountPresetId'] as String?,
+        discountSnapshot: json['discountSnapshot'] is Map
+            ? Map<String, dynamic>.from(json['discountSnapshot'] as Map)
+            : null,
+        serverReceivedAt: json['serverReceivedAt'] == null
+            ? null
+            : DateTime.parse(json['serverReceivedAt'] as String),
+        financialDisposition: json['financialDisposition'] as String?,
+        financialEvents: (json['financialEvents'] as List<dynamic>? ?? const [])
+            .map((event) => Map<String, dynamic>.from(event as Map))
+            .toList(growable: false),
+      );
+}
+
+/// Maps a server inventory base unit to the compact label used across the
+/// POS screens.
+String baseUnitLabel(String baseUnit) => switch (baseUnit) {
+      'GRAM' => 'g',
+      'MILLILITER' => 'ml',
+      'EACH' => 'pcs',
+      _ => baseUnit,
+    };
+
+String formatRupiahInput(String digits) {
+  if (digits.isEmpty) return '';
+  final normalized = digits.replaceFirst(RegExp(r'^0+(?=\d)'), '');
+  return normalized.replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+    (_) => '.',
+  );
+}
+
+int? parseRupiahInput(String formatted) {
+  final digits = formatted.replaceAll('.', '');
+  return digits.isEmpty ? null : int.tryParse(digits);
+}
+
+String formatRupiah(int amount) {
+  final digits = amount.abs().toString();
+  final grouped = formatRupiahInput(digits);
+  return '${amount < 0 ? '- ' : ''}Rp$grouped';
+}
+
+String formatRupiahDecimal(double amount, {int decimalPlaces = 2}) {
+  if (!amount.isFinite) return formatRupiah(0);
+  final rounded = amount.toStringAsFixed(decimalPlaces).split('.');
+  final whole = int.tryParse(rounded.first) ?? 0;
+  final fraction =
+      rounded.length == 1 ? '' : rounded.last.replaceFirst(RegExp(r'0+$'), '');
+  return fraction.isEmpty
+      ? formatRupiah(whole)
+      : '${formatRupiah(whole)},$fraction';
+}

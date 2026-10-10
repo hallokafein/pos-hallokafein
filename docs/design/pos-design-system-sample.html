@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f3ef">
+  <title>Contoh desain POS — Hallo.Kafein</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f4f3ef;
+      --surface: #ffffff;
+      --surface-raised: #faf9f6;
+      --ink: #202522;
+      --ink-soft: #5d655f;
+      --ink-faint: #777e78;
+      --line: #e2e3dd;
+      --line-strong: #c9cdc5;
+      --accent: #315b49;
+      --accent-hover: #244938;
+      --accent-soft: #eaf1ec;
+      --warning: #8a5a12;
+      --warning-bg: #fff4dc;
+      --danger: #a3372b;
+      --danger-bg: #fbecea;
+      --success: #276447;
+      --success-bg: #e9f4ed;
+      --radius-sm: 7px;
+      --radius-md: 11px;
+      --radius-lg: 16px;
+      --shadow: 0 12px 36px rgb(35 39 35 / 7%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      color: var(--ink);
+      background: var(--canvas);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-width: 320px; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #91b4a0; outline-offset: 2px; }
+    .page { width: min(1440px, 100%); margin: 0 auto; padding: 28px 36px 56px; }
+    .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 22px; }
+    .eyebrow, .micro-label { margin: 0; color: var(--ink-faint); font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+    h1 { margin: 8px 0 5px; font-size: clamp(23px, 3vw, 30px); line-height: 1.2; letter-spacing: -.035em; }
+    .page-description { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.6; }
+    .demo-tag { flex: none; padding: 8px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font-size: 12px; font-weight: 650; }
+    .review-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+    .control-group { display: flex; align-items: center; gap: 9px; }
+    .control-label { color: var(--ink-soft); font-size: 12px; font-weight: 650; }
+    .segmented { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-raised); }
+    .segmented button { min-height: 34px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--ink-soft); font-size: 12px; font-weight: 650; cursor: pointer; }
+    .segmented button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(30 35 30 / 12%); }
+    .scenario-note { flex: 1 1 300px; margin: 0; color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
+    .app { overflow: hidden; margin-top: 16px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); }
+    .app-topbar { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 22px; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: var(--accent); color: white; font-size: 12px; font-weight: 800; }
+    .brand-name { font-size: 14px; font-weight: 750; letter-spacing: -.02em; }
+    .branch-name { margin-left: 7px; color: var(--ink-faint); font-size: 12px; }
+    .topbar-right { display: flex; align-items: center; gap: 13px; }
+    .connection { display: inline-flex; align-items: center; gap: 7px; color: var(--success); font-size: 12px; font-weight: 650; white-space: nowrap; }
+    .connection-dot { width: 8px; height: 8px; border-radius: 50%; background: #3d8b60; }
+    [data-connection="offline"] .connection { color: var(--warning); }
+    [data-connection="offline"] .connection-dot { background: #c07a19; }
+    .operator { display: flex; align-items: center; gap: 8px; padding-left: 13px; border-left: 1px solid var(--line); color: var(--ink-soft); font-size: 12px; }
+    .avatar { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; background: #e9e8e2; color: #414741; font-size: 10px; font-weight: 750; }
+    .offline-banner { display: none; align-items: flex-start; gap: 9px; padding: 10px 22px; border-bottom: 1px solid #ecd7aa; background: var(--warning-bg); color: #68460f; font-size: 12px; line-height: 1.5; }
+    [data-connection="offline"] .offline-banner { display: flex; }
+    .banner-key { flex: none; font-weight: 750; }
+    .primary-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 18px; border-bottom: 1px solid var(--line); background: var(--surface); }
+    .primary-tab { position: relative; min-height: 52px; padding: 8px 12px; border: 0; background: transparent; color: var(--ink-soft); font-size: 13px; font-weight: 680; cursor: pointer; }
+    .primary-tab:hover { background: #fafaf8; color: var(--ink); }
+    .primary-tab[aria-current="page"] { color: var(--accent); font-weight: 750; }
+    .primary-tab[aria-current="page"]::after { position: absolute; right: 16px; bottom: -1px; left: 16px; height: 2px; background: var(--accent); content: ""; }
+    .section-subnav { display: flex; gap: 5px; overflow-x: auto; padding: 9px 21px; border-bottom: 1px solid var(--line); background: #fcfbf9; scrollbar-width: thin; }
+    .section-subnav[hidden] { display: none !important; }
+    .subnav-item { flex: none; min-height: 33px; padding: 0 12px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--ink-soft); font-size: 11px; font-weight: 640; cursor: pointer; }
+    .subnav-item:hover { background: #f1f1ec; }
+    .subnav-item[aria-current="page"] { border-color: var(--line); background: var(--surface); color: var(--ink); font-weight: 720; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 560px; }
+    .main { min-width: 0; padding: 23px 25px 26px; }
+    .view[hidden] { display: none; }
+    .view-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 19px; }
+    .view-head h2 { margin: 0 0 4px; font-size: 19px; letter-spacing: -.025em; }
+    .view-subtitle { margin: 0; color: var(--ink-faint); font-size: 12px; line-height: 1.5; }
+    .date-label { color: var(--ink-soft); font-size: 12px; white-space: nowrap; }
+    .order-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(245px, .8fr); align-items: start; gap: 19px; }
+    .checkout-column { display: grid; gap: 11px; min-width: 0; }
+    .queue-quick { padding: 0 13px 12px; }
+    .queue-quick-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0 10px; border-bottom: 1px solid #eeefea; }
+    .queue-quick-head h3 { margin: 0; font-size: 12px; font-weight: 720; }
+    .queue-quick-count { color: var(--ink-faint); font-size: 10px; }
+    .queue-quick-states { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding-top: 10px; }
+    .queue-quick-state { min-width: 0; padding: 7px 6px; border-radius: 7px; background: #f6f6f3; text-align: center; }
+    .queue-quick-state strong { display: block; color: var(--ink); font-size: 14px; }
+    .queue-quick-state span { display: block; margin-top: 3px; color: var(--ink-faint); font-size: 9px; line-height: 1.3; }
+    .queue-quick-state.waiting strong { color: var(--warning); }
+    .queue-quick-state.preparing strong { color: #4b5e8c; }
+    .queue-quick-state.done strong { color: var(--success); }
+    .queue-quick-action { display: flex; justify-content: flex-end; margin-top: 9px; }
+    .queue-quick-action button { min-height: 30px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: var(--accent); font-size: 10px; font-weight: 700; cursor: pointer; }
+    .queue-quick-action button:hover { background: var(--accent-soft); }
+    .menu-tools { display: flex; gap: 9px; margin-bottom: 13px; }
+    .search { width: min(100%, 310px); min-height: 38px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: #fff; color: var(--ink); font-size: 12px; }
+    .category-list { display: flex; gap: 6px; margin: 0 0 13px; padding: 0 0 3px; overflow-x: auto; scrollbar-width: thin; }
+    .category { flex: none; min-height: 31px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-soft); font-size: 11px; font-weight: 620; cursor: pointer; }
+    .category[aria-pressed="true"] { border-color: #a9bdb0; background: var(--accent-soft); color: var(--accent); }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 9px; }
+    .menu-card { min-width: 0; padding: 4px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); transition: border-color .16s ease, box-shadow .16s ease; }
+    .menu-card:hover { border-color: var(--line-strong); }
+    .menu-card.is-selected { border-color: #60b7b0; box-shadow: 0 0 0 1px #60b7b0; }
+    .menu-card-media { position: relative; display: grid; place-items: center; aspect-ratio: 1.58; overflow: hidden; margin-bottom: 7px; border-radius: 5px; background: #f3f5f5; }
+    .menu-artwork { display: block; width: 100%; height: 100%; transition: transform .18s ease; }
+    .menu-card:hover .menu-artwork { transform: scale(1.04); }
+    .menu-card[data-stock-status="sold-out"] .menu-artwork { filter: grayscale(.65) opacity(.72); }
+    .menu-card[data-stock-status="available"] .menu-card-media::after, .menu-card[data-stock-status="limited"] .menu-card-media::after, .menu-card[data-stock-status="sold-out"] .menu-card-media::after { position: absolute; inset: 0; z-index: 1; border-radius: inherit; content: ""; pointer-events: none; }
+    .menu-card[data-stock-status="available"] .menu-card-media::after { border: 1px solid rgb(32 37 34 / 5%); }
+    .menu-card[data-stock-status="limited"] .menu-card-media::after { background: linear-gradient(145deg, transparent 40%, rgb(93 101 95 / 5%)); }
+    .menu-card[data-stock-status="sold-out"] .menu-card-media::after { background: rgb(32 37 34 / 4%); }
+    .menu-category { display: block; margin: 0 4px 2px; color: var(--ink-faint); font-size: 9px; line-height: 1.2; }
+    .menu-card h3 { min-height: 2.5em; margin: 0 4px 4px; font-size: 11px; font-weight: 650; line-height: 1.25; }
+    .menu-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 3px 3px 2px; }
+    .menu-price { min-width: 0; color: var(--ink); font-size: 11px; font-weight: 750; white-space: nowrap; }
+    .menu-quantity { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; }
+    .quantity-value { min-width: 10px; color: #424943; font-size: 9px; font-weight: 650; text-align: center; }
+    .quantity-button { display: grid; width: 19px; height: 19px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #f0f1ef; color: #4e5550; cursor: pointer; }
+    .quantity-button svg { width: 10px; height: 10px; }
+    .quantity-button.quantity-increment { background: #1aa49b; color: #fff; }
+    .quantity-button:hover:not(:disabled) { filter: brightness(.94); }
+    .quantity-button:disabled { opacity: .45; cursor: not-allowed; }
+    .panel { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 14px; border-bottom: 1px solid var(--line); }
+    .panel-head h3 { margin: 0; font-size: 13px; font-weight: 720; }
+    .subtle-count { color: var(--ink-faint); font-size: 11px; }
+    .cart-content { padding: 4px 14px 13px; }
+    .cart-empty { padding: 20px 4px; color: var(--ink-faint); font-size: 12px; text-align: center; }
+    .cart-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; padding: 11px 0; border-bottom: 1px solid #eeefea; }
+    .cart-row:last-child { border-bottom: 0; }
+    .cart-name { font-size: 12px; font-weight: 650; }
+    .cart-detail { grid-column: 1; color: var(--ink-faint); font-size: 10px; }
+    .cart-amount { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 11px; font-weight: 650; white-space: nowrap; }
+    .cart-total { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 750; }
+    .payment-note { margin: 9px 0 10px; color: var(--ink-faint); font-size: 10px; line-height: 1.5; }
+    .primary-button, .secondary-button { min-height: 40px; padding: 0 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .primary-button { width: 100%; border: 1px solid var(--accent); background: var(--accent); color: #fff; }
+    .primary-button:hover { border-color: var(--accent-hover); background: var(--accent-hover); }
+    .primary-button:disabled { border-color: var(--line-strong); background: #e9ebe7; color: #878e88; cursor: not-allowed; }
+    .secondary-button { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); }
+    .small-button { min-height: 31px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink-soft); font-size: 11px; font-weight: 650; cursor: pointer; }
+    .feedback { min-height: 17px; margin: 8px 0 0; color: var(--success); font-size: 11px; line-height: 1.45; }
+    .queue-list { display: grid; gap: 9px; }
+    .queue-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; padding: 13px 14px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+    .queue-id { color: var(--ink-faint); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; }
+    .queue-name { margin-top: 4px; font-size: 12px; font-weight: 670; }
+    .queue-meta { grid-column: 1; color: var(--ink-faint); font-size: 10px; }
+    .status { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 5px 8px; border-radius: 999px; background: #f0f1ee; color: #515952; font-size: 10px; font-weight: 680; white-space: nowrap; }
+    .status::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
+    .status.waiting { background: var(--warning-bg); color: var(--warning); }
+    .status.preparing { background: #edf0f8; color: #4b5e8c; }
+    .status.done { background: var(--success-bg); color: var(--success); }
+    .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .summary-cell { padding: 13px 14px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+    .summary-cell span { display: block; color: var(--ink-faint); font-size: 10px; }
+    .summary-cell strong { display: block; margin-top: 8px; font-size: 18px; letter-spacing: -.03em; }
+    .summary-cell small { display: block; margin-top: 4px; color: var(--ink-faint); font-size: 10px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 11px 13px; border-bottom: 1px solid #eeefea; font-size: 11px; }
+    th { background: #f8f8f5; color: var(--ink-soft); font-size: 10px; font-weight: 700; }
+    td:last-child, th:last-child { text-align: right; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .owner-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(230px, .8fr); gap: 14px; align-items: start; }
+    .owner-links { display: grid; gap: 8px; }
+    .owner-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 14px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); text-decoration: none; font-size: 12px; font-weight: 650; }
+    .owner-link span:last-child { color: var(--ink-faint); font-size: 14px; }
+    .owner-link:hover { border-color: var(--line-strong); background: var(--surface-raised); }
+    .owner-note { margin: 11px 0 0; color: var(--ink-faint); font-size: 11px; line-height: 1.55; }
+    .section-label { margin: 0 0 11px; color: var(--ink-faint); font-size: 10px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+    .owner-only-data { margin-top: 17px; }
+    .owner-only-data[hidden] { display: none !important; }
+    .nutrition-entry { margin-top: 17px; }
+    .nutrition-entry-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; padding: 14px; }
+    .nutrition-field { display: grid; gap: 5px; min-width: 0; }
+    .nutrition-field label { color: var(--ink-soft); font-size: 10px; font-weight: 680; }
+    .nutrition-field input, .nutrition-field select { width: 100%; min-height: 36px; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--surface); color: var(--ink); font-size: 11px; }
+    .nutrition-field small { color: var(--ink-faint); font-size: 9px; line-height: 1.4; }
+    .nutrition-field-wide { grid-column: span 2; }
+    .nutrition-form-note { grid-column: 1 / -1; margin: 0; color: var(--ink-faint); font-size: 10px; line-height: 1.5; }
+    .nutrition-submit { grid-column: 1 / -1; justify-self: start; width: auto; }
+    .purchase-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 14px 12px; }
+    .purchase-summary .recipe-nutrition-value strong { font-size: 12px; }
+    .purchase-result { grid-column: 1 / -1; margin: 0; color: var(--ink-soft); font-size: 10px; line-height: 1.5; }
+    .purchase-receive { grid-column: 1 / -1; justify-self: start; width: auto; }
+    .recipe-nutrition { margin-top: 14px; }
+    .recipe-nutrition-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 13px 14px; }
+    .recipe-nutrition-value { padding: 9px; border-radius: 7px; background: #f7f7f4; }
+    .recipe-nutrition-value span { display: block; color: var(--ink-faint); font-size: 9px; }
+    .recipe-nutrition-value strong { display: block; margin-top: 5px; font-size: 11px; }
+    .action-group { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    @media (max-width: 620px) {
+      .nutrition-entry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 11px; }
+      .nutrition-field-wide { grid-column: 1 / -1; }
+      .recipe-nutrition-grid, .purchase-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 370px) {
+      .nutrition-entry-grid { grid-template-columns: minmax(0, 1fr); }
+      .nutrition-field-wide, .nutrition-form-note, .nutrition-submit { grid-column: 1; }
+    }
+
+    .action-button { width: auto; }
+    .foundations { margin-top: 27px; }
+    .foundations-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 11px; }
+    .foundations h2 { margin: 0; font-size: 15px; letter-spacing: -.015em; }
+    .foundations-head p { margin: 0; color: var(--ink-faint); font-size: 11px; }
+    .foundation-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 10px; }
+    .foundation-card { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+    .foundation-card h3 { margin: 0 0 11px; font-size: 11px; font-weight: 720; }
+    .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .swatch { min-width: 0; }
+    .swatch-color { height: 28px; border: 1px solid rgb(0 0 0 / 7%); border-radius: 6px; }
+    .swatch span { display: block; margin-top: 5px; color: var(--ink-faint); font-size: 9px; line-height: 1.3; }
+    .type-sample { display: grid; gap: 8px; }
+    .type-title { font-size: 17px; font-weight: 720; letter-spacing: -.025em; }
+    .type-body { color: var(--ink-soft); font-size: 12px; }
+    .type-meta { color: var(--ink-faint); font-size: 10px; }
+    .spacing-sample { display: flex; align-items: end; gap: 9px; height: 48px; }
+    .spacing-block { width: 22px; border-radius: 4px 4px 0 0; background: #dce8df; }
+    .spacing-keys { display: flex; gap: 9px; color: var(--ink-faint); font-family: ui-monospace, monospace; font-size: 9px; }
+    .prototype-note { display: flex; gap: 10px; margin-top: 15px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fbfaf7; color: var(--ink-soft); font-size: 11px; line-height: 1.55; }
+    .prototype-note strong { color: var(--ink); }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 5; max-width: min(360px, calc(100vw - 32px)); padding: 12px 15px; border: 1px solid #b8cfbf; border-radius: 10px; background: #f6fbf7; color: #244c36; box-shadow: var(--shadow); font-size: 12px; line-height: 1.5; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
+    .toast.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 860px) {
+      .page { padding: 22px 20px 40px; }
+      .primary-nav { padding-inline: 10px; }
+      .primary-tab { font-size: 12px; }
+      .section-subnav { padding-inline: 13px; }
+      .main { padding: 20px; }
+      .order-layout { grid-template-columns: minmax(0, 1.35fr) minmax(225px, .8fr); }
+    }
+    @media (max-width: 620px) {
+      .page { padding: 17px 12px 32px; }
+      .page-head { display: block; margin-bottom: 15px; }
+      .demo-tag { display: inline-flex; margin-top: 12px; }
+      .page-description { max-width: 46ch; font-size: 13px; }
+      .review-controls { align-items: flex-start; gap: 12px; padding: 12px; }
+      .control-group { flex-wrap: wrap; gap: 7px; }
+      .control-label { width: 100%; }
+      .scenario-note { flex-basis: 100%; }
+      .app { margin-top: 12px; border-radius: 13px; }
+      .app-topbar { min-height: 54px; padding: 0 13px; }
+      .branch-name, .operator-name { display: none; }
+      .topbar-right { gap: 9px; }
+      .offline-banner { padding: 9px 13px; }
+      .primary-nav { padding-inline: 5px; }
+      .primary-tab { min-height: 48px; padding: 7px 4px; font-size: 10px; line-height: 1.2; }
+      .primary-tab[aria-current="page"]::after { right: 7px; left: 7px; }
+      .section-subnav { gap: 2px; padding: 7px 8px; }
+      .subnav-item { min-height: 34px; padding-inline: 9px; font-size: 10px; }
+      .main { padding: 17px 13px 20px; }
+      .view-head { flex-wrap: wrap; margin-bottom: 14px; }
+      .view-head h2 { font-size: 17px; }
+      .action-group { width: 100%; justify-content: stretch; }
+      .action-group > button { flex: 1; }
+      .date-label { font-size: 10px; }
+      .order-layout { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+      .checkout-column { order: -1; gap: 10px; }
+      .cart-panel { order: initial; }
+      .queue-quick { display: none; }
+      .menu-tools { margin-bottom: 10px; }
+      .search { width: 100%; }
+      .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .menu-card { padding: 4px; }
+      .menu-card-media { aspect-ratio: 1.45; margin-bottom: 6px; }
+      .menu-card h3 { font-size: 10px; }
+      .menu-price { font-size: 10px; }
+      .menu-quantity { gap: 3px; }
+      .quantity-button { width: 18px; height: 18px; }
+      .cart-panel { order: -1; }
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .summary-cell strong { font-size: 16px; }
+      .owner-grid { grid-template-columns: minmax(0, 1fr); }
+      .foundation-grid { grid-template-columns: 1fr; }
+      .foundations-head { display: block; }
+      .foundations-head p { margin-top: 4px; }
+      .prototype-note { align-items: flex-start; }
+    }
+    @media (max-width: 370px) {
+      .page { padding-inline: 9px; }
+      .main { padding-inline: 10px; }
+      .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .menu-card h3 { font-size: 9px; }
+      .menu-category { font-size: 8px; }
+      .menu-quantity { gap: 2px; }
+      .quantity-button { width: 17px; height: 17px; }
+      .nav-item { font-size: 8px; }
+      .segmented button { padding-inline: 9px; }
+      .summary-grid { grid-template-columns: 1fr 1fr; }
+      .summary-cell:last-child { grid-column: 1 / -1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="page-head">
+      <div>
+        <p class="eyebrow">Hallo.Kafein · POS</p>
+        <h1>Contoh antarmuka dan fondasi visual</h1>
+        <p class="page-description">Draft responsif untuk meninjau tugas kasir, tampilan Owner, dan status operasi saat koneksi terputus.</p>
+      </div>
+      <span class="demo-tag">Contoh saja · bukan aplikasi produksi</span>
+    </header>
+
+    <section class="review-controls" aria-label="Kontrol demonstrasi">
+      <div class="control-group">
+        <span class="control-label">Tampilan peran</span>
+        <div class="segmented" role="group" aria-label="Pilih tampilan peran">
+          <button type="button" data-role-choice="barista" aria-pressed="true">Barista</button>
+          <button type="button" data-role-choice="owner" aria-pressed="false">Owner</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <span class="control-label">Kondisi koneksi</span>
+        <div class="segmented" role="group" aria-label="Pilih kondisi koneksi">
+          <button type="button" data-connection-choice="online" aria-pressed="true">Online</button>
+          <button type="button" data-connection-choice="offline" aria-pressed="false">Offline</button>
+        </div>
+      </div>
+      <p class="scenario-note">Kedua role memakai fungsi operasional yang sama. Owner juga bisa mengoperasikan kasir dan mengelola resep; perbedaan utamanya adalah akses dan rincian data. BI berisi data aktual, tanpa prediksi atau rekomendasi.</p>
+    </section>
+
+    <section class="app" id="pos-app" data-role="barista" data-connection="online" aria-label="Contoh aplikasi Hallo.Kafein POS">
+      <header class="app-topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">HK</span>
+          <div><span class="brand-name">Hallo.Kafein</span><span class="branch-name">Outlet Kemang · Kasir 01</span></div>
+        </div>
+        <div class="topbar-right">
+          <span class="connection" role="status"><span class="connection-dot" aria-hidden="true"></span><span data-connection-label>Online · tersinkron</span></span>
+          <span class="operator"><span class="avatar" aria-hidden="true">RA</span><span class="operator-name" data-operator-name>Rani · Barista</span></span>
+        </div>
+      </header>
+      <div class="offline-banner" role="status">
+        <span class="banner-key">Mode offline</span>
+        <span>Pesanan pada contoh ini hanya muncul di layar untuk simulasi, tidak tersimpan. Sinkronisasi tidak berjalan; rancangan membatasi transaksi offline ke satu perangkat.</span>
+      </div>
+      <nav class="primary-nav" aria-label="Navigasi utama">
+        <button class="primary-tab" type="button" data-section-tab="cashier" aria-current="page">Kasir</button>
+        <button class="primary-tab" type="button" data-section-tab="materials">Bahan Baku dan Resep</button>
+        <button class="primary-tab" type="button" data-section-tab="bi">BI</button>
+      </nav>
+      <nav class="section-subnav" data-subnav="cashier" aria-label="Navigasi Kasir">
+        <button class="subnav-item" type="button" data-view="order">Pesanan baru</button>
+        <button class="subnav-item" type="button" data-view="queue">Antrean</button>
+        <button class="subnav-item" type="button" data-view="history">Riwayat transaksi</button>
+      </nav>
+      <nav class="section-subnav" data-subnav="materials" aria-label="Navigasi Bahan Baku dan Resep" hidden>
+        <button class="subnav-item" type="button" data-view="catalog">Menu aktif</button>
+        <button class="subnav-item" type="button" data-view="inventory">Inventori bahan</button>
+        <button class="subnav-item" type="button" data-view="owner-menu" data-role-subnav="owner">Menu &amp; resep</button>
+        <button class="subnav-item" type="button" data-view="recipe-list">Resep aktif</button>
+      </nav>
+      <nav class="section-subnav" data-subnav="bi" aria-label="Navigasi BI" hidden>
+        <button class="subnav-item" type="button" data-view="sales">Laporan penjualan</button>
+        <button class="subnav-item" type="button" data-view="overview" data-role-subnav="owner">Ringkasan BI</button>
+        <button class="subnav-item" type="button" data-view="bi-records" data-role-subnav="owner">Data transaksi</button>
+        <button class="subnav-item" type="button" data-view="owner-stock" data-role-subnav="owner">Stok</button>
+        <button class="subnav-item" type="button" data-view="owner-waste" data-role-subnav="owner">Waste</button>
+        <button class="subnav-item" type="button" data-view="owner-procurement" data-role-subnav="owner">Pembelian</button>
+        <button class="subnav-item" type="button" data-view="owner-quality" data-role-subnav="owner">Kualitas data</button>
+      </nav>
+      <div class="workspace">
+        <div class="main">
+          <section class="view" data-view-panel="order">
+            <div class="view-head">
+              <div><h2>Buat pesanan</h2><p class="view-subtitle">Menu aktif · harga outlet · status stok demo</p></div>
+              <span class="date-label">Data demo</span>
+            </div>
+            <div class="order-layout">
+              <div>
+                <div class="menu-tools"><input class="search" type="search" aria-label="Cari menu" placeholder="Cari minuman atau bahan"></div>
+                <div class="category-list" role="group" aria-label="Kategori menu">
+                  <button class="category" type="button" aria-pressed="true">Semua</button>
+                  <button class="category" type="button" aria-pressed="false">Kopi</button>
+                  <button class="category" type="button" aria-pressed="false">Non-kopi</button>
+                  <button class="category" type="button" aria-pressed="false">Dingin</button>
+                </div>
+                <div class="menu-grid" data-menu-grid>
+                  <article class="menu-card" data-item="Kopi Susu Gula Aren" data-price="28000" data-description="Espresso, susu, gula aren" data-category="Kopi,Dingin" data-stock-status="available">
+                    <div class="menu-card-media"><svg class="menu-artwork" viewBox="0 0 240 128" aria-hidden="true"><ellipse cx="120" cy="70" rx="38" ry="34" fill="#9da29d" opacity=".2"/><circle cx="120" cy="61" r="37" fill="#fbfaf6" stroke="#d8d9d2" stroke-width="2"/><circle cx="120" cy="61" r="29" fill="#d9cbb7"/><circle cx="120" cy="61" r="24" fill="#825039"/><path d="M99 54 Q120 43 141 54 L141 62 Q120 70 99 62Z" fill="#bd8255"/><path d="M111 55 Q120 47 129 55 Q120 65 111 55Z" fill="#f0d7b5"/><circle cx="106" cy="70" r="2" fill="#f4dfbd"/><circle cx="133" cy="73" r="2.2" fill="#e7c59f"/><circle cx="119" cy="82" r="1.8" fill="#e7c59f"/><circle cx="120" cy="61" r="32" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"/></svg></div>
+                    <span class="menu-category">Kopi</span>
+                    <h3>Kopi Susu Gula Aren</h3>
+                    <div class="menu-card-footer"><span class="menu-price">Rp28.000</span><div class="menu-quantity" role="group" aria-label="Jumlah Kopi Susu Gula Aren"><button class="quantity-button quantity-decrement" type="button" data-quantity-action="decrease" aria-label="Kurangi Kopi Susu Gula Aren" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><span class="quantity-value" aria-live="polite">0</span><button class="quantity-button quantity-increment" type="button" data-quantity-action="increase" aria-label="Tambah Kopi Susu Gula Aren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
+                  </article>
+                  <article class="menu-card" data-item="Cappuccino" data-price="32000" data-description="Espresso dan susu steamed" data-category="Kopi" data-stock-status="limited">
+                    <div class="menu-card-media"><svg class="menu-artwork" viewBox="0 0 240 128" aria-hidden="true"><ellipse cx="120" cy="70" rx="38" ry="34" fill="#9da29d" opacity=".2"/><circle cx="120" cy="61" r="37" fill="#fffefa" stroke="#d8d9d2" stroke-width="2"/><circle cx="120" cy="61" r="29" fill="#70432f"/><circle cx="120" cy="61" r="24" fill="#ead4b5"/><path d="M120 44 C103 53 105 58 120 64 C135 58 137 53 120 44 M120 58 C112 63 112 69 120 75 C128 69 128 63 120 58" fill="#986647"/><path d="M104 51 Q120 44 136 51" fill="none" stroke="#fff4df" stroke-width="2" opacity=".9"/><circle cx="120" cy="61" r="32" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"/></svg></div>
+                    <span class="menu-category">Kopi</span>
+                    <h3>Cappuccino</h3>
+                    <div class="menu-card-footer"><span class="menu-price">Rp32.000</span><div class="menu-quantity" role="group" aria-label="Jumlah Cappuccino"><button class="quantity-button quantity-decrement" type="button" data-quantity-action="decrease" aria-label="Kurangi Cappuccino" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><span class="quantity-value" aria-live="polite">0</span><button class="quantity-button quantity-increment" type="button" data-quantity-action="increase" aria-label="Tambah Cappuccino"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
+                  </article>
+                  <article class="menu-card" data-item="Matcha Latte" data-price="35000" data-description="Matcha dan susu" data-category="Non-kopi" data-stock-status="sold-out">
+                    <div class="menu-card-media"><svg class="menu-artwork" viewBox="0 0 240 128" aria-hidden="true"><ellipse cx="120" cy="70" rx="38" ry="34" fill="#9da29d" opacity=".2"/><circle cx="120" cy="61" r="37" fill="#f9faf4" stroke="#d8d9d2" stroke-width="2"/><circle cx="120" cy="61" r="29" fill="#88926f"/><circle cx="120" cy="61" r="24" fill="#a7b58a"/><path d="M104 62 Q120 47 136 62 Q120 76 104 62Z" fill="#6f8557"/><path d="M112 61 Q120 54 128 61 Q120 68 112 61Z" fill="#e4e9d6"/><circle cx="120" cy="61" r="32" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"/></svg></div>
+                    <span class="menu-category">Non-kopi</span>
+                    <h3>Matcha Latte</h3>
+                    <div class="menu-card-footer"><span class="menu-price">Rp35.000</span><div class="menu-quantity" role="group" aria-label="Jumlah Matcha Latte"><button class="quantity-button quantity-decrement" type="button" data-quantity-action="decrease" aria-label="Kurangi Matcha Latte" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><span class="quantity-value" aria-live="polite">0</span><button class="quantity-button quantity-increment" type="button" data-quantity-action="increase" aria-label="Matcha Latte habis" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
+                  </article>
+                  <article class="menu-card" data-item="Americano" data-price="24000" data-description="Espresso dan air" data-category="Kopi,Dingin" data-stock-status="available">
+                    <div class="menu-card-media"><svg class="menu-artwork" viewBox="0 0 240 128" aria-hidden="true"><ellipse cx="120" cy="70" rx="38" ry="34" fill="#9da29d" opacity=".2"/><circle cx="120" cy="61" r="37" fill="#faf9f5" stroke="#d8d9d2" stroke-width="2"/><circle cx="120" cy="61" r="29" fill="#65402f"/><circle cx="120" cy="61" r="24" fill="#493129"/><path d="M103 55 l12 -6 8 10 -10 9 -11 -4Z" fill="#e6efec" opacity=".9"/><path d="M123 66 l12 -6 8 10 -10 9 -11 -4Z" fill="#e6efec" opacity=".85"/><circle cx="120" cy="61" r="32" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"/></svg></div>
+                    <span class="menu-category">Kopi</span>
+                    <h3>Americano</h3>
+                    <div class="menu-card-footer"><span class="menu-price">Rp24.000</span><div class="menu-quantity" role="group" aria-label="Jumlah Americano"><button class="quantity-button quantity-decrement" type="button" data-quantity-action="decrease" aria-label="Kurangi Americano" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><span class="quantity-value" aria-live="polite">0</span><button class="quantity-button quantity-increment" type="button" data-quantity-action="increase" aria-label="Tambah Americano"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
+                  </article>
+                </div>
+              </div>
+              <div class="checkout-column">
+                <aside class="panel cart-panel" aria-label="Ringkasan pesanan">
+                  <div class="panel-head"><h3>Pesanan baru</h3><span class="subtle-count" data-cart-count>1 item</span></div>
+                  <div class="cart-content">
+                    <div data-cart-items>
+                      <div class="cart-row" data-cart-item="Kopi Susu Gula Aren" data-price="28000">
+                        <span class="cart-name">Kopi Susu Gula Aren</span><span class="cart-amount">Rp28.000</span>
+                        <span class="cart-detail">1 × reguler · dingin</span>
+                      </div>
+                    </div>
+                    <div class="cart-total"><span>Total</span><span data-cart-total>Rp28.000</span></div>
+                    <p class="payment-note">Pembayaran demo: tunai. Pesanan diterima setelah pembayaran dicatat.</p>
+                    <button class="primary-button" type="button" data-checkout>Catat tunai &amp; kirim ke antrean</button>
+                    <p class="feedback" aria-live="polite" data-order-feedback></p>
+                  </div>
+                </aside>
+                <section class="panel queue-quick" aria-label="Ringkasan status antrean">
+                  <div class="queue-quick-head"><h3>Status antrean</h3><span class="queue-quick-count" data-queue-active-count aria-live="polite">2 aktif</span></div>
+                  <div class="queue-quick-states" aria-live="polite">
+                    <div class="queue-quick-state waiting"><strong data-queue-count="waiting">1</strong><span>Menunggu</span></div>
+                    <div class="queue-quick-state preparing"><strong data-queue-count="preparing">1</strong><span>Disiapkan</span></div>
+                    <div class="queue-quick-state done"><strong data-queue-count="done">1</strong><span>Selesai</span></div>
+                  </div>
+                  <div class="queue-quick-action"><button type="button" data-open-queue>Lihat semua pesanan →</button></div>
+                </section>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" data-view-panel="queue" hidden>
+            <div class="view-head"><div><h2>Antrean pesanan</h2><p class="view-subtitle">Status persiapan untuk pesanan outlet ini</p></div><span class="date-label">3 pesanan</span></div>
+            <div class="queue-list" data-queue-list>
+              <article class="queue-row"><div><span class="queue-id">#KP-1042 · 10.42</span><div class="queue-name">2 minuman · Meja ambil</div></div><span class="status preparing">Disiapkan</span><span class="queue-meta">Kopi Susu Gula Aren, Americano</span></article>
+              <article class="queue-row"><div><span class="queue-id">#KP-1041 · 10.38</span><div class="queue-name">1 minuman · Bawa pulang</div></div><span class="status waiting">Menunggu</span><span class="queue-meta">Cappuccino</span></article>
+              <article class="queue-row"><div><span class="queue-id">#KP-1040 · 10.31</span><div class="queue-name">2 minuman · Meja ambil</div></div><span class="status done">Selesai</span><span class="queue-meta">Americano, Matcha Latte</span></article>
+            </div>
+          </section>
+
+          <section class="view" data-view-panel="history" hidden>
+            <div class="view-head"><div><h2>Riwayat transaksi</h2><p class="view-subtitle">Catatan operasional yang tersedia pada perangkat</p></div><span class="date-label">Hari ini · 1 Okt</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Pesanan</th><th>Waktu</th><th>Status</th><th>Total</th></tr></thead><tbody>
+              <tr><td>#KP-1042</td><td>10.42</td><td><span class="status preparing">Disiapkan</span></td><td>Rp52.000</td></tr>
+              <tr><td>#KP-1041</td><td>10.38</td><td><span class="status waiting">Menunggu</span></td><td>Rp32.000</td></tr>
+              <tr><td>#KP-1040</td><td>10.31</td><td><span class="status done">Selesai</span></td><td>Rp52.000</td></tr>
+            </tbody></table></div>
+            <p class="owner-note">Riwayat offline hanya mencakup data yang tersimpan atau dibuat pada perangkat ini.</p>
+          </section>
+
+          <section class="view" data-view-panel="bi-records" hidden>
+            <div class="view-head"><div><h2>Data transaksi</h2><p class="view-subtitle">Catatan primer dari transaksi outlet · data contoh</p></div><span class="date-label">Hari ini · 1 Okt</span></div>
+            <div class="table-wrap"><table><thead><tr><th>ID pesanan</th><th>Waktu</th><th>Isi</th><th>Pembayaran</th><th>Status</th><th>Total</th></tr></thead><tbody><tr><td>#KP-1042</td><td>10.42</td><td>2 minuman</td><td>Tunai</td><td><span class="status preparing">Diproses</span></td><td>Rp52.000</td></tr><tr><td>#KP-1041</td><td>10.38</td><td>1 minuman</td><td>Kartu</td><td><span class="status waiting">Menunggu</span></td><td>Rp32.000</td></tr><tr><td>#KP-1040</td><td>10.31</td><td>2 minuman</td><td>QRIS</td><td><span class="status done">Selesai</span></td><td>Rp52.000</td></tr></tbody></table></div>
+            <div class="owner-only-data" data-owner-only hidden>
+              <p class="section-label owner-data-label">Rincian tambahan untuk Owner</p>
+              <div class="table-wrap"><table><thead><tr><th>ID pesanan</th><th>Kasir</th><th>Diskon</th><th>Refund</th><th>Estimasi HPP</th><th>COGS aktual</th></tr></thead><tbody><tr><td>#KP-1042</td><td>Rani</td><td>Rp0</td><td>Rp0</td><td>Rp19.200</td><td>Belum selesai</td></tr><tr><td>#KP-1041</td><td>Rani</td><td>Rp2.000</td><td>Rp0</td><td>Rp11.400</td><td>Belum selesai</td></tr><tr><td>#KP-1040</td><td>Dimas</td><td>Rp0</td><td>Rp0</td><td>Rp18.600</td><td>Rp18.600</td></tr></tbody></table></div>
+              <p class="owner-note">Detail HPP, margin, refund, kasir, dan biaya hanya ditampilkan pada ringkasan Owner. HPP estimasi dan COGS aktual adalah catatan berbeda.</p>
+            </div>
+            <p class="owner-note">Barista melihat riwayat operasional dan ringkasan penjualan. Owner memiliki tampilan BI lebih lengkap. BI tahap ini mengumpulkan dan merangkum data aktual; belum ada prediksi atau rekomendasi.</p>
+          </section>
+
+          <section class="view" data-view-panel="sales" hidden>
+            <div class="view-head"><div><h2>Laporan penjualan</h2><p class="view-subtitle">Penjualan tercatat, jumlah pesanan, dan unit menu terjual</p></div><span class="date-label">Hari ini · 1 Okt</span></div>
+            <div class="summary-grid">
+              <div class="summary-cell"><span>Penjualan bersih</span><strong>Rp1.216.000</strong><small>Data demo</small></div>
+              <div class="summary-cell"><span>Pesanan</span><strong>38</strong><small>Transaksi hari ini</small></div>
+              <div class="summary-cell"><span>Menu terjual</span><strong>45</strong><small>Unit fulfilled</small></div>
+            </div>
+            <div class="panel"><div class="panel-head"><h3>Menu terjual</h3><span class="subtle-count">Jumlah unit</span></div>
+              <div class="cart-content"><div class="cart-row"><span class="cart-name">Kopi Susu Gula Aren</span><span class="cart-amount">18 gelas · Rp504.000</span></div><div class="cart-row"><span class="cart-name">Cappuccino</span><span class="cart-amount">14 gelas · Rp448.000</span></div><div class="cart-row"><span class="cart-name">Americano</span><span class="cart-amount">11 gelas · Rp264.000</span></div><div class="cart-row"><span class="cart-name">Matcha Latte</span><span class="cart-amount">2 gelas · Rp70.000</span></div><div class="cart-row"><span class="cart-name">Total kotor</span><span class="cart-amount">45 gelas · Rp1.286.000</span></div><div class="cart-row"><span class="cart-name">Diskon dan refund</span><span class="cart-amount">−Rp70.000</span></div><div class="cart-total"><span>Penjualan bersih</span><span>Rp1.216.000</span></div></div>
+            </div>
+          </section>
+
+          <section class="view" data-view-panel="overview" hidden>
+            <div class="view-head"><div><h2>Ringkasan BI</h2><p class="view-subtitle">Ringkasan data aktual yang terkumpul · lengkap untuk Owner</p></div><span class="date-label">1 Okt 2026</span></div>
+            <div class="summary-grid">
+              <div class="summary-cell"><span>Penjualan bersih</span><strong>Rp1.216.000</strong><small>45 unit · 38 pesanan · demo</small></div>
+              <div class="summary-cell"><span>COGS aktual</span><strong>Rp436.800</strong><small>Stok yang dikonsumsi</small></div>
+              <div class="summary-cell"><span>Margin kotor</span><strong>Rp779.200</strong><small>Penjualan bersih − COGS</small></div>
+              <div class="summary-cell"><span>Diskon</span><strong>Rp42.000</strong><small>Dikurangkan dari penjualan kotor</small></div>
+              <div class="summary-cell"><span>Refund</span><strong>Rp28.000</strong><small>Event dikurangkan dari penjualan kotor</small></div>
+              <div class="summary-cell"><span>Waste tercatat</span><strong>Rp36.500</strong><small>Terpisah dari COGS penjualan</small></div>
+            </div>
+            <div class="owner-grid">
+              <div><p class="section-label">Penjualan per menu</p><div class="table-wrap"><table><thead><tr><th>Menu</th><th>Unit</th><th>Penjualan kotor</th></tr></thead><tbody><tr><td>Kopi Susu Gula Aren</td><td>18</td><td>Rp504.000</td></tr><tr><td>Cappuccino</td><td>14</td><td>Rp448.000</td></tr><tr><td>Americano</td><td>11</td><td>Rp264.000</td></tr><tr><td>Matcha Latte</td><td>2</td><td>Rp70.000</td></tr><tr><td>Total kotor</td><td>45</td><td>Rp1.286.000</td></tr></tbody></table></div><p class="owner-note">Rp1.286.000 penjualan kotor − Rp42.000 diskon − Rp28.000 refund = Rp1.216.000 penjualan bersih. Nilai adalah data demo untuk menunjukkan pemisahan metrik.</p></div>
+              <div><p class="section-label">Pengelolaan</p><div class="owner-links"><a class="owner-link" href="#owner-menu" data-owner-link="owner-menu"><span>Menu, resep &amp; persetujuan</span><span aria-hidden="true">›</span></a><a class="owner-link" href="#inventory" data-owner-link="inventory"><span>Inventori &amp; pengadaan</span><span aria-hidden="true">›</span></a><a class="owner-link" href="#owner-sales" data-owner-link="sales"><span>Laporan penjualan</span><span aria-hidden="true">›</span></a></div></div>
+            </div>
+            <p class="owner-note">BI Owner menampilkan laporan aktual yang lebih lengkap, termasuk COGS, margin, diskon, refund, stok, waste, serta kualitas data. Nilai pada halaman ini hanya data demo; tidak ada prediksi atau rekomendasi.</p>
+          </section>
+
+          <section class="view" data-view-panel="catalog" hidden>
+            <div class="view-head"><div><h2>Menu aktif dan informasi nutrisi</h2><p class="view-subtitle">Tampilan baca untuk Barista · nilai nutrisi bersifat estimasi jika belum terverifikasi</p></div><span class="date-label">Data outlet</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Menu</th><th>Keterangan</th><th>Nutrisi per sajian</th><th>Status data</th></tr></thead><tbody><tr><td>Kopi Susu Gula Aren</td><td>Espresso, susu, gula aren</td><td>±186 kkal / gelas</td><td><span class="status waiting">Estimasi</span></td></tr><tr><td>Cappuccino</td><td>Espresso dan susu</td><td>±128 kkal / gelas</td><td><span class="status waiting">Estimasi</span></td></tr><tr><td>Matcha Latte</td><td>Matcha dan susu</td><td>Belum tersedia</td><td><span class="status">Belum diverifikasi</span></td></tr><tr><td>Americano</td><td>Espresso dan air</td><td>±8 kkal / gelas</td><td><span class="status waiting">Estimasi</span></td></tr></tbody></table></div>
+            <p class="owner-note">Informasi kosong ditampilkan sebagai belum tersedia, bukan dianggap bernilai nol. HPP, margin, dan data supplier tidak ditampilkan di tampilan Barista.</p>
+          </section>
+
+          <section class="view" data-view-panel="owner-menu" hidden>
+            <div class="view-head"><div><h2>Menu, resep &amp; persetujuan</h2><p class="view-subtitle">Owner dapat membuat menu/resep, meninjau draft, dan mengelola versi aktif</p></div><div class="action-group"><button class="secondary-button" type="button" data-demo-action="Menu baru">Tambah menu</button><button class="primary-button action-button" type="button" data-demo-action="Resep baru">Tambah resep</button></div></div>
+            <div class="queue-list"><article class="queue-row"><div><span class="queue-id">RESEP-023 · Diajukan Barista</span><div class="queue-name">Kopi Susu Gula Aren · ubah takaran sirup</div></div><span class="status waiting">Menunggu review</span><span class="queue-meta">Draft belum aktif · data demo</span></article><article class="queue-row"><div><span class="queue-id">MENU-008 · Aktif</span><div class="queue-name">Cappuccino</div></div><span class="status done">Tersedia</span><span class="queue-meta">Harga aktif Rp32.000 · nutrisi berupa estimasi</span></article></div>
+            <p class="owner-note">Owner tetap dapat memakai seluruh alur Kasir yang sama dengan Barista. Perbedaan role adalah akses dan rincian data yang terlihat; kontrol tambah/edit di sini hanya contoh visual.</p>
+          </section>
+
+          <section class="view" data-view-panel="owner-stock" hidden>
+            <div class="view-head"><div><h2>Laporan stok dan bahan</h2><p class="view-subtitle">Saldo, reservasi, nilai persediaan, dan pergerakan aktual · Owner</p></div><span class="date-label">Outlet Kemang</span></div>
+            <div class="summary-grid"><div class="summary-cell"><span>Bahan aktif</span><strong>24</strong><small>Data demo</small></div><div class="summary-cell"><span>Stok tersedia</span><strong>18 item</strong><small>6 perlu ditinjau · belum keputusan restock</small></div><div class="summary-cell"><span>Nilai persediaan</span><strong>Rp3.486.000</strong><small>Valuasi tercatat</small></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Bahan</th><th>On hand</th><th>Reservasi</th><th>Tersedia</th><th>Biaya rata-rata</th><th>Supplier terakhir</th></tr></thead><tbody><tr><td>Biji kopi house blend</td><td>4,8 kg</td><td>0,6 kg</td><td>4,2 kg</td><td>Rp185.000/kg</td><td>Demo Roastery</td></tr><tr><td>Susu pasteurisasi</td><td>4,0 L</td><td>1,0 L</td><td>3,0 L</td><td>Rp22.000/L</td><td>Demo Dairy</td></tr><tr><td>Gula aren</td><td>2,4 kg</td><td>0 kg</td><td>2,4 kg</td><td>Rp48.000/kg</td><td>Demo Lokal</td></tr></tbody></table></div>
+            <p class="owner-note">Contoh laporan data aktual: stok, reservasi, biaya dan asal penerimaan. Nilai hanya demonstrasi.</p>
+          </section>
+
+          <section class="view" data-view-panel="owner-waste" hidden>
+            <div class="view-head"><div><h2>Laporan waste dan selisih</h2><p class="view-subtitle">Pencatatan kejadian dan dampak aktual pada stok · Owner</p></div><span class="date-label">Hari ini · 1 Okt</span></div>
+            <div class="summary-grid"><div class="summary-cell"><span>Kejadian tercatat</span><strong>3</strong><small>Data demo</small></div><div class="summary-cell"><span>Bahan terdampak</span><strong>2 jenis</strong><small>Dan 1 produk gagal</small></div><div class="summary-cell"><span>Nilai tercatat</span><strong>Rp36.500</strong><small>Tidak dihitung ganda ke COGS</small></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Bahan / pesanan</th><th>Jenis</th><th>Kuantitas</th><th>Status</th><th>Dicatat oleh</th></tr></thead><tbody><tr><td>10.15</td><td>Susu pasteurisasi</td><td>Tumpah saat persiapan</td><td>0,35 L</td><td><span class="status done">Diposting</span></td><td>Rani</td></tr><tr><td>09.48</td><td>#KP-1036 · Espresso</td><td>Produk gagal</td><td>1 porsi</td><td><span class="status waiting">Menunggu review</span></td><td>Rani</td></tr><tr><td>08.30</td><td>Biji kopi house blend</td><td>Selisih hitung</td><td>0,5 kg</td><td><span class="status done">Diposting</span></td><td>Dimas</td></tr></tbody></table></div>
+          </section>
+
+          <section class="view" data-view-panel="owner-procurement" hidden>
+            <div class="view-head"><div><h2>Laporan pembelian dan penerimaan</h2><p class="view-subtitle">Dokumen pemasok, penerimaan barang, dan biaya tercatat · Owner</p></div><span class="date-label">Data outlet</span></div>
+            <div class="summary-grid"><div class="summary-cell"><span>PO periode ini</span><strong>12</strong><small>Data demo</small></div><div class="summary-cell"><span>Penerimaan tercatat</span><strong>9</strong><small>Termasuk 2 biaya sementara</small></div><div class="summary-cell"><span>Pembelian tercatat</span><strong>Rp4.286.000</strong><small>Nilai dokumen demo</small></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Dokumen</th><th>Tanggal</th><th>Supplier</th><th>Status biaya</th><th>Nilai landed</th></tr></thead><tbody><tr><td>PO-026</td><td>1 Okt 2026</td><td>Demo Roastery</td><td><span class="status done">Final</span></td><td>Rp925.000</td></tr><tr><td>PO-025</td><td>30 Sep 2026</td><td>Demo Dairy</td><td><span class="status waiting">Sementara</span></td><td>Rp680.000</td></tr><tr><td>PO-024</td><td>28 Sep 2026</td><td>Demo Lokal</td><td><span class="status done">Final</span></td><td>Rp412.000</td></tr></tbody></table></div>
+            <p class="owner-note">Ditampilkan tiga penerimaan terbaru dari sembilan pada periode ini. Contoh ini hanya melaporkan dokumen aktual; tidak ada saran pembelian otomatis atau prediksi stok.</p>
+          </section>
+
+          <section class="view" data-view-panel="owner-quality" hidden>
+            <div class="view-head"><div><h2>Kualitas dan kelengkapan data</h2><p class="view-subtitle">Catatan sinkronisasi, data belum lengkap, dan kejadian yang perlu ditinjau</p></div><span class="date-label">Owner</span></div>
+            <div class="summary-grid"><div class="summary-cell"><span>Pesanan tersinkron</span><strong>38 / 38</strong><small>Hari ini · data demo</small></div><div class="summary-cell"><span>Nutrisi perlu verifikasi</span><strong>1 menu</strong><small>Matcha Latte</small></div><div class="summary-cell"><span>Catatan perlu review</span><strong>2</strong><small>Data dan waste</small></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Area data</th><th>Status</th><th>Catatan</th><th>Terakhir diperbarui</th></tr></thead><tbody><tr><td>Pesanan dan pembayaran</td><td><span class="status done">Tersinkron</span></td><td>38 transaksi tercatat</td><td>10.42</td></tr><tr><td>Nutrisi Matcha Latte</td><td><span class="status waiting">Belum lengkap</span></td><td>Bukti profil bahan belum tersedia</td><td>—</td></tr><tr><td>Waste #KP-1036</td><td><span class="status waiting">Menunggu review</span></td><td>Draft Barista belum diposting</td><td>09.48</td></tr></tbody></table></div>
+            <p class="owner-note">Halaman ini memeriksa kelengkapan catatan aktual untuk pengumpulan data. Tidak menyarankan tindakan atau membuat prediksi.</p>
+          </section>
+
+          <section class="view" data-view-panel="owner-nutrition" hidden>
+            <div class="view-head"><div><h2>Data nutrisi dan kualitas</h2><p class="view-subtitle">Nilai, status verifikasi, sumber, dan waktu pemeriksaan</p></div><span class="date-label">Owner</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Menu</th><th>Energi / sajian</th><th>Status</th><th>Sumber data</th><th>Diperiksa</th></tr></thead><tbody><tr><td>Kopi Susu Gula Aren</td><td>±186 kkal</td><td><span class="status waiting">Estimasi</span></td><td>Resep versi 3</td><td>25 Sep 2026</td></tr><tr><td>Cappuccino</td><td>±128 kkal</td><td><span class="status waiting">Estimasi</span></td><td>Profil bahan internal</td><td>22 Sep 2026</td></tr><tr><td>Matcha Latte</td><td>Belum tersedia</td><td><span class="status">Belum diverifikasi</span></td><td>Belum ada bukti</td><td>—</td></tr></tbody></table></div>
+            <p class="owner-note">Informasi nutrisi adalah data internal/estimasi, bukan klaim label resmi. Nilai yang belum diketahui tidak diperlakukan sebagai nol.</p>
+          </section>
+
+          <section class="view" data-view-panel="recipe-list" hidden>
+            <div class="view-head"><div><h2>Resep aktif</h2><p class="view-subtitle">Referensi operasional untuk menyiapkan minuman · versi aktif</p></div><span class="date-label">Baca saja</span></div>
+            <div class="queue-list">
+              <article class="queue-row"><div><span class="queue-id">RESEP-008 · versi 3</span><div class="queue-name">Kopi Susu Gula Aren</div></div><span class="status done">Aktif</span><span class="queue-meta">Espresso 18 g · susu 120 ml · sirup aren 20 ml</span></article>
+              <article class="queue-row"><div><span class="queue-id">RESEP-011 · versi 2</span><div class="queue-name">Cappuccino</div></div><span class="status done">Aktif</span><span class="queue-meta">Espresso 18 g · susu steamed 120 ml</span></article>
+              <article class="queue-row"><div><span class="queue-id">RESEP-014 · versi 1</span><div class="queue-name">Americano</div></div><span class="status done">Aktif</span><span class="queue-meta">Espresso 18 g · air 150 ml</span></article>
+            </div>
+            <section class="panel recipe-nutrition" aria-label="Kalkulasi nutrisi resep">
+              <div class="panel-head"><h3>Kalkulasi nutrisi per sajian</h3><span class="status waiting">Menunggu data</span></div>
+              <div class="recipe-nutrition-grid"><div class="recipe-nutrition-value"><span>Energi</span><strong>Belum dihitung</strong></div><div class="recipe-nutrition-value"><span>Gula</span><strong>Belum dihitung</strong></div><div class="recipe-nutrition-value"><span>Garam / natrium</span><strong>Belum dihitung</strong></div><div class="recipe-nutrition-value"><span>Lemak</span><strong>Belum dihitung</strong></div></div>
+              <div class="cart-content"><p class="owner-note">Perhitungan menunggu data label nutrisi bahan dan takaran resep yang lengkap. Nutri-Level belum ditetapkan: folder referensi menyediakan desain A–D dan variasi ikon GGL, bukan aturan ambang klasifikasinya.</p></div>
+            </section>
+            <p class="owner-note">Barista melihat resep aktif. Owner dapat mengubah resep atau meninjau draft sebelum menerbitkan versi baru.</p>
+          </section>
+
+          <section class="view" data-view-panel="recipe-proposal" hidden>
+            <div class="view-head"><div><h2>Ajukan draft resep</h2><p class="view-subtitle">Draft perlu ditinjau Owner sebelum menjadi versi aktif</p></div><span class="date-label">Review internal</span></div>
+            <div class="panel"><div class="panel-head"><h3>Contoh rancangan form resep</h3><span class="status waiting">Belum diajukan</span></div><div class="cart-content"><p class="owner-note">Versi ini hanya menunjukkan konsep persetujuan. Perubahan belum tersimpan dan resep aktif tidak berubah.</p></div></div>
+          </section>
+
+          <section class="view" data-view-panel="inventory" hidden>
+            <div class="view-head"><div><h2>Inventori bahan</h2><p class="view-subtitle">Ringkasan stok, kuantitas, satuan, dan titik pencatatan</p></div><span class="date-label">Outlet Kemang</span></div>
+            <div class="summary-grid"><div class="summary-cell"><span>Biji kopi house blend</span><strong>4,2 kg</strong><small>Stok tersedia · data demo</small></div><div class="summary-cell"><span>Susu pasteurisasi</span><strong data-milk-available data-value="3000">3.000 ml</strong><small>Dapat bertambah lewat simulasi penerimaan</small></div><div class="summary-cell"><span>Gula aren</span><strong>2,4 kg</strong><small>Stok tersedia · data demo</small></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Bahan</th><th>Stok fisik</th><th>Dipesan</th><th>Stok tersedia</th><th>Biaya per unit</th><th>Supplier terakhir</th></tr></thead><tbody><tr><td>Biji kopi house blend</td><td>4,8 kg</td><td>0,6 kg</td><td>4,2 kg</td><td>Rp185.000/kg</td><td>Demo Roastery</td></tr><tr><td>Susu pasteurisasi</td><td data-milk-on-hand data-value="4000">4.000 ml</td><td>1.000 ml</td><td data-milk-available data-value="3000">3.000 ml</td><td data-milk-unit-cost data-value="22">Rp22/ml</td><td>Demo Dairy</td></tr><tr><td>Gula aren</td><td>2,4 kg</td><td>0 kg</td><td>2,4 kg</td><td>Rp48.000/kg</td><td>Demo Lokal</td></tr></tbody></table></div>
+            <section class="panel nutrition-entry" aria-label="Simulasi penerimaan bahan">
+              <div class="panel-head"><h3>Simulasikan penerimaan susu</h3><span class="subtle-count">Belum tersimpan</span></div>
+              <form class="nutrition-entry-grid" data-purchase-form>
+                <div class="nutrition-field"><label for="purchase-volume">Volume per kemasan (ml)</label><input id="purchase-volume" name="packVolume" type="number" min="1" step="1" value="1000" required><small>Masukkan volume netto kemasan.</small></div>
+                <div class="nutrition-field"><label for="purchase-price">Harga per kemasan (Rp)</label><input id="purchase-price" name="packPrice" type="number" min="1" step="1" value="22000" required><small>Biaya faktur sebelum biaya tambahan.</small></div>
+                <div class="nutrition-field"><label for="purchase-count">Jumlah kemasan</label><input id="purchase-count" name="packCount" type="number" min="1" step="1" value="1" required><small>Jumlah yang diterima.</small></div>
+                <p class="nutrition-form-note">Simulasi memperbarui stok fisik/tersedia dan biaya rata-rata tertimbang pada halaman. Hasil tidak disimpan dan tidak dikirim ke backend.</p>
+                <div class="purchase-summary"><div class="recipe-nutrition-value"><span>Biaya per ml</span><strong data-milk-cost-per-ml>Rp22/ml</strong></div><div class="recipe-nutrition-value"><span>Total volume</span><strong data-milk-volume-total>1.000 ml</strong></div><div class="recipe-nutrition-value"><span>Total biaya</span><strong data-milk-price-total>Rp22.000</strong></div><p class="purchase-result" data-purchase-result aria-live="polite">Belum ada penerimaan yang disimulasikan.</p><button class="primary-button purchase-receive" type="button" data-receive-milk>Simulasikan penerimaan</button></div>
+              </form>
+            </section>
+            <p class="owner-note">Inventori belum memiliki batas restock yang ditetapkan. Tampilan melaporkan jumlah, satuan, biaya dan supplier; tidak ada rekomendasi pemesanan otomatis.</p>
+          </section>
+
+          <section class="view" data-view-panel="owner-sales" hidden>
+            <div class="view-head"><div><h2>Laporan penjualan</h2><p class="view-subtitle">Penjualan aktual dan rincian per menu, pembayaran, diskon serta refund</p></div><span class="date-label">Owner · 1 Okt</span></div>
+            <div class="summary-grid"><div class="summary-cell"><span>Penjualan kotor</span><strong>Rp1.286.000</strong><small>45 unit · 38 pesanan</small></div><div class="summary-cell"><span>Diskon + refund</span><strong>Rp70.000</strong><small>Rp42.000 diskon · Rp28.000 refund</small></div><div class="summary-cell"><span>Penjualan bersih</span><strong>Rp1.216.000</strong><small>Kotor dikurangi diskon dan refund</small></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Menu</th><th>Unit</th><th>Penjualan kotor</th><th>Diskon</th><th>Refund</th><th>Bersih</th></tr></thead><tbody><tr><td>Kopi Susu Gula Aren</td><td>18</td><td>Rp504.000</td><td>Rp12.000</td><td>Rp0</td><td>Rp492.000</td></tr><tr><td>Cappuccino</td><td>14</td><td>Rp448.000</td><td>Rp14.000</td><td>Rp0</td><td>Rp434.000</td></tr><tr><td>Americano</td><td>11</td><td>Rp264.000</td><td>Rp11.000</td><td>Rp0</td><td>Rp253.000</td></tr><tr><td>Matcha Latte</td><td>2</td><td>Rp70.000</td><td>Rp5.000</td><td>Rp28.000</td><td>Rp37.000</td></tr><tr><td>Total</td><td>45</td><td>Rp1.286.000</td><td>Rp42.000</td><td>Rp28.000</td><td>Rp1.216.000</td></tr></tbody></table></div>
+            <p class="owner-note">COGS, estimasi HPP, diskon, refund, dan penjualan bersih memiliki makna yang berbeda. Nilai hanya contoh data aktual untuk rancangan BI.</p>
+          </section>
+
+          <section class="view" data-view-panel="owner-cogs" hidden>
+            <div class="view-head"><div><h2>COGS dan margin kotor</h2><p class="view-subtitle">Perhitungan biaya stok yang dikonsumsi untuk unit terjual</p></div><span class="date-label">Owner · 1 Okt</span></div>
+            <div class="summary-grid"><div class="summary-cell"><span>Penjualan bersih</span><strong>Rp1.216.000</strong><small>Setelah diskon dan refund</small></div><div class="summary-cell"><span>COGS aktual</span><strong>Rp436.800</strong><small>Biaya bahan terpakai</small></div><div class="summary-cell"><span>Margin kotor</span><strong>Rp779.200</strong><small>Penjualan bersih dikurangi COGS</small></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Menu</th><th>Unit</th><th>Estimasi HPP / unit</th><th>COGS aktual</th><th>Margin kotor</th></tr></thead><tbody><tr><td>Kopi Susu Gula Aren</td><td>18</td><td>Rp10.800</td><td>Rp194.400</td><td>Rp297.600</td></tr><tr><td>Cappuccino</td><td>14</td><td>Rp11.200</td><td>Rp156.800</td><td>Rp277.200</td></tr><tr><td>Americano</td><td>11</td><td>Rp6.400</td><td>Rp70.400</td><td>Rp182.600</td></tr><tr><td>Matcha Latte</td><td>2</td><td>Rp7.600</td><td>Rp15.200</td><td>Rp21.800</td></tr><tr><td>Total</td><td>45</td><td>—</td><td>Rp436.800</td><td>Rp779.200</td></tr></tbody></table></div>
+            <p class="owner-note">Estimasi HPP per unit tidak sama dengan COGS aktual periode. Selisih dan biaya belum dialokasikan perlu dilaporkan, bukan disamarkan sebagai angka yang identik.</p>
+          </section>
+
+          <section class="view" data-view-panel="owner-waste" hidden>
+            <div class="view-head"><div><h2>Laporan waste dan selisih</h2><p class="view-subtitle">Kejadian bahan rusak, produk gagal, dan perbedaan stok</p></div><span class="date-label">Owner · 1 Okt</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Bahan/menu</th><th>Jenis kejadian</th><th>Jumlah</th><th>Nilai</th><th>Status</th></tr></thead><tbody><tr><td>10.08</td><td>Susu pasteurisasi</td><td>Tumpah saat persiapan</td><td>250 ml</td><td>Rp5.500</td><td><span class="status waiting">Perlu review</span></td></tr><tr><td>09.45</td><td>Americano</td><td>Produk gagal</td><td>1 gelas</td><td>Rp6.400</td><td><span class="status done">Tercatat</span></td></tr><tr><td>09.10</td><td>Biji kopi house blend</td><td>Selisih stok</td><td>0,25 kg</td><td>Rp46.250</td><td><span class="status waiting">Perlu hitung ulang</span></td></tr></tbody></table></div>
+            <p class="owner-note">Waste dicatat terpisah dari COGS penjualan agar bahan rusak tidak dihitung dua kali. Semua kejadian perlu memiliki jenis, kuantitas, nilai serta status tinjauan.</p>
+          </section>
+
+          <section class="view" data-view-panel="owner-nutrition" hidden>
+            <div class="view-head"><div><h2>Nutrisi dan kualitas data</h2><p class="view-subtitle">Nilai per sajian, sumber, status verifikasi, dan pemeriksa</p></div><span class="date-label">Owner</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Menu</th><th>Energi / sajian</th><th>Gula</th><th>Status</th><th>Sumber</th><th>Diperiksa</th></tr></thead><tbody><tr><td>Kopi Susu Gula Aren</td><td>±186 kkal</td><td>±18 g</td><td><span class="status waiting">Estimasi</span></td><td>Takaran resep · label bahan</td><td>25 Sep</td></tr><tr><td>Cappuccino</td><td>±128 kkal</td><td>±9 g</td><td><span class="status waiting">Estimasi</span></td><td>Takaran resep</td><td>22 Sep</td></tr><tr><td>Matcha Latte</td><td>Belum tersedia</td><td>Belum tersedia</td><td><span class="status">Belum diverifikasi</span></td><td>Belum ada sumber lengkap</td><td>—</td></tr></tbody></table></div>
+            <p class="owner-note">Nilai adalah data internal atau estimasi, bukan klaim label gizi resmi. Data kosong tidak boleh ditafsirkan sebagai nol.</p>
+          </section>
+
+          <section class="view" data-view-panel="owner-quality" hidden>
+            <div class="view-head"><div><h2>Kelengkapan dan sinkronisasi</h2><p class="view-subtitle">Pemeriksaan kualitas pencatatan aktual — bukan rekomendasi operasional</p></div><span class="date-label">Owner · hari ini</span></div>
+            <div class="summary-grid"><div class="summary-cell"><span>Pesanan tersinkron</span><strong>38 / 38</strong><small>Semua transaksi demo</small></div><div class="summary-cell"><span>Nutrisi belum diverifikasi</span><strong>1 menu</strong><small>Matcha Latte</small></div><div class="summary-cell"><span>Kejadian stok terbuka</span><strong>2 catatan</strong><small>Perlu pemeriksaan manual</small></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Area data</th><th>Status</th><th>Rincian</th><th>Pembaruan</th></tr></thead><tbody><tr><td>Pesanan &amp; pembayaran</td><td><span class="status done">Tersinkron</span></td><td>38 transaksi tercatat</td><td>10.42</td></tr><tr><td>Matcha Latte · nutrisi</td><td><span class="status waiting">Belum lengkap</span></td><td>Sumber label belum ada</td><td>—</td></tr><tr><td>Selisih biji kopi</td><td><span class="status waiting">Terbuka</span></td><td>Perlu hitung ulang fisik</td><td>09.10</td></tr></tbody></table></div>
+            <p class="owner-note">Panel menunjukkan kelengkapan data saja. Tidak ada prediksi, saran restock, atau tindakan otomatis berdasarkan status.</p>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="foundations" aria-labelledby="foundations-title">
+      <div class="foundations-head"><h2 id="foundations-title">Fondasi visual yang dicontohkan</h2><p>Draft awal untuk ditinjau, bukan standar final</p></div>
+      <div class="foundation-grid">
+        <article class="foundation-card"><h3>Warna semantik</h3><div class="swatches">
+          <div class="swatch"><div class="swatch-color" style="background:#ffffff"></div><span>Permukaan<br>#FFFFFF</span></div>
+          <div class="swatch"><div class="swatch-color" style="background:#202522"></div><span>Teks utama<br>#202522</span></div>
+          <div class="swatch"><div class="swatch-color" style="background:#315b49"></div><span>Aksi utama<br>#315B49</span></div>
+          <div class="swatch"><div class="swatch-color" style="background:#fff4dc"></div><span>Perhatian<br>#FFF4DC</span></div>
+        </div></article>
+        <article class="foundation-card"><h3>Tipografi antarmuka</h3><div class="type-sample"><span class="type-title">Buat pesanan</span><span class="type-body">Cappuccino · Rp32.000</span><span class="type-meta">10.42 · Data demo</span></div></article>
+        <article class="foundation-card"><h3>Jarak</h3><div class="spacing-sample" aria-label="Skala jarak 4, 8, 12, 16, 24 piksel"><span class="spacing-block" style="height:8px"></span><span class="spacing-block" style="height:16px"></span><span class="spacing-block" style="height:24px"></span><span class="spacing-block" style="height:32px"></span><span class="spacing-block" style="height:48px"></span></div><div class="spacing-keys"><span>4</span><span>8</span><span>12</span><span>16</span><span>24 px</span></div></article>
+      </div>
+    </section>
+    <aside class="prototype-note"><span><strong>Catatan demo.</strong> Interaksi hanya mengubah tampilan halaman ini. Tidak ada akun, pembayaran, penyimpanan order, data live, layanan backend, atau sinkronisasi sungguhan. Informasi nutrisi yang tidak terverifikasi ditampilkan sebagai tidak tersedia, bukan nol.</span></aside>
+  </main>
+  <div class="toast" role="status" aria-live="polite" data-toast></div>
+  <script>
+    (() => {
+      const app = document.querySelector('#pos-app');
+      const toast = document.querySelector('[data-toast]');
+      let toastTimer;
+      let orderNumber = 1043;
+      let activeCategory = 'Semua';
+      let activeQuery = '';
+      let cart = [{ name: 'Kopi Susu Gula Aren', price: 28000, detail: '1 × reguler · dingin', quantity: 1 }];
+
+      function announce(message) {
+        toast.textContent = message;
+        toast.classList.add('visible');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove('visible'), 3200);
+      }
+
+      const viewSections = {
+        order: 'cashier', queue: 'cashier', history: 'cashier',
+        catalog: 'materials', inventory: 'materials', 'owner-menu': 'materials', 'recipe-list': 'materials', 'recipe-proposal': 'materials',
+        sales: 'bi', overview: 'bi', 'bi-records': 'bi', 'owner-stock': 'bi', 'owner-waste': 'bi', 'owner-nutrition': 'bi', 'owner-procurement': 'bi', 'owner-quality': 'bi'
+      };
+      const defaultViews = {
+        barista: { cashier: 'order', materials: 'catalog', bi: 'sales' },
+        owner: { cashier: 'order', materials: 'inventory', bi: 'overview' }
+      };
+
+      function updateSubnav() {
+        document.querySelectorAll('[data-subnav]').forEach((nav) => {
+          nav.hidden = nav.dataset.subnav !== app.dataset.section ||
+            Boolean(nav.dataset.roleSubnav && nav.dataset.roleSubnav !== app.dataset.role);
+        });
+        document.querySelectorAll('[data-owner-only]').forEach((content) => {
+          content.hidden = app.dataset.role !== 'owner';
+        });
+        document.querySelectorAll('[data-section-tab]').forEach((button) => {
+          if (button.dataset.sectionTab === app.dataset.section) button.setAttribute('aria-current', 'page');
+          else button.removeAttribute('aria-current');
+        });
+      }
+
+      function setView(view) {
+        const section = viewSections[view];
+        if (!section) return;
+        app.dataset.section = section;
+        document.querySelectorAll('[data-view-panel]').forEach((panel) => {
+          panel.hidden = panel.dataset.viewPanel !== view;
+        });
+        updateSubnav();
+        document.querySelectorAll('.subnav-item[data-view]').forEach((button) => {
+          if (button.dataset.view === view && !button.closest('[hidden]')) button.setAttribute('aria-current', 'page');
+          else button.removeAttribute('aria-current');
+        });
+      }
+
+      function setSection(section) {
+        if (!['cashier', 'materials', 'bi'].includes(section)) return;
+        app.dataset.section = section;
+        updateSubnav();
+        setView(defaultViews[app.dataset.role][section]);
+      }
+
+      function filterMenu() {
+        document.querySelectorAll('.menu-card').forEach((card) => {
+          const categories = card.dataset.category.split(',');
+          const matchesCategory = activeCategory === 'Semua' || categories.includes(activeCategory);
+          const matchesQuery = card.dataset.item.toLocaleLowerCase('id-ID').includes(activeQuery);
+          card.hidden = !matchesCategory || !matchesQuery;
+        });
+      }
+
+      function renderMenuQuantities() {
+        document.querySelectorAll('.menu-card').forEach((card) => {
+          const item = cart.find((entry) => entry.name === card.dataset.item);
+          const quantity = item ? item.quantity : 0;
+          card.querySelector('.quantity-value').textContent = quantity;
+          card.querySelector('.quantity-decrement').disabled = quantity === 0;
+          card.classList.toggle('is-selected', quantity > 0);
+        });
+      }
+
+      function renderCart() {
+        const list = document.querySelector('[data-cart-items]');
+        const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        list.innerHTML = cart.length ? cart.map((item) => `<div class="cart-row" data-cart-item="${item.name}"><span class="cart-name">${item.name}${item.quantity > 1 ? ` × ${item.quantity}` : ''}</span><span class="cart-amount">${formatRupiah(item.price * item.quantity)}</span><span class="cart-detail">${item.detail}</span></div>`).join('') : '<p class="cart-empty">Belum ada menu di pesanan.</p>';
+        document.querySelector('[data-cart-count]').textContent = `${cart.reduce((sum, item) => sum + item.quantity, 0)} item`;
+        document.querySelector('[data-cart-total]').textContent = formatRupiah(total);
+        document.querySelector('[data-checkout]').disabled = cart.length === 0;
+        renderMenuQuantities();
+      }
+
+      function formatRupiah(value) {
+        return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value).replace(/\u00a0/g, '');
+      }
+
+      function formatNumber(value, maximumFractionDigits = 2) {
+        return new Intl.NumberFormat('id-ID', { maximumFractionDigits }).format(value);
+      }
+
+      function updateMilkPurchasePreview() {
+        const form = document.querySelector('[data-purchase-form]');
+        const packVolume = Number(form.elements.packVolume.value);
+        const packPrice = Number(form.elements.packPrice.value);
+        const packCount = Number(form.elements.packCount.value);
+        const isCalculable = form.checkValidity() && packVolume > 0 && packCount > 0;
+        const costPerMl = isCalculable ? packPrice / packVolume : 0;
+        const volumeTotal = isCalculable ? packVolume * packCount : 0;
+        const priceTotal = isCalculable ? packPrice * packCount : 0;
+        document.querySelector('[data-milk-cost-per-ml]').textContent = isCalculable ? `${formatRupiah(costPerMl)}/ml` : '—';
+        document.querySelector('[data-milk-volume-total]').textContent = isCalculable ? `${formatNumber(volumeTotal)} ml` : '—';
+        document.querySelector('[data-milk-price-total]').textContent = isCalculable ? formatRupiah(priceTotal) : '—';
+        document.querySelector('[data-receive-milk]').disabled = !isCalculable;
+        return isCalculable ? { packVolume, packCount, volumeTotal, costPerMl } : null;
+      }
+
+      function updateQueueSummary() {
+        const counts = { waiting: 0, preparing: 0, done: 0 };
+        document.querySelectorAll('[data-queue-list] .status').forEach((status) => {
+          const key = ['waiting', 'preparing', 'done'].find((candidate) => status.classList.contains(candidate));
+          if (key) counts[key] += 1;
+        });
+        Object.entries(counts).forEach(([status, count]) => {
+          document.querySelector(`[data-queue-count="${status}"]`).textContent = count;
+        });
+        document.querySelector('[data-queue-active-count]').textContent = `${counts.waiting + counts.preparing} aktif`;
+      }
+
+      document.querySelectorAll('[data-role-choice]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const role = button.dataset.roleChoice;
+          app.dataset.role = role;
+          document.querySelectorAll('[data-role-choice]').forEach((choice) => choice.setAttribute('aria-pressed', String(choice === button)));
+          document.querySelector('[data-operator-name]').textContent = role === 'owner' ? 'Dimas · Owner' : 'Rani · Barista';
+          document.querySelector('.avatar').textContent = role === 'owner' ? 'DI' : 'RA';
+          document.querySelector('[data-connection-label]').textContent = app.dataset.connection === 'online' ? 'Online · tersinkron' : 'Offline · antrean lokal';
+          document.querySelectorAll('[data-owner-only]').forEach((content) => { content.hidden = role !== 'owner'; });
+          setSection('cashier');
+          announce(`Contoh tampilan ${role === 'owner' ? 'Owner' : 'Barista'}. Bukan autentikasi atau pemeriksaan izin sungguhan.`);
+        });
+      });
+
+      document.querySelectorAll('[data-connection-choice]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const connection = button.dataset.connectionChoice;
+          app.dataset.connection = connection;
+          document.querySelectorAll('[data-connection-choice]').forEach((choice) => choice.setAttribute('aria-pressed', String(choice === button)));
+          document.querySelector('[data-connection-label]').textContent = connection === 'online' ? 'Online · tersinkron' : 'Offline · antrean lokal';
+          announce(connection === 'online' ? 'Contoh status online. Tidak ada sinkronisasi sungguhan.' : 'Contoh status offline. Hanya satu perangkat transaksi offline pada rancangan ini.');
+        });
+      });
+
+      document.querySelectorAll('[data-section-tab]').forEach((button) => button.addEventListener('click', () => setSection(button.dataset.sectionTab)));
+      document.querySelectorAll('.subnav-item[data-view]').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
+      document.querySelector('[data-open-queue]').addEventListener('click', () => setView('queue'));
+      document.querySelectorAll('.category').forEach((button) => {
+        button.addEventListener('click', () => {
+          document.querySelectorAll('.category').forEach((choice) => choice.setAttribute('aria-pressed', String(choice === button)));
+          activeCategory = button.textContent.trim();
+          filterMenu();
+        });
+      });
+      document.querySelector('.search').addEventListener('input', (event) => {
+        activeQuery = event.target.value.trim().toLocaleLowerCase('id-ID');
+        filterMenu();
+      });
+      document.querySelectorAll('[data-quantity-action]').forEach((button) => button.addEventListener('click', () => {
+        const card = button.closest('.menu-card');
+        const existingIndex = cart.findIndex((item) => item.name === card.dataset.item);
+        const change = button.dataset.quantityAction === 'increase' ? 1 : -1;
+        if (existingIndex >= 0) {
+          cart[existingIndex].quantity += change;
+          if (cart[existingIndex].quantity <= 0) cart.splice(existingIndex, 1);
+        } else if (change > 0 && card.dataset.stockStatus !== 'sold-out') {
+          cart.push({ name: card.dataset.item, price: Number(card.dataset.price), detail: '1 × reguler', quantity: 1 });
+        }
+        renderCart();
+        announce(`${card.dataset.item} ${change > 0 ? 'ditambahkan ke' : 'diperbarui di'} pesanan demo.`);
+      }));
+      document.querySelector('[data-checkout]').addEventListener('click', () => {
+        if (!cart.length) return;
+        const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+        const row = document.createElement('article');
+        row.className = 'queue-row';
+        row.innerHTML = `<div><span class="queue-id">#KP-${orderNumber++} · baru saja</span><div class="queue-name">${count} minuman · Pesanan demo</div></div><span class="status waiting">Menunggu</span><span class="queue-meta">${cart.map((item) => item.name).join(', ')}</span>`;
+        document.querySelector('[data-queue-list]').prepend(row);
+        updateQueueSummary();
+        document.querySelector('[data-order-feedback]').textContent = app.dataset.connection === 'offline' ? 'Simulasi: pesanan tunai masuk ke antrean lokal perangkat.' : 'Simulasi: pesanan tunai masuk ke antrean.';
+        cart = [];
+        renderCart();
+        announce('Simulasi pesanan selesai. Tidak ada transaksi yang disimpan.');
+      });
+      document.querySelectorAll('[data-demo-action]').forEach((button) => button.addEventListener('click', () => announce(`${button.dataset.demoAction}: kontrol demonstrasi, belum menjalankan tindakan.`)));
+      document.querySelector('[data-nutrition-entry-form]').addEventListener('submit', (event) => {
+        event.preventDefault();
+        announce('Input label nutrisi tervalidasi untuk demo. Data tidak disimpan dan tidak mengubah resep.');
+      });
+      const milkPurchaseForm = document.querySelector('[data-purchase-form]');
+      milkPurchaseForm.addEventListener('input', updateMilkPurchasePreview);
+      milkPurchaseForm.addEventListener('change', updateMilkPurchasePreview);
+      document.querySelector('[data-receive-milk]').addEventListener('click', () => {
+        const purchase = updateMilkPurchasePreview();
+        if (!purchase) return;
+        const milkOnHandCell = document.querySelector('[data-milk-on-hand]');
+        const availableCell = document.querySelector('[data-milk-available]');
+        const unitCostCell = document.querySelector('[data-milk-unit-cost]');
+        const currentOnHand = Number(milkOnHandCell.dataset.value);
+        const currentAvailable = Number(availableCell.dataset.value);
+        const currentUnitCost = Number(unitCostCell.dataset.value);
+        const nextOnHand = currentOnHand + purchase.volumeTotal;
+        const nextAvailable = currentAvailable + purchase.volumeTotal;
+        const weightedAverageCost = ((currentOnHand * currentUnitCost) + (purchase.volumeTotal * purchase.costPerMl)) / nextOnHand;
+        milkOnHandCell.textContent = `${formatNumber(nextOnHand)} ml`;
+        milkOnHandCell.dataset.value = nextOnHand;
+        availableCell.textContent = `${formatNumber(nextAvailable)} ml`;
+        availableCell.dataset.value = nextAvailable;
+        unitCostCell.textContent = `${formatRupiah(weightedAverageCost)}/ml`;
+        unitCostCell.dataset.value = weightedAverageCost;
+        document.querySelector('[data-purchase-result]').textContent = `Simulasi menambahkan ${formatNumber(purchase.volumeTotal)} ml ke stok fisik dan stok tersedia. Stok susu sekarang ${formatNumber(nextAvailable)} ml tersedia; biaya rata-rata diperbarui sesuai nilai stok. Data tidak disimpan setelah halaman ditutup.`;
+        announce('Penerimaan susu disimulasikan dan stok ml diperbarui. Data tidak disimpan.');
+      });
+      updateMilkPurchasePreview();
+      document.querySelectorAll('[data-owner-link]').forEach((link) => link.addEventListener('click', (event) => {
+        event.preventDefault();
+        setView(link.dataset.ownerLink);
+      }));
+
+      updateQueueSummary();
+      renderCart();
+      setSection('cashier');
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Copy to android/key.properties; replace placeholders and keep the copied file private.
+# Android release builds fail until all four properties are set with real values.
+storePassword=REPLACE_WITH_SECRET
+keyPassword=REPLACE_WITH_SECRET
+keyAlias=upload
+# Use an absolute path outside source control, or a path relative to android/.
+storeFile=C:/secure/path/hallo-kafein-upload.jks

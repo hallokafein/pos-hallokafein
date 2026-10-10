@@ -1,0 +1,248 @@
+erDiagram
+accTitle: ERD Skema Prisma Implementasi Hallo.Kafein POS v1 [IMPLEMENTED — SESUAI SCHEMA PRISMA AKTUAL]
+accDescr: Keenam belas model database yang benar-benar didefinisikan Prisma untuk outlet, akun, katalog, order, resep inventory, pemasok, penerimaan barang, mutasi, dan siklus paket.
+%% STATUS: IMPLEMENTED — SESUAI SCHEMA PRISMA AKTUAL.
+
+  OUTLET ||--o{ USER : users
+  OUTLET ||--o{ MENU_ITEM : menuItems
+  OUTLET ||--o{ ORDER : orders
+  OUTLET ||--o{ INVENTORY_ITEM : inventoryItems
+  OUTLET ||--o{ INVENTORY_RECIPE : inventoryRecipes
+  OUTLET ||--o{ SUPPLIER : suppliers
+  OUTLET ||--o{ GOODS_RECEIPT : goodsReceipts
+  OUTLET ||--o{ STOCK_MOVEMENT : stockMovements
+  OUTLET ||--o{ INVENTORY_PACKAGE_LOT : packageLots
+  OUTLET ||--o{ OPENED_INVENTORY_PACKAGE : openedPackages
+  OUTLET ||--o{ ORDER_STATUS_EVENT : orderStatusEvents
+
+  USER ||--o{ AUTH_SESSION : sessions
+  USER o|--o{ ORDER : createdOrders
+  USER o|--o{ ORDER_STATUS_EVENT : orderEvents
+  USER ||--o{ GOODS_RECEIPT : receivedBy
+  USER o|--o{ STOCK_MOVEMENT : createdBy
+  USER o|--o{ OPENED_INVENTORY_PACKAGE : openedBy
+
+  MENU_ITEM ||--o{ ORDER_LINE : menuItem_optional_on_line
+  MENU_ITEM o|--o| INVENTORY_RECIPE : optional_unique_recipe_link
+  MENU_ITEM o|--o{ RECIPE_LINE : optional_menu_link
+  ORDER ||--o{ ORDER_LINE : lines
+  ORDER ||--o{ ORDER_STATUS_EVENT : statusEvents
+  ORDER_LINE o|--o{ STOCK_MOVEMENT : optional_consumptionMovements
+
+  INVENTORY_RECIPE ||--o{ RECIPE_LINE : lines
+  INVENTORY_ITEM ||--o{ RECIPE_LINE : ingredient
+  INVENTORY_ITEM ||--o{ GOODS_RECEIPT_LINE : receiptLines
+  INVENTORY_ITEM ||--o{ STOCK_MOVEMENT : movements
+  INVENTORY_ITEM ||--o{ INVENTORY_PACKAGE_LOT : sealedLots
+  INVENTORY_ITEM ||--o{ OPENED_INVENTORY_PACKAGE : openedPackages
+  INVENTORY_PACKAGE_LOT ||--o{ OPENED_INVENTORY_PACKAGE : openedFrom
+
+  SUPPLIER ||--o{ GOODS_RECEIPT : receipts
+  GOODS_RECEIPT ||--o{ GOODS_RECEIPT_LINE : lines
+  GOODS_RECEIPT o|--o{ STOCK_MOVEMENT : optional_receiptMovements
+
+  OUTLET {
+    String id PK
+    String name
+    String timezone
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  USER {
+    String id PK
+    String outletId FK
+    String name
+    String email UK
+    String passwordHash
+    String ownerPinHash nullable
+    UserRole role
+    Boolean isActive
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  MENU_ITEM {
+    String id PK
+    String outletId FK
+    String code UK_outlet
+    String name
+    String category
+    String description
+    Decimal price
+    MenuItemStatus status
+    Json modifierGroups
+    Int accent
+    Int targetMarginPercent
+    Boolean inventoryTracked
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  AUTH_SESSION {
+    String tokenHash PK
+    String userId FK
+    DateTime expiresAt
+    DateTime ownerModeExpiresAt nullable
+    DateTime createdAt
+  }
+  ORDER {
+    String id PK
+    String outletId FK
+    String idempotencyKey UK_outlet
+    String idempotencyHash
+    FulfillmentStatus fulfillmentStatus
+    PaymentMethod paymentMethod
+    String currency
+    Int subtotalAmount
+    Int discountAmount
+    Int serviceCharge
+    Int taxAmount
+    Int totalAmount
+    Int amountReceived nullable
+    Int changeAmount nullable
+    String createdById nullable FK
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  ORDER_LINE {
+    String id PK
+    String orderId FK
+    String outletId FK
+    String productId
+    String menuItemId nullable FK
+    String name
+    Int quantity
+    Int unitPrice
+    Int total
+    Json options
+    Json modifierIds
+    Json recipeSnapshot
+    DateTime createdAt
+  }
+  ORDER_STATUS_EVENT {
+    String id PK
+    String outletId FK
+    String orderId FK
+    String actorUserId nullable FK
+    FulfillmentStatus fromStatus nullable
+    FulfillmentStatus toStatus
+    DateTime occurredAt
+  }
+  INVENTORY_ITEM {
+    String id PK
+    String outletId FK
+    String code UK_outlet
+    String name
+    String category nullable
+    Json nutrition nullable
+    InventoryUnit baseUnit
+    String packageLabel nullable
+    Decimal packageQuantity nullable
+    Int openedShelfLifeDays nullable
+    Decimal onHand
+    Decimal reorderLevel
+    Decimal averageUnitCost
+    Boolean isActive
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  INVENTORY_PACKAGE_LOT {
+    String id PK
+    String outletId FK
+    String inventoryItemId FK
+    Decimal packageQuantity
+    Int sealedCount
+    String idempotencyKey UK_outlet
+    String requestHash
+    DateTime supplierExpiresAt nullable
+    DateTime receivedAt
+  }
+  OPENED_INVENTORY_PACKAGE {
+    String id PK
+    String outletId FK
+    String inventoryItemId FK
+    String lotId FK
+    Decimal originalQuantity
+    Decimal remainingQuantity
+    String idempotencyKey UK_outlet
+    DateTime openedAt
+    DateTime useByAt
+    OpenedPackageStatus status
+    String openedById nullable FK
+    DateTime discardedAt nullable
+    String discardReason nullable
+  }
+  INVENTORY_RECIPE {
+    String id PK
+    String outletId FK
+    String name
+    String menuItemId nullable FK UK_outlet
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  RECIPE_LINE {
+    String id PK
+    String outletId FK
+    String recipeId FK
+    String menuItemId nullable FK
+    String inventoryItemId FK
+    String modifierId
+    Decimal quantity
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  SUPPLIER {
+    String id PK
+    String outletId FK
+    String code UK_outlet
+    String name
+    String phone nullable
+    String notes nullable
+    Boolean isActive
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  GOODS_RECEIPT {
+    String id PK
+    String outletId FK
+    String supplierId FK
+    String receivedById FK
+    String idempotencyKey UK_outlet
+    String requestHash
+    String reference nullable
+    DateTime receivedAt
+    DateTime createdAt
+  }
+  GOODS_RECEIPT_LINE {
+    String id PK
+    String outletId FK
+    String receiptId FK
+    String inventoryItemId FK
+    Decimal quantity
+    Decimal unitCost
+    Decimal lineCost
+    DateTime createdAt
+  }
+  STOCK_MOVEMENT {
+    String id PK
+    String outletId FK
+    String inventoryItemId FK
+    StockMovementKind kind
+    Decimal quantityDelta
+    Decimal unitCostSnapshot
+    Decimal valueDelta
+    String idempotencyKey UK_outlet
+    String requestHash nullable
+    String reason nullable
+    String goodsReceiptId nullable FK
+    String orderLineId nullable FK
+    String createdById nullable FK
+    DateTime createdAt
+  }
+
+%% Prisma enums: UserRole(OWNER, BARISTA); MenuItemStatus(ACTIVE, INACTIVE);
+%% FulfillmentStatus(PROCESSING, COMPLETED); PaymentMethod(CASH, QRIS);
+%% InventoryUnit(GRAM, MILLILITER, EACH);
+%% StockMovementKind(RECEIPT, ADJUSTMENT, SALE_CONSUMPTION, WASTE);
+%% OpenedPackageStatus(OPEN, EMPTY, EXPIRED, DISCARDED).
+%% Composite outlet-scoped FKs/unique keys are abbreviated above as FK / UK_outlet.
+%% No Payment, Refund, reservation, PO, production batch, menu-version, or analytics table exists in this schema.
+%% QRIS is a manually recorded Order.paymentMethod, not provider verification or a settlement ledger.

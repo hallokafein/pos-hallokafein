@@ -1,0 +1,86 @@
+flowchart LR
+accTitle: Aliran Data BI dan Machine Learning POS [ROADMAP — KONSEPTUAL, BUKAN IMPLEMENTASI RUNTIME]
+accDescr: Aliran data operasional melalui ELT incremental dan quality gate menuju curated data mart, BI, dataset fitur, serta forecast tervalidasi.
+%% STATUS: ROADMAP — KONSEPTUAL, BUKAN IMPLEMENTASI RUNTIME.
+
+  subgraph OLTP["Operasional — sumber kebenaran"]
+    POS[Sale lines + snapshots]
+    PAY[Payment / refund events]
+    INV[Stock ledger + lots + reservations]
+    PUR[Receipts + landed-cost reconciliation]
+    PROD[Production batches + yield + waste]
+    AV[Availability / stockout intervals]
+    LOST[Lost-demand events — bukan transaksi]
+    CAT[Menu, recipe, price and modifier versions]
+  end
+
+  subgraph ELT["ELT incremental"]
+    CDC[Extract changes + source cutoff / watermark]
+    RAW[(Raw immutable staging)]
+    XFORM[Versioned transformations]
+    CHECK{Quality gates pass?}
+    QUAR[Quarantine + issue report]
+    BATCH[ELT run metadata + row counts]
+  end
+
+  subgraph MART["Curated analytics data mart"]
+    CURATED[(Validated curated models)]
+    DIM[Dimensions: business date, menu version, ingredient, method]
+    FS[Fact fulfilled sale line: gross, discount, net-at-sale, estimated/actual COGS]
+    FR[Fact refund event: refund date + original sale date + allocation]
+    FI[Fact stock movement: receipt, production, waste, cost variance]
+    FIS[Inventory snapshot: on hand, reserved, available, MWA, stockout]
+    FA[Fact availability intervals / stockout]
+    FL[Fact lost demand: attempts, not revenue]
+    FM[Metric definitions + lineage]
+  end
+
+  subgraph USE["Consumers"]
+    BI[BI: sales, transactions, menu performance, stock, waste]
+    DATA[Time-aware feature dataset]
+    BASE[Baseline forecast + temporal evaluation]
+    MODEL[Demand forecast per menu + restock need per item]
+    OUT[Forecast output: cutoff, horizon, model version, uncertainty]
+    REVIEW[Owner review; recommendations are advisory]
+  end
+
+  POS --> CDC
+  PAY --> CDC
+  INV --> CDC
+  PUR --> CDC
+  PROD --> CDC
+  AV --> CDC
+  LOST --> CDC
+  CAT --> CDC
+  CDC --> RAW --> XFORM --> CHECK
+  CHECK -- Failed --> QUAR
+  CHECK -- Passed --> CURATED
+  CURATED --> DIM
+  CURATED --> FS
+  CURATED --> FR
+  CURATED --> FI
+  CURATED --> FIS
+  CURATED --> FA
+  CURATED --> FL
+  XFORM --> BATCH
+  QUAR --> BATCH
+  BATCH --> CURATED
+  DIM --> FS
+  DIM --> FI
+  DIM --> FA
+  DIM --> FL
+  FS --> BI
+  FR --> BI
+  FI --> BI
+  FIS --> BI
+  FA --> BI
+  FL --> BI
+  FM --> BI
+  FS --> DATA
+  FR --> DATA
+  FI --> DATA
+  FIS --> DATA
+  FA --> DATA
+  FL --> DATA
+  CAT --> DATA
+  DATA --> BASE --> MODEL --> OUT --> REVIEW
