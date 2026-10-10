@@ -1872,6 +1872,9 @@ class _FakeBaristaInventoryApi extends PosApiClient {
   Future<List<Map<String, dynamic>>> fetchDiscountPresets() async => const [];
 
   @override
+  Future<List<Map<String, dynamic>>> fetchModifierGroups() async => const [];
+
+  @override
   Future<List<Map<String, dynamic>>> fetchInventoryItems() async => [
         {
           'id': 'beans',
@@ -1917,6 +1920,7 @@ class _FakeBaristaInventoryApi extends PosApiClient {
     bool createMenu = false,
     required List<Map<String, Object?>> lines,
     List<Map<String, Object?>> components = const [],
+    List<Map<String, Object?>> modifierGroups = const [],
   }) async {
     createdRecipes.add(name);
     return {'id': 'created-recipe'};

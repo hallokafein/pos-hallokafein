@@ -353,11 +353,64 @@ void main() {
       menuCode: 'latte',
       lines: lines,
       components: components,
+      modifierGroups: [
+        {
+          'groupId': 'milk',
+          'modifierIds': ['oat'],
+          'required': false,
+          'minSelections': 0,
+          'maxSelections': 1,
+        },
+      ],
     );
     expect(adapter.lastRequest?.method, 'PATCH');
     expect(adapter.lastRequest?.path, '/api/v1/inventory/recipes/latte-recipe');
     expect(adapter.lastRequest?.data, containsPair('components', components));
     expect(adapter.lastRequest?.data, containsPair('lines', lines));
+    expect(
+        adapter.lastRequest?.data,
+        containsPair('modifierGroups', [
+          {
+            'groupId': 'milk',
+            'modifierIds': ['oat'],
+            'required': false,
+            'minSelections': 0,
+            'maxSelections': 1,
+          },
+        ]));
+  });
+
+  test('includes reusable modifier configuration when saving recipes',
+      () async {
+    await client.setSessionToken('recipe-token');
+    adapter.respond = (_) async => ResponseBody.fromString(
+          jsonEncode({'id': 'recipe-1'}),
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType]
+          },
+        );
+    final modifierGroups = <Map<String, Object?>>[
+      {
+        'groupId': 'milk',
+        'modifierIds': ['oat'],
+        'required': false,
+        'minSelections': 0,
+        'maxSelections': 1,
+      },
+    ];
+
+    await client.createInventoryRecipe(
+      name: 'Latte',
+      category: 'Coffee',
+      createMenu: true,
+      lines: [
+        {'inventoryItemId': 'beans', 'quantity': 18},
+      ],
+      modifierGroups: modifierGroups,
+    );
+    expect(adapter.lastRequest?.data,
+        containsPair('modifierGroups', modifierGroups));
   });
 
   test('clears an expired persisted token when the API rejects it', () async {

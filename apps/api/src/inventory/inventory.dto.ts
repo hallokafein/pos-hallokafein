@@ -434,6 +434,11 @@ export class RecipeLineDto {
   @MaxLength(80)
   modifierId?: string;
 
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  replacesInventoryItemId?: string;
+
   @IsNumber({ maxDecimalPlaces: 3 })
   @Min(0.001)
   @Max(1000000)
@@ -452,7 +457,41 @@ export class RecipeComponentDto {
   quantity!: number;
 }
 
+export class RecipeModifierGroupDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(80)
+  groupId!: string;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(30)
+  @IsString({ each: true })
+  @MaxLength(80, { each: true })
+  modifierIds!: string[];
+
+  @IsBoolean()
+  required!: boolean;
+
+  @IsInt()
+  @Min(0)
+  @Max(20)
+  minSelections!: number;
+
+  @IsInt()
+  @Min(1)
+  @Max(20)
+  maxSelections!: number;
+}
+
 export class SaveInventoryRecipeDto {
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(30)
+  @ValidateNested({ each: true })
+  @Type(() => RecipeModifierGroupDto)
+  modifierGroups?: RecipeModifierGroupDto[];
+
   @IsString()
   @MinLength(1)
   @MaxLength(160)

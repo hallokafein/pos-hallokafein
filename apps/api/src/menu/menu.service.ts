@@ -3,24 +3,269 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { CreateMenuItemDto, UpdateMenuItemDto } from './menu.dto.js';
+import {
+  AttachModifierGroupDto,
+  CreateMenuItemDto,
+  CreateModifierGroupDto,
+  UpdateMenuItemDto,
+  UpdateModifierGroupDto,
+} from './menu.dto.js';
 
 @Injectable()
 export class MenuService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private readonly modifierMappingInclude = {
+    where: { isActive: true, group: { isActive: true } },
+    orderBy: { sortOrder: 'asc' as const },
+    include: {
+      group: {
+        include: { options: { where: { isActive: true } } },
+      },
+      options: {
+        where: { isActive: true, modifier: { isActive: true } },
+        orderBy: { sortOrder: 'asc' as const },
+        include: { modifier: true },
+      },
+    },
+  };
+
   async list(outletId: string) {
     const items = await this.prisma.menuItem.findMany({
       where: { outletId },
+      include: { modifierMappings: this.modifierMappingInclude },
       orderBy: [{ name: 'asc' }, { code: 'asc' }],
     });
-    return items.map((item) => this.toClientItem(item));
+    return items.map((item) =>
+      this.toClientItem(item, this.resolveMappedModifierGroups(item)),
+    );
+  }
+
+  async listModifierGroups(outletId: string) {
+    const groups = await this.prisma.modifierGroup.findMany({
+      where: { outletId },
+      include: {
+        options: { orderBy: { createdAt: 'asc' } },
+        menus: {
+          where: { isActive: true },
+          select: { menuItem: { select: { code: true, name: true } } },
+        },
+      },
+      orderBy: [{ isActive: 'desc' }, { title: 'asc' }],
+    });
+    return groups.map((group) => ({
+      id: group.id,
+      code: group.code,
+      title: group.title,
+      isActive: group.isActive,
+      menuCodes: group.menus.map((mapping) => mapping.menuItem.code),
+      menuNames: group.menus.map((mapping) => mapping.menuItem.name),
+      options: group.options.map((option) => ({
+        id: option.id,
+        name: option.name,
+        priceAdjustment: option.priceAdjustment,
+        isActive: option.isActive,
+      })),
+    }));
+  }
+
+  async createModifierGroup(outletId: string, input: CreateModifierGroupDto) {
+    const title = input.title.trim();
+    const optionNames = input.options.map((option) => option.name.trim());
+    if (
+      !title ||
+      title.length > 120 ||
+      optionNames.some((name) => !name || name.length > 120) ||
+      new Set(optionNames.map((name) => name.toLocaleLowerCase())).size !==
+        optionNames.length
+    ) {
+      throw new ConflictException(
+        'Modifier titles and option names must be unique and non-empty',
+      );
+    }
+    const id = randomUUID();
+    const group = await this.prisma.modifierGroup.create({
+      data: {
+        id,
+        outletId,
+        code: id,
+        title,
+        options: {
+          create: input.options.map((option, index) => ({
+            id: randomUUID(),
+            outletId,
+            code: `option-${index}-${randomUUID()}`,
+            name: option.name.trim(),
+            priceAdjustment: option.priceAdjustment,
+          })),
+        },
+      },
+      include: { options: true },
+    });
+    return {
+      id: group.id,
+      code: group.code,
+      title: group.title,
+      isActive: group.isActive,
+      options: group.options,
+    };
+  }
+
+  async updateModifierGroup(
+    outletId: string,
+    id: string,
+    input: UpdateModifierGroupDto,
+  ) {
+    const result = await this.prisma.modifierGroup.updateMany({
+      where: { id, outletId },
+      data: {
+        ...(input.title !== undefined ? { title: input.title.trim() } : {}),
+        ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
+      },
+    });
+    if (!result.count) throw new NotFoundException('Modifier group not found');
+    return this.prisma.modifierGroup.findFirstOrThrow({
+      where: { id, outletId },
+      include: { options: true },
+    });
+  }
+
+  async attachModifierGroup(
+    outletId: string,
+    menuCode: string,
+    input: AttachModifierGroupDto,
+  ) {
+    const menu = await this.prisma.menuItem.findFirst({
+      where: { outletId, code: menuCode },
+      select: { id: true },
+    });
+    if (!menu) throw new NotFoundException('Menu item not found');
+    const group = await this.prisma.modifierGroup.findFirst({
+      where: { id: input.groupId, outletId, isActive: true },
+      include: { options: { where: { isActive: true } } },
+    });
+    if (!group) throw new NotFoundException('Active modifier group not found');
+    if (input.modifierIds.length > group.options.length) {
+      throw new ConflictException('Modifier selection limit exceeds active options');
+    }
+    const modifierIds = input.modifierIds.map((id) => id.trim());
+    const optionIds = new Set(group.options.map((option) => option.id));
+    if (
+      modifierIds.some((id) => !id) ||
+      new Set(modifierIds).size !== modifierIds.length ||
+      modifierIds.some((id) => !optionIds.has(id))
+    ) {
+      throw new ConflictException(
+        'Selected options must belong to this active modifier group',
+      );
+    }
+    if (
+      input.minSelections > input.maxSelections ||
+      input.maxSelections < 1 ||
+      input.maxSelections > modifierIds.length ||
+      (input.required && input.minSelections < 1)
+    ) {
+      throw new ConflictException('Invalid modifier selection limits');
+    }
+    return this.prisma.$transaction(async (tx) => {
+      const mapping = await tx.menuModifierGroup.upsert({
+        where: {
+          outletId_menuItemId_groupId: {
+            outletId,
+            menuItemId: menu.id,
+            groupId: group.id,
+          },
+        },
+        create: {
+          outletId,
+          menuItemId: menu.id,
+          groupId: group.id,
+          required: input.required,
+          minSelections: input.minSelections,
+          maxSelections: input.maxSelections,
+          isActive: input.isActive ?? true,
+        },
+        update: {
+          required: input.required,
+          minSelections: input.minSelections,
+          maxSelections: input.maxSelections,
+          isActive: input.isActive ?? true,
+        },
+      });
+      await tx.menuModifierGroupOption.deleteMany({
+        where: { outletId, menuGroupId: mapping.id },
+      });
+      await tx.menuModifierGroupOption.createMany({
+        data: modifierIds.map((modifierId, sortOrder) => ({
+          outletId,
+          menuGroupId: mapping.id,
+          groupId: group.id,
+          modifierId,
+          sortOrder,
+        })),
+      });
+      return mapping;
+    });
+  }
+
+  async detachModifierGroup(
+    outletId: string,
+    menuCode: string,
+    groupId: string,
+  ) {
+    const mapping = await this.prisma.menuModifierGroup.findFirst({
+      where: { outletId, groupId, menuItem: { code: menuCode } },
+      select: { id: true },
+    });
+    if (!mapping)
+      throw new NotFoundException('Menu modifier mapping not found');
+    await this.prisma.menuModifierGroup.update({
+      where: { id_outletId_groupId: { id: mapping.id, outletId, groupId } },
+      data: { isActive: false },
+    });
+    return { archived: true };
+  }
+
+  private resolveMappedModifierGroups(item: {
+    modifierGroups: Prisma.JsonValue;
+    modifierMappings?: Array<{
+      group: { id: string; title: string };
+      required: boolean;
+      minSelections: number;
+      maxSelections: number;
+      options: Array<{
+        sortOrder: number;
+        modifier: { id: string; name: string; priceAdjustment: number };
+      }>;
+    }>;
+  }) {
+    if (item.modifierMappings === undefined) return item.modifierGroups;
+    return item.modifierMappings.map((mapping) => ({
+      id: mapping.group.id,
+      title: mapping.group.title,
+      required: mapping.required,
+      minSelections: mapping.minSelections,
+      maxSelections: mapping.maxSelections,
+      options: [...mapping.options]
+        .sort((left, right) => left.sortOrder - right.sortOrder)
+        .map((row) => ({
+          id: row.modifier.id,
+          name: row.modifier.name,
+          priceAdjustment: row.modifier.priceAdjustment,
+        })),
+    }));
   }
 
   async create(outletId: string, input: CreateMenuItemDto) {
     this.assertModifierGroups(input.modifierGroups ?? []);
+    if (input.modifierGroups?.length) {
+      throw new ConflictException(
+        'Create reusable modifier groups and attach them after creating the menu',
+      );
+    }
     try {
       const item = await this.prisma.menuItem.create({
         data: {
@@ -32,8 +277,7 @@ export class MenuService {
           price: input.price,
           accent: input.accent ?? 0xffb8865a,
           targetMarginPercent: input.targetMarginPercent ?? 60,
-          modifierGroups: (input.modifierGroups ??
-            []) as unknown as Prisma.InputJsonValue,
+          modifierGroups: [],
         },
       });
       return this.toClientItem(item);
@@ -46,8 +290,10 @@ export class MenuService {
   }
 
   async update(outletId: string, code: string, input: UpdateMenuItemDto) {
-    if (input.modifierGroups !== undefined) {
-      this.assertModifierGroups(input.modifierGroups);
+    if (input.modifierGroups?.length) {
+      throw new ConflictException(
+        'Use reusable modifier groups instead of editing inline modifier JSON',
+      );
     }
     const result = await this.prisma.menuItem.updateMany({
       where: { code, outletId },
@@ -64,19 +310,14 @@ export class MenuService {
         ...(input.targetMarginPercent !== undefined
           ? { targetMarginPercent: input.targetMarginPercent }
           : {}),
-        ...(input.modifierGroups !== undefined
-          ? {
-              modifierGroups:
-                input.modifierGroups as unknown as Prisma.InputJsonValue,
-            }
-          : {}),
       },
     });
     if (!result.count) throw new NotFoundException('Menu item not found');
     const item = await this.prisma.menuItem.findFirstOrThrow({
       where: { code, outletId },
+      include: { modifierMappings: this.modifierMappingInclude },
     });
-    return this.toClientItem(item);
+    return this.toClientItem(item, this.resolveMappedModifierGroups(item));
   }
 
   async setAvailability(outletId: string, code: string, active: boolean) {
@@ -87,8 +328,9 @@ export class MenuService {
     if (!result.count) throw new NotFoundException('Menu item not found');
     const item = await this.prisma.menuItem.findFirstOrThrow({
       where: { code, outletId },
+      include: { modifierMappings: this.modifierMappingInclude },
     });
-    return this.toClientItem(item);
+    return this.toClientItem(item, this.resolveMappedModifierGroups(item));
   }
 
   private assertModifierGroups(
@@ -110,7 +352,8 @@ export class MenuService {
       }
       groupIds.add(group.id.trim());
       if (
-        (group.required && group.maxSelections < 1) ||
+        group.minSelections > group.maxSelections ||
+        (group.required && group.minSelections < 1) ||
         group.maxSelections > group.options.length
       ) {
         throw new ConflictException(
@@ -132,18 +375,21 @@ export class MenuService {
     }
   }
 
-  private toClientItem(item: {
-    id: string;
-    code: string;
-    name: string;
-    category: string;
-    description: string;
-    accent: number;
-    price: Prisma.Decimal;
-    status: 'ACTIVE' | 'INACTIVE';
-    modifierGroups: Prisma.JsonValue;
-    targetMarginPercent: number;
-  }) {
+  private toClientItem(
+    item: {
+      id: string;
+      code: string;
+      name: string;
+      category: string;
+      description: string;
+      accent: number;
+      price: Prisma.Decimal;
+      status: 'ACTIVE' | 'INACTIVE';
+      modifierGroups: Prisma.JsonValue;
+      targetMarginPercent: number;
+    },
+    modifierGroups: unknown = item.modifierGroups,
+  ) {
     const price = item.price.toNumber();
     if (!Number.isSafeInteger(price) || price < 0 || price > 2147483647) {
       throw new ConflictException('Menu item price must be an integer in IDR');
@@ -158,7 +404,7 @@ export class MenuService {
       category: item.category,
       description: item.description,
       accent: item.accent,
-      modifierGroups: item.modifierGroups,
+      modifierGroups,
     };
   }
 

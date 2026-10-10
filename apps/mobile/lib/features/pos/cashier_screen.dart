@@ -770,9 +770,8 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
         final allSelected = selected.values.expand((items) => items).toList();
         final price = product.price +
             allSelected.fold<int>(0, (sum, item) => sum + item.priceAdjustment);
-        final canAdd = product.modifierGroups
-            .where((group) => group.required)
-            .every((group) => (selected[group.id] ?? []).isNotEmpty);
+        final canAdd = product.modifierGroups.every((group) =>
+            (selected[group.id] ?? []).length >= group.minimumSelections);
         return Padding(
           padding: EdgeInsets.fromLTRB(10, 12, 10, 12 + bottomInset),
           child: Container(
@@ -858,8 +857,8 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
                                       : AppPalette.line),
                             ),
                             child: Text(
-                              group.required
-                                  ? 'PILIH 1'
+                              group.minimumSelections > 0
+                                  ? 'PILIH ${group.minimumSelections}–${group.maxSelections}'
                                   : group.maxSelections > 1
                                       ? 'OPSIONAL · MAKS ${group.maxSelections}'
                                       : 'BOLEH DILEWATI',

@@ -8,8 +8,52 @@ describe('MenuService', () => {
   const findFirstOrThrow = jest.fn<(...args: never[]) => Promise<unknown>>();
   const create = jest.fn<(...args: never[]) => Promise<unknown>>();
   const updateMany = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const menuModifierGroupFindMany =
+    jest.fn<(...args: never[]) => Promise<unknown>>();
+  const menuItemFindFirst = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const modifierOptionFindMany =
+    jest.fn<(...args: never[]) => Promise<unknown>>();
+  const modifierOptionCreate =
+    jest.fn<(...args: never[]) => Promise<unknown>>();
+  const modifierOptionUpdateMany =
+    jest.fn<(...args: never[]) => Promise<unknown>>();
+  const modifierOptionFindFirstOrThrow =
+    jest.fn<(...args: never[]) => Promise<unknown>>();
+  const modifierOptionFindFirst =
+    jest.fn<(...args: never[]) => Promise<unknown>>();
   const prisma = {
-    menuItem: { findMany, findFirstOrThrow, create, updateMany },
+    $transaction: jest.fn(
+      async (operation: (tx: unknown) => Promise<unknown>) =>
+        operation({
+          menuModifierGroup: {
+            findMany: menuModifierGroupFindMany,
+            upsert: jest.fn(async () => ({ id: 'mapping-1' })),
+          },
+          menuModifierGroupOption: {
+            deleteMany: jest.fn(async () => ({ count: 0 })),
+            createMany: jest.fn(async () => ({ count: 1 })),
+          },
+        }),
+    ),
+    menuModifierGroup: {
+      findFirst: jest.fn(async () => ({ id: 'mapping-1' })),
+      update: jest.fn(async () => ({})),
+    },
+    menuModifierGroupOption: { count: jest.fn(async () => 0) },
+    menuItem: {
+      findMany,
+      findFirstOrThrow,
+      findFirst: menuItemFindFirst,
+      create,
+      updateMany,
+    },
+    modifierGroup: {
+      findMany: modifierOptionFindMany,
+      create: modifierOptionCreate,
+      updateMany: modifierOptionUpdateMany,
+      findFirstOrThrow: modifierOptionFindFirstOrThrow,
+      findFirst: modifierOptionFindFirst,
+    },
   };
   const service = new MenuService(prisma as never);
   const item = {
@@ -79,6 +123,7 @@ describe('MenuService', () => {
             id: ' milk ',
             title: 'Milk',
             required: false,
+            minSelections: 0,
             maxSelections: 1,
             options: [{ id: ' oat ', name: 'Oat milk', priceAdjustment: 0 }],
           },
@@ -86,6 +131,7 @@ describe('MenuService', () => {
             id: 'milk',
             title: 'Milk duplicate',
             required: false,
+            minSelections: 0,
             maxSelections: 1,
             options: [],
           },
@@ -93,6 +139,112 @@ describe('MenuService', () => {
       }),
     ).rejects.toBeInstanceOf(ConflictException);
     expect(create).not.toHaveBeenCalled();
+  });
+
+  it('rejects duplicate menu modifier identifiers in legacy input', async () => {
+    await expect(
+      service.create('outlet-1', {
+        code: 'espresso',
+        name: 'Espresso',
+        price: 18000,
+        modifierGroups: [
+          {
+            id: 'milk',
+            title: 'Milk',
+            required: false,
+            minSelections: 0,
+            maxSelections: 1,
+            options: [{ id: 'oat', name: 'Oat', priceAdjustment: 0 }],
+          },
+          {
+            id: 'size',
+            title: 'Size',
+            required: false,
+            minSelections: 0,
+            maxSelections: 1,
+            options: [{ id: 'oat', name: 'Large', priceAdjustment: 1000 }],
+          },
+        ],
+      }),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('creates outlet-scoped reusable modifier groups with option prices', async () => {
+    modifierOptionCreate.mockResolvedValueOnce({
+      id: 'group-1',
+      code: 'group-1',
+      title: 'Milk',
+      isActive: true,
+      options: [{ id: 'oat', name: 'Oat', priceAdjustment: 5000 }],
+    });
+    const result = await service.createModifierGroup('outlet-1', {
+      title: ' Milk ',
+      options: [{ name: ' Oat ', priceAdjustment: 5000 }],
+    });
+
+    expect(modifierOptionCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ outletId: 'outlet-1', title: 'Milk' }),
+      }),
+    );
+    expect(result).toMatchObject({ title: 'Milk' });
+  });
+
+  it('lists menu modifier configuration using stable outlet option IDs', async () => {
+    findMany.mockResolvedValueOnce([
+      {
+        ...item,
+        modifierMappings: [
+          {
+            required: false,
+            minSelections: 0,
+            maxSelections: 1,
+            options: [
+              {
+                sortOrder: 0,
+                modifier: {
+                  id: 'oat',
+                  name: 'Oat',
+                  priceAdjustment: 5000,
+                },
+              },
+            ],
+            group: { id: 'milk', title: 'Milk' },
+          },
+        ],
+      },
+    ]);
+
+    await expect(service.list('outlet-1')).resolves.toMatchObject([
+      {
+        modifierGroups: [
+          {
+            id: 'milk',
+            title: 'Milk',
+            minSelections: 0,
+            options: [{ id: 'oat', name: 'Oat', priceAdjustment: 5000 }],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('rejects foreign menu modifier group references', async () => {
+    menuItemFindFirst.mockResolvedValueOnce({ id: 'uuid-item' });
+    modifierOptionFindFirst.mockResolvedValueOnce({
+      id: 'foreign-group',
+      options: [{ id: 'other-option' }],
+    });
+    await expect(
+      service.attachModifierGroup('outlet-1', 'espresso', {
+        groupId: 'foreign-group',
+        modifierIds: ['foreign-option'],
+        required: false,
+        minSelections: 0,
+        maxSelections: 1,
+      }),
+    ).rejects.toMatchObject({ status: 409 });
   });
 
   it('converts duplicate outlet menu codes into a conflict response', async () => {

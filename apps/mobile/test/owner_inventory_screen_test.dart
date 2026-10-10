@@ -1788,6 +1788,7 @@ class _InventoryAdapter implements HttpClientAdapter {
 
   final List<RequestOptions> requests = [];
   List<Map<String, dynamic>> discountPresets = [];
+  List<Map<String, dynamic>> modifierGroups = [];
   List<Map<String, dynamic>> menuItems = [
     {
       'id': 'latte',
@@ -1886,8 +1887,28 @@ class _InventoryAdapter implements HttpClientAdapter {
     requests.add(options);
     Object response;
     if (options.method == 'GET' &&
+        options.path.endsWith('/menu/modifier-groups')) {
+      response = modifierGroups;
+    } else if (options.method == 'GET' &&
         options.path.endsWith('/inventory/discount-presets')) {
       response = discountPresets;
+    } else if (options.method == 'POST' &&
+        options.path.endsWith('/menu/modifier-groups')) {
+      final group = {
+        'id': 'modifier-group-${modifierGroups.length + 1}',
+        ...Map<String, dynamic>.from(options.data as Map),
+        'isActive': true,
+      };
+      modifierGroups = [...modifierGroups, group];
+      response = group;
+    } else if (options.method == 'PATCH' &&
+        RegExp(r'/menu/modifier-groups/[^/]+$').hasMatch(options.path)) {
+      final id = options.path.split('/').last;
+      final changes = Map<String, dynamic>.from(options.data as Map);
+      modifierGroups = modifierGroups
+          .map((group) => group['id'] == id ? {...group, ...changes} : group)
+          .toList(growable: false);
+      response = modifierGroups.firstWhere((group) => group['id'] == id);
     } else if (options.method == 'POST' &&
         options.path.endsWith('/inventory/discount-presets')) {
       final preset = {
@@ -2129,7 +2150,7 @@ class _InventoryAdapter implements HttpClientAdapter {
           'menuItem': menu,
         };
       }
-    } else if (options.path.endsWith('/menu')) {
+    } else if (options.method == 'GET' && options.path.endsWith('/menu')) {
       response = menuItems;
     } else if (options.path.endsWith('/inventory/movements')) {
       response = [
@@ -2177,7 +2198,8 @@ class _InventoryAdapter implements HttpClientAdapter {
         'id': 'recipe-id',
         ...Map<String, dynamic>.from(options.data as Map)
       };
-    } else if (options.path.endsWith('/inventory/recipes')) {
+    } else if (options.method == 'GET' &&
+        options.path.endsWith('/inventory/recipes')) {
       response = recipes;
     } else if (options.path.endsWith('/inventory/receipts/manual')) {
       response = {'movements': []};

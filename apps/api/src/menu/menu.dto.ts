@@ -1,6 +1,7 @@
 import {
   ArrayMaxSize,
   IsArray,
+  ArrayMinSize,
   IsBoolean,
   IsInt,
   IsOptional,
@@ -47,6 +48,11 @@ export class MenuModifierGroupDto {
   @IsInt()
   @Min(0)
   @Max(20)
+  minSelections!: number;
+
+  @IsInt()
+  @Min(0)
+  @Max(20)
   maxSelections!: number;
 
   @IsArray()
@@ -54,6 +60,74 @@ export class MenuModifierGroupDto {
   @ValidateNested({ each: true })
   @Type(() => MenuModifierDto)
   options!: MenuModifierDto[];
+}
+
+export class CreateModifierOptionDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(120)
+  name!: string;
+
+  @IsInt()
+  @Min(0)
+  @Max(2147483647)
+  priceAdjustment!: number;
+}
+
+export class CreateModifierGroupDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(120)
+  title!: string;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(30)
+  @ValidateNested({ each: true })
+  @Type(() => CreateModifierOptionDto)
+  options!: CreateModifierOptionDto[];
+}
+
+export class UpdateModifierGroupDto {
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(120)
+  title?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+}
+
+export class AttachModifierGroupDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(80)
+  groupId!: string;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(30)
+  @IsString({ each: true })
+  modifierIds!: string[];
+
+  @IsBoolean()
+  required!: boolean;
+
+  @IsInt()
+  @Min(0)
+  @Max(20)
+  minSelections!: number;
+
+  @IsInt()
+  @Min(0)
+  @Max(20)
+  maxSelections!: number;
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
 }
 
 export class CreateMenuItemDto {

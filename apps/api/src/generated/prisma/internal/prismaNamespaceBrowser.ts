@@ -54,6 +54,10 @@ export const ModelName = {
   Outlet: 'Outlet',
   User: 'User',
   MenuItem: 'MenuItem',
+  ModifierGroup: 'ModifierGroup',
+  ModifierOption: 'ModifierOption',
+  MenuModifierGroup: 'MenuModifierGroup',
+  MenuModifierGroupOption: 'MenuModifierGroupOption',
   AuthSession: 'AuthSession',
   Order: 'Order',
   DiscountPreset: 'DiscountPreset',
@@ -135,6 +139,64 @@ export const MenuItemScalarFieldEnum = {
 } as const
 
 export type MenuItemScalarFieldEnum = (typeof MenuItemScalarFieldEnum)[keyof typeof MenuItemScalarFieldEnum]
+
+
+export const ModifierGroupScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  code: 'code',
+  title: 'title',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ModifierGroupScalarFieldEnum = (typeof ModifierGroupScalarFieldEnum)[keyof typeof ModifierGroupScalarFieldEnum]
+
+
+export const ModifierOptionScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  code: 'code',
+  groupId: 'groupId',
+  name: 'name',
+  priceAdjustment: 'priceAdjustment',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ModifierOptionScalarFieldEnum = (typeof ModifierOptionScalarFieldEnum)[keyof typeof ModifierOptionScalarFieldEnum]
+
+
+export const MenuModifierGroupScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  menuItemId: 'menuItemId',
+  groupId: 'groupId',
+  required: 'required',
+  minSelections: 'minSelections',
+  maxSelections: 'maxSelections',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MenuModifierGroupScalarFieldEnum = (typeof MenuModifierGroupScalarFieldEnum)[keyof typeof MenuModifierGroupScalarFieldEnum]
+
+
+export const MenuModifierGroupOptionScalarFieldEnum = {
+  outletId: 'outletId',
+  menuGroupId: 'menuGroupId',
+  modifierId: 'modifierId',
+  groupId: 'groupId',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt'
+} as const
+
+export type MenuModifierGroupOptionScalarFieldEnum = (typeof MenuModifierGroupOptionScalarFieldEnum)[keyof typeof MenuModifierGroupOptionScalarFieldEnum]
 
 
 export const AuthSessionScalarFieldEnum = {
@@ -329,6 +391,7 @@ export const RecipeLineScalarFieldEnum = {
   menuItemId: 'menuItemId',
   inventoryItemId: 'inventoryItemId',
   modifierId: 'modifierId',
+  replacesInventoryItemId: 'replacesInventoryItemId',
   quantity: 'quantity',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

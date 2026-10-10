@@ -18,6 +18,7 @@ import {
   ItemNutritionDto,
   RecipeLineDto,
   RecipeComponentDto,
+  RecipeModifierGroupDto,
   SaveInventoryRecipeDto,
   ReplaceRecipeDto,
   StockAdjustmentDto,
@@ -613,7 +614,8 @@ export class InventoryService {
           'Stock must be zero before deactivating this item',
         );
       }
-    }      return this.prisma.inventoryItem.update({
+    }
+    return this.prisma.inventoryItem.update({
       where: { id },
       data: {
         ...(input.name !== undefined ? { name: input.name.trim() } : {}),
@@ -1206,9 +1208,22 @@ export class InventoryService {
       where: { outletId },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
       include: {
-        menuItem: true,
+        menuItem: {
+          include: {
+            modifierMappings: {
+              where: { isActive: true },
+              include: {
+                group: true,
+                options: {
+                  where: { isActive: true },
+                  include: { modifier: true },
+                },
+              },
+            },
+          },
+        },
         lines: {
-          include: { inventoryItem: true },
+          include: { inventoryItem: true, replacesInventoryItem: true },
           orderBy: [{ modifierId: 'asc' }, { inventoryItemId: 'asc' }],
         },
         components: {
@@ -1261,7 +1276,20 @@ export class InventoryService {
             );
           }, 0),
       ),
-      modifierGroups: recipe.menuItem?.modifierGroups ?? [],
+      modifierGroups: recipe.menuItem?.modifierMappings !== undefined
+        ? recipe.menuItem.modifierMappings.map((mapping) => ({
+            id: mapping.group.id,
+            title: mapping.group.title,
+            required: mapping.required,
+            minSelections: mapping.minSelections,
+            maxSelections: mapping.maxSelections,
+            options: mapping.options.map((row) => ({
+              id: row.modifier.id,
+              name: row.modifier.name,
+              priceAdjustment: row.modifier.priceAdjustment,
+            })),
+          }))
+        : (recipe.menuItem?.modifierGroups ?? []),
       lines: recipe.lines,
       components: recipe.components.map((component) => ({
         id: component.id,
@@ -1335,10 +1363,15 @@ export class InventoryService {
         'A recipe needs at least one ingredient or subrecipe',
       );
     }
+    const modifierOptionIds = await this.validateRecipeModifierGroups(
+      outletId,
+      input.modifierGroups ?? [],
+    );
     const inventoryItems = await this.validateRecipeLines(
       outletId,
       menuItem,
       lines,
+      modifierOptionIds,
     );
     const componentRecipes = await this.validateRecipeComponents(
       outletId,
@@ -1376,6 +1409,14 @@ export class InventoryService {
             menuItemId: linkedMenuItem?.id ?? null,
           },
         });
+        if (linkedMenuItem && input.modifierGroups !== undefined) {
+          await this.replaceRecipeModifierMappings(
+            tx,
+            outletId,
+            linkedMenuItem.id,
+            input.modifierGroups,
+          );
+        }
         await this.persistRecipeContents(
           tx,
           outletId,
@@ -1564,6 +1605,9 @@ export class InventoryService {
       current.lines.map((line) => ({
         inventoryItemId: line.inventoryItemId,
         modifierId: line.modifierId,
+        ...(line.replacesInventoryItemId
+          ? { replacesInventoryItemId: line.replacesInventoryItemId }
+          : {}),
         quantity: Number(line.quantity),
       }));
     const components =
@@ -1586,10 +1630,15 @@ export class InventoryService {
         'A recipe needs at least one ingredient or subrecipe',
       );
     }
+    const modifierOptionIds = await this.validateRecipeModifierGroups(
+      outletId,
+      input.modifierGroups ?? [],
+    );
     const inventoryItems = await this.validateRecipeLines(
       outletId,
       menuItem,
       lines,
+      modifierOptionIds,
     );
     const componentRecipes = await this.validateRecipeComponents(
       outletId,
@@ -1619,6 +1668,14 @@ export class InventoryService {
             targetMarginPercent!,
             components,
             componentRecipes,
+          );
+        }
+        if (linkedMenuItem && input.modifierGroups !== undefined) {
+          await this.replaceRecipeModifierMappings(
+            tx,
+            outletId,
+            linkedMenuItem.id,
+            input.modifierGroups,
           );
         }
         await tx.recipeLine.deleteMany({ where: { outletId, recipeId } });
@@ -1719,13 +1776,13 @@ export class InventoryService {
       const allLines = [
         ...parent.lines.filter((line) => line.modifierId === ''),
         ...parent.components.flatMap((component) =>
-          component.componentRecipe.lines.filter((line) => line.modifierId === ''),
+          component.componentRecipe.lines.filter(
+            (line) => line.modifierId === '',
+          ),
         ),
       ];
       if (
-        allLines.some(
-          (line) => Number(line.inventoryItem.averageUnitCost) <= 0,
-        )
+        allLines.some((line) => Number(line.inventoryItem.averageUnitCost) <= 0)
       ) {
         continue;
       }
@@ -1816,10 +1873,111 @@ export class InventoryService {
     });
   }
 
+  private async validateRecipeModifierGroups(
+    outletId: string,
+    groups: RecipeModifierGroupDto[],
+  ): Promise<Set<string>> {
+    if (new Set(groups.map((group) => group.groupId)).size !== groups.length) {
+      throw new ConflictException('A modifier group may only be mapped once');
+    }
+    const ids = [...new Set(groups.flatMap((group) => group.modifierIds))];
+    const masterGroups = groups.length
+      ? await this.prisma.modifierGroup.findMany({
+          where: {
+            outletId,
+            isActive: true,
+            id: { in: groups.map((group) => group.groupId) },
+          },
+          include: { options: { where: { isActive: true } } },
+        })
+      : [];
+    if (masterGroups.length !== groups.length) {
+      throw new NotFoundException('Active modifier group not found');
+    }
+    const byGroupId = new Map(masterGroups.map((group) => [group.id, group]));
+    for (const mapping of groups) {
+      const group = byGroupId.get(mapping.groupId)!;
+      const optionIds = new Set(group.options.map((option) => option.id));
+      if (
+        new Set(mapping.modifierIds).size !== mapping.modifierIds.length ||
+        mapping.modifierIds.some((id) => !optionIds.has(id)) ||
+        mapping.maxSelections > mapping.modifierIds.length ||
+        mapping.minSelections > mapping.maxSelections ||
+        (mapping.required && mapping.minSelections < 1)
+      ) {
+        throw new ConflictException(
+          `Invalid option mapping or selection limits for ${group.title}`,
+        );
+      }
+    }
+    return new Set(ids);
+  }
+
+  private async replaceRecipeModifierMappings(
+    tx: Prisma.TransactionClient,
+    outletId: string,
+    menuItemId: string,
+    groups: RecipeModifierGroupDto[],
+  ) {
+    const activeMappings = await tx.menuModifierGroup.findMany({
+      where: { outletId, menuItemId, isActive: true },
+      select: { id: true, groupId: true },
+    });
+    const desiredGroupIds = new Set(groups.map((group) => group.groupId));
+    const removed = activeMappings.filter(
+      (mapping) => !desiredGroupIds.has(mapping.groupId),
+    );
+    if (removed.length) {
+      await tx.menuModifierGroup.updateMany({
+        where: { outletId, id: { in: removed.map((mapping) => mapping.id) } },
+        data: { isActive: false },
+      });
+    }
+    for (const group of groups) {
+      const mapping = await tx.menuModifierGroup.upsert({
+        where: {
+          outletId_menuItemId_groupId: {
+            outletId,
+            menuItemId,
+            groupId: group.groupId,
+          },
+        },
+        create: {
+          outletId,
+          menuItemId,
+          groupId: group.groupId,
+          required: group.required,
+          minSelections: group.minSelections,
+          maxSelections: group.maxSelections,
+          isActive: true,
+        },
+        update: {
+          required: group.required,
+          minSelections: group.minSelections,
+          maxSelections: group.maxSelections,
+          isActive: true,
+        },
+      });
+      await tx.menuModifierGroupOption.deleteMany({
+        where: { outletId, menuGroupId: mapping.id },
+      });
+      await tx.menuModifierGroupOption.createMany({
+        data: group.modifierIds.map((modifierId, sortOrder) => ({
+          outletId,
+          menuGroupId: mapping.id,
+          groupId: group.groupId,
+          modifierId,
+          sortOrder,
+        })),
+      });
+    }
+  }
+
   private async validateRecipeLines(
     outletId: string,
     menuItem: { id: string; modifierGroups: Prisma.JsonValue } | null,
     lines: RecipeLineDto[],
+    additionallyAllowedModifierIds: Set<string> = new Set(),
   ): Promise<
     Map<string, { baseUnit: string; averageUnitCost: Prisma.Decimal }>
   > {
@@ -1841,6 +1999,55 @@ export class InventoryService {
     if (itemById.size !== ids.length) {
       throw new NotFoundException('Inventory item not found');
     }
+    const replacementIds = [
+      ...new Set(
+        lines
+          .map((line) => line.replacesInventoryItemId)
+          .filter((id): id is string => id !== undefined),
+      ),
+    ];
+    const replacements = replacementIds.length
+      ? await this.prisma.inventoryItem.findMany({
+          where: { id: { in: replacementIds }, outletId, isActive: true },
+          select: { id: true, baseUnit: true },
+        })
+      : [];
+    if (replacements.length !== replacementIds.length) {
+      throw new NotFoundException('Replacement ingredient not found');
+    }
+    const replacementById = new Map(
+      replacements.map((item) => [item.id, item]),
+    );
+    const seenReplacements = new Set<string>();
+    for (const line of lines) {
+      const replacedId = line.replacesInventoryItemId;
+      if (!replacedId) continue;
+      if (
+        replacedId === line.inventoryItemId ||
+        !lines.some(
+          (base) => !base.modifierId && base.inventoryItemId === replacedId,
+        )
+      ) {
+        throw new ConflictException(
+          'Replacement must target a different base ingredient in this recipe',
+        );
+      }
+      const replacementIdentity = `${line.modifierId}:${replacedId}`;
+      if (seenReplacements.has(replacementIdentity)) {
+        throw new ConflictException(
+          'A modifier may replace a base ingredient only once',
+        );
+      }
+      seenReplacements.add(replacementIdentity);
+      if (
+        replacementById.get(replacedId)?.baseUnit !==
+        itemById.get(line.inventoryItemId)?.baseUnit
+      ) {
+        throw new ConflictException(
+          'Replacement ingredients must use the same base unit',
+        );
+      }
+    }
     for (const line of lines) {
       const item = itemById.get(line.inventoryItemId)!;
       if (item.baseUnit === 'EACH' && !Number.isInteger(line.quantity)) {
@@ -1848,10 +2055,16 @@ export class InventoryService {
           'Countable inventory quantity must be an integer',
         );
       }
+      if (line.replacesInventoryItemId && !line.modifierId) {
+        throw new ConflictException(
+          'Only a modifier ingredient can replace a base ingredient',
+        );
+      }
       if (
         line.modifierId &&
+        !additionallyAllowedModifierIds.has(line.modifierId) &&
         (!menuItem ||
-          !this.menuHasModifier(menuItem.modifierGroups, line.modifierId))
+          !(await this.hasMenuModifier(outletId, menuItem.id, line.modifierId)))
       ) {
         throw new ConflictException(
           `Modifier ${line.modifierId} requires a linked menu option`,
@@ -2074,6 +2287,7 @@ export class InventoryService {
           menuItemId,
           inventoryItemId: line.inventoryItemId,
           modifierId: line.modifierId ?? '',
+          replacesInventoryItemId: line.replacesInventoryItemId ?? null,
           quantity: new Prisma.Decimal(line.quantity),
         })),
       });
@@ -2507,14 +2721,18 @@ export class InventoryService {
               );
             }
             const nextQuantity = item.onHand.add(delta);
-            const availableBeforeAdjustment = item.onHand.sub(item.reservedQuantity);
+            const availableBeforeAdjustment = item.onHand.sub(
+              item.reservedQuantity,
+            );
             if (nextQuantity.lt(item.reservedQuantity)) {
               throw new ConflictException(
                 `Stock adjustment cannot reduce physical stock below ${item.reservedQuantity.toString()} reserved`,
               );
             }
-            if (nextQuantity.isNegative() ||
-                (delta.isNegative() && availableBeforeAdjustment.lt(delta.abs()))) {
+            if (
+              nextQuantity.isNegative() ||
+              (delta.isNegative() && availableBeforeAdjustment.lt(delta.abs()))
+            ) {
               throw new ConflictException(
                 'Stock adjustment cannot reduce available stock below zero',
               );
@@ -2670,12 +2888,31 @@ export class InventoryService {
     );
   }
 
-  private menuHasModifier(
-    value: Prisma.JsonValue | undefined,
-    id: string,
-  ): boolean {
-    if (!Array.isArray(value)) return false;
-    return value.some((group) => {
+  private async hasMenuModifier(
+    outletId: string,
+    menuItemId: string,
+    modifierId: string,
+  ): Promise<boolean> {
+    const mappings = await this.prisma.menuModifierGroupOption.count({
+      where: {
+        outletId,
+        modifierId,
+        isActive: true,
+        modifier: { isActive: true },
+        menuGroup: {
+          menuItemId,
+          isActive: true,
+          group: { isActive: true },
+        },
+      },
+    });
+    if (mappings > 0) return true;
+    const menu = await this.prisma.menuItem.findFirst({
+      where: { id: menuItemId, outletId },
+      select: { modifierGroups: true },
+    });
+    if (!menu || !Array.isArray(menu.modifierGroups)) return false;
+    return menu.modifierGroups.some((group) => {
       if (!group || typeof group !== 'object' || Array.isArray(group))
         return false;
       const options = (group as Prisma.JsonObject).options;
@@ -2686,7 +2923,7 @@ export class InventoryService {
             option &&
             typeof option === 'object' &&
             !Array.isArray(option) &&
-            (option as Prisma.JsonObject).id === id,
+            (option as Prisma.JsonObject).id === modifierId,
         )
       );
     });

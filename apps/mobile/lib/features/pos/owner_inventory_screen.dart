@@ -30,11 +30,12 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
   List<Map<String, dynamic>> _recipes = const [];
   List<Product> _menuItems = const [];
   List<Map<String, dynamic>> _discountPresets = const [];
+  List<Map<String, dynamic>> _modifierGroups = const [];
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
   }
 
@@ -205,6 +206,9 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
         api.fetchInventoryRecipes(),
         api.fetchMenu(),
         api.fetchDiscountPresets(),
+        api.fetchModifierGroups().catchError(
+              (_) => <Map<String, dynamic>>[],
+            ),
       ]);
       if (!mounted || revision != _requestRevision) return;
       setState(() {
@@ -212,6 +216,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
         _recipes = values[1] as List<Map<String, dynamic>>;
         _menuItems = values[2] as List<Product>;
         _discountPresets = values[3] as List<Map<String, dynamic>>;
+        _modifierGroups = values[4] as List<Map<String, dynamic>>;
       });
     } catch (error) {
       if (mounted && revision == _requestRevision) {
@@ -680,6 +685,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
         items: _items,
         menuItems: _menuItems,
         availableSubrecipes: _recipes,
+        modifierGroups: _modifierGroups,
         recipe: recipe,
         canSetMenuPrice: canSetMenuPrice,
       ),
@@ -710,6 +716,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
               : null,
           lines: draft.lines,
           components: draft.components,
+          modifierGroups: draft.modifierAttachments,
         );
       } else {
         await api.updateInventoryRecipe(
@@ -723,6 +730,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
               : null,
           lines: draft.lines,
           components: draft.components,
+          modifierGroups: draft.modifierAttachments,
         );
       }
     }, refreshMenu: true);
@@ -818,6 +826,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
         children: [
           _buildItemsTab(context, width),
           _buildRecipesTab(context, width),
+          _buildModifierGroupsTab(context, width),
           _buildDiscountsTab(context, width),
         ],
       ),
@@ -855,6 +864,9 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
                   Tab(
                       icon: Icon(Icons.menu_book_outlined, size: 18),
                       text: 'Resep & Menu'),
+                  Tab(
+                      icon: Icon(Icons.tune_rounded, size: 18),
+                      text: 'Modifier'),
                   Tab(
                       icon: Icon(Icons.discount_outlined, size: 18),
                       text: 'Diskon'),
@@ -1041,6 +1053,90 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
     );
   }
 
+  Future<void> _createModifierGroup() async {
+    final draft = await showDialog<_ModifierGroupDraft>(
+      context: context,
+      builder: (_) => const _ModifierGroupDialog(),
+    );
+    if (draft == null || !mounted) return;
+    await _run(() async {
+      await ref.read(posApiClientProvider).createModifierGroup(
+            title: draft.title,
+            options: draft.options,
+          );
+    });
+  }
+
+  Future<void> _toggleModifierGroup(Map<String, dynamic> group) async {
+    await _run(() async {
+      await ref.read(posApiClientProvider).updateModifierGroup(
+            group['id'] as String,
+            isActive: group['isActive'] != true,
+          );
+    }, refreshMenu: true);
+  }
+
+  Widget _buildModifierGroupsTab(BuildContext context, double screenWidth) {
+    final owner = ref.watch(posSessionProvider)?.role == 'OWNER';
+    return _tabList(
+      screenWidth,
+      key: const PageStorageKey<String>('inventory-modifiers'),
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 17, bottom: 10),
+          child: Row(children: [
+            const Expanded(
+              child: Text('Modifier / Additional',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+            ),
+            Text('${_modifierGroups.length} grup',
+                style:
+                    const TextStyle(color: AppPalette.inkFaint, fontSize: 11)),
+          ]),
+        ),
+        const Padding(
+          padding: EdgeInsets.only(bottom: 10),
+          child: Text(
+            'Buat grup reusable per outlet. Pilih grup dan opsi pada Step 3 ketika mengedit resep/menu.',
+            style: TextStyle(fontSize: 11, color: AppPalette.inkFaint),
+          ),
+        ),
+        for (final group in _modifierGroups)
+          Card(
+            key: ValueKey('modifier-group-${group['id']}'),
+            child: ListTile(
+              title: Text(group['title']?.toString() ?? 'Modifier'),
+              subtitle: Text(
+                (group['options'] as List<dynamic>? ?? const [])
+                        .map((option) => (option as Map)['name'].toString())
+                        .join(' · ') +
+                    ((group['menuNames'] as List<dynamic>? ?? const []).isEmpty
+                        ? ''
+                        : '\nDipakai: ${(group['menuNames'] as List<dynamic>).join(', ')}'),
+              ),
+              isThreeLine:
+                  (group['menuNames'] as List<dynamic>? ?? const []).isNotEmpty,
+              trailing: owner
+                  ? Switch.adaptive(
+                      value: group['isActive'] == true,
+                      onChanged:
+                          _busy ? null : (_) => _toggleModifierGroup(group),
+                    )
+                  : null,
+            ),
+          ),
+        if (_modifierGroups.isEmpty && !_busy)
+          const _EmptyInventory(text: 'Belum ada grup modifier.'),
+        if (owner)
+          _addActionTile(
+            label: 'Buat grup modifier',
+            icon: Icons.add_rounded,
+            onTap: _busy ? null : _createModifierGroup,
+          ),
+      ],
+    );
+  }
+
   String _discountScopeLabel(Map<String, dynamic> preset) {
     final names = (preset['menuNames'] as List<dynamic>? ?? const [])
         .map((name) => name.toString())
@@ -1193,6 +1289,109 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
   }
 
   Future<void> _chooseRecipe() => _editRecipe(null);
+}
+
+class _ModifierGroupDraft {
+  const _ModifierGroupDraft({required this.title, required this.options});
+  final String title;
+  final List<Map<String, Object?>> options;
+}
+
+class _ModifierGroupDialog extends StatefulWidget {
+  const _ModifierGroupDialog();
+
+  @override
+  State<_ModifierGroupDialog> createState() => _ModifierGroupDialogState();
+}
+
+class _ModifierGroupDialogState extends State<_ModifierGroupDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _title = TextEditingController();
+  final _optionNames = [TextEditingController(), TextEditingController()];
+  final _prices = [
+    TextEditingController(text: '0'),
+    TextEditingController(text: '0')
+  ];
+
+  @override
+  void dispose() {
+    _title.dispose();
+    for (final controller in [..._optionNames, ..._prices]) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  void _save() {
+    if (!_formKey.currentState!.validate()) return;
+    final options = <Map<String, Object?>>[];
+    for (var index = 0; index < _optionNames.length; index++) {
+      final name = _optionNames[index].text.trim();
+      if (name.isEmpty) continue;
+      final price = int.tryParse(
+          _prices[index].text.replaceAll('.', '').replaceAll(',', ''));
+      if (price == null || price < 0) return;
+      options.add({'name': name, 'priceAdjustment': price});
+    }
+    if (options.isEmpty) return;
+    Navigator.pop(
+        context,
+        _ModifierGroupDraft(
+          title: _title.text.trim(),
+          options: options,
+        ));
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Buat grup modifier'),
+        content: SizedBox(
+          width: 420,
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                TextFormField(
+                  controller: _title,
+                  decoration: const InputDecoration(labelText: 'Nama grup'),
+                  validator: (value) => value?.trim().isNotEmpty == true
+                      ? null
+                      : 'Nama grup wajib diisi',
+                ),
+                for (var index = 0; index < _optionNames.length; index++)
+                  Row(children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _optionNames[index],
+                        decoration:
+                            InputDecoration(labelText: 'Opsi ${index + 1}'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 125,
+                      child: TextFormField(
+                        controller: _prices[index],
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly
+                        ],
+                        decoration:
+                            const InputDecoration(labelText: 'Tambah harga'),
+                      ),
+                    ),
+                  ]),
+              ]),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Batal')),
+          FilledButton(onPressed: _save, child: const Text('Simpan')),
+        ],
+      );
 }
 
 class _ShelfLifeDialog extends StatefulWidget {

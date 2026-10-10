@@ -184,6 +184,9 @@ export type OutletWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Outlet"> | Date | string
   users?: Prisma.UserListRelationFilter
   menuItems?: Prisma.MenuItemListRelationFilter
+  modifierGroups?: Prisma.ModifierGroupListRelationFilter
+  modifierOptions?: Prisma.ModifierOptionListRelationFilter
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionListRelationFilter
   orders?: Prisma.OrderListRelationFilter
   inventoryItems?: Prisma.InventoryItemListRelationFilter
   inventoryRecipes?: Prisma.InventoryRecipeListRelationFilter
@@ -206,6 +209,9 @@ export type OutletOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   users?: Prisma.UserOrderByRelationAggregateInput
   menuItems?: Prisma.MenuItemOrderByRelationAggregateInput
+  modifierGroups?: Prisma.ModifierGroupOrderByRelationAggregateInput
+  modifierOptions?: Prisma.ModifierOptionOrderByRelationAggregateInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionOrderByRelationAggregateInput
   orders?: Prisma.OrderOrderByRelationAggregateInput
   inventoryItems?: Prisma.InventoryItemOrderByRelationAggregateInput
   inventoryRecipes?: Prisma.InventoryRecipeOrderByRelationAggregateInput
@@ -231,6 +237,9 @@ export type OutletWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Outlet"> | Date | string
   users?: Prisma.UserListRelationFilter
   menuItems?: Prisma.MenuItemListRelationFilter
+  modifierGroups?: Prisma.ModifierGroupListRelationFilter
+  modifierOptions?: Prisma.ModifierOptionListRelationFilter
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionListRelationFilter
   orders?: Prisma.OrderListRelationFilter
   inventoryItems?: Prisma.InventoryItemListRelationFilter
   inventoryRecipes?: Prisma.InventoryRecipeListRelationFilter
@@ -275,6 +284,9 @@ export type OutletCreateInput = {
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutOutletInput
@@ -297,6 +309,9 @@ export type OutletUncheckedCreateInput = {
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemUncheckedCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutOutletInput
@@ -319,6 +334,9 @@ export type OutletUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutOutletNestedInput
@@ -341,6 +359,9 @@ export type OutletUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUncheckedUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
@@ -442,6 +463,48 @@ export type OutletUpdateOneRequiredWithoutMenuItemsNestedInput = {
   upsert?: Prisma.OutletUpsertWithoutMenuItemsInput
   connect?: Prisma.OutletWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.OutletUpdateToOneWithWhereWithoutMenuItemsInput, Prisma.OutletUpdateWithoutMenuItemsInput>, Prisma.OutletUncheckedUpdateWithoutMenuItemsInput>
+}
+
+export type OutletCreateNestedOneWithoutModifierGroupsInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutModifierGroupsInput, Prisma.OutletUncheckedCreateWithoutModifierGroupsInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutModifierGroupsInput
+  connect?: Prisma.OutletWhereUniqueInput
+}
+
+export type OutletUpdateOneRequiredWithoutModifierGroupsNestedInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutModifierGroupsInput, Prisma.OutletUncheckedCreateWithoutModifierGroupsInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutModifierGroupsInput
+  upsert?: Prisma.OutletUpsertWithoutModifierGroupsInput
+  connect?: Prisma.OutletWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OutletUpdateToOneWithWhereWithoutModifierGroupsInput, Prisma.OutletUpdateWithoutModifierGroupsInput>, Prisma.OutletUncheckedUpdateWithoutModifierGroupsInput>
+}
+
+export type OutletCreateNestedOneWithoutModifierOptionsInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutModifierOptionsInput, Prisma.OutletUncheckedCreateWithoutModifierOptionsInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutModifierOptionsInput
+  connect?: Prisma.OutletWhereUniqueInput
+}
+
+export type OutletUpdateOneRequiredWithoutModifierOptionsNestedInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutModifierOptionsInput, Prisma.OutletUncheckedCreateWithoutModifierOptionsInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutModifierOptionsInput
+  upsert?: Prisma.OutletUpsertWithoutModifierOptionsInput
+  connect?: Prisma.OutletWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OutletUpdateToOneWithWhereWithoutModifierOptionsInput, Prisma.OutletUpdateWithoutModifierOptionsInput>, Prisma.OutletUncheckedUpdateWithoutModifierOptionsInput>
+}
+
+export type OutletCreateNestedOneWithoutModifierMenuMappingsInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutModifierMenuMappingsInput, Prisma.OutletUncheckedCreateWithoutModifierMenuMappingsInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutModifierMenuMappingsInput
+  connect?: Prisma.OutletWhereUniqueInput
+}
+
+export type OutletUpdateOneRequiredWithoutModifierMenuMappingsNestedInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutModifierMenuMappingsInput, Prisma.OutletUncheckedCreateWithoutModifierMenuMappingsInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutModifierMenuMappingsInput
+  upsert?: Prisma.OutletUpsertWithoutModifierMenuMappingsInput
+  connect?: Prisma.OutletWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OutletUpdateToOneWithWhereWithoutModifierMenuMappingsInput, Prisma.OutletUpdateWithoutModifierMenuMappingsInput>, Prisma.OutletUncheckedUpdateWithoutModifierMenuMappingsInput>
 }
 
 export type OutletCreateNestedOneWithoutOrdersInput = {
@@ -619,6 +682,9 @@ export type OutletCreateWithoutUsersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   menuItems?: Prisma.MenuItemCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutOutletInput
@@ -640,6 +706,9 @@ export type OutletUncheckedCreateWithoutUsersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   menuItems?: Prisma.MenuItemUncheckedCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutOutletInput
@@ -677,6 +746,9 @@ export type OutletUpdateWithoutUsersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   menuItems?: Prisma.MenuItemUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutOutletNestedInput
@@ -698,6 +770,9 @@ export type OutletUncheckedUpdateWithoutUsersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   menuItems?: Prisma.MenuItemUncheckedUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
@@ -719,6 +794,9 @@ export type OutletCreateWithoutMenuItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutOutletInput
@@ -740,6 +818,9 @@ export type OutletUncheckedCreateWithoutMenuItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutOutletInput
@@ -777,6 +858,9 @@ export type OutletUpdateWithoutMenuItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutOutletNestedInput
@@ -798,6 +882,345 @@ export type OutletUncheckedUpdateWithoutMenuItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutOutletNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutOutletNestedInput
+  inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutOutletNestedInput
+  inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutOutletNestedInput
+  goodsReceipts?: Prisma.GoodsReceiptUncheckedUpdateManyWithoutOutletNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOutletNestedInput
+  inventoryPackageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutOutletNestedInput
+  openedInventoryPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOutletNestedInput
+  orderStatusEvents?: Prisma.OrderStatusEventUncheckedUpdateManyWithoutOutletNestedInput
+  discountPresets?: Prisma.DiscountPresetUncheckedUpdateManyWithoutOutletNestedInput
+  orderFinancialEvents?: Prisma.OrderFinancialEventUncheckedUpdateManyWithoutOutletNestedInput
+  inventoryReservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletCreateWithoutModifierGroupsInput = {
+  id?: string
+  name: string
+  timezone?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutOutletInput
+  menuItems?: Prisma.MenuItemCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutOutletInput
+  orders?: Prisma.OrderCreateNestedManyWithoutOutletInput
+  inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutOutletInput
+  inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutOutletInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutOutletInput
+  goodsReceipts?: Prisma.GoodsReceiptCreateNestedManyWithoutOutletInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOutletInput
+  inventoryPackageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutOutletInput
+  openedInventoryPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOutletInput
+  orderStatusEvents?: Prisma.OrderStatusEventCreateNestedManyWithoutOutletInput
+  discountPresets?: Prisma.DiscountPresetCreateNestedManyWithoutOutletInput
+  orderFinancialEvents?: Prisma.OrderFinancialEventCreateNestedManyWithoutOutletInput
+  inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutOutletInput
+}
+
+export type OutletUncheckedCreateWithoutModifierGroupsInput = {
+  id?: string
+  name: string
+  timezone?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOutletInput
+  menuItems?: Prisma.MenuItemUncheckedCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutOutletInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOutletInput
+  inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutOutletInput
+  inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutOutletInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutOutletInput
+  goodsReceipts?: Prisma.GoodsReceiptUncheckedCreateNestedManyWithoutOutletInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOutletInput
+  inventoryPackageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutOutletInput
+  openedInventoryPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOutletInput
+  orderStatusEvents?: Prisma.OrderStatusEventUncheckedCreateNestedManyWithoutOutletInput
+  discountPresets?: Prisma.DiscountPresetUncheckedCreateNestedManyWithoutOutletInput
+  orderFinancialEvents?: Prisma.OrderFinancialEventUncheckedCreateNestedManyWithoutOutletInput
+  inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutOutletInput
+}
+
+export type OutletCreateOrConnectWithoutModifierGroupsInput = {
+  where: Prisma.OutletWhereUniqueInput
+  create: Prisma.XOR<Prisma.OutletCreateWithoutModifierGroupsInput, Prisma.OutletUncheckedCreateWithoutModifierGroupsInput>
+}
+
+export type OutletUpsertWithoutModifierGroupsInput = {
+  update: Prisma.XOR<Prisma.OutletUpdateWithoutModifierGroupsInput, Prisma.OutletUncheckedUpdateWithoutModifierGroupsInput>
+  create: Prisma.XOR<Prisma.OutletCreateWithoutModifierGroupsInput, Prisma.OutletUncheckedCreateWithoutModifierGroupsInput>
+  where?: Prisma.OutletWhereInput
+}
+
+export type OutletUpdateToOneWithWhereWithoutModifierGroupsInput = {
+  where?: Prisma.OutletWhereInput
+  data: Prisma.XOR<Prisma.OutletUpdateWithoutModifierGroupsInput, Prisma.OutletUncheckedUpdateWithoutModifierGroupsInput>
+}
+
+export type OutletUpdateWithoutModifierGroupsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutOutletNestedInput
+  menuItems?: Prisma.MenuItemUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUpdateManyWithoutOutletNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutOutletNestedInput
+  inventoryItems?: Prisma.InventoryItemUpdateManyWithoutOutletNestedInput
+  inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutOutletNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutOutletNestedInput
+  goodsReceipts?: Prisma.GoodsReceiptUpdateManyWithoutOutletNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutOutletNestedInput
+  inventoryPackageLots?: Prisma.InventoryPackageLotUpdateManyWithoutOutletNestedInput
+  openedInventoryPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOutletNestedInput
+  orderStatusEvents?: Prisma.OrderStatusEventUpdateManyWithoutOutletNestedInput
+  discountPresets?: Prisma.DiscountPresetUpdateManyWithoutOutletNestedInput
+  orderFinancialEvents?: Prisma.OrderFinancialEventUpdateManyWithoutOutletNestedInput
+  inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletUncheckedUpdateWithoutModifierGroupsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOutletNestedInput
+  menuItems?: Prisma.MenuItemUncheckedUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutOutletNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutOutletNestedInput
+  inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutOutletNestedInput
+  inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutOutletNestedInput
+  goodsReceipts?: Prisma.GoodsReceiptUncheckedUpdateManyWithoutOutletNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOutletNestedInput
+  inventoryPackageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutOutletNestedInput
+  openedInventoryPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOutletNestedInput
+  orderStatusEvents?: Prisma.OrderStatusEventUncheckedUpdateManyWithoutOutletNestedInput
+  discountPresets?: Prisma.DiscountPresetUncheckedUpdateManyWithoutOutletNestedInput
+  orderFinancialEvents?: Prisma.OrderFinancialEventUncheckedUpdateManyWithoutOutletNestedInput
+  inventoryReservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletCreateWithoutModifierOptionsInput = {
+  id?: string
+  name: string
+  timezone?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutOutletInput
+  menuItems?: Prisma.MenuItemCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutOutletInput
+  orders?: Prisma.OrderCreateNestedManyWithoutOutletInput
+  inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutOutletInput
+  inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutOutletInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutOutletInput
+  goodsReceipts?: Prisma.GoodsReceiptCreateNestedManyWithoutOutletInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOutletInput
+  inventoryPackageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutOutletInput
+  openedInventoryPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOutletInput
+  orderStatusEvents?: Prisma.OrderStatusEventCreateNestedManyWithoutOutletInput
+  discountPresets?: Prisma.DiscountPresetCreateNestedManyWithoutOutletInput
+  orderFinancialEvents?: Prisma.OrderFinancialEventCreateNestedManyWithoutOutletInput
+  inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutOutletInput
+}
+
+export type OutletUncheckedCreateWithoutModifierOptionsInput = {
+  id?: string
+  name: string
+  timezone?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOutletInput
+  menuItems?: Prisma.MenuItemUncheckedCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutOutletInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOutletInput
+  inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutOutletInput
+  inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutOutletInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutOutletInput
+  goodsReceipts?: Prisma.GoodsReceiptUncheckedCreateNestedManyWithoutOutletInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOutletInput
+  inventoryPackageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutOutletInput
+  openedInventoryPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOutletInput
+  orderStatusEvents?: Prisma.OrderStatusEventUncheckedCreateNestedManyWithoutOutletInput
+  discountPresets?: Prisma.DiscountPresetUncheckedCreateNestedManyWithoutOutletInput
+  orderFinancialEvents?: Prisma.OrderFinancialEventUncheckedCreateNestedManyWithoutOutletInput
+  inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutOutletInput
+}
+
+export type OutletCreateOrConnectWithoutModifierOptionsInput = {
+  where: Prisma.OutletWhereUniqueInput
+  create: Prisma.XOR<Prisma.OutletCreateWithoutModifierOptionsInput, Prisma.OutletUncheckedCreateWithoutModifierOptionsInput>
+}
+
+export type OutletUpsertWithoutModifierOptionsInput = {
+  update: Prisma.XOR<Prisma.OutletUpdateWithoutModifierOptionsInput, Prisma.OutletUncheckedUpdateWithoutModifierOptionsInput>
+  create: Prisma.XOR<Prisma.OutletCreateWithoutModifierOptionsInput, Prisma.OutletUncheckedCreateWithoutModifierOptionsInput>
+  where?: Prisma.OutletWhereInput
+}
+
+export type OutletUpdateToOneWithWhereWithoutModifierOptionsInput = {
+  where?: Prisma.OutletWhereInput
+  data: Prisma.XOR<Prisma.OutletUpdateWithoutModifierOptionsInput, Prisma.OutletUncheckedUpdateWithoutModifierOptionsInput>
+}
+
+export type OutletUpdateWithoutModifierOptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutOutletNestedInput
+  menuItems?: Prisma.MenuItemUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUpdateManyWithoutOutletNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutOutletNestedInput
+  inventoryItems?: Prisma.InventoryItemUpdateManyWithoutOutletNestedInput
+  inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutOutletNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutOutletNestedInput
+  goodsReceipts?: Prisma.GoodsReceiptUpdateManyWithoutOutletNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutOutletNestedInput
+  inventoryPackageLots?: Prisma.InventoryPackageLotUpdateManyWithoutOutletNestedInput
+  openedInventoryPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOutletNestedInput
+  orderStatusEvents?: Prisma.OrderStatusEventUpdateManyWithoutOutletNestedInput
+  discountPresets?: Prisma.DiscountPresetUpdateManyWithoutOutletNestedInput
+  orderFinancialEvents?: Prisma.OrderFinancialEventUpdateManyWithoutOutletNestedInput
+  inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletUncheckedUpdateWithoutModifierOptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOutletNestedInput
+  menuItems?: Prisma.MenuItemUncheckedUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutOutletNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutOutletNestedInput
+  inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutOutletNestedInput
+  inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutOutletNestedInput
+  goodsReceipts?: Prisma.GoodsReceiptUncheckedUpdateManyWithoutOutletNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOutletNestedInput
+  inventoryPackageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutOutletNestedInput
+  openedInventoryPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOutletNestedInput
+  orderStatusEvents?: Prisma.OrderStatusEventUncheckedUpdateManyWithoutOutletNestedInput
+  discountPresets?: Prisma.DiscountPresetUncheckedUpdateManyWithoutOutletNestedInput
+  orderFinancialEvents?: Prisma.OrderFinancialEventUncheckedUpdateManyWithoutOutletNestedInput
+  inventoryReservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletCreateWithoutModifierMenuMappingsInput = {
+  id?: string
+  name: string
+  timezone?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutOutletInput
+  menuItems?: Prisma.MenuItemCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutOutletInput
+  orders?: Prisma.OrderCreateNestedManyWithoutOutletInput
+  inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutOutletInput
+  inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutOutletInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutOutletInput
+  goodsReceipts?: Prisma.GoodsReceiptCreateNestedManyWithoutOutletInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOutletInput
+  inventoryPackageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutOutletInput
+  openedInventoryPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOutletInput
+  orderStatusEvents?: Prisma.OrderStatusEventCreateNestedManyWithoutOutletInput
+  discountPresets?: Prisma.DiscountPresetCreateNestedManyWithoutOutletInput
+  orderFinancialEvents?: Prisma.OrderFinancialEventCreateNestedManyWithoutOutletInput
+  inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutOutletInput
+}
+
+export type OutletUncheckedCreateWithoutModifierMenuMappingsInput = {
+  id?: string
+  name: string
+  timezone?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOutletInput
+  menuItems?: Prisma.MenuItemUncheckedCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutOutletInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOutletInput
+  inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutOutletInput
+  inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutOutletInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutOutletInput
+  goodsReceipts?: Prisma.GoodsReceiptUncheckedCreateNestedManyWithoutOutletInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOutletInput
+  inventoryPackageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutOutletInput
+  openedInventoryPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOutletInput
+  orderStatusEvents?: Prisma.OrderStatusEventUncheckedCreateNestedManyWithoutOutletInput
+  discountPresets?: Prisma.DiscountPresetUncheckedCreateNestedManyWithoutOutletInput
+  orderFinancialEvents?: Prisma.OrderFinancialEventUncheckedCreateNestedManyWithoutOutletInput
+  inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutOutletInput
+}
+
+export type OutletCreateOrConnectWithoutModifierMenuMappingsInput = {
+  where: Prisma.OutletWhereUniqueInput
+  create: Prisma.XOR<Prisma.OutletCreateWithoutModifierMenuMappingsInput, Prisma.OutletUncheckedCreateWithoutModifierMenuMappingsInput>
+}
+
+export type OutletUpsertWithoutModifierMenuMappingsInput = {
+  update: Prisma.XOR<Prisma.OutletUpdateWithoutModifierMenuMappingsInput, Prisma.OutletUncheckedUpdateWithoutModifierMenuMappingsInput>
+  create: Prisma.XOR<Prisma.OutletCreateWithoutModifierMenuMappingsInput, Prisma.OutletUncheckedCreateWithoutModifierMenuMappingsInput>
+  where?: Prisma.OutletWhereInput
+}
+
+export type OutletUpdateToOneWithWhereWithoutModifierMenuMappingsInput = {
+  where?: Prisma.OutletWhereInput
+  data: Prisma.XOR<Prisma.OutletUpdateWithoutModifierMenuMappingsInput, Prisma.OutletUncheckedUpdateWithoutModifierMenuMappingsInput>
+}
+
+export type OutletUpdateWithoutModifierMenuMappingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutOutletNestedInput
+  menuItems?: Prisma.MenuItemUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutOutletNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutOutletNestedInput
+  inventoryItems?: Prisma.InventoryItemUpdateManyWithoutOutletNestedInput
+  inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutOutletNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutOutletNestedInput
+  goodsReceipts?: Prisma.GoodsReceiptUpdateManyWithoutOutletNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutOutletNestedInput
+  inventoryPackageLots?: Prisma.InventoryPackageLotUpdateManyWithoutOutletNestedInput
+  openedInventoryPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOutletNestedInput
+  orderStatusEvents?: Prisma.OrderStatusEventUpdateManyWithoutOutletNestedInput
+  discountPresets?: Prisma.DiscountPresetUpdateManyWithoutOutletNestedInput
+  orderFinancialEvents?: Prisma.OrderFinancialEventUpdateManyWithoutOutletNestedInput
+  inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletUncheckedUpdateWithoutModifierMenuMappingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOutletNestedInput
+  menuItems?: Prisma.MenuItemUncheckedUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
@@ -820,6 +1243,9 @@ export type OutletCreateWithoutOrdersInput = {
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutOutletInput
   suppliers?: Prisma.SupplierCreateNestedManyWithoutOutletInput
@@ -841,6 +1267,9 @@ export type OutletUncheckedCreateWithoutOrdersInput = {
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemUncheckedCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutOutletInput
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutOutletInput
@@ -878,6 +1307,9 @@ export type OutletUpdateWithoutOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutOutletNestedInput
   suppliers?: Prisma.SupplierUpdateManyWithoutOutletNestedInput
@@ -899,6 +1331,9 @@ export type OutletUncheckedUpdateWithoutOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUncheckedUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutOutletNestedInput
@@ -920,6 +1355,9 @@ export type OutletCreateWithoutDiscountPresetsInput = {
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutOutletInput
@@ -941,6 +1379,9 @@ export type OutletUncheckedCreateWithoutDiscountPresetsInput = {
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemUncheckedCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutOutletInput
@@ -978,6 +1419,9 @@ export type OutletUpdateWithoutDiscountPresetsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutOutletNestedInput
@@ -999,6 +1443,9 @@ export type OutletUncheckedUpdateWithoutDiscountPresetsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUncheckedUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
@@ -1020,6 +1467,9 @@ export type OutletCreateWithoutOrderFinancialEventsInput = {
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutOutletInput
@@ -1041,6 +1491,9 @@ export type OutletUncheckedCreateWithoutOrderFinancialEventsInput = {
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemUncheckedCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutOutletInput
@@ -1078,6 +1531,9 @@ export type OutletUpdateWithoutOrderFinancialEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutOutletNestedInput
@@ -1099,6 +1555,9 @@ export type OutletUncheckedUpdateWithoutOrderFinancialEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUncheckedUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
@@ -1120,6 +1579,9 @@ export type OutletCreateWithoutOrderStatusEventsInput = {
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutOutletInput
@@ -1141,6 +1603,9 @@ export type OutletUncheckedCreateWithoutOrderStatusEventsInput = {
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemUncheckedCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutOutletInput
@@ -1178,6 +1643,9 @@ export type OutletUpdateWithoutOrderStatusEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutOutletNestedInput
@@ -1199,6 +1667,9 @@ export type OutletUncheckedUpdateWithoutOrderStatusEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUncheckedUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
@@ -1220,6 +1691,9 @@ export type OutletCreateWithoutInventoryItemsInput = {
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutOutletInput
   suppliers?: Prisma.SupplierCreateNestedManyWithoutOutletInput
@@ -1241,6 +1715,9 @@ export type OutletUncheckedCreateWithoutInventoryItemsInput = {
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemUncheckedCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutOutletInput
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutOutletInput
@@ -1278,6 +1755,9 @@ export type OutletUpdateWithoutInventoryItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutOutletNestedInput
   suppliers?: Prisma.SupplierUpdateManyWithoutOutletNestedInput
@@ -1299,6 +1779,9 @@ export type OutletUncheckedUpdateWithoutInventoryItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUncheckedUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutOutletNestedInput
@@ -1320,6 +1803,9 @@ export type OutletCreateWithoutInventoryPackageLotsInput = {
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutOutletInput
@@ -1341,6 +1827,9 @@ export type OutletUncheckedCreateWithoutInventoryPackageLotsInput = {
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemUncheckedCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutOutletInput
@@ -1378,6 +1867,9 @@ export type OutletUpdateWithoutInventoryPackageLotsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutOutletNestedInput
@@ -1399,6 +1891,9 @@ export type OutletUncheckedUpdateWithoutInventoryPackageLotsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUncheckedUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
@@ -1420,6 +1915,9 @@ export type OutletCreateWithoutOpenedInventoryPackagesInput = {
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutOutletInput
@@ -1441,6 +1939,9 @@ export type OutletUncheckedCreateWithoutOpenedInventoryPackagesInput = {
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemUncheckedCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutOutletInput
@@ -1478,6 +1979,9 @@ export type OutletUpdateWithoutOpenedInventoryPackagesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutOutletNestedInput
@@ -1499,6 +2003,9 @@ export type OutletUncheckedUpdateWithoutOpenedInventoryPackagesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUncheckedUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
@@ -1520,6 +2027,9 @@ export type OutletCreateWithoutInventoryRecipesInput = {
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutOutletInput
   suppliers?: Prisma.SupplierCreateNestedManyWithoutOutletInput
@@ -1541,6 +2051,9 @@ export type OutletUncheckedCreateWithoutInventoryRecipesInput = {
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemUncheckedCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutOutletInput
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutOutletInput
@@ -1578,6 +2091,9 @@ export type OutletUpdateWithoutInventoryRecipesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutOutletNestedInput
   suppliers?: Prisma.SupplierUpdateManyWithoutOutletNestedInput
@@ -1599,6 +2115,9 @@ export type OutletUncheckedUpdateWithoutInventoryRecipesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUncheckedUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutOutletNestedInput
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutOutletNestedInput
@@ -1620,6 +2139,9 @@ export type OutletCreateWithoutSuppliersInput = {
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutOutletInput
@@ -1641,6 +2163,9 @@ export type OutletUncheckedCreateWithoutSuppliersInput = {
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemUncheckedCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutOutletInput
@@ -1678,6 +2203,9 @@ export type OutletUpdateWithoutSuppliersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutOutletNestedInput
@@ -1699,6 +2227,9 @@ export type OutletUncheckedUpdateWithoutSuppliersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUncheckedUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
@@ -1720,6 +2251,9 @@ export type OutletCreateWithoutGoodsReceiptsInput = {
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutOutletInput
@@ -1741,6 +2275,9 @@ export type OutletUncheckedCreateWithoutGoodsReceiptsInput = {
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemUncheckedCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutOutletInput
@@ -1778,6 +2315,9 @@ export type OutletUpdateWithoutGoodsReceiptsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutOutletNestedInput
@@ -1799,6 +2339,9 @@ export type OutletUncheckedUpdateWithoutGoodsReceiptsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUncheckedUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
@@ -1820,6 +2363,9 @@ export type OutletCreateWithoutInventoryReservationsInput = {
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutOutletInput
@@ -1841,6 +2387,9 @@ export type OutletUncheckedCreateWithoutInventoryReservationsInput = {
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemUncheckedCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutOutletInput
@@ -1878,6 +2427,9 @@ export type OutletUpdateWithoutInventoryReservationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutOutletNestedInput
@@ -1899,6 +2451,9 @@ export type OutletUncheckedUpdateWithoutInventoryReservationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUncheckedUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
@@ -1920,6 +2475,9 @@ export type OutletCreateWithoutStockMovementsInput = {
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutOutletInput
@@ -1941,6 +2499,9 @@ export type OutletUncheckedCreateWithoutStockMovementsInput = {
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOutletInput
   menuItems?: Prisma.MenuItemUncheckedCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutOutletInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOutletInput
   inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutOutletInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutOutletInput
@@ -1978,6 +2539,9 @@ export type OutletUpdateWithoutStockMovementsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutOutletNestedInput
@@ -1999,6 +2563,9 @@ export type OutletUncheckedUpdateWithoutStockMovementsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOutletNestedInput
   menuItems?: Prisma.MenuItemUncheckedUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutOutletNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutOutletNestedInput
   inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutOutletNestedInput
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
@@ -2020,6 +2587,9 @@ export type OutletUncheckedUpdateWithoutStockMovementsInput = {
 export type OutletCountOutputType = {
   users: number
   menuItems: number
+  modifierGroups: number
+  modifierOptions: number
+  modifierMenuMappings: number
   orders: number
   inventoryItems: number
   inventoryRecipes: number
@@ -2037,6 +2607,9 @@ export type OutletCountOutputType = {
 export type OutletCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   users?: boolean | OutletCountOutputTypeCountUsersArgs
   menuItems?: boolean | OutletCountOutputTypeCountMenuItemsArgs
+  modifierGroups?: boolean | OutletCountOutputTypeCountModifierGroupsArgs
+  modifierOptions?: boolean | OutletCountOutputTypeCountModifierOptionsArgs
+  modifierMenuMappings?: boolean | OutletCountOutputTypeCountModifierMenuMappingsArgs
   orders?: boolean | OutletCountOutputTypeCountOrdersArgs
   inventoryItems?: boolean | OutletCountOutputTypeCountInventoryItemsArgs
   inventoryRecipes?: boolean | OutletCountOutputTypeCountInventoryRecipesArgs
@@ -2073,6 +2646,27 @@ export type OutletCountOutputTypeCountUsersArgs<ExtArgs extends runtime.Types.Ex
  */
 export type OutletCountOutputTypeCountMenuItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.MenuItemWhereInput
+}
+
+/**
+ * OutletCountOutputType without action
+ */
+export type OutletCountOutputTypeCountModifierGroupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ModifierGroupWhereInput
+}
+
+/**
+ * OutletCountOutputType without action
+ */
+export type OutletCountOutputTypeCountModifierOptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ModifierOptionWhereInput
+}
+
+/**
+ * OutletCountOutputType without action
+ */
+export type OutletCountOutputTypeCountModifierMenuMappingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MenuModifierGroupOptionWhereInput
 }
 
 /**
@@ -2168,6 +2762,9 @@ export type OutletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   updatedAt?: boolean
   users?: boolean | Prisma.Outlet$usersArgs<ExtArgs>
   menuItems?: boolean | Prisma.Outlet$menuItemsArgs<ExtArgs>
+  modifierGroups?: boolean | Prisma.Outlet$modifierGroupsArgs<ExtArgs>
+  modifierOptions?: boolean | Prisma.Outlet$modifierOptionsArgs<ExtArgs>
+  modifierMenuMappings?: boolean | Prisma.Outlet$modifierMenuMappingsArgs<ExtArgs>
   orders?: boolean | Prisma.Outlet$ordersArgs<ExtArgs>
   inventoryItems?: boolean | Prisma.Outlet$inventoryItemsArgs<ExtArgs>
   inventoryRecipes?: boolean | Prisma.Outlet$inventoryRecipesArgs<ExtArgs>
@@ -2211,6 +2808,9 @@ export type OutletOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
 export type OutletInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   users?: boolean | Prisma.Outlet$usersArgs<ExtArgs>
   menuItems?: boolean | Prisma.Outlet$menuItemsArgs<ExtArgs>
+  modifierGroups?: boolean | Prisma.Outlet$modifierGroupsArgs<ExtArgs>
+  modifierOptions?: boolean | Prisma.Outlet$modifierOptionsArgs<ExtArgs>
+  modifierMenuMappings?: boolean | Prisma.Outlet$modifierMenuMappingsArgs<ExtArgs>
   orders?: boolean | Prisma.Outlet$ordersArgs<ExtArgs>
   inventoryItems?: boolean | Prisma.Outlet$inventoryItemsArgs<ExtArgs>
   inventoryRecipes?: boolean | Prisma.Outlet$inventoryRecipesArgs<ExtArgs>
@@ -2233,6 +2833,9 @@ export type $OutletPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   objects: {
     users: Prisma.$UserPayload<ExtArgs>[]
     menuItems: Prisma.$MenuItemPayload<ExtArgs>[]
+    modifierGroups: Prisma.$ModifierGroupPayload<ExtArgs>[]
+    modifierOptions: Prisma.$ModifierOptionPayload<ExtArgs>[]
+    modifierMenuMappings: Prisma.$MenuModifierGroupOptionPayload<ExtArgs>[]
     orders: Prisma.$OrderPayload<ExtArgs>[]
     inventoryItems: Prisma.$InventoryItemPayload<ExtArgs>[]
     inventoryRecipes: Prisma.$InventoryRecipePayload<ExtArgs>[]
@@ -2648,6 +3251,9 @@ export interface Prisma__OutletClient<T, Null = never, ExtArgs extends runtime.T
   readonly [Symbol.toStringTag]: "PrismaPromise"
   users<T extends Prisma.Outlet$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   menuItems<T extends Prisma.Outlet$menuItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$menuItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MenuItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  modifierGroups<T extends Prisma.Outlet$modifierGroupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$modifierGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ModifierGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  modifierOptions<T extends Prisma.Outlet$modifierOptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$modifierOptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ModifierOptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  modifierMenuMappings<T extends Prisma.Outlet$modifierMenuMappingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$modifierMenuMappingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MenuModifierGroupOptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orders<T extends Prisma.Outlet$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventoryItems<T extends Prisma.Outlet$inventoryItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$inventoryItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventoryRecipes<T extends Prisma.Outlet$inventoryRecipesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$inventoryRecipesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryRecipePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3132,6 +3738,78 @@ export type Outlet$menuItemsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.MenuItemScalarFieldEnum | Prisma.MenuItemScalarFieldEnum[]
+}
+
+/**
+ * Outlet.modifierGroups
+ */
+export type Outlet$modifierGroupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ModifierGroup
+   */
+  select?: Prisma.ModifierGroupSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ModifierGroup
+   */
+  omit?: Prisma.ModifierGroupOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ModifierGroupInclude<ExtArgs> | null
+  where?: Prisma.ModifierGroupWhereInput
+  orderBy?: Prisma.ModifierGroupOrderByWithRelationInput | Prisma.ModifierGroupOrderByWithRelationInput[]
+  cursor?: Prisma.ModifierGroupWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ModifierGroupScalarFieldEnum | Prisma.ModifierGroupScalarFieldEnum[]
+}
+
+/**
+ * Outlet.modifierOptions
+ */
+export type Outlet$modifierOptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ModifierOption
+   */
+  select?: Prisma.ModifierOptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ModifierOption
+   */
+  omit?: Prisma.ModifierOptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ModifierOptionInclude<ExtArgs> | null
+  where?: Prisma.ModifierOptionWhereInput
+  orderBy?: Prisma.ModifierOptionOrderByWithRelationInput | Prisma.ModifierOptionOrderByWithRelationInput[]
+  cursor?: Prisma.ModifierOptionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ModifierOptionScalarFieldEnum | Prisma.ModifierOptionScalarFieldEnum[]
+}
+
+/**
+ * Outlet.modifierMenuMappings
+ */
+export type Outlet$modifierMenuMappingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MenuModifierGroupOption
+   */
+  select?: Prisma.MenuModifierGroupOptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MenuModifierGroupOption
+   */
+  omit?: Prisma.MenuModifierGroupOptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MenuModifierGroupOptionInclude<ExtArgs> | null
+  where?: Prisma.MenuModifierGroupOptionWhereInput
+  orderBy?: Prisma.MenuModifierGroupOptionOrderByWithRelationInput | Prisma.MenuModifierGroupOptionOrderByWithRelationInput[]
+  cursor?: Prisma.MenuModifierGroupOptionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MenuModifierGroupOptionScalarFieldEnum | Prisma.MenuModifierGroupOptionScalarFieldEnum[]
 }
 
 /**

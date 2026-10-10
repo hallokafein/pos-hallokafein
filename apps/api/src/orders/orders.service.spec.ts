@@ -82,6 +82,7 @@ describe('OrdersService', () => {
       },
     ],
     recipeLines: [],
+    modifierMappings: undefined,
     modifierGroups: [
       {
         id: 'milk',
@@ -241,12 +242,19 @@ describe('OrdersService', () => {
       include: {
         inventoryRecipes: {
           include: {
-            lines: { include: { inventoryItem: true } },
+            lines: {
+              include: { inventoryItem: true, replacesInventoryItem: true },
+            },
             components: {
               include: {
                 componentRecipe: {
                   include: {
-                    lines: { include: { inventoryItem: true } },
+                    lines: {
+                      include: {
+                        inventoryItem: true,
+                        replacesInventoryItem: true,
+                      },
+                    },
                     components: { select: { id: true } },
                   },
                 },
@@ -254,7 +262,21 @@ describe('OrdersService', () => {
             },
           },
         },
-        recipeLines: { include: { inventoryItem: true } },
+        recipeLines: {
+          include: { inventoryItem: true, replacesInventoryItem: true },
+        },
+        modifierMappings: {
+          where: { isActive: true, group: { isActive: true } },
+          orderBy: { sortOrder: 'asc' },
+          include: {
+            group: { include: { options: { where: { isActive: true } } } },
+            options: {
+              where: { isActive: true, modifier: { isActive: true } },
+              orderBy: { sortOrder: 'asc' },
+              include: { modifier: true },
+            },
+          },
+        },
       },
     });
     const createArgs = create.mock.calls[0][0] as {
@@ -493,6 +515,20 @@ describe('OrdersService', () => {
 
   it('rejects products outside the outlet or unavailable products', async () => {
     menuFindMany.mockResolvedValueOnce([]);
+
+    await expect(service.create('outlet-id', input)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('does not resurrect legacy modifiers when reusable mappings are empty', async () => {
+    menuFindMany.mockResolvedValueOnce([
+      {
+        ...product,
+        modifierMappings: [],
+      },
+    ]);
 
     await expect(service.create('outlet-id', input)).rejects.toBeInstanceOf(
       ConflictException,

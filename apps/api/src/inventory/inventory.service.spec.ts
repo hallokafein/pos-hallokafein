@@ -102,6 +102,7 @@ describe('InventoryService', () => {
     inventoryRecipe: {
       findMany: recipeFindMany,
       findFirst: recipeFindFirst,
+
       delete: inventoryRecipeDelete,
     },
     recipeComponent: {
@@ -1547,9 +1548,22 @@ describe('InventoryService', () => {
       where: { outletId: 'outlet-1' },
       orderBy: [{ name: 'asc' }, { id: 'asc' }],
       include: {
-        menuItem: true,
+        menuItem: {
+          include: {
+            modifierMappings: {
+              where: { isActive: true },
+              include: {
+                group: true,
+                options: {
+                  where: { isActive: true },
+                  include: { modifier: true },
+                },
+              },
+            },
+          },
+        },
         lines: {
-          include: { inventoryItem: true },
+          include: { inventoryItem: true, replacesInventoryItem: true },
           orderBy: [{ modifierId: 'asc' }, { inventoryItemId: 'asc' }],
         },
         components: {

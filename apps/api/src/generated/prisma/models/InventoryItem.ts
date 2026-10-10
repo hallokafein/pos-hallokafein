@@ -330,6 +330,7 @@ export type InventoryItemWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"InventoryItem"> | Date | string
   outlet?: Prisma.XOR<Prisma.OutletScalarRelationFilter, Prisma.OutletWhereInput>
   recipeLines?: Prisma.RecipeLineListRelationFilter
+  replacedRecipeLines?: Prisma.RecipeLineListRelationFilter
   receiptLines?: Prisma.GoodsReceiptLineListRelationFilter
   movements?: Prisma.StockMovementListRelationFilter
   packageLots?: Prisma.InventoryPackageLotListRelationFilter
@@ -357,6 +358,7 @@ export type InventoryItemOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   outlet?: Prisma.OutletOrderByWithRelationInput
   recipeLines?: Prisma.RecipeLineOrderByRelationAggregateInput
+  replacedRecipeLines?: Prisma.RecipeLineOrderByRelationAggregateInput
   receiptLines?: Prisma.GoodsReceiptLineOrderByRelationAggregateInput
   movements?: Prisma.StockMovementOrderByRelationAggregateInput
   packageLots?: Prisma.InventoryPackageLotOrderByRelationAggregateInput
@@ -389,6 +391,7 @@ export type InventoryItemWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"InventoryItem"> | Date | string
   outlet?: Prisma.XOR<Prisma.OutletScalarRelationFilter, Prisma.OutletWhereInput>
   recipeLines?: Prisma.RecipeLineListRelationFilter
+  replacedRecipeLines?: Prisma.RecipeLineListRelationFilter
   receiptLines?: Prisma.GoodsReceiptLineListRelationFilter
   movements?: Prisma.StockMovementListRelationFilter
   packageLots?: Prisma.InventoryPackageLotListRelationFilter
@@ -463,6 +466,7 @@ export type InventoryItemCreateInput = {
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutInventoryItemsInput
   recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutInventoryItemInput
+  replacedRecipeLines?: Prisma.RecipeLineCreateNestedManyWithoutReplacesInventoryItemInput
   receiptLines?: Prisma.GoodsReceiptLineCreateNestedManyWithoutInventoryItemInput
   movements?: Prisma.StockMovementCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
@@ -489,6 +493,7 @@ export type InventoryItemUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutReplacesInventoryItemInput
   receiptLines?: Prisma.GoodsReceiptLineUncheckedCreateNestedManyWithoutInventoryItemInput
   movements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -515,6 +520,7 @@ export type InventoryItemUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryItemsNestedInput
   recipeLines?: Prisma.RecipeLineUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUpdateManyWithoutReplacesInventoryItemNestedInput
   receiptLines?: Prisma.GoodsReceiptLineUpdateManyWithoutInventoryItemNestedInput
   movements?: Prisma.StockMovementUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
@@ -541,6 +547,7 @@ export type InventoryItemUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutReplacesInventoryItemNestedInput
   receiptLines?: Prisma.GoodsReceiptLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   movements?: Prisma.StockMovementUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -708,6 +715,11 @@ export type InventoryItemScalarRelationFilter = {
   isNot?: Prisma.InventoryItemWhereInput
 }
 
+export type InventoryItemNullableScalarRelationFilter = {
+  is?: Prisma.InventoryItemWhereInput | null
+  isNot?: Prisma.InventoryItemWhereInput | null
+}
+
 export type InventoryItemCreateNestedManyWithoutOutletInput = {
   create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutOutletInput, Prisma.InventoryItemUncheckedCreateWithoutOutletInput> | Prisma.InventoryItemCreateWithoutOutletInput[] | Prisma.InventoryItemUncheckedCreateWithoutOutletInput[]
   connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutOutletInput | Prisma.InventoryItemCreateOrConnectWithoutOutletInput[]
@@ -796,12 +808,28 @@ export type InventoryItemCreateNestedOneWithoutRecipeLinesInput = {
   connect?: Prisma.InventoryItemWhereUniqueInput
 }
 
+export type InventoryItemCreateNestedOneWithoutReplacedRecipeLinesInput = {
+  create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutReplacedRecipeLinesInput, Prisma.InventoryItemUncheckedCreateWithoutReplacedRecipeLinesInput>
+  connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutReplacedRecipeLinesInput
+  connect?: Prisma.InventoryItemWhereUniqueInput
+}
+
 export type InventoryItemUpdateOneRequiredWithoutRecipeLinesNestedInput = {
   create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutRecipeLinesInput, Prisma.InventoryItemUncheckedCreateWithoutRecipeLinesInput>
   connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutRecipeLinesInput
   upsert?: Prisma.InventoryItemUpsertWithoutRecipeLinesInput
   connect?: Prisma.InventoryItemWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryItemUpdateToOneWithWhereWithoutRecipeLinesInput, Prisma.InventoryItemUpdateWithoutRecipeLinesInput>, Prisma.InventoryItemUncheckedUpdateWithoutRecipeLinesInput>
+}
+
+export type InventoryItemUpdateOneWithoutReplacedRecipeLinesNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutReplacedRecipeLinesInput, Prisma.InventoryItemUncheckedCreateWithoutReplacedRecipeLinesInput>
+  connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutReplacedRecipeLinesInput
+  upsert?: Prisma.InventoryItemUpsertWithoutReplacedRecipeLinesInput
+  disconnect?: Prisma.InventoryItemWhereInput | boolean
+  delete?: Prisma.InventoryItemWhereInput | boolean
+  connect?: Prisma.InventoryItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryItemUpdateToOneWithWhereWithoutReplacedRecipeLinesInput, Prisma.InventoryItemUpdateWithoutReplacedRecipeLinesInput>, Prisma.InventoryItemUncheckedUpdateWithoutReplacedRecipeLinesInput>
 }
 
 export type InventoryItemCreateNestedOneWithoutReceiptLinesInput = {
@@ -864,6 +892,7 @@ export type InventoryItemCreateWithoutOutletInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutInventoryItemInput
+  replacedRecipeLines?: Prisma.RecipeLineCreateNestedManyWithoutReplacesInventoryItemInput
   receiptLines?: Prisma.GoodsReceiptLineCreateNestedManyWithoutInventoryItemInput
   movements?: Prisma.StockMovementCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
@@ -889,6 +918,7 @@ export type InventoryItemUncheckedCreateWithoutOutletInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutReplacesInventoryItemInput
   receiptLines?: Prisma.GoodsReceiptLineUncheckedCreateNestedManyWithoutInventoryItemInput
   movements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -964,6 +994,7 @@ export type InventoryItemCreateWithoutPackageLotsInput = {
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutInventoryItemsInput
   recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutInventoryItemInput
+  replacedRecipeLines?: Prisma.RecipeLineCreateNestedManyWithoutReplacesInventoryItemInput
   receiptLines?: Prisma.GoodsReceiptLineCreateNestedManyWithoutInventoryItemInput
   movements?: Prisma.StockMovementCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
@@ -989,6 +1020,7 @@ export type InventoryItemUncheckedCreateWithoutPackageLotsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutReplacesInventoryItemInput
   receiptLines?: Prisma.GoodsReceiptLineUncheckedCreateNestedManyWithoutInventoryItemInput
   movements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -1030,6 +1062,7 @@ export type InventoryItemUpdateWithoutPackageLotsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryItemsNestedInput
   recipeLines?: Prisma.RecipeLineUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUpdateManyWithoutReplacesInventoryItemNestedInput
   receiptLines?: Prisma.GoodsReceiptLineUpdateManyWithoutInventoryItemNestedInput
   movements?: Prisma.StockMovementUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
@@ -1055,6 +1088,7 @@ export type InventoryItemUncheckedUpdateWithoutPackageLotsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutReplacesInventoryItemNestedInput
   receiptLines?: Prisma.GoodsReceiptLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   movements?: Prisma.StockMovementUncheckedUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -1080,6 +1114,7 @@ export type InventoryItemCreateWithoutOpenedPackagesInput = {
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutInventoryItemsInput
   recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutInventoryItemInput
+  replacedRecipeLines?: Prisma.RecipeLineCreateNestedManyWithoutReplacesInventoryItemInput
   receiptLines?: Prisma.GoodsReceiptLineCreateNestedManyWithoutInventoryItemInput
   movements?: Prisma.StockMovementCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
@@ -1105,6 +1140,7 @@ export type InventoryItemUncheckedCreateWithoutOpenedPackagesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutReplacesInventoryItemInput
   receiptLines?: Prisma.GoodsReceiptLineUncheckedCreateNestedManyWithoutInventoryItemInput
   movements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -1146,6 +1182,7 @@ export type InventoryItemUpdateWithoutOpenedPackagesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryItemsNestedInput
   recipeLines?: Prisma.RecipeLineUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUpdateManyWithoutReplacesInventoryItemNestedInput
   receiptLines?: Prisma.GoodsReceiptLineUpdateManyWithoutInventoryItemNestedInput
   movements?: Prisma.StockMovementUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
@@ -1171,6 +1208,7 @@ export type InventoryItemUncheckedUpdateWithoutOpenedPackagesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutReplacesInventoryItemNestedInput
   receiptLines?: Prisma.GoodsReceiptLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   movements?: Prisma.StockMovementUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -1195,6 +1233,7 @@ export type InventoryItemCreateWithoutRecipeLinesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutInventoryItemsInput
+  replacedRecipeLines?: Prisma.RecipeLineCreateNestedManyWithoutReplacesInventoryItemInput
   receiptLines?: Prisma.GoodsReceiptLineCreateNestedManyWithoutInventoryItemInput
   movements?: Prisma.StockMovementCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
@@ -1220,6 +1259,7 @@ export type InventoryItemUncheckedCreateWithoutRecipeLinesInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutReplacesInventoryItemInput
   receiptLines?: Prisma.GoodsReceiptLineUncheckedCreateNestedManyWithoutInventoryItemInput
   movements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -1230,6 +1270,63 @@ export type InventoryItemUncheckedCreateWithoutRecipeLinesInput = {
 export type InventoryItemCreateOrConnectWithoutRecipeLinesInput = {
   where: Prisma.InventoryItemWhereUniqueInput
   create: Prisma.XOR<Prisma.InventoryItemCreateWithoutRecipeLinesInput, Prisma.InventoryItemUncheckedCreateWithoutRecipeLinesInput>
+}
+
+export type InventoryItemCreateWithoutReplacedRecipeLinesInput = {
+  id?: string
+  code: string
+  name: string
+  category?: string | null
+  nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  baseUnit: $Enums.InventoryUnit
+  packageLabel?: string | null
+  packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  openedShelfLifeDays?: number | null
+  onHand?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderLevel?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageUnitCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  outlet: Prisma.OutletCreateNestedOneWithoutInventoryItemsInput
+  recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutInventoryItemInput
+  receiptLines?: Prisma.GoodsReceiptLineCreateNestedManyWithoutInventoryItemInput
+  movements?: Prisma.StockMovementCreateNestedManyWithoutInventoryItemInput
+  packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
+  openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
+}
+
+export type InventoryItemUncheckedCreateWithoutReplacedRecipeLinesInput = {
+  id?: string
+  outletId: string
+  code: string
+  name: string
+  category?: string | null
+  nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  baseUnit: $Enums.InventoryUnit
+  packageLabel?: string | null
+  packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  openedShelfLifeDays?: number | null
+  onHand?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderLevel?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageUnitCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  receiptLines?: Prisma.GoodsReceiptLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  movements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutInventoryItemInput
+  packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
+  openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
+}
+
+export type InventoryItemCreateOrConnectWithoutReplacedRecipeLinesInput = {
+  where: Prisma.InventoryItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.InventoryItemCreateWithoutReplacedRecipeLinesInput, Prisma.InventoryItemUncheckedCreateWithoutReplacedRecipeLinesInput>
 }
 
 export type InventoryItemUpsertWithoutRecipeLinesInput = {
@@ -1261,6 +1358,7 @@ export type InventoryItemUpdateWithoutRecipeLinesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryItemsNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUpdateManyWithoutReplacesInventoryItemNestedInput
   receiptLines?: Prisma.GoodsReceiptLineUpdateManyWithoutInventoryItemNestedInput
   movements?: Prisma.StockMovementUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
@@ -1286,6 +1384,70 @@ export type InventoryItemUncheckedUpdateWithoutRecipeLinesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutReplacesInventoryItemNestedInput
+  receiptLines?: Prisma.GoodsReceiptLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  movements?: Prisma.StockMovementUncheckedUpdateManyWithoutInventoryItemNestedInput
+  packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
+  openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
+}
+
+export type InventoryItemUpsertWithoutReplacedRecipeLinesInput = {
+  update: Prisma.XOR<Prisma.InventoryItemUpdateWithoutReplacedRecipeLinesInput, Prisma.InventoryItemUncheckedUpdateWithoutReplacedRecipeLinesInput>
+  create: Prisma.XOR<Prisma.InventoryItemCreateWithoutReplacedRecipeLinesInput, Prisma.InventoryItemUncheckedCreateWithoutReplacedRecipeLinesInput>
+  where?: Prisma.InventoryItemWhereInput
+}
+
+export type InventoryItemUpdateToOneWithWhereWithoutReplacedRecipeLinesInput = {
+  where?: Prisma.InventoryItemWhereInput
+  data: Prisma.XOR<Prisma.InventoryItemUpdateWithoutReplacedRecipeLinesInput, Prisma.InventoryItemUncheckedUpdateWithoutReplacedRecipeLinesInput>
+}
+
+export type InventoryItemUpdateWithoutReplacedRecipeLinesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
+  packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  openedShelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onHand?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderLevel?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageUnitCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryItemsNestedInput
+  recipeLines?: Prisma.RecipeLineUpdateManyWithoutInventoryItemNestedInput
+  receiptLines?: Prisma.GoodsReceiptLineUpdateManyWithoutInventoryItemNestedInput
+  movements?: Prisma.StockMovementUpdateManyWithoutInventoryItemNestedInput
+  packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
+  openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
+}
+
+export type InventoryItemUncheckedUpdateWithoutReplacedRecipeLinesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
+  packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  openedShelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onHand?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderLevel?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageUnitCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   receiptLines?: Prisma.GoodsReceiptLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   movements?: Prisma.StockMovementUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -1312,6 +1474,7 @@ export type InventoryItemCreateWithoutReceiptLinesInput = {
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutInventoryItemsInput
   recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutInventoryItemInput
+  replacedRecipeLines?: Prisma.RecipeLineCreateNestedManyWithoutReplacesInventoryItemInput
   movements?: Prisma.StockMovementCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
@@ -1337,6 +1500,7 @@ export type InventoryItemUncheckedCreateWithoutReceiptLinesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutReplacesInventoryItemInput
   movements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -1378,6 +1542,7 @@ export type InventoryItemUpdateWithoutReceiptLinesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryItemsNestedInput
   recipeLines?: Prisma.RecipeLineUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUpdateManyWithoutReplacesInventoryItemNestedInput
   movements?: Prisma.StockMovementUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
@@ -1403,6 +1568,7 @@ export type InventoryItemUncheckedUpdateWithoutReceiptLinesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutReplacesInventoryItemNestedInput
   movements?: Prisma.StockMovementUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -1428,6 +1594,7 @@ export type InventoryItemCreateWithoutReservationsInput = {
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutInventoryItemsInput
   recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutInventoryItemInput
+  replacedRecipeLines?: Prisma.RecipeLineCreateNestedManyWithoutReplacesInventoryItemInput
   receiptLines?: Prisma.GoodsReceiptLineCreateNestedManyWithoutInventoryItemInput
   movements?: Prisma.StockMovementCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
@@ -1453,6 +1620,7 @@ export type InventoryItemUncheckedCreateWithoutReservationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutReplacesInventoryItemInput
   receiptLines?: Prisma.GoodsReceiptLineUncheckedCreateNestedManyWithoutInventoryItemInput
   movements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -1494,6 +1662,7 @@ export type InventoryItemUpdateWithoutReservationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryItemsNestedInput
   recipeLines?: Prisma.RecipeLineUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUpdateManyWithoutReplacesInventoryItemNestedInput
   receiptLines?: Prisma.GoodsReceiptLineUpdateManyWithoutInventoryItemNestedInput
   movements?: Prisma.StockMovementUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
@@ -1519,6 +1688,7 @@ export type InventoryItemUncheckedUpdateWithoutReservationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutReplacesInventoryItemNestedInput
   receiptLines?: Prisma.GoodsReceiptLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   movements?: Prisma.StockMovementUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -1544,6 +1714,7 @@ export type InventoryItemCreateWithoutMovementsInput = {
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutInventoryItemsInput
   recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutInventoryItemInput
+  replacedRecipeLines?: Prisma.RecipeLineCreateNestedManyWithoutReplacesInventoryItemInput
   receiptLines?: Prisma.GoodsReceiptLineCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
@@ -1569,6 +1740,7 @@ export type InventoryItemUncheckedCreateWithoutMovementsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutReplacesInventoryItemInput
   receiptLines?: Prisma.GoodsReceiptLineUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -1610,6 +1782,7 @@ export type InventoryItemUpdateWithoutMovementsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryItemsNestedInput
   recipeLines?: Prisma.RecipeLineUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUpdateManyWithoutReplacesInventoryItemNestedInput
   receiptLines?: Prisma.GoodsReceiptLineUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
@@ -1635,6 +1808,7 @@ export type InventoryItemUncheckedUpdateWithoutMovementsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutReplacesInventoryItemNestedInput
   receiptLines?: Prisma.GoodsReceiptLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -1678,6 +1852,7 @@ export type InventoryItemUpdateWithoutOutletInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipeLines?: Prisma.RecipeLineUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUpdateManyWithoutReplacesInventoryItemNestedInput
   receiptLines?: Prisma.GoodsReceiptLineUpdateManyWithoutInventoryItemNestedInput
   movements?: Prisma.StockMovementUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
@@ -1703,6 +1878,7 @@ export type InventoryItemUncheckedUpdateWithoutOutletInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutReplacesInventoryItemNestedInput
   receiptLines?: Prisma.GoodsReceiptLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   movements?: Prisma.StockMovementUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -1736,6 +1912,7 @@ export type InventoryItemUncheckedUpdateManyWithoutOutletInput = {
 
 export type InventoryItemCountOutputType = {
   recipeLines: number
+  replacedRecipeLines: number
   receiptLines: number
   movements: number
   packageLots: number
@@ -1745,6 +1922,7 @@ export type InventoryItemCountOutputType = {
 
 export type InventoryItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   recipeLines?: boolean | InventoryItemCountOutputTypeCountRecipeLinesArgs
+  replacedRecipeLines?: boolean | InventoryItemCountOutputTypeCountReplacedRecipeLinesArgs
   receiptLines?: boolean | InventoryItemCountOutputTypeCountReceiptLinesArgs
   movements?: boolean | InventoryItemCountOutputTypeCountMovementsArgs
   packageLots?: boolean | InventoryItemCountOutputTypeCountPackageLotsArgs
@@ -1766,6 +1944,13 @@ export type InventoryItemCountOutputTypeDefaultArgs<ExtArgs extends runtime.Type
  * InventoryItemCountOutputType without action
  */
 export type InventoryItemCountOutputTypeCountRecipeLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RecipeLineWhereInput
+}
+
+/**
+ * InventoryItemCountOutputType without action
+ */
+export type InventoryItemCountOutputTypeCountReplacedRecipeLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.RecipeLineWhereInput
 }
 
@@ -1825,6 +2010,7 @@ export type InventoryItemSelect<ExtArgs extends runtime.Types.Extensions.Interna
   updatedAt?: boolean
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   recipeLines?: boolean | Prisma.InventoryItem$recipeLinesArgs<ExtArgs>
+  replacedRecipeLines?: boolean | Prisma.InventoryItem$replacedRecipeLinesArgs<ExtArgs>
   receiptLines?: boolean | Prisma.InventoryItem$receiptLinesArgs<ExtArgs>
   movements?: boolean | Prisma.InventoryItem$movementsArgs<ExtArgs>
   packageLots?: boolean | Prisma.InventoryItem$packageLotsArgs<ExtArgs>
@@ -1899,6 +2085,7 @@ export type InventoryItemOmit<ExtArgs extends runtime.Types.Extensions.InternalA
 export type InventoryItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   recipeLines?: boolean | Prisma.InventoryItem$recipeLinesArgs<ExtArgs>
+  replacedRecipeLines?: boolean | Prisma.InventoryItem$replacedRecipeLinesArgs<ExtArgs>
   receiptLines?: boolean | Prisma.InventoryItem$receiptLinesArgs<ExtArgs>
   movements?: boolean | Prisma.InventoryItem$movementsArgs<ExtArgs>
   packageLots?: boolean | Prisma.InventoryItem$packageLotsArgs<ExtArgs>
@@ -1918,6 +2105,7 @@ export type $InventoryItemPayload<ExtArgs extends runtime.Types.Extensions.Inter
   objects: {
     outlet: Prisma.$OutletPayload<ExtArgs>
     recipeLines: Prisma.$RecipeLinePayload<ExtArgs>[]
+    replacedRecipeLines: Prisma.$RecipeLinePayload<ExtArgs>[]
     receiptLines: Prisma.$GoodsReceiptLinePayload<ExtArgs>[]
     movements: Prisma.$StockMovementPayload<ExtArgs>[]
     packageLots: Prisma.$InventoryPackageLotPayload<ExtArgs>[]
@@ -2338,6 +2526,7 @@ export interface Prisma__InventoryItemClient<T, Null = never, ExtArgs extends ru
   readonly [Symbol.toStringTag]: "PrismaPromise"
   outlet<T extends Prisma.OutletDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OutletDefaultArgs<ExtArgs>>): Prisma.Prisma__OutletClient<runtime.Types.Result.GetResult<Prisma.$OutletPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   recipeLines<T extends Prisma.InventoryItem$recipeLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$recipeLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecipeLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  replacedRecipeLines<T extends Prisma.InventoryItem$replacedRecipeLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$replacedRecipeLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecipeLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   receiptLines<T extends Prisma.InventoryItem$receiptLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$receiptLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoodsReceiptLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   movements<T extends Prisma.InventoryItem$movementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$movementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   packageLots<T extends Prisma.InventoryItem$packageLotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$packageLotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryPackageLotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2793,6 +2982,30 @@ export type InventoryItemDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
  * InventoryItem.recipeLines
  */
 export type InventoryItem$recipeLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RecipeLine
+   */
+  select?: Prisma.RecipeLineSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RecipeLine
+   */
+  omit?: Prisma.RecipeLineOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecipeLineInclude<ExtArgs> | null
+  where?: Prisma.RecipeLineWhereInput
+  orderBy?: Prisma.RecipeLineOrderByWithRelationInput | Prisma.RecipeLineOrderByWithRelationInput[]
+  cursor?: Prisma.RecipeLineWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RecipeLineScalarFieldEnum | Prisma.RecipeLineScalarFieldEnum[]
+}
+
+/**
+ * InventoryItem.replacedRecipeLines
+ */
+export type InventoryItem$replacedRecipeLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the RecipeLine
    */

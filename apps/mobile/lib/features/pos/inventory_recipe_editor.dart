@@ -12,6 +12,7 @@ class InventoryRecipeDraft {
     required this.targetMarginPercent,
     required this.lines,
     required this.components,
+    required this.modifierAttachments,
     required this.createMenu,
   });
 
@@ -21,6 +22,7 @@ class InventoryRecipeDraft {
   final int targetMarginPercent;
   final List<Map<String, Object?>> lines;
   final List<Map<String, Object?>> components;
+  final List<Map<String, Object?>> modifierAttachments;
   final bool createMenu;
 }
 
@@ -31,12 +33,14 @@ class InventoryRecipeEditor extends StatefulWidget {
     required this.menuItems,
     required this.availableSubrecipes,
     required this.canSetMenuPrice,
+    required this.modifierGroups,
     this.recipe,
   });
 
   final List<Map<String, dynamic>> items;
   final List<Product> menuItems;
   final List<Map<String, dynamic>> availableSubrecipes;
+  final List<Map<String, dynamic>> modifierGroups;
   final bool canSetMenuPrice;
   final Map<String, dynamic>? recipe;
 
@@ -49,7 +53,12 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
   late final TextEditingController _name;
   late final TextEditingController _category;
   late final Map<String, double> _quantities;
+  late final Map<String, String?> _replacements;
   late final Set<String> _selectedIngredients;
+  late final Set<String> _selectedGroupIds;
+  late final Set<String> _selectedOptionIds;
+  late final Map<String, bool> _requiredGroups;
+  late final Map<String, int> _maxSelections;
   late final Map<String, double> _componentQuantities;
   String? _menuCode;
   bool _createMenu = true;
@@ -74,12 +83,33 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
             .round()
             .clamp(0, 99))
         .toInt();
+    final recipeLines = widget.recipe?['lines'] as List<dynamic>? ?? const [];
     _quantities = {
-      for (final line in widget.recipe?['lines'] as List<dynamic>? ?? const [])
+      for (final line in recipeLines)
         _key(line['inventoryItemId'] as String,
             (line['modifierId'] as String?) ?? ''): _number(line['quantity']),
     };
+    _replacements = {
+      for (final line in recipeLines)
+        if (line['replacesInventoryItemId'] != null)
+          _key(line['inventoryItemId'] as String,
+                  (line['modifierId'] as String?) ?? ''):
+              line['replacesInventoryItemId'] as String,
+    };
     _selectedIngredients = _quantities.keys.toSet();
+    final linkedModifiers =
+        linkedMenu?.modifierGroups ?? const <ModifierGroup>[];
+    _selectedGroupIds = linkedModifiers.map((group) => group.id).toSet();
+    _selectedOptionIds = {
+      for (final group in linkedModifiers)
+        ...group.options.map((option) => option.id),
+    };
+    _requiredGroups = {
+      for (final group in linkedModifiers) group.id: group.required,
+    };
+    _maxSelections = {
+      for (final group in linkedModifiers) group.id: group.maxSelections,
+    };
     _componentQuantities = {
       for (final component
           in widget.recipe?['components'] as List<dynamic>? ?? const [])
@@ -155,14 +185,185 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
         .where((item) => item['isActive'] == true)
         .toList(growable: false);
     if (modifierId.isEmpty) return selected;
-    final selectedMenu =
-        widget.menuItems.where((item) => item.id == _menuCode).firstOrNull;
-    if (selectedMenu == null) return const [];
-    final allowed = selectedMenu.modifierGroups
+    final allowed = _groupsForMenu()
+        .where((group) => _selectedGroupIds.contains(group['id']))
+        .expand((group) => group['options'] as List<dynamic>? ?? const [])
+        .map((option) => (option as Map)['id'] as String)
+        .where(_selectedOptionIds.contains)
+        .toSet();
+    final legacyAllowed = widget.menuItems
+        .where((item) => item.id == _menuCode)
+        .expand((item) => item.modifierGroups)
         .expand((group) => group.options)
         .map((option) => option.id)
         .toSet();
-    return allowed.contains(modifierId) ? selected : const [];
+    return allowed.contains(modifierId) || legacyAllowed.contains(modifierId)
+        ? selected
+        : const [];
+  }
+
+  List<Map<String, dynamic>> _groupsForMenu() => widget.modifierGroups
+      .where((group) => group['isActive'] == true)
+      .toList(growable: false);
+
+  List<Map<String, Object?>> _modifierAttachments() {
+    if (_menuCode == null && !_createMenu) return const [];
+    return _groupsForMenu()
+        .where((group) => _selectedGroupIds.contains(group['id']))
+        .map((group) {
+          final options = (group['options'] as List<dynamic>? ?? const [])
+              .where((option) => option is Map && option['isActive'] == true)
+              .map((option) => (option as Map)['id'] as String)
+              .where(_selectedOptionIds.contains)
+              .toList(growable: false);
+          if (options.isEmpty) return null;
+          final maxSelection =
+              (_maxSelections[group['id']] ?? 1).clamp(1, options.length);
+          final required = _requiredGroups[group['id']] ?? false;
+          return <String, Object?>{
+            'groupId': group['id'] as String,
+            'modifierIds': options,
+            'required': required,
+            'minSelections': required ? 1 : 0,
+            'maxSelections': maxSelection,
+          };
+        })
+        .whereType<Map<String, Object?>>()
+        .toList(growable: false);
+  }
+
+  Widget _modifierMappingStep() {
+    if ((_menuCode == null && !_createMenu) || !widget.canSetMenuPrice) {
+      return const SizedBox.shrink();
+    }
+    final groups = _groupsForMenu();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Divider(height: 24),
+        const Text('Step 3 · Modifier / Additional',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+        const Padding(
+          padding: EdgeInsets.only(top: 4, bottom: 8),
+          child: Text(
+              'Pilih master grup untuk menu ini, lalu atur aturan pilihan.',
+              style: TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
+        ),
+        if (groups.isEmpty)
+          const Text('Buat master modifier terlebih dahulu di tab Modifier.',
+              style: TextStyle(fontSize: 11, color: AppPalette.inkFaint)),
+        for (final group in groups)
+          Column(
+            children: [
+              CheckboxListTile(
+                key: ValueKey('recipe-modifier-group-${group['id']}'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(group['title']?.toString() ?? 'Modifier'),
+                subtitle: Text(
+                    '${(group['options'] as List<dynamic>? ?? const []).length} opsi'),
+                value: _selectedGroupIds.contains(group['id']),
+                onChanged: (selected) => setState(() {
+                  final groupId = group['id'] as String;
+                  final optionIds =
+                      (group['options'] as List<dynamic>? ?? const [])
+                          .where((option) =>
+                              option is Map && option['isActive'] == true)
+                          .map((option) => (option as Map)['id'] as String);
+                  if (selected == true) {
+                    _selectedGroupIds.add(groupId);
+                    _selectedOptionIds.addAll(optionIds);
+                    _maxSelections.putIfAbsent(groupId, () => 1);
+                    final currentOptions =
+                        (group['options'] as List<dynamic>? ?? const [])
+                            .where((option) =>
+                                option is Map && option['isActive'] == true)
+                            .length;
+                    _maxSelections[groupId] =
+                        _maxSelections[groupId]!.clamp(1, currentOptions);
+                  } else {
+                    _selectedGroupIds.remove(groupId);
+                    _selectedOptionIds.removeAll(optionIds);
+                    for (final key in _selectedIngredients.where(
+                        (key) => optionIds.any((id) => key.endsWith(':$id')))) {
+                      _quantities.remove(key);
+                      _replacements.remove(key);
+                    }
+                    _selectedIngredients.removeWhere(
+                        (key) => optionIds.any((id) => key.endsWith(':$id')));
+                  }
+                }),
+              ),
+              if (_selectedGroupIds.contains(group['id'])) ...[
+                for (final option
+                    in (group['options'] as List<dynamic>? ?? const []).where(
+                        (option) =>
+                            option is Map && option['isActive'] == true))
+                  CheckboxListTile(
+                    key: ValueKey(
+                        'recipe-modifier-option-${(option as Map)['id']}'),
+                    contentPadding: const EdgeInsets.only(left: 18),
+                    dense: true,
+                    title: Text(option['name']?.toString() ?? 'Opsi'),
+                    subtitle: Text(
+                      'Tambah harga ${formatRupiah((option['priceAdjustment'] as num?)?.toInt() ?? 0)}',
+                    ),
+                    value: _selectedOptionIds.contains(option['id']),
+                    onChanged: (selected) => setState(() {
+                      if (selected == true) {
+                        _selectedOptionIds.add(option['id'] as String);
+                      } else {
+                        _selectedOptionIds.remove(option['id']);
+                        for (final key in _selectedIngredients
+                            .where((key) => key.endsWith(':${option['id']}'))) {
+                          _quantities.remove(key);
+                          _replacements.remove(key);
+                        }
+                        _selectedIngredients.removeWhere(
+                            (key) => key.endsWith(':${option['id']}'));
+                      }
+                    }),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 12, bottom: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SwitchListTile.adaptive(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Wajib dipilih',
+                              style: TextStyle(fontSize: 11)),
+                          value: _requiredGroups[group['id']] ?? false,
+                          onChanged: (value) => setState(() =>
+                              _requiredGroups[group['id'] as String] = value),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      DropdownButton<int>(
+                        value: (_maxSelections[group['id']] ?? 1).clamp(
+                            1, (group['options'] as List<dynamic>).length),
+                        items: [
+                          for (var count = 1;
+                              count <=
+                                  (group['options'] as List<dynamic>).length;
+                              count++)
+                            DropdownMenuItem(
+                                value: count, child: Text('Maks $count')),
+                        ],
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() =>
+                                _maxSelections[group['id'] as String] = value);
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+      ],
+    );
   }
 
   String _selectedUnitCost(Map<String, dynamic> item) {
@@ -254,6 +455,55 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
       ],
     );
   }
+
+  Widget _replacementSelector(String modifierId, String optionName) {
+    final ingredientKeys = _selectedIngredients
+        .where((key) => key.endsWith(':'))
+        .toList(growable: false);
+    if (ingredientKeys.isEmpty) return const SizedBox.shrink();
+    final current = _selectedIngredients
+        .where((key) => key.endsWith(':$modifierId'))
+        .map((key) => _replacements[key])
+        .whereType<String>()
+        .firstOrNull;
+    return Padding(
+      padding: const EdgeInsets.only(top: 3),
+      child: DropdownButtonFormField<String?>(
+        key: ValueKey('recipe-replaces-$modifierId'),
+        initialValue: current,
+        decoration: InputDecoration(
+          labelText: 'Ganti bahan dasar (opsional) · $optionName',
+          isDense: true,
+        ),
+        items: [
+          const DropdownMenuItem<String?>(
+              value: null, child: Text('Tidak mengganti')),
+          for (final key in ingredientKeys)
+            DropdownMenuItem<String?>(
+              value: key.substring(0, key.length - 1),
+              child: Text(_itemName(key.substring(0, key.length - 1))),
+            ),
+        ],
+        onChanged: (value) => setState(() {
+          for (final key in _selectedIngredients
+              .where((key) => key.endsWith(':$modifierId'))) {
+            if (value == null) {
+              _replacements.remove(key);
+            } else {
+              _replacements[key] = value;
+            }
+          }
+        }),
+      ),
+    );
+  }
+
+  String _itemName(String id) =>
+      widget.items
+          .where((item) => item['id'] == id)
+          .map((item) => item['name']?.toString() ?? 'Bahan')
+          .firstOrNull ??
+      'Bahan';
 
   Widget _ingredientRow(Map<String, dynamic> item, String modifierId) {
     final key = _key(item['id'] as String, modifierId);
@@ -377,9 +627,25 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final menuGroups = widget.menuItems
-        .where((item) => item.id == _menuCode)
-        .expand((item) => item.modifierGroups)
+    final menuGroups = _groupsForMenu()
+        .where((group) => _selectedGroupIds.contains(group['id']))
+        .map((group) => ModifierGroup.fromJson({
+              'id': group['id'],
+              'title': group['title'],
+              'required': _requiredGroups[group['id']] ?? false,
+              'minSelections': (_requiredGroups[group['id']] ?? false) ? 1 : 0,
+              'maxSelections': (_maxSelections[group['id']] ?? 1)
+                  .clamp(1, (group['options'] as List<dynamic>).length),
+              'options': [
+                for (final option
+                    in (group['options'] as List<dynamic>? ?? const []).where(
+                        (option) =>
+                            option is Map &&
+                            option['isActive'] == true &&
+                            _selectedOptionIds.contains(option['id'])))
+                  option,
+              ],
+            }))
         .toList(growable: false);
 
     return AlertDialog(
@@ -450,6 +716,29 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                                   .firstOrNull
                                   ?.targetMarginPercent ??
                               60;
+                      final linkedGroupIds = widget.menuItems
+                          .where((item) => item.id == value)
+                          .expand((item) => item.modifierGroups)
+                          .map((group) => group.id)
+                          .toSet();
+                      _selectedGroupIds
+                        ..clear()
+                        ..addAll(linkedGroupIds);
+                      final linkedGroups = widget.menuItems
+                          .where((item) => item.id == value)
+                          .expand((item) => item.modifierGroups);
+                      _requiredGroups
+                        ..clear()
+                        ..addEntries(linkedGroups.map(
+                            (group) => MapEntry(group.id, group.required)));
+                      _maxSelections
+                        ..clear()
+                        ..addEntries(linkedGroups.map((group) =>
+                            MapEntry(group.id, group.maxSelections)));
+                      _selectedOptionIds
+                        ..clear()
+                        ..addAll(linkedGroups.expand((group) =>
+                            group.options.map((option) => option.id)));
                       final modifierKeys = _selectedIngredients
                           .where((key) => key
                               .substring(key.lastIndexOf(':') + 1)
@@ -481,6 +770,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                     value: _createMenu,
                     onChanged: (value) => setState(() => _createMenu = value),
                   ),
+                _modifierMappingStep(),
                 const SizedBox(height: 10),
                 TextFormField(
                   key: const ValueKey('recipe-menu-category'),
@@ -566,9 +856,11 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                     ),
                 ],
                 for (final group in menuGroups)
-                  for (final option in group.options)
+                  for (final option in group.options) ...[
                     _ingredientSection(option.id,
-                        title: 'Tambahan · ${option.name}'),
+                        title: 'Resep · ${option.name}'),
+                    _replacementSelector(option.id, option.name),
+                  ],
                 if (widget.canSetMenuPrice &&
                     (_menuCode != null ||
                         _createMenu ||
@@ -698,17 +990,27 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
         ),
         FilledButton(
           onPressed: _quantities.values.any((quantity) => quantity > 0) ||
-                  _componentQuantities.values.any((quantity) => quantity > 0)
+                  _componentQuantities.values.any((quantity) => quantity > 0) ||
+                  _menuCode != null
               ? () {
                   if (!_formKey.currentState!.validate()) return;
                   final lines = _quantities.entries
                       .where((entry) => entry.value > 0)
-                      .map((entry) {
+                      .where((entry) {
+                    final modifierId =
+                        entry.key.substring(entry.key.lastIndexOf(':') + 1);
+                    return modifierId.isEmpty ||
+                        _selectedOptionIds.contains(modifierId);
+                  }).map((entry) {
                     final separator = entry.key.lastIndexOf(':');
                     final modifierId = entry.key.substring(separator + 1);
                     return <String, Object?>{
                       'inventoryItemId': entry.key.substring(0, separator),
-                      if (modifierId.isNotEmpty) 'modifierId': modifierId,
+                      if (modifierId.isNotEmpty &&
+                          _selectedOptionIds.contains(modifierId))
+                        'modifierId': modifierId,
+                      if (_replacements[entry.key] != null)
+                        'replacesInventoryItemId': _replacements[entry.key],
                       'quantity': entry.value,
                     };
                   }).toList(growable: false);
@@ -724,7 +1026,12 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                             'quantity': entry.value,
                           })
                       .toList(growable: false);
-                  if (lines.isEmpty && components.isEmpty) return;
+                  if (lines.isEmpty &&
+                      components.isEmpty &&
+                      _modifierAttachments().isEmpty) {
+                    return;
+                  }
+
                   Navigator.pop(
                     context,
                     InventoryRecipeDraft(
@@ -734,6 +1041,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                       targetMarginPercent: _margin,
                       lines: lines,
                       components: components,
+                      modifierAttachments: _modifierAttachments(),
                       createMenu: _menuCode == null && _createMenu,
                     ),
                   );

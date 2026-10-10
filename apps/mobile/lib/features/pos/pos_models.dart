@@ -30,6 +30,7 @@ class ModifierGroup {
     required this.title,
     required this.options,
     this.required = false,
+    this.minSelections,
     this.maxSelections = 1,
   });
 
@@ -37,13 +38,17 @@ class ModifierGroup {
   final String title;
   final List<ModifierOption> options;
   final bool required;
+  final int? minSelections;
   final int maxSelections;
+
+  int get minimumSelections => minSelections ?? (required ? 1 : 0);
 
   factory ModifierGroup.fromJson(Map<String, dynamic> json) => ModifierGroup(
         id: json['id'] as String,
         title: json['title'] as String,
-        required: json['required'] as bool,
-        maxSelections: json['maxSelections'] as int,
+        required: json['required'] as bool? ?? false,
+        minSelections: json['minSelections'] as int?,
+        maxSelections: json['maxSelections'] as int? ?? 1,
         options: (json['options'] as List<dynamic>)
             .map((option) =>
                 ModifierOption.fromJson(option as Map<String, dynamic>))

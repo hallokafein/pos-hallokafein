@@ -1676,14 +1676,33 @@ export class OrdersService {
     const products = await this.prisma.menuItem.findMany({
       where: { outletId, code: { in: productIds }, status: 'ACTIVE' },
       include: {
+        modifierMappings: {
+          where: { isActive: true, group: { isActive: true } },
+          orderBy: { sortOrder: 'asc' },
+          include: {
+            group: { include: { options: { where: { isActive: true } } } },
+            options: {
+              where: { isActive: true, modifier: { isActive: true } },
+              orderBy: { sortOrder: 'asc' },
+              include: { modifier: true },
+            },
+          },
+        },
         inventoryRecipes: {
           include: {
-            lines: { include: { inventoryItem: true } },
+            lines: {
+              include: { inventoryItem: true, replacesInventoryItem: true },
+            },
             components: {
               include: {
                 componentRecipe: {
                   include: {
-                    lines: { include: { inventoryItem: true } },
+                    lines: {
+                      include: {
+                        inventoryItem: true,
+                        replacesInventoryItem: true,
+                      },
+                    },
                     components: { select: { id: true } },
                   },
                 },
@@ -1692,7 +1711,7 @@ export class OrdersService {
           },
         },
         recipeLines: {
-          include: { inventoryItem: true },
+          include: { inventoryItem: true, replacesInventoryItem: true },
         },
       },
     });
@@ -1707,7 +1726,39 @@ export class OrdersService {
         );
       }
       const basePrice = priceAsIntegerIdr(product.price);
-      const groups = this.parseModifierGroups(product.modifierGroups);
+      const groups =
+        product.modifierMappings !== undefined
+          ? product.modifierMappings.map((mapping) => ({
+              id: mapping.group.id,
+              title: mapping.group.title,
+              required: mapping.required,
+              minSelections: mapping.minSelections,
+              maxSelections: mapping.maxSelections,
+              options: mapping.options.map((row) => ({
+                id: row.modifier.id,
+                name: row.modifier.name,
+                priceAdjustment: row.modifier.priceAdjustment,
+              })),
+            }))
+          : this.parseModifierGroups(product.modifierGroups);
+      if (product.modifierMappings !== undefined) {
+        const configuredOptionIds = new Set(
+          product.modifierMappings.flatMap((mapping) =>
+            mapping.options.map((row) => row.modifier.id),
+          ),
+        );
+        const droppedModifierLines = (product.inventoryRecipes?.[0]?.lines ??
+          product.recipeLines ?? []).filter(
+          (recipeLine) =>
+            recipeLine.modifierId !== '' &&
+            !configuredOptionIds.has(recipeLine.modifierId),
+        );
+        if (droppedModifierLines.length > 0) {
+          throw new ConflictException(
+            'Modifier mappings cannot be removed while recipe options still use them; remove those option ingredients first',
+          );
+        }
+      }
       const groupIds = groups.map((group) => group.id);
       const allModifiers = groups.flatMap((group) => group.options);
       const modifierIdentifiers = allModifiers.map((option) => option.id);
@@ -1759,7 +1810,7 @@ export class OrdersService {
         const selectedCount = selectedModifiers.filter((modifier) =>
           group.options.some((option) => option.id === modifier.id),
         ).length;
-        const minSelections = group.required ? 1 : 0;
+        const minSelections = group.minSelections ?? (group.required ? 1 : 0);
         if (
           selectedCount < minSelections ||
           selectedCount > group.maxSelections
@@ -1791,11 +1842,64 @@ export class OrdersService {
 
       const recipe = product.inventoryRecipes?.[0];
       const recipeLines = recipe?.lines ?? product.recipeLines ?? [];
-      const selectedRecipeLines = recipeLines.filter(
-        (recipeLine) =>
-          recipeLine.modifierId === '' ||
-          modifierIds.includes(recipeLine.modifierId),
+      const baseLines = recipeLines.filter(
+        (recipeLine) => recipeLine.modifierId === '',
       );
+      const selectedModifierLines = recipeLines.filter((recipeLine) =>
+        modifierIds.includes(recipeLine.modifierId),
+      );
+      const activeOptionIds = new Set(
+        (product.modifierMappings ?? []).flatMap((mapping) =>
+          mapping.options.map((row) => row.modifier.id),
+        ),
+      );
+      if (
+        product.modifierMappings !== undefined &&
+        selectedModifierLines.some(
+          (line) => !activeOptionIds.has(line.modifierId),
+        )
+      ) {
+        throw new ConflictException(
+          'Recipe references a modifier option that is no longer active on this menu',
+        );
+      }
+      const replacedBaseItemIds = new Set(
+        selectedModifierLines
+          .map((recipeLine) => recipeLine.replacesInventoryItemId)
+          .filter((id): id is string => id !== null),
+      );
+      if (
+        replacedBaseItemIds.size !==
+        selectedModifierLines.filter(
+          (line) => line.replacesInventoryItemId !== null,
+        ).length
+      ) {
+        throw new ConflictException(
+          'Only one selected modifier may replace each base ingredient',
+        );
+      }
+      const selectedRecipeLines = [
+        ...baseLines.filter(
+          (recipeLine) => !replacedBaseItemIds.has(recipeLine.inventoryItemId),
+        ),
+        ...selectedModifierLines,
+      ];
+      for (const selected of selectedModifierLines) {
+        if (
+          selected.replacesInventoryItemId &&
+          (!selected.replacesInventoryItem ||
+            !baseLines.some(
+              (base) =>
+                base.inventoryItemId === selected.replacesInventoryItemId,
+            ) ||
+            selected.inventoryItem.baseUnit !==
+              selected.replacesInventoryItem.baseUnit)
+        ) {
+          throw new ConflictException(
+            'Modifier replacement must reference a base ingredient in the same recipe and use the same unit',
+          );
+        }
+      }
       const components = recipe?.components ?? [];
       const selectedRecipeCount =
         selectedRecipeLines.length + components.length;
@@ -2060,6 +2164,7 @@ export class OrdersService {
     id: string;
     title: string;
     required: boolean;
+    minSelections: number;
     maxSelections: number;
     options: Array<{ id: string; name: string; priceAdjustment: number }>;
   }> {
@@ -2075,6 +2180,10 @@ export class OrdersService {
         typeof group.id !== 'string' ||
         typeof group.title !== 'string' ||
         typeof group.required !== 'boolean' ||
+        (group.minSelections !== undefined &&
+          (typeof group.minSelections !== 'number' ||
+            !Number.isInteger(group.minSelections) ||
+            group.minSelections < 0)) ||
         typeof group.maxSelections !== 'number' ||
         !Number.isInteger(group.maxSelections) ||
         group.maxSelections < 0 ||
@@ -2086,6 +2195,12 @@ export class OrdersService {
         id: group.id,
         title: group.title,
         required: group.required,
+        minSelections:
+          typeof group.minSelections === 'number'
+            ? group.minSelections
+            : group.required
+              ? 1
+              : 0,
         maxSelections: group.maxSelections,
         options: group.options.map((value) => {
           if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -2120,7 +2235,9 @@ export class OrdersService {
       id: string;
       title: string;
       required: boolean;
+      minSelections: number;
       maxSelections: number;
+
       options: Array<{ id: string; name: string; priceAdjustment: number }>;
     }>,
   ): string[] {

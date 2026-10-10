@@ -245,6 +245,77 @@ class PosApiClient {
         .toList(growable: false);
   }
 
+  Future<List<Map<String, dynamic>>> fetchModifierGroups() async {
+    final response = await _dio.get<List<dynamic>>(
+      '/api/v1/menu/modifier-groups',
+      options: _authOptions(),
+    );
+    return (response.data ?? const [])
+        .map((group) => Map<String, dynamic>.from(group as Map))
+        .toList(growable: false);
+  }
+
+  Future<Map<String, dynamic>> createModifierGroup({
+    required String title,
+    required List<Map<String, Object?>> options,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/menu/modifier-groups',
+      data: {'title': title, 'options': options},
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
+  Future<Map<String, dynamic>> updateModifierGroup(
+    String id, {
+    String? title,
+    bool? isActive,
+  }) async {
+    final response = await _dio.patch<Map<String, dynamic>>(
+      '/api/v1/menu/modifier-groups/${Uri.encodeComponent(id)}',
+      data: {
+        if (title != null) 'title': title,
+        if (isActive != null) 'isActive': isActive,
+      },
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
+  Future<Map<String, dynamic>> attachModifierGroup({
+    required String menuCode,
+    required String groupId,
+    required List<String> modifierIds,
+    required bool required,
+    required int minSelections,
+    required int maxSelections,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/menu/${Uri.encodeComponent(menuCode)}/modifier-groups',
+      data: {
+        'groupId': groupId,
+        'modifierIds': modifierIds,
+        'required': required,
+        'minSelections': minSelections,
+        'maxSelections': maxSelections,
+      },
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
+  Future<Map<String, dynamic>> detachModifierGroup({
+    required String menuCode,
+    required String groupId,
+  }) async {
+    final response = await _dio.delete<Map<String, dynamic>>(
+      '/api/v1/menu/${Uri.encodeComponent(menuCode)}/modifier-groups/${Uri.encodeComponent(groupId)}',
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
   Future<Product> createMenuItem(Product product) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/menu',
@@ -437,6 +508,7 @@ class PosApiClient {
     int? targetMarginPercent,
     required List<Map<String, Object?>> lines,
     List<Map<String, Object?>> components = const [],
+    List<Map<String, Object?>> modifierGroups = const [],
   }) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/inventory/recipes',
@@ -449,6 +521,7 @@ class PosApiClient {
           'targetMarginPercent': targetMarginPercent,
         'lines': lines,
         'components': components,
+        if (modifierGroups.isNotEmpty) 'modifierGroups': modifierGroups,
       },
       options: _authOptions(),
     );
@@ -472,6 +545,7 @@ class PosApiClient {
     int? targetMarginPercent,
     required List<Map<String, Object?>> lines,
     List<Map<String, Object?>> components = const [],
+    List<Map<String, Object?>> modifierGroups = const [],
   }) async {
     final response = await _dio.patch<Map<String, dynamic>>(
       '/api/v1/inventory/recipes/${Uri.encodeComponent(id)}',
@@ -484,6 +558,7 @@ class PosApiClient {
           'targetMarginPercent': targetMarginPercent,
         'lines': lines,
         'components': components,
+        if (modifierGroups.isNotEmpty) 'modifierGroups': modifierGroups,
       },
       options: _authOptions(),
     );

@@ -400,6 +400,10 @@ export const ModelName = {
   Outlet: 'Outlet',
   User: 'User',
   MenuItem: 'MenuItem',
+  ModifierGroup: 'ModifierGroup',
+  ModifierOption: 'ModifierOption',
+  MenuModifierGroup: 'MenuModifierGroup',
+  MenuModifierGroupOption: 'MenuModifierGroupOption',
   AuthSession: 'AuthSession',
   Order: 'Order',
   DiscountPreset: 'DiscountPreset',
@@ -433,7 +437,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "outlet" | "user" | "menuItem" | "authSession" | "order" | "discountPreset" | "discountPresetMenu" | "orderFinancialEvent" | "orderLine" | "orderStatusEvent" | "inventoryItem" | "inventoryPackageLot" | "openedInventoryPackage" | "inventoryRecipe" | "recipeLine" | "recipeComponent" | "supplier" | "goodsReceipt" | "goodsReceiptLine" | "inventoryReservation" | "stockMovement"
+    modelProps: "outlet" | "user" | "menuItem" | "modifierGroup" | "modifierOption" | "menuModifierGroup" | "menuModifierGroupOption" | "authSession" | "order" | "discountPreset" | "discountPresetMenu" | "orderFinancialEvent" | "orderLine" | "orderStatusEvent" | "inventoryItem" | "inventoryPackageLot" | "openedInventoryPackage" | "inventoryRecipe" | "recipeLine" | "recipeComponent" | "supplier" | "goodsReceipt" | "goodsReceiptLine" | "inventoryReservation" | "stockMovement"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -656,6 +660,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.MenuItemCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.MenuItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    ModifierGroup: {
+      payload: Prisma.$ModifierGroupPayload<ExtArgs>
+      fields: Prisma.ModifierGroupFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ModifierGroupFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierGroupPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ModifierGroupFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierGroupPayload>
+        }
+        findFirst: {
+          args: Prisma.ModifierGroupFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierGroupPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ModifierGroupFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierGroupPayload>
+        }
+        findMany: {
+          args: Prisma.ModifierGroupFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierGroupPayload>[]
+        }
+        create: {
+          args: Prisma.ModifierGroupCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierGroupPayload>
+        }
+        createMany: {
+          args: Prisma.ModifierGroupCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ModifierGroupCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierGroupPayload>[]
+        }
+        delete: {
+          args: Prisma.ModifierGroupDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierGroupPayload>
+        }
+        update: {
+          args: Prisma.ModifierGroupUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierGroupPayload>
+        }
+        deleteMany: {
+          args: Prisma.ModifierGroupDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ModifierGroupUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ModifierGroupUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierGroupPayload>[]
+        }
+        upsert: {
+          args: Prisma.ModifierGroupUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierGroupPayload>
+        }
+        aggregate: {
+          args: Prisma.ModifierGroupAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateModifierGroup>
+        }
+        groupBy: {
+          args: Prisma.ModifierGroupGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ModifierGroupGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ModifierGroupCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ModifierGroupCountAggregateOutputType> | number
+        }
+      }
+    }
+    ModifierOption: {
+      payload: Prisma.$ModifierOptionPayload<ExtArgs>
+      fields: Prisma.ModifierOptionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ModifierOptionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierOptionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ModifierOptionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierOptionPayload>
+        }
+        findFirst: {
+          args: Prisma.ModifierOptionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierOptionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ModifierOptionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierOptionPayload>
+        }
+        findMany: {
+          args: Prisma.ModifierOptionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierOptionPayload>[]
+        }
+        create: {
+          args: Prisma.ModifierOptionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierOptionPayload>
+        }
+        createMany: {
+          args: Prisma.ModifierOptionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ModifierOptionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierOptionPayload>[]
+        }
+        delete: {
+          args: Prisma.ModifierOptionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierOptionPayload>
+        }
+        update: {
+          args: Prisma.ModifierOptionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierOptionPayload>
+        }
+        deleteMany: {
+          args: Prisma.ModifierOptionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ModifierOptionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ModifierOptionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierOptionPayload>[]
+        }
+        upsert: {
+          args: Prisma.ModifierOptionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ModifierOptionPayload>
+        }
+        aggregate: {
+          args: Prisma.ModifierOptionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateModifierOption>
+        }
+        groupBy: {
+          args: Prisma.ModifierOptionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ModifierOptionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ModifierOptionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ModifierOptionCountAggregateOutputType> | number
+        }
+      }
+    }
+    MenuModifierGroup: {
+      payload: Prisma.$MenuModifierGroupPayload<ExtArgs>
+      fields: Prisma.MenuModifierGroupFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MenuModifierGroupFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MenuModifierGroupFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupPayload>
+        }
+        findFirst: {
+          args: Prisma.MenuModifierGroupFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MenuModifierGroupFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupPayload>
+        }
+        findMany: {
+          args: Prisma.MenuModifierGroupFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupPayload>[]
+        }
+        create: {
+          args: Prisma.MenuModifierGroupCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupPayload>
+        }
+        createMany: {
+          args: Prisma.MenuModifierGroupCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MenuModifierGroupCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupPayload>[]
+        }
+        delete: {
+          args: Prisma.MenuModifierGroupDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupPayload>
+        }
+        update: {
+          args: Prisma.MenuModifierGroupUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupPayload>
+        }
+        deleteMany: {
+          args: Prisma.MenuModifierGroupDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MenuModifierGroupUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MenuModifierGroupUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupPayload>[]
+        }
+        upsert: {
+          args: Prisma.MenuModifierGroupUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupPayload>
+        }
+        aggregate: {
+          args: Prisma.MenuModifierGroupAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMenuModifierGroup>
+        }
+        groupBy: {
+          args: Prisma.MenuModifierGroupGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MenuModifierGroupGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MenuModifierGroupCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MenuModifierGroupCountAggregateOutputType> | number
+        }
+      }
+    }
+    MenuModifierGroupOption: {
+      payload: Prisma.$MenuModifierGroupOptionPayload<ExtArgs>
+      fields: Prisma.MenuModifierGroupOptionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MenuModifierGroupOptionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupOptionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MenuModifierGroupOptionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupOptionPayload>
+        }
+        findFirst: {
+          args: Prisma.MenuModifierGroupOptionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupOptionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MenuModifierGroupOptionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupOptionPayload>
+        }
+        findMany: {
+          args: Prisma.MenuModifierGroupOptionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupOptionPayload>[]
+        }
+        create: {
+          args: Prisma.MenuModifierGroupOptionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupOptionPayload>
+        }
+        createMany: {
+          args: Prisma.MenuModifierGroupOptionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MenuModifierGroupOptionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupOptionPayload>[]
+        }
+        delete: {
+          args: Prisma.MenuModifierGroupOptionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupOptionPayload>
+        }
+        update: {
+          args: Prisma.MenuModifierGroupOptionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupOptionPayload>
+        }
+        deleteMany: {
+          args: Prisma.MenuModifierGroupOptionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MenuModifierGroupOptionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MenuModifierGroupOptionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupOptionPayload>[]
+        }
+        upsert: {
+          args: Prisma.MenuModifierGroupOptionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuModifierGroupOptionPayload>
+        }
+        aggregate: {
+          args: Prisma.MenuModifierGroupOptionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMenuModifierGroupOption>
+        }
+        groupBy: {
+          args: Prisma.MenuModifierGroupOptionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MenuModifierGroupOptionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MenuModifierGroupOptionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MenuModifierGroupOptionCountAggregateOutputType> | number
         }
       }
     }
@@ -2077,6 +2377,64 @@ export const MenuItemScalarFieldEnum = {
 export type MenuItemScalarFieldEnum = (typeof MenuItemScalarFieldEnum)[keyof typeof MenuItemScalarFieldEnum]
 
 
+export const ModifierGroupScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  code: 'code',
+  title: 'title',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ModifierGroupScalarFieldEnum = (typeof ModifierGroupScalarFieldEnum)[keyof typeof ModifierGroupScalarFieldEnum]
+
+
+export const ModifierOptionScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  code: 'code',
+  groupId: 'groupId',
+  name: 'name',
+  priceAdjustment: 'priceAdjustment',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ModifierOptionScalarFieldEnum = (typeof ModifierOptionScalarFieldEnum)[keyof typeof ModifierOptionScalarFieldEnum]
+
+
+export const MenuModifierGroupScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  menuItemId: 'menuItemId',
+  groupId: 'groupId',
+  required: 'required',
+  minSelections: 'minSelections',
+  maxSelections: 'maxSelections',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MenuModifierGroupScalarFieldEnum = (typeof MenuModifierGroupScalarFieldEnum)[keyof typeof MenuModifierGroupScalarFieldEnum]
+
+
+export const MenuModifierGroupOptionScalarFieldEnum = {
+  outletId: 'outletId',
+  menuGroupId: 'menuGroupId',
+  modifierId: 'modifierId',
+  groupId: 'groupId',
+  isActive: 'isActive',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt'
+} as const
+
+export type MenuModifierGroupOptionScalarFieldEnum = (typeof MenuModifierGroupOptionScalarFieldEnum)[keyof typeof MenuModifierGroupOptionScalarFieldEnum]
+
+
 export const AuthSessionScalarFieldEnum = {
   tokenHash: 'tokenHash',
   userId: 'userId',
@@ -2269,6 +2627,7 @@ export const RecipeLineScalarFieldEnum = {
   menuItemId: 'menuItemId',
   inventoryItemId: 'inventoryItemId',
   modifierId: 'modifierId',
+  replacesInventoryItemId: 'replacesInventoryItemId',
   quantity: 'quantity',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -2806,6 +3165,10 @@ export type GlobalOmitConfig = {
   outlet?: Prisma.OutletOmit
   user?: Prisma.UserOmit
   menuItem?: Prisma.MenuItemOmit
+  modifierGroup?: Prisma.ModifierGroupOmit
+  modifierOption?: Prisma.ModifierOptionOmit
+  menuModifierGroup?: Prisma.MenuModifierGroupOmit
+  menuModifierGroupOption?: Prisma.MenuModifierGroupOptionOmit
   authSession?: Prisma.AuthSessionOmit
   order?: Prisma.OrderOmit
   discountPreset?: Prisma.DiscountPresetOmit

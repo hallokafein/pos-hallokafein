@@ -33,6 +33,26 @@ export type User = Prisma.UserModel
  */
 export type MenuItem = Prisma.MenuItemModel
 /**
+ * Model ModifierGroup
+ * 
+ */
+export type ModifierGroup = Prisma.ModifierGroupModel
+/**
+ * Model ModifierOption
+ * 
+ */
+export type ModifierOption = Prisma.ModifierOptionModel
+/**
+ * Model MenuModifierGroup
+ * 
+ */
+export type MenuModifierGroup = Prisma.MenuModifierGroupModel
+/**
+ * Model MenuModifierGroupOption
+ * 
+ */
+export type MenuModifierGroupOption = Prisma.MenuModifierGroupOptionModel
+/**
  * Model AuthSession
  * 
  */
