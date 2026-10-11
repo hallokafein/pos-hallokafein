@@ -83,11 +83,28 @@ void main() {
     expect(find.text('Ringkasan finansial server'), findsOneWidget);
     expect(find.text('Margin produk · snapshot HPP'), findsOneWidget);
     expect(find.byKey(const ValueKey('owner-sales-analysis')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sales-metric-neto')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sales-category-Coffee')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sales-margin-Latte')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sales-inventory-milk')), findsNothing);
+    final inventoryToggle =
+        find.byKey(const ValueKey('sales-inventory-toggle'));
+    await tester.ensureVisible(inventoryToggle);
+    await tester.pumpAndSettle();
+    await tester.tap(inventoryToggle);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('sales-inventory-milk')), findsOneWidget);
+    expect(find.textContaining('bukan audit stok fisik'), findsOneWidget);
     expect(find.byKey(const ValueKey('bi-export-analysis')), findsNothing);
     expect(find.byKey(const ValueKey('bi-export-menu')), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(const ValueKey('bi-period-today')));
-    await tester.tap(find.byKey(const ValueKey('bi-period-today')));
+    final periodToday = find.byKey(const ValueKey('bi-period-today'));
+    await tester.drag(
+        find.byKey(const PageStorageKey<String>('business-intelligence')),
+        const Offset(0, 1800));
+    await tester.pumpAndSettle();
+    expect(periodToday, findsOneWidget);
+    await tester.tap(periodToday);
     await tester.pumpAndSettle();
     expect(api.lastQuery, {
       'from': _today(),

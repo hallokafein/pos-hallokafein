@@ -148,6 +148,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ringkasan finansial server'), findsOneWidget);
     expect(find.text('Margin produk · snapshot HPP'), findsOneWidget);
+    expect(find.byKey(const ValueKey('sales-metric-neto')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sales-inventory-milk')), findsNothing);
     expect(find.textContaining('prediksi'), findsNothing);
     expect(tester.takeException(), isNull);
   });

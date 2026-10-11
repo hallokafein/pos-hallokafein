@@ -1786,94 +1786,674 @@ class _OwnerSalesAnalysis extends StatelessWidget {
     final categories = (data['categories'] as List? ?? const []).cast<Map>();
     final hours = (data['hours'] as List? ?? const []).cast<Map>();
     final weekdays = (data['weekdays'] as List? ?? const []).cast<Map>();
+    final inventory =
+        (data['inventoryVsSales'] as List? ?? const []).cast<Map>();
     final coverage =
         Map<String, dynamic>.from(data['profitabilityCoverage'] as Map);
     final sortedHours = [...hours]
       ..sort((a, b) => (b['gross'] as num).compareTo(a['gross'] as num));
     final sortedWeekdays = [...weekdays]
       ..sort((a, b) => (b['gross'] as num).compareTo(a['gross'] as num));
+    final categoryMaximum = categories.fold<double>(
+      0,
+      (maximum, row) => (row['net'] as num).toDouble() > maximum
+          ? (row['net'] as num).toDouble()
+          : maximum,
+    );
+
     return Column(
       key: const ValueKey('owner-sales-analysis'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('Ringkasan finansial server',
             style: TextStyle(fontWeight: FontWeight.w800)),
-        if (data['growth'] is Map)
-          Builder(builder: (context) {
-            final growth = data['growth'] as Map;
-            final percent = growth['percent'];
-            return Text(percent is num
-                ? 'Pertumbuhan neto ${percent.toStringAsFixed(1)}% dibanding periode sebelumnya'
-                : 'Pertumbuhan tidak dapat dibandingkan: ${growth['note'] ?? 'baseline tidak tersedia'}');
-          }),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          _MetricPanel(
-              label: 'Bruto',
-              value: formatRupiah((revenue['gross'] as num).round())),
-          _MetricPanel(
-              label: 'Refund tercatat',
-              value: formatRupiah((revenue['refunds'] as num).round())),
-          _MetricPanel(
-              label: 'Neto',
-              value: formatRupiah((revenue['net'] as num).round())),
-          _MetricPanel(
-              label: 'Void',
-              value: formatRupiah((revenue['voided'] as num).round())),
-          _MetricPanel(
-              label: 'Rata-rata neto',
-              value: data['averageOrderValue'] == null
-                  ? 'Tidak tersedia'
-                  : formatRupiah((data['averageOrderValue'] as num).round())),
-        ]),
+        if (data['growth'] is Map) ...[
+          const SizedBox(height: 9),
+          _GrowthSummary(data['growth'] as Map),
+        ],
         const SizedBox(height: 12),
-        Text(
-            'Tunai · ${(payments['cash'] as Map)['count']} transaksi · ${formatRupiah(((payments['cash'] as Map)['amount'] as num).round())}'),
-        Text(
-            'QRIS · ${(payments['qris'] as Map)['count']} transaksi · ${formatRupiah(((payments['qris'] as Map)['amount'] as num).round())} · ${(payments['qrisNote'])}'),
-        const SizedBox(height: 12),
-        const Text(
-          'Penjualan menurut kategori · nilai & unit',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        LayoutBuilder(builder: (context, constraints) {
+          final columns = constraints.maxWidth >= 540 ? 3 : 2;
+          final gap = 8.0;
+          final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+          return Wrap(
+            spacing: gap,
+            runSpacing: gap,
+            children: [
+              _MetricPanel(
+                width: width,
+                label: 'Bruto',
+                value: formatRupiah((revenue['gross'] as num).round()),
+              ),
+              _MetricPanel(
+                width: width,
+                label: 'Refund tercatat',
+                value: formatRupiah((revenue['refunds'] as num).round()),
+              ),
+              _MetricPanel(
+                width: width,
+                label: 'Neto',
+                value: formatRupiah((revenue['net'] as num).round()),
+                emphasized: true,
+              ),
+              _MetricPanel(
+                width: width,
+                label: 'Void',
+                value: formatRupiah((revenue['voided'] as num).round()),
+              ),
+              _MetricPanel(
+                width: width,
+                label: 'Rata-rata neto',
+                value: data['averageOrderValue'] == null
+                    ? 'Tidak tersedia'
+                    : formatRupiah((data['averageOrderValue'] as num).round()),
+              ),
+            ],
+          );
+        }),
+        const SizedBox(height: 16),
+        _AnalysisSectionTitle(
+          icon: Icons.payments_outlined,
+          title: 'Metode pembayaran',
         ),
-        for (final row in categories)
-          Text(
-              '${row['category']} · ${row['units']} unit · ${formatRupiah((row['net'] as num).round())}'),
         const SizedBox(height: 8),
-        const Text('Margin produk · snapshot HPP',
-            style: TextStyle(fontWeight: FontWeight.w700)),
-        Text(
-            'Cakupan ${((coverage['ratio'] as num) * 100).round()}% (${coverage['hppLines']}/${coverage['lines']} baris); margin = (net − HPP) / net.'),
-        for (final row in products.take(8))
-          Text(
-            '${row['name']} · ${row['units']} unit · net ${formatRupiah((row['net'] as num).round())} · laba ${formatRupiah((row['grossProfit'] as num).round())} · margin ${row['marginPercent'] == null ? '—' : '${(row['marginPercent'] as num).toStringAsFixed(1)}%'}',
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _PaymentSummary(
+              label: 'Tunai',
+              count: (payments['cash'] as Map)['count'] as num,
+              amount: (payments['cash'] as Map)['amount'] as num,
+              icon: Icons.payments_outlined,
+            ),
+            _PaymentSummary(
+              label: 'QRIS',
+              count: (payments['qris'] as Map)['count'] as num,
+              amount: (payments['qris'] as Map)['amount'] as num,
+              icon: Icons.qr_code_2_rounded,
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 7),
+          child: Text(
+            payments['qrisNote']?.toString() ??
+                'QRIS dicatat manual dan belum terverifikasi.',
+            style: const TextStyle(
+              fontSize: 10,
+              height: 1.35,
+              color: AppPalette.inkFaint,
+            ),
           ),
+        ),
+        const SizedBox(height: 17),
+        _AnalysisSectionTitle(
+          icon: Icons.donut_small_outlined,
+          title: 'Penjualan per kategori',
+          detail: 'Nilai penjualan dan unit',
+        ),
+        const SizedBox(height: 5),
+        if (categories.isEmpty)
+          const _ReportEmptyNote('Belum ada penjualan per kategori.')
+        else
+          for (final row in categories)
+            _AnalysisBarRow(
+              key: ValueKey('sales-category-${row['category']}'),
+              title: row['category']?.toString() ?? 'Kategori',
+              detail: '${row['units']} unit',
+              amount: formatRupiah((row['net'] as num).round()),
+              progress: categoryMaximum == 0
+                  ? 0
+                  : (row['net'] as num).toDouble() / categoryMaximum,
+            ),
+        const SizedBox(height: 17),
+        _AnalysisSectionTitle(
+          icon: Icons.insights_outlined,
+          title: 'Margin produk · snapshot HPP',
+          detail: 'Berdasarkan HPP pada saat penjualan',
+        ),
         const SizedBox(height: 8),
-        const Text('Jam ramai · transaksi & pendapatan',
-            style: TextStyle(fontWeight: FontWeight.w700)),
-        for (final row in sortedHours
-            .where((row) => (row['transactions'] as num) > 0)
-            .take(5))
-          Text(
-              '${(row['hour'] as num).toInt().toString().padLeft(2, '0')}:00 · ${row['transactions']} trx · ${formatRupiah((row['net'] as num).round())}'),
-        const SizedBox(height: 8),
-        const Text('Hari ramai · transaksi & pendapatan',
-            style: TextStyle(fontWeight: FontWeight.w700)),
-        for (final row in sortedWeekdays.take(7))
-          Text(
-              '${row['weekday']} · ${row['transactions']} trx · ${formatRupiah((row['net'] as num).round())}'),
-        const SizedBox(height: 8),
+        _CoverageSummary(coverage: coverage),
+        const SizedBox(height: 5),
+        if (products.isEmpty)
+          const _ReportEmptyNote('Belum ada data margin produk.')
+        else
+          for (final row in products.take(8)) _ProductMarginRow(row: row),
+        const SizedBox(height: 17),
+        _AnalysisSectionTitle(
+          icon: Icons.schedule_rounded,
+          title: 'Jam ramai',
+          detail: '5 jam teratas menurut transaksi',
+        ),
+        const SizedBox(height: 5),
+        _AnalysisTimeRows(
+          rows: sortedHours
+              .where((row) => (row['transactions'] as num) > 0)
+              .take(5)
+              .toList(growable: false),
+          titleFor: (row) =>
+              '${(row['hour'] as num).toInt().toString().padLeft(2, '0')}:00',
+        ),
+        const SizedBox(height: 17),
+        _AnalysisSectionTitle(
+          icon: Icons.calendar_today_outlined,
+          title: 'Hari ramai',
+          detail: 'Transaksi dan penjualan bersih',
+        ),
+        const SizedBox(height: 5),
+        _AnalysisTimeRows(
+          rows: sortedWeekdays.take(7).toList(growable: false),
+          titleFor: (row) => row['weekday']?.toString() ?? 'Hari',
+        ),
+        const SizedBox(height: 17),
+        _InventoryAnalysisPanel(rows: inventory),
+        const SizedBox(height: 12),
         const Text(
-            'Persediaan vs penjualan · indikator operasional, bukan stok fisik audit',
-            style: TextStyle(fontWeight: FontWeight.w700)),
-        for (final row
-            in (data['inventoryVsSales'] as List? ?? const []).take(5))
-          Text(
-              '${row['name']}: resep teoritis ${(row['theoreticalUsage'] as num).toStringAsFixed(1)} ${row['unit']} · pergerakan penjualan ${(row['saleMovement'] as num).toStringAsFixed(1)} · waste ${(row['waste'] as num).toStringAsFixed(1)} · penyesuaian ${(row['adjustment'] as num).toStringAsFixed(1)}'),
-        const SizedBox(height: 8),
-        const Text(
-            'QRIS dicatat manual; refund tercatat tidak membuktikan uang telah dikembalikan.',
-            style: TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
+          'QRIS dicatat manual; refund tercatat tidak membuktikan uang telah dikembalikan.',
+          style: TextStyle(
+            fontSize: 10,
+            height: 1.35,
+            color: AppPalette.inkFaint,
+          ),
+        ),
       ],
+    );
+  }
+}
+
+class _AnalysisSectionTitle extends StatelessWidget {
+  const _AnalysisSectionTitle({
+    required this.icon,
+    required this.title,
+    this.detail,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 17, color: AppPalette.roast),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: const TextStyle(
+                        fontSize: 13, fontWeight: FontWeight.w800)),
+                if (detail != null) ...[
+                  const SizedBox(height: 2),
+                  Text(detail!,
+                      style: const TextStyle(
+                          fontSize: 10, color: AppPalette.inkFaint)),
+                ],
+              ],
+            ),
+          ),
+        ],
+      );
+}
+
+class _AnalysisBarRow extends StatelessWidget {
+  const _AnalysisBarRow({
+    super.key,
+    required this.title,
+    required this.detail,
+    required this.amount,
+    required this.progress,
+  });
+
+  final String title;
+  final String detail;
+  final String amount;
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 12, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 2),
+                  Text(detail,
+                      style: const TextStyle(
+                          fontSize: 10, color: AppPalette.inkFaint)),
+                  const SizedBox(height: 5),
+                  ClipRRect(
+                    borderRadius: BorderRadius.zero,
+                    child: LinearProgressIndicator(
+                      value: progress.clamp(0.0, 1.0),
+                      minHeight: 4,
+                      backgroundColor: AppPalette.line,
+                      color: AppPalette.turquoise,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(amount,
+                textAlign: TextAlign.end,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: AppPalette.ink,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                )),
+          ],
+        ),
+      );
+}
+
+class _ProductMarginRow extends StatelessWidget {
+  const _ProductMarginRow({required this.row});
+
+  final Map row;
+
+  @override
+  Widget build(BuildContext context) {
+    final margin = row['marginPercent'] as num?;
+    final marginLabel = margin == null ? '—' : '${margin.toStringAsFixed(1)}%';
+    final ratio =
+        margin == null ? 0.0 : (margin.toDouble() / 100).clamp(0.0, 1.0);
+    return Container(
+      key: ValueKey('sales-margin-${row['name']}'),
+      padding: const EdgeInsets.symmetric(vertical: 9),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppPalette.line)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Expanded(
+              child: Text(row['name']?.toString() ?? 'Produk',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w700)),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              color: AppPalette.crema,
+              child: Text(marginLabel,
+                  style: const TextStyle(
+                      color: AppPalette.roastDeep,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: [FontFeature.tabularFigures()])),
+            ),
+          ]),
+          const SizedBox(height: 7),
+          ClipRRect(
+            borderRadius: BorderRadius.zero,
+            child: LinearProgressIndicator(
+              value: ratio,
+              minHeight: 4,
+              backgroundColor: AppPalette.line,
+              color: AppPalette.roast,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 12,
+            runSpacing: 4,
+            children: [
+              _InlineReportValue(
+                  label: '${row['units']} unit',
+                  value: formatRupiah((row['net'] as num).round())),
+              _InlineReportValue(
+                  label: 'Laba kotor',
+                  value: formatRupiah((row['grossProfit'] as num).round())),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InlineReportValue extends StatelessWidget {
+  const _InlineReportValue({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => RichText(
+        text: TextSpan(
+          style: const TextStyle(
+              fontFamily: 'Roboto', fontSize: 10, color: AppPalette.inkSoft),
+          children: [
+            TextSpan(text: '$label · '),
+            TextSpan(
+                text: value,
+                style: const TextStyle(
+                    color: AppPalette.ink,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: [FontFeature.tabularFigures()])),
+          ],
+        ),
+      );
+}
+
+class _AnalysisTimeRows extends StatelessWidget {
+  const _AnalysisTimeRows({required this.rows, required this.titleFor});
+
+  final List<Map> rows;
+  final String Function(Map row) titleFor;
+
+  @override
+  Widget build(BuildContext context) {
+    if (rows.isEmpty) {
+      return const _ReportEmptyNote('Belum ada transaksi di periode ini.');
+    }
+    final maximum = rows.fold<double>(
+      0,
+      (value, row) => (row['gross'] as num).toDouble() > value
+          ? (row['gross'] as num).toDouble()
+          : value,
+    );
+    return Column(
+      children: [
+        for (final row in rows)
+          _AnalysisBarRow(
+            title: titleFor(row),
+            detail: '${row['transactions']} transaksi',
+            amount: formatRupiah((row['net'] as num).round()),
+            progress:
+                maximum == 0 ? 0 : (row['gross'] as num).toDouble() / maximum,
+          ),
+      ],
+    );
+  }
+}
+
+class _CoverageSummary extends StatelessWidget {
+  const _CoverageSummary({required this.coverage});
+
+  final Map<String, dynamic> coverage;
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = ((coverage['ratio'] as num) * 100).round();
+    final lines = coverage['lines'] as num;
+    final hppLines = coverage['hppLines'] as num;
+    return Container(
+      key: const ValueKey('sales-margin-coverage'),
+      padding: const EdgeInsets.all(10),
+      color: AppPalette.surfaceSoft,
+      child: Row(children: [
+        const Icon(Icons.fact_check_outlined,
+            size: 17, color: AppPalette.roast),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            'HPP tersedia pada $hppLines dari $lines baris ($ratio%)',
+            style: const TextStyle(fontSize: 10, color: AppPalette.inkSoft),
+          ),
+        ),
+        Tooltip(
+          message:
+              'Margin dihitung dari (penjualan bersih − HPP) ÷ penjualan bersih.',
+          child: Icon(Icons.info_outline_rounded,
+              size: 16, color: AppPalette.inkFaint),
+        ),
+      ]),
+    );
+  }
+}
+
+class _PaymentSummary extends StatelessWidget {
+  const _PaymentSummary({
+    required this.label,
+    required this.count,
+    required this.amount,
+    required this.icon,
+  });
+
+  final String label;
+  final num count;
+  final num amount;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        constraints: const BoxConstraints(minWidth: 125),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        decoration: BoxDecoration(
+          color: AppPalette.surfaceSoft,
+          border: Border.all(color: AppPalette.line),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 16, color: AppPalette.roast),
+          const SizedBox(width: 8),
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('$label · $count trx',
+                style: const TextStyle(
+                    fontSize: 10,
+                    color: AppPalette.inkFaint,
+                    fontWeight: FontWeight.w600)),
+            const SizedBox(height: 2),
+            Text(formatRupiah(amount.round()),
+                style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: [FontFeature.tabularFigures()])),
+          ]),
+        ]),
+      );
+}
+
+class _InventoryAnalysisPanel extends StatefulWidget {
+  const _InventoryAnalysisPanel({required this.rows});
+
+  final List<Map> rows;
+
+  @override
+  State<_InventoryAnalysisPanel> createState() =>
+      _InventoryAnalysisPanelState();
+}
+
+class _InventoryAnalysisPanelState extends State<_InventoryAnalysisPanel> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        key: const ValueKey('sales-inventory-analysis'),
+        decoration: BoxDecoration(
+          color: AppPalette.surfaceSoft,
+          border: Border.all(color: AppPalette.line),
+        ),
+        child: Column(
+          children: [
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                key: const ValueKey('sales-inventory-toggle'),
+                onTap: () => setState(() => _expanded = !_expanded),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  child: Row(children: [
+                    const Icon(Icons.inventory_2_outlined,
+                        color: AppPalette.roast, size: 19),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Persediaan & penjualan',
+                              style: TextStyle(
+                                  fontSize: 12, fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 2),
+                          Text(
+                            widget.rows.isEmpty
+                                ? 'Belum ada indikator pemakaian'
+                                : '${widget.rows.length} bahan · indikator operasional',
+                            style: const TextStyle(
+                                fontSize: 10, color: AppPalette.inkFaint),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      _expanded
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
+                      color: AppPalette.inkSoft,
+                    ),
+                  ]),
+                ),
+              ),
+            ),
+            if (_expanded)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Pemakaian resep bersifat teoritis, bukan audit stok fisik.',
+                      style: TextStyle(
+                          fontSize: 10,
+                          height: 1.3,
+                          color: AppPalette.inkFaint),
+                    ),
+                    const SizedBox(height: 7),
+                    if (widget.rows.isEmpty)
+                      const _ReportEmptyNote(
+                          'Belum ada data persediaan pada periode ini.')
+                    else
+                      for (final row in widget.rows.take(5))
+                        _InventoryUsageRow(row: row),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      );
+}
+
+class _InventoryUsageRow extends StatelessWidget {
+  const _InventoryUsageRow({required this.row});
+
+  final Map row;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        key: ValueKey('sales-inventory-${row['inventoryItemId']}'),
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: AppPalette.line))),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(row['name']?.toString() ?? 'Bahan',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style:
+                    const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 7,
+              runSpacing: 6,
+              children: [
+                _UsageValueChip(
+                    label: 'Resep',
+                    value:
+                        '${(row['theoreticalUsage'] as num).toStringAsFixed(1)} ${row['unit']}'),
+                _UsageValueChip(
+                    label: 'Terjual',
+                    value:
+                        '${(row['saleMovement'] as num).toStringAsFixed(1)} ${row['unit']}'),
+                _UsageValueChip(
+                    label: 'Terbuang',
+                    value:
+                        '${(row['waste'] as num).toStringAsFixed(1)} ${row['unit']}'),
+                _UsageValueChip(
+                    label: 'Penyesuaian',
+                    value:
+                        '${(row['adjustment'] as num).toStringAsFixed(1)} ${row['unit']}'),
+              ],
+            ),
+          ],
+        ),
+      );
+}
+
+class _UsageValueChip extends StatelessWidget {
+  const _UsageValueChip({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        color: AppPalette.crema,
+        child: Text.rich(
+          TextSpan(
+            style: const TextStyle(fontSize: 9, color: AppPalette.inkSoft),
+            children: [
+              TextSpan(text: '$label  '),
+              TextSpan(
+                  text: value,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: AppPalette.roastDeep,
+                      fontFeatures: [FontFeature.tabularFigures()])),
+            ],
+          ),
+        ),
+      );
+}
+
+class _GrowthSummary extends StatelessWidget {
+  const _GrowthSummary(this.growth);
+
+  final Map growth;
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = growth['percent'];
+    final comparable = percent is num;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      color: comparable ? AppPalette.crema : AppPalette.surfaceSoft,
+      child: Row(children: [
+        Icon(
+          comparable ? Icons.trending_up_rounded : Icons.info_outline_rounded,
+          size: 16,
+          color: comparable ? AppPalette.roast : AppPalette.inkFaint,
+        ),
+        const SizedBox(width: 7),
+        Expanded(
+          child: Text(
+            comparable
+                ? 'Pertumbuhan neto ${percent.toStringAsFixed(1)}% vs periode sebelumnya'
+                : 'Pertumbuhan belum bisa dibandingkan · ${growth['note'] ?? 'data dasar belum tersedia'}',
+            style: const TextStyle(
+                fontSize: 10,
+                color: AppPalette.inkSoft,
+                fontWeight: FontWeight.w600),
+          ),
+        ),
+      ]),
     );
   }
 }
@@ -2128,38 +2708,65 @@ class _CsvExportDialog extends StatelessWidget {
 }
 
 class _MetricPanel extends StatelessWidget {
-  const _MetricPanel({required this.label, required this.value});
+  const _MetricPanel({
+    required this.width,
+    required this.label,
+    required this.value,
+    this.emphasized = false,
+  });
 
+  final double width;
   final String label;
   final String value;
+  final bool emphasized;
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(14),
+        key: ValueKey(
+            'sales-metric-${label.toLowerCase().replaceAll(' ', '-')}'),
+        width: width,
+        padding: const EdgeInsets.all(11),
         decoration: BoxDecoration(
-          color: AppPalette.surface,
-          border: Border.all(color: AppPalette.line),
-          borderRadius: BorderRadius.zero,
+          color: emphasized ? AppPalette.crema : AppPalette.surface,
+          border: Border.all(
+              color: emphasized ? AppPalette.cremaDark : AppPalette.line),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style:
-                    const TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
-            const SizedBox(height: 7),
-            Text(value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                    fontSize: 17,
+                    fontSize: 10,
+                    color: AppPalette.inkFaint,
+                    fontWeight: FontWeight.w600)),
+            const SizedBox(height: 6),
+            Text(value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontSize: 15,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: -.4)),
+                    letterSpacing: -.35,
+                    color: emphasized ? AppPalette.roastDeep : AppPalette.ink,
+                    fontFeatures: const [FontFeature.tabularFigures()])),
           ],
         ),
+      );
+}
+
+class _ReportEmptyNote extends StatelessWidget {
+  const _ReportEmptyNote(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Text(message,
+            style: const TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
       );
 }
 
