@@ -5,6 +5,7 @@ import { OrdersModule } from './orders/orders.module.js';
 import { MenuModule } from './menu/menu.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { InventoryModule } from './inventory/inventory.module.js';
+import { ForecastingDataModule } from './forecasting-data/forecasting-data.module.js';
 import { DataTransferModule } from './data-transfer/data-transfer.module.js';
 import { SalesReportModule } from './reports/sales-report.module.js';
 
@@ -15,6 +16,7 @@ import { SalesReportModule } from './reports/sales-report.module.js';
     OrdersModule,
     MenuModule,
     InventoryModule,
+    ForecastingDataModule,
     DataTransferModule,
     SalesReportModule,
   ],

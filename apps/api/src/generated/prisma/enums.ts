@@ -41,6 +41,27 @@ export const PaymentMethod = {
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod]
 
 
+export const OrderChannel = {
+  UNKNOWN: 'UNKNOWN',
+  ONSITE: 'ONSITE',
+  PICKUP: 'PICKUP',
+  DELIVERY: 'DELIVERY'
+} as const
+
+export type OrderChannel = (typeof OrderChannel)[keyof typeof OrderChannel]
+
+
+export const PurchaseOrderStatus = {
+  DRAFT: 'DRAFT',
+  ORDERED: 'ORDERED',
+  PARTIALLY_RECEIVED: 'PARTIALLY_RECEIVED',
+  RECEIVED: 'RECEIVED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type PurchaseOrderStatus = (typeof PurchaseOrderStatus)[keyof typeof PurchaseOrderStatus]
+
+
 export const InventoryUnit = {
   GRAM: 'GRAM',
   MILLILITER: 'MILLILITER',
@@ -58,6 +79,15 @@ export const StockMovementKind = {
 } as const
 
 export type StockMovementKind = (typeof StockMovementKind)[keyof typeof StockMovementKind]
+
+
+export const MenuAvailabilitySource = {
+  UNKNOWN: 'UNKNOWN',
+  MANUAL: 'MANUAL',
+  STOCK_OUT: 'STOCK_OUT'
+} as const
+
+export type MenuAvailabilitySource = (typeof MenuAvailabilitySource)[keyof typeof MenuAvailabilitySource]
 
 
 export const OpenedPackageStatus = {

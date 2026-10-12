@@ -15,6 +15,11 @@ describe('OrdersService', () => {
   const reservationFindMany = jest.fn<(...args: never[]) => Promise<unknown>>();
   const rawExecute = jest.fn<(...args: never[]) => Promise<unknown>>();
   const reservationCreate = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const versionFindFirst = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const versionCreate = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const versionCount = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const versionUpdate = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const outletFindUnique = jest.fn<(...args: never[]) => Promise<unknown>>();
   const transaction = jest.fn<(...args: never[]) => Promise<unknown>>();
   const prisma = {
     order: { findUnique, create, findMany },
@@ -33,6 +38,7 @@ describe('OrdersService', () => {
       code: 'beans',
       name: 'Coffee beans',
       baseUnit: 'GRAM',
+      averageUnitCost: new Prisma.Decimal(3),
       isActive: true,
     },
   };
@@ -161,6 +167,11 @@ describe('OrdersService', () => {
     inventoryUpdateMany.mockResolvedValue({ count: 1 });
     reservationFindMany.mockResolvedValue([]);
     reservationCreate.mockResolvedValue({});
+    outletFindUnique.mockResolvedValue({ timezone: 'Asia/Jakarta' });
+    versionFindFirst.mockResolvedValue(null);
+    versionCount.mockResolvedValue(0);
+    versionCreate.mockResolvedValue({ id: 'recipe-version-id' });
+    versionUpdate.mockResolvedValue({ count: 1 });
     transaction.mockImplementation(async (...args: never[]) => {
       const [operation] = args as unknown as [
         (tx: {
@@ -174,6 +185,17 @@ describe('OrdersService', () => {
             create: typeof reservationCreate;
             findMany: typeof reservationFindMany;
           };
+          transactionItemComponent: {
+            createMany: (...args: never[]) => Promise<unknown>;
+          };
+          menuRecipeVersion: {
+            findFirst: typeof versionFindFirst;
+            create: typeof versionCreate;
+            count: typeof versionCount;
+            update: typeof versionUpdate;
+            updateMany: (...args: never[]) => Promise<unknown>;
+          };
+          outlet: { findUniqueOrThrow: typeof outletFindUnique };
         }) => Promise<unknown>,
       ];
       return operation({
@@ -187,6 +209,19 @@ describe('OrdersService', () => {
           create: reservationCreate,
           findMany: reservationFindMany,
         },
+        transactionItemComponent: {
+          createMany: jest.fn(async () => ({ count: 1 })),
+        },
+        menuRecipeVersion: {
+          findFirst: versionFindFirst,
+          create: versionCreate,
+          count: versionCount,
+          update: versionUpdate,
+          updateMany: jest
+            .fn<(...args: never[]) => Promise<unknown>>()
+            .mockResolvedValue({ count: 1 }),
+        },
+        outlet: { findUniqueOrThrow: outletFindUnique },
       });
     });
   });
@@ -281,6 +316,10 @@ describe('OrdersService', () => {
     });
     const createArgs = create.mock.calls[0][0] as {
       data: {
+        channel: string;
+        timezoneSnapshot: string;
+        localDay: string;
+        localHour: number;
         fulfillmentStatus: string;
         subtotalAmount: number;
         discountAmount: number;
@@ -294,6 +333,10 @@ describe('OrdersService', () => {
     };
     expect(createArgs.data.serviceCharge).toBe(0);
     expect(createArgs.data).toMatchObject({
+      channel: 'UNKNOWN',
+      timezoneSnapshot: 'Asia/Jakarta',
+      localDay: '2026-10-02',
+      localHour: 17,
       fulfillmentStatus: 'PROCESSING',
       subtotalAmount: 360,
       discountAmount: 0,
@@ -304,7 +347,7 @@ describe('OrdersService', () => {
       changeAmount: null,
     });
     expect(createArgs.data.lines.create).toEqual([
-      {
+      expect.objectContaining({
         menuItem: {
           connect: {
             id_outletId: { id: 'db-product-id', outletId: 'outlet-id' },
@@ -325,11 +368,30 @@ describe('OrdersService', () => {
             name: 'Coffee beans',
             baseUnit: 'GRAM',
             quantity: '18',
+            unitCostSnapshot: 3,
           },
         ],
         categorySnapshot: 'Kopi',
-        hppSnapshot: null,
-      },
+        hppSnapshot: 54,
+        recipeVersionId: 'recipe-version-id',
+        recipeVersion: {
+          connect: {
+            id_outletId: {
+              id: 'recipe-version-id',
+              outletId: 'outlet-id',
+            },
+          },
+        },
+        modifierIdsSnapshot: ['oat'],
+        discountSnapshot: Prisma.JsonNull,
+        promoCodeSnapshot: null,
+        taxSnapshot: 40,
+        menuPriceSnapshot: 100,
+        modifierPriceSnapshot: 80,
+        modifierSnapshot: [
+          { id: 'oat', name: 'Oat milk', priceAdjustment: 80 },
+        ],
+      }),
     ]);
   });
 

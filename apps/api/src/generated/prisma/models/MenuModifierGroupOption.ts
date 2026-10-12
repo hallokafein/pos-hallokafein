@@ -251,7 +251,6 @@ export type MenuModifierGroupOptionOrderByWithRelationInput = {
 }
 
 export type MenuModifierGroupOptionWhereUniqueInput = Prisma.AtLeast<{
-  outletId_menuGroupId_modifierId_groupId?: Prisma.MenuModifierGroupOptionOutletIdMenuGroupIdModifierIdGroupIdCompoundUniqueInput
   outletId_menuGroupId_modifierId?: Prisma.MenuModifierGroupOptionOutletIdMenuGroupIdModifierIdCompoundUniqueInput
   AND?: Prisma.MenuModifierGroupOptionWhereInput | Prisma.MenuModifierGroupOptionWhereInput[]
   OR?: Prisma.MenuModifierGroupOptionWhereInput[]
@@ -266,7 +265,7 @@ export type MenuModifierGroupOptionWhereUniqueInput = Prisma.AtLeast<{
   menuGroup?: Prisma.XOR<Prisma.MenuModifierGroupScalarRelationFilter, Prisma.MenuModifierGroupWhereInput>
   modifier?: Prisma.XOR<Prisma.ModifierOptionScalarRelationFilter, Prisma.ModifierOptionWhereInput>
   outlet?: Prisma.XOR<Prisma.OutletScalarRelationFilter, Prisma.OutletWhereInput>
-}, "outletId_menuGroupId_modifierId" | "outletId_menuGroupId_modifierId_groupId">
+}, "outletId_menuGroupId_modifierId">
 
 export type MenuModifierGroupOptionOrderByWithAggregationInput = {
   outletId?: Prisma.SortOrder
@@ -368,13 +367,6 @@ export type MenuModifierGroupOptionListRelationFilter = {
 
 export type MenuModifierGroupOptionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type MenuModifierGroupOptionOutletIdMenuGroupIdModifierIdGroupIdCompoundUniqueInput = {
-  outletId: string
-  menuGroupId: string
-  modifierId: string
-  groupId: string
 }
 
 export type MenuModifierGroupOptionOutletIdMenuGroupIdModifierIdCompoundUniqueInput = {

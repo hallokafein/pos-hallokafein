@@ -194,6 +194,7 @@ describe('SalesReportService', () => {
           growth: { percent: number | null };
           categories: Array<Record<string, unknown>>;
           products: Array<Record<string, unknown>>;
+          inventoryVsSales: Array<Record<string, unknown>>;
         };
       }
     ).owner;
@@ -220,8 +221,111 @@ describe('SalesReportService', () => {
       marginPercent: expect.any(Number),
     });
     expect(owner.products[0]?.hppCoverage).toBe(1);
+    expect(owner.inventoryVsSales).toEqual([]);
     expect(orderFindMany).toHaveBeenCalledTimes(2);
     expect(movementFindMany).toHaveBeenCalledTimes(1);
+  });
+
+  it('reconciles theoretical snapshots separately from sale, waste, adjustment, and receipt ledger entries', async () => {
+    orderFindMany.mockResolvedValueOnce([]).mockResolvedValueOnce([
+      {
+        id: 'order-1',
+        createdAt: new Date('2026-10-09T04:00:00Z'),
+        fulfillmentStatus: 'COMPLETED',
+        paymentMethod: 'CASH',
+        subtotalAmount: 100,
+        discountAmount: 0,
+        totalAmount: 111,
+        financialEvents: [],
+        lines: [],
+      },
+    ]);
+    movementFindMany.mockResolvedValueOnce([
+      {
+        id: 'sale',
+        createdAt: new Date('2026-10-09T05:00:00Z'),
+        kind: 'SALE_CONSUMPTION',
+        quantityDelta: -32,
+        valueDelta: -3.2,
+        inventoryItem: {
+          id: 'beans',
+          name: 'Beans',
+          code: 'BEAN',
+          baseUnit: 'GRAM',
+        },
+        orderLine: {
+          recipeSnapshotKnown: true,
+          transactionComponents: [
+            { inventoryItemId: 'beans', totalQuantity: 36 },
+          ],
+        },
+      },
+      {
+        id: 'waste',
+        createdAt: new Date('2026-10-09T05:01:00Z'),
+        kind: 'WASTE',
+        quantityDelta: -5,
+        valueDelta: -0.5,
+        inventoryItem: {
+          id: 'beans',
+          name: 'Beans',
+          code: 'BEAN',
+          baseUnit: 'GRAM',
+        },
+        orderLine: null,
+      },
+      {
+        id: 'adjustment',
+        createdAt: new Date('2026-10-09T05:02:00Z'),
+        kind: 'ADJUSTMENT',
+        quantityDelta: 2,
+        valueDelta: 0.2,
+        inventoryItem: {
+          id: 'beans',
+          name: 'Beans',
+          code: 'BEAN',
+          baseUnit: 'GRAM',
+        },
+        orderLine: null,
+      },
+      {
+        id: 'receipt',
+        createdAt: new Date('2026-10-09T05:03:00Z'),
+        kind: 'RECEIPT',
+        quantityDelta: 100,
+        valueDelta: 10,
+        inventoryItem: {
+          id: 'beans',
+          name: 'Beans',
+          code: 'BEAN',
+          baseUnit: 'GRAM',
+        },
+        orderLine: null,
+      },
+    ]);
+
+    const result = await service.getReport(
+      'outlet-1',
+      { from: '2026-10-09', to: '2026-10-09' },
+      true,
+    );
+    const owner = (
+      result as { owner: { inventoryVsSales: Array<Record<string, unknown>> } }
+    ).owner;
+    expect(owner.inventoryVsSales[0]).toMatchObject({
+      inventoryItemId: 'beans',
+      theoreticalUsage: 36,
+      actualSaleConsumption: 32,
+      variance: -4,
+      waste: 5,
+      adjustment: 2,
+      receipts: 100,
+      saleConsumptionValue: 3.2,
+      wasteValue: 0.5,
+      adjustmentValue: 0.2,
+      receiptValue: 10,
+      recordedMovementValue: 13.9,
+    });
   });
 
   it('allows Owner analysis only on the guarded endpoint and scopes by session outlet', async () => {

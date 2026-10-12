@@ -71,6 +71,15 @@ export const ModelName = {
   InventoryRecipe: 'InventoryRecipe',
   RecipeLine: 'RecipeLine',
   RecipeComponent: 'RecipeComponent',
+  MenuPriceHistory: 'MenuPriceHistory',
+  MenuRecipeVersion: 'MenuRecipeVersion',
+  MenuRecipeVersionComponent: 'MenuRecipeVersionComponent',
+  TransactionItemComponent: 'TransactionItemComponent',
+  MenuAvailabilityEvent: 'MenuAvailabilityEvent',
+  HolidayCalendar: 'HolidayCalendar',
+  OperatingExpense: 'OperatingExpense',
+  PurchaseOrder: 'PurchaseOrder',
+  PurchaseOrderItem: 'PurchaseOrderItem',
   Supplier: 'Supplier',
   GoodsReceipt: 'GoodsReceipt',
   GoodsReceiptLine: 'GoodsReceiptLine',
@@ -134,6 +143,8 @@ export const MenuItemScalarFieldEnum = {
   accent: 'accent',
   targetMarginPercent: 'targetMarginPercent',
   inventoryTracked: 'inventoryTracked',
+  recipeKnown: 'recipeKnown',
+  recipeUnknownSince: 'recipeUnknownSince',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -217,7 +228,11 @@ export const OrderScalarFieldEnum = {
   idempotencyHash: 'idempotencyHash',
   fulfillmentStatus: 'fulfillmentStatus',
   paymentMethod: 'paymentMethod',
+  channel: 'channel',
   currency: 'currency',
+  timezoneSnapshot: 'timezoneSnapshot',
+  localDay: 'localDay',
+  localHour: 'localHour',
   subtotalAmount: 'subtotalAmount',
   discountAmount: 'discountAmount',
   serviceCharge: 'serviceCharge',
@@ -296,6 +311,15 @@ export const OrderLineScalarFieldEnum = {
   recipeSnapshot: 'recipeSnapshot',
   categorySnapshot: 'categorySnapshot',
   hppSnapshot: 'hppSnapshot',
+  recipeSnapshotKnown: 'recipeSnapshotKnown',
+  menuPriceSnapshot: 'menuPriceSnapshot',
+  modifierIdsSnapshot: 'modifierIdsSnapshot',
+  discountSnapshot: 'discountSnapshot',
+  taxSnapshot: 'taxSnapshot',
+  promoCodeSnapshot: 'promoCodeSnapshot',
+  modifierPriceSnapshot: 'modifierPriceSnapshot',
+  modifierSnapshot: 'modifierSnapshot',
+  recipeVersionId: 'recipeVersionId',
   createdAt: 'createdAt'
 } as const
 
@@ -411,6 +435,157 @@ export const RecipeComponentScalarFieldEnum = {
 } as const
 
 export type RecipeComponentScalarFieldEnum = (typeof RecipeComponentScalarFieldEnum)[keyof typeof RecipeComponentScalarFieldEnum]
+
+
+export const MenuPriceHistoryScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  menuItemId: 'menuItemId',
+  price: 'price',
+  sourceEventId: 'sourceEventId',
+  validFrom: 'validFrom',
+  validTo: 'validTo',
+  discountPercent: 'discountPercent',
+  promoCode: 'promoCode',
+  source: 'source',
+  createdAt: 'createdAt'
+} as const
+
+export type MenuPriceHistoryScalarFieldEnum = (typeof MenuPriceHistoryScalarFieldEnum)[keyof typeof MenuPriceHistoryScalarFieldEnum]
+
+
+export const MenuRecipeVersionScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  menuItemId: 'menuItemId',
+  version: 'version',
+  contentHash: 'contentHash',
+  validFrom: 'validFrom',
+  validTo: 'validTo',
+  source: 'source',
+  createdAt: 'createdAt'
+} as const
+
+export type MenuRecipeVersionScalarFieldEnum = (typeof MenuRecipeVersionScalarFieldEnum)[keyof typeof MenuRecipeVersionScalarFieldEnum]
+
+
+export const MenuRecipeVersionComponentScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  recipeVersionId: 'recipeVersionId',
+  inventoryItemId: 'inventoryItemId',
+  ingredientCode: 'ingredientCode',
+  ingredientName: 'ingredientName',
+  baseUnit: 'baseUnit',
+  modifierId: 'modifierId',
+  modifierName: 'modifierName',
+  modifierIds: 'modifierIds',
+  replacesItemId: 'replacesItemId',
+  quantityPerMenu: 'quantityPerMenu',
+  unitCostSnapshot: 'unitCostSnapshot'
+} as const
+
+export type MenuRecipeVersionComponentScalarFieldEnum = (typeof MenuRecipeVersionComponentScalarFieldEnum)[keyof typeof MenuRecipeVersionComponentScalarFieldEnum]
+
+
+export const TransactionItemComponentScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  orderLineId: 'orderLineId',
+  inventoryItemId: 'inventoryItemId',
+  ingredientCode: 'ingredientCode',
+  ingredientName: 'ingredientName',
+  baseUnit: 'baseUnit',
+  modifierId: 'modifierId',
+  modifierName: 'modifierName',
+  modifierIds: 'modifierIds',
+  quantityPerMenu: 'quantityPerMenu',
+  totalQuantity: 'totalQuantity',
+  unitCostSnapshot: 'unitCostSnapshot',
+  createdAt: 'createdAt'
+} as const
+
+export type TransactionItemComponentScalarFieldEnum = (typeof TransactionItemComponentScalarFieldEnum)[keyof typeof TransactionItemComponentScalarFieldEnum]
+
+
+export const MenuAvailabilityEventScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  menuItemId: 'menuItemId',
+  isAvailable: 'isAvailable',
+  reason: 'reason',
+  source: 'source',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type MenuAvailabilityEventScalarFieldEnum = (typeof MenuAvailabilityEventScalarFieldEnum)[keyof typeof MenuAvailabilityEventScalarFieldEnum]
+
+
+export const HolidayCalendarScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  date: 'date',
+  name: 'name',
+  isOpen: 'isOpen',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  createdById: 'createdById',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HolidayCalendarScalarFieldEnum = (typeof HolidayCalendarScalarFieldEnum)[keyof typeof HolidayCalendarScalarFieldEnum]
+
+
+export const OperatingExpenseScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  occurredAt: 'occurredAt',
+  category: 'category',
+  description: 'description',
+  amount: 'amount',
+  idempotencyKey: 'idempotencyKey',
+  requestHash: 'requestHash',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type OperatingExpenseScalarFieldEnum = (typeof OperatingExpenseScalarFieldEnum)[keyof typeof OperatingExpenseScalarFieldEnum]
+
+
+export const PurchaseOrderScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  supplierId: 'supplierId',
+  status: 'status',
+  orderNumber: 'orderNumber',
+  orderedAt: 'orderedAt',
+  expectedAt: 'expectedAt',
+  receivedAt: 'receivedAt',
+  notes: 'notes',
+  idempotencyKey: 'idempotencyKey',
+  requestHash: 'requestHash',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PurchaseOrderScalarFieldEnum = (typeof PurchaseOrderScalarFieldEnum)[keyof typeof PurchaseOrderScalarFieldEnum]
+
+
+export const PurchaseOrderItemScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  purchaseOrderId: 'purchaseOrderId',
+  inventoryItemId: 'inventoryItemId',
+  quantityOrdered: 'quantityOrdered',
+  quantityReceived: 'quantityReceived',
+  unitCost: 'unitCost'
+} as const
+
+export type PurchaseOrderItemScalarFieldEnum = (typeof PurchaseOrderItemScalarFieldEnum)[keyof typeof PurchaseOrderItemScalarFieldEnum]
 
 
 export const SupplierScalarFieldEnum = {

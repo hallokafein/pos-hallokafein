@@ -7,6 +7,7 @@ import {
 import { createHash } from 'node:crypto';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { syncStockoutAvailability } from '../menu/menu-availability.js';
 import {
   CreateGoodsReceiptDto,
   CreateInventoryItemDto,
@@ -932,6 +933,7 @@ export class InventoryService {
                 createdById: actorUserId,
               },
             });
+            await syncStockoutAvailability(tx, outletId, actorUserId);
             return lot;
           },
           { isolationLevel: 'Serializable' },
@@ -1018,7 +1020,7 @@ export class InventoryService {
                   'Stock package total is inconsistent',
                 );
               }
-              return tx.stockMovement.create({
+              const movement = await tx.stockMovement.create({
                 data: {
                   outletId,
                   inventoryItemId: opened.inventoryItemId,
@@ -1034,6 +1036,8 @@ export class InventoryService {
                   createdById: actorUserId,
                 },
               });
+              await syncStockoutAvailability(tx, outletId, actorUserId);
+              return movement;
             }
             const lot = await tx.inventoryPackageLot.findFirst({
               where: { id: packageId, outletId },
@@ -1068,7 +1072,7 @@ export class InventoryService {
               throw new ConflictException(
                 'Stock package total is inconsistent',
               );
-            return tx.stockMovement.create({
+            const movement = await tx.stockMovement.create({
               data: {
                 outletId,
                 inventoryItemId: lot.inventoryItemId,
@@ -1084,6 +1088,8 @@ export class InventoryService {
                 createdById: actorUserId,
               },
             });
+            await syncStockoutAvailability(tx, outletId, actorUserId);
+            return movement;
           },
           { isolationLevel: 'Serializable' },
         ),
@@ -1276,20 +1282,21 @@ export class InventoryService {
             );
           }, 0),
       ),
-      modifierGroups: recipe.menuItem?.modifierMappings !== undefined
-        ? recipe.menuItem.modifierMappings.map((mapping) => ({
-            id: mapping.group.id,
-            title: mapping.group.title,
-            required: mapping.required,
-            minSelections: mapping.minSelections,
-            maxSelections: mapping.maxSelections,
-            options: mapping.options.map((row) => ({
-              id: row.modifier.id,
-              name: row.modifier.name,
-              priceAdjustment: row.modifier.priceAdjustment,
-            })),
-          }))
-        : (recipe.menuItem?.modifierGroups ?? []),
+      modifierGroups:
+        recipe.menuItem?.modifierMappings !== undefined
+          ? recipe.menuItem.modifierMappings.map((mapping) => ({
+              id: mapping.group.id,
+              title: mapping.group.title,
+              required: mapping.required,
+              minSelections: mapping.minSelections,
+              maxSelections: mapping.maxSelections,
+              options: mapping.options.map((row) => ({
+                id: row.modifier.id,
+                name: row.modifier.name,
+                priceAdjustment: row.modifier.priceAdjustment,
+              })),
+            }))
+          : (recipe.menuItem?.modifierGroups ?? []),
       lines: recipe.lines,
       components: recipe.components.map((component) => ({
         id: component.id,
@@ -1437,11 +1444,42 @@ export class InventoryService {
             data: {
               ...(category !== undefined ? { category } : {}),
               inventoryTracked: lines.length > 0 || components.length > 0,
+              recipeKnown: true,
+              recipeUnknownSince: null,
               ...(targetMarginPercent !== undefined
                 ? this.recipePriceFromHpp(hpp, targetMarginPercent)
                 : {}),
             },
           });
+        }
+        if (linkedMenuItem) {
+          if (shouldCreateMenu) {
+            await tx.menuItem.update({
+              where: { id: linkedMenuItem.id },
+              data: { recipeKnown: true, recipeUnknownSince: null },
+            });
+          }
+          const versionedRecipe = await tx.inventoryRecipe.findUniqueOrThrow({
+            where: { id: recipe.id },
+            include: {
+              menuItem: true,
+              lines: { include: { inventoryItem: true } },
+              components: {
+                include: {
+                  componentRecipe: {
+                    include: { lines: { include: { inventoryItem: true } } },
+                  },
+                },
+              },
+            },
+          });
+          await this.persistRecipeVersion(
+            tx,
+            outletId,
+            linkedMenuItem.id,
+            versionedRecipe,
+          );
+          await syncStockoutAvailability(tx, outletId);
         }
         return tx.inventoryRecipe.findUniqueOrThrow({
           where: { id: recipe.id },
@@ -1691,7 +1729,11 @@ export class InventoryService {
         if (current.menuItemId && current.menuItemId !== linkedMenuItem?.id) {
           await tx.menuItem.update({
             where: { id: current.menuItemId },
-            data: { inventoryTracked: false },
+            data: {
+              inventoryTracked: false,
+              recipeKnown: false,
+              recipeUnknownSince: new Date(),
+            },
           });
         }
         if (linkedMenuItem && !shouldCreateMenu) {
@@ -1706,6 +1748,8 @@ export class InventoryService {
             data: {
               ...(category !== undefined ? { category } : {}),
               inventoryTracked: lines.length > 0 || components.length > 0,
+              recipeKnown: true,
+              recipeUnknownSince: null,
               ...(targetMarginPercent !== undefined
                 ? this.recipePriceFromHpp(hpp, targetMarginPercent)
                 : {}),
@@ -1734,6 +1778,15 @@ export class InventoryService {
             },
           },
         });
+        if (updatedRecipe.menuItem) {
+          await this.persistRecipeVersion(
+            tx,
+            outletId,
+            updatedRecipe.menuItem.id,
+            updatedRecipe,
+          );
+          await syncStockoutAvailability(tx, outletId);
+        }
         if (current.usedIn?.length) {
           await this.refreshDependentMenuPrices(tx, outletId, recipeId);
         }
@@ -1747,6 +1800,122 @@ export class InventoryService {
       }
       throw error;
     }
+  }
+
+  private async persistRecipeVersion(
+    tx: Prisma.TransactionClient,
+    outletId: string,
+    menuItemId: string,
+    recipe: {
+      lines: Array<{
+        modifierId: string;
+        replacesInventoryItemId: string | null;
+        quantity: Prisma.Decimal;
+        inventoryItem: {
+          id: string;
+          code: string;
+          name: string;
+          baseUnit: string;
+          averageUnitCost: Prisma.Decimal;
+        };
+      }>;
+      components: Array<{
+        quantity: Prisma.Decimal;
+        componentRecipe: {
+          lines: Array<{
+            modifierId: string;
+            quantity: Prisma.Decimal;
+            inventoryItem: {
+              id: string;
+              code: string;
+              name: string;
+              baseUnit: string;
+              averageUnitCost: Prisma.Decimal;
+            };
+          }>;
+        };
+      }>;
+    },
+  ) {
+    const components = [
+      ...recipe.lines.map((line) => ({
+        inventoryItemId: line.inventoryItem.id,
+        ingredientCode: line.inventoryItem.code,
+        ingredientName: line.inventoryItem.name,
+        baseUnit: line.inventoryItem.baseUnit,
+        modifierId: line.modifierId,
+        modifierName: '',
+        modifierIds: line.modifierId ? [line.modifierId] : [],
+        replacesItemId: line.replacesInventoryItemId,
+        quantityPerMenu: line.quantity.toString(),
+        unitCostSnapshot: line.inventoryItem.averageUnitCost.toString(),
+      })),
+      ...recipe.components.flatMap((component) =>
+        component.componentRecipe.lines.map((line) => ({
+          inventoryItemId: line.inventoryItem.id,
+          ingredientCode: line.inventoryItem.code,
+          ingredientName: line.inventoryItem.name,
+          baseUnit: line.inventoryItem.baseUnit,
+          modifierId: line.modifierId,
+          modifierName: '',
+          modifierIds: line.modifierId ? [line.modifierId] : [],
+          replacesItemId: null,
+          quantityPerMenu: line.quantity.mul(component.quantity).toString(),
+          unitCostSnapshot: line.inventoryItem.averageUnitCost.toString(),
+        })),
+      ),
+    ].sort((a, b) =>
+      `${a.inventoryItemId}:${a.modifierId}`.localeCompare(
+        `${b.inventoryItemId}:${b.modifierId}`,
+      ),
+    );
+    const contentHash = createHash('sha256')
+      .update(JSON.stringify(components))
+      .digest('hex');
+    const current = await tx.menuRecipeVersion.findFirst({
+      where: { outletId, menuItemId, validTo: null },
+      orderBy: { version: 'desc' },
+    });
+    if (current?.contentHash === contentHash) return current;
+    const now = new Date();
+    if (current) {
+      const closed = await tx.menuRecipeVersion.updateMany({
+        where: { id: current.id, outletId, validTo: null },
+        data: { validTo: now },
+      });
+      if (closed.count !== 1)
+        throw new ConflictException(
+          'Recipe version changed concurrently; retry',
+        );
+    }
+    const version = await tx.menuRecipeVersion.count({
+      where: { outletId, menuItemId },
+    });
+    return tx.menuRecipeVersion.create({
+      data: {
+        outletId,
+        menuItemId,
+        version: version + 1,
+        contentHash,
+        validFrom: now,
+        source: 'RECIPE_EDIT',
+        components: {
+          create: components.map((component) => ({
+            outletId,
+            inventoryItemId: component.inventoryItemId,
+            ingredientCode: component.ingredientCode,
+            ingredientName: component.ingredientName,
+            baseUnit: component.baseUnit as 'GRAM' | 'MILLILITER' | 'EACH',
+            modifierId: component.modifierId,
+            modifierName: component.modifierName,
+            modifierIds: component.modifierIds as Prisma.InputJsonValue,
+            replacesItemId: component.replacesItemId,
+            quantityPerMenu: new Prisma.Decimal(component.quantityPerMenu),
+            unitCostSnapshot: new Prisma.Decimal(component.unitCostSnapshot),
+          })),
+        },
+      },
+    });
   }
 
   private async refreshDependentMenuPrices(
@@ -1857,7 +2026,7 @@ export class InventoryService {
     ) {
       code = `${stem}-${suffix++}`;
     }
-    return tx.menuItem.create({
+    const item = await tx.menuItem.create({
       data: {
         outletId,
         code,
@@ -1869,8 +2038,24 @@ export class InventoryService {
         modifierGroups: [] as Prisma.InputJsonValue,
         inventoryTracked: true,
         status: 'ACTIVE',
+        recipeKnown: true,
+        recipeUnknownSince: null,
       },
     });
+    await tx.menuPriceHistory.create({
+      data: { outletId, menuItemId: item.id, price, validFrom: item.createdAt },
+    });
+    await tx.menuAvailabilityEvent.create({
+      data: {
+        outletId,
+        menuItemId: item.id,
+        isAvailable: true,
+        source: 'UNKNOWN',
+        reason: 'Initial catalog state; prior history unknown',
+        startsAt: item.createdAt,
+      },
+    });
+    return item;
   }
 
   private async validateRecipeModifierGroups(
@@ -2498,11 +2683,13 @@ export class InventoryService {
                   valueDelta: quantity.mul(unitCost),
                   idempotencyKey: `receipt:${input.idempotencyKey}:${item.id}`,
                   requestHash,
+                  reason: input.reference?.trim() || 'Goods receipt',
                   goodsReceiptId: receipt.id,
                   createdById: actorUserId,
                 },
               });
             }
+            await syncStockoutAvailability(tx, outletId, actorUserId);
             return receipt;
           },
           { isolationLevel: 'Serializable' },
@@ -2631,6 +2818,7 @@ export class InventoryService {
                 }),
               );
             }
+            await syncStockoutAvailability(tx, outletId, actorUserId);
             return result;
           },
           { isolationLevel: 'Serializable' },
@@ -2766,7 +2954,7 @@ export class InventoryService {
                 'Inventory changed while adjusting stock; refresh and try again',
               );
             }
-            return tx.stockMovement.create({
+            const movement = await tx.stockMovement.create({
               data: {
                 outletId,
                 inventoryItemId,
@@ -2780,6 +2968,8 @@ export class InventoryService {
                 createdById: actorUserId,
               },
             });
+            await syncStockoutAvailability(tx, outletId, actorUserId);
+            return movement;
           },
           { isolationLevel: 'Serializable' },
         ),
@@ -2834,7 +3024,11 @@ export class InventoryService {
     if (!input.lines.length && !input.components?.length) {
       await this.prisma.menuItem.update({
         where: { id: menuItem.id },
-        data: { inventoryTracked: false },
+        data: {
+          inventoryTracked: false,
+          recipeKnown: false,
+          recipeUnknownSince: new Date(),
+        },
       });
       return [];
     }

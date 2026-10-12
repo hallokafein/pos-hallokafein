@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { Prisma } from '../generated/prisma/client.js';
+import type { OrderChannel } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
   CreateFinancialEventDto,
@@ -20,6 +21,7 @@ interface RecipeSnapshotLine {
   name: string;
   baseUnit: 'GRAM' | 'MILLILITER' | 'EACH';
   quantity: string;
+  unitCostSnapshot: number;
 }
 
 interface ServerOrderLine {
@@ -36,6 +38,18 @@ interface ServerOrderLine {
   modifierIds: string[];
   options: string[];
   recipeSnapshot: RecipeSnapshotLine[];
+  menuPriceSnapshot: number;
+  modifierIdsSnapshot: string[];
+  discountSnapshot: Prisma.InputJsonValue | null;
+  taxSnapshot: number;
+  recipeVersionId: string | null;
+  recipeVersionContentHash: string;
+  modifierPriceSnapshot: number;
+  modifierSnapshot: Array<{
+    id: string;
+    name: string;
+    priceAdjustment: number;
+  }>;
 }
 
 interface ServerOrderAmounts {
@@ -278,6 +292,84 @@ export class OrdersService {
               }
             }
 
+            const outlet = await tx.outlet.findUniqueOrThrow({
+              where: { id: outletId },
+              select: { timezone: true },
+            });
+            const localTime = new Intl.DateTimeFormat('en-CA', {
+              timeZone: outlet.timezone,
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+              hour: '2-digit',
+              hourCycle: 'h23',
+            }).formatToParts(new Date(input.createdAt));
+            const localPart = (type: string) =>
+              localTime.find((part) => part.type === type)?.value ?? '00';
+            const recipeVersionIds = await Promise.all(
+              resolved.lines.map(async (line) => {
+                if (!line.menuItemId || line.recipeSnapshot.length === 0)
+                  return null;
+                const contentHash = line.recipeVersionContentHash;
+                const matchingVersion = await tx.menuRecipeVersion.findFirst({
+                  where: { outletId, menuItemId: line.menuItemId, contentHash },
+                  orderBy: { version: 'desc' },
+                  select: { id: true, contentHash: true, validFrom: true },
+                });
+                if (matchingVersion) return matchingVersion.id;
+                const activeVersion = await tx.menuRecipeVersion.findFirst({
+                  where: {
+                    outletId,
+                    menuItemId: line.menuItemId,
+                    validTo: null,
+                  },
+                  orderBy: { version: 'desc' },
+                  select: { id: true, contentHash: true, validFrom: true },
+                });
+                const versionAt = resolved.serverReceivedAt;
+                if (activeVersion) {
+                  if (activeVersion.validFrom >= versionAt)
+                    throw new ConflictException(
+                      'An order cannot rewrite a recipe version that already became effective',
+                    );
+                  await tx.menuRecipeVersion.update({
+                    where: { id: activeVersion.id },
+                    data: { validTo: versionAt },
+                  });
+                }
+                const version = await tx.menuRecipeVersion.create({
+                  data: {
+                    outletId,
+                    menuItemId: line.menuItemId,
+                    contentHash,
+                    version:
+                      (await tx.menuRecipeVersion.count({
+                        where: { outletId, menuItemId: line.menuItemId },
+                      })) + 1,
+                    validFrom: versionAt,
+                    source: 'ORDER_SNAPSHOT',
+                    components: {
+                      create: line.recipeSnapshot.map((component) => ({
+                        outletId,
+                        inventoryItemId: component.inventoryItemId,
+                        ingredientCode: component.code,
+                        ingredientName: component.name,
+                        baseUnit: component.baseUnit,
+                        quantityPerMenu: new Prisma.Decimal(component.quantity),
+                        unitCostSnapshot: new Prisma.Decimal(
+                          component.unitCostSnapshot,
+                        ),
+                        modifierIds: line.modifierIds,
+                        modifierId: line.modifierIds[0] ?? '',
+                        modifierName: line.options.join(', '),
+                      })),
+                    },
+                  },
+                  select: { id: true },
+                });
+                return version.id;
+              }),
+            );
             const created = await tx.order.create({
               data: {
                 outletId,
@@ -285,6 +377,9 @@ export class OrdersService {
                 idempotencyKey: input.idempotencyKey,
                 idempotencyHash,
                 createdAt: new Date(input.createdAt),
+                timezoneSnapshot: outlet.timezone,
+                localDay: `${localPart('year')}-${localPart('month')}-${localPart('day')}`,
+                localHour: Number(localPart('hour')) % 24,
                 serverReceivedAt: resolved.serverReceivedAt,
                 ...(resolved.discountPreset
                   ? {
@@ -301,6 +396,7 @@ export class OrdersService {
                     }
                   : {}),
                 paymentMethod: input.paymentMethod,
+                channel: (input.channel ?? 'UNKNOWN') as OrderChannel,
                 fulfillmentStatus: 'PROCESSING',
                 subtotalAmount: resolved.amounts.subtotal,
                 discountAmount: resolved.amounts.discount,
@@ -342,6 +438,32 @@ export class OrdersService {
                       line.recipeSnapshot as unknown as Prisma.InputJsonValue,
                     categorySnapshot: line.category,
                     hppSnapshot: line.hpp,
+                    recipeSnapshotKnown: line.recipeSnapshot.length > 0,
+                    menuPriceSnapshot: line.menuPriceSnapshot,
+                    modifierIdsSnapshot:
+                      line.modifierIdsSnapshot as Prisma.InputJsonValue,
+                    discountSnapshot: line.discountSnapshot ?? Prisma.JsonNull,
+                    recipeVersionId:
+                      recipeVersionIds[resolved.lines.indexOf(line)] ?? null,
+                    taxSnapshot: line.taxSnapshot,
+                    promoCodeSnapshot: resolved.discountPreset?.id ?? null,
+                    modifierPriceSnapshot: line.modifierPriceSnapshot,
+                    modifierSnapshot:
+                      line.modifierSnapshot as unknown as Prisma.InputJsonValue,
+                    recipeVersion: recipeVersionIds[
+                      resolved.lines.indexOf(line)
+                    ]
+                      ? {
+                          connect: {
+                            id_outletId: {
+                              id: recipeVersionIds[
+                                resolved.lines.indexOf(line)
+                              ]!,
+                              outletId,
+                            },
+                          },
+                        }
+                      : undefined,
                   })),
                 },
               },
@@ -349,6 +471,29 @@ export class OrdersService {
             });
             for (const [index, requirements] of lineRequirements.entries()) {
               const createdLine = created.lines[index];
+              const resolvedLine = resolved.lines[index];
+              if (resolvedLine.recipeSnapshot.length > 0) {
+                await tx.transactionItemComponent.createMany({
+                  data: resolvedLine.recipeSnapshot.map((component) => ({
+                    outletId,
+                    orderLineId: createdLine.id,
+                    inventoryItemId: component.inventoryItemId,
+                    ingredientCode: component.code,
+                    ingredientName: component.name,
+                    baseUnit: component.baseUnit,
+                    modifierId: resolvedLine.modifierIds[0] ?? '',
+                    modifierName: resolvedLine.options.join(', '),
+                    modifierIds: resolvedLine.modifierIds,
+                    quantityPerMenu: new Prisma.Decimal(component.quantity),
+                    totalQuantity: new Prisma.Decimal(component.quantity).mul(
+                      resolvedLine.quantity,
+                    ),
+                    unitCostSnapshot: new Prisma.Decimal(
+                      component.unitCostSnapshot,
+                    ),
+                  })),
+                });
+              }
               for (const requirement of requirements.values()) {
                 await tx.inventoryReservation.create({
                   data: {
@@ -1747,8 +1892,11 @@ export class OrdersService {
             mapping.options.map((row) => row.modifier.id),
           ),
         );
-        const droppedModifierLines = (product.inventoryRecipes?.[0]?.lines ??
-          product.recipeLines ?? []).filter(
+        const droppedModifierLines = (
+          product.inventoryRecipes?.[0]?.lines ??
+          product.recipeLines ??
+          []
+        ).filter(
           (recipeLine) =>
             recipeLine.modifierId !== '' &&
             !configuredOptionIds.has(recipeLine.modifierId),
@@ -1794,6 +1942,7 @@ export class OrdersService {
         line.modifierIds && line.modifierIds.length > 0
           ? line.modifierIds
           : this.resolveLegacyModifierIds(line.options ?? [], groups);
+
       if (new Set(modifierIds).size !== modifierIds.length) {
         throw new ConflictException('Duplicate menu modifier');
       }
@@ -1972,6 +2121,7 @@ export class OrdersService {
           name: line.inventoryItem.name,
           baseUnit: line.inventoryItem.baseUnit,
           quantity: line.quantity.toString(),
+          unitCostSnapshot: line.inventoryItem.averageUnitCost.toNumber(),
         }),
       );
       const hpp =
@@ -1991,6 +2141,16 @@ export class OrdersService {
               ),
             );
       const options = selectedModifiers.map((modifier) => modifier.name);
+      const modifierSnapshot = selectedModifiers.map((modifier) => ({
+        id: modifier.id,
+        name: modifier.name,
+        priceAdjustment: modifier.priceAdjustment,
+      }));
+      const recipeVersionContentHash = createHash('sha256')
+        .update(
+          stableJson({ recipe: recipeSnapshot, modifiers: modifierSnapshot }),
+        )
+        .digest('hex');
       return {
         productId: product.code,
         menuItemId: product.id,
@@ -2005,6 +2165,14 @@ export class OrdersService {
         modifierIds,
         options,
         recipeSnapshot,
+        menuPriceSnapshot: basePrice,
+        modifierIdsSnapshot: [...modifierIds],
+        discountSnapshot: null,
+        taxSnapshot: 0,
+        recipeVersionId: null,
+        recipeVersionContentHash,
+        modifierPriceSnapshot: Math.max(0, unitPrice - basePrice),
+        modifierSnapshot,
       };
     });
 
@@ -2100,6 +2268,21 @@ export class OrdersService {
             ? 0
             : Math.floor((tax * taxWeights[index]) / taxDenominator);
       allocatedTax += line.taxAmount;
+      line.taxSnapshot = line.taxAmount;
+      line.discountSnapshot = (
+        discountPreset
+          ? {
+              presetId: discountPreset.id,
+              name: discountPreset.name,
+              type: discountPreset.type,
+              value: discountPreset.value,
+              allocatedAmount: line.discountAmount,
+              menuCodes: discountPreset.menuCodes,
+            }
+          : line.discountAmount > 0
+            ? { type: 'MANUAL_OR_LEGACY', allocatedAmount: line.discountAmount }
+            : null
+      ) as Prisma.InputJsonValue | null;
     });
     const total = ensureOrderAmount(subtotal - discount + tax, 'Order total');
     ensureOrderAmount(discount, 'Order discount');
@@ -2270,6 +2453,7 @@ export class OrdersService {
       currency?: string;
     }>;
     paymentMethod: 'CASH' | 'QRIS';
+    channel?: OrderChannel;
     fulfillmentStatus: 'PROCESSING' | 'COMPLETED';
     subtotalAmount: number;
     discountAmount: number;

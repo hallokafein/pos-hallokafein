@@ -27,6 +27,7 @@ export type AggregateOrder = {
 }
 
 export type OrderAvgAggregateOutputType = {
+  localHour: number | null
   subtotalAmount: number | null
   discountAmount: number | null
   serviceCharge: number | null
@@ -37,6 +38,7 @@ export type OrderAvgAggregateOutputType = {
 }
 
 export type OrderSumAggregateOutputType = {
+  localHour: number | null
   subtotalAmount: number | null
   discountAmount: number | null
   serviceCharge: number | null
@@ -53,7 +55,11 @@ export type OrderMinAggregateOutputType = {
   idempotencyHash: string | null
   fulfillmentStatus: $Enums.FulfillmentStatus | null
   paymentMethod: $Enums.PaymentMethod | null
+  channel: $Enums.OrderChannel | null
   currency: string | null
+  timezoneSnapshot: string | null
+  localDay: string | null
+  localHour: number | null
   subtotalAmount: number | null
   discountAmount: number | null
   serviceCharge: number | null
@@ -75,7 +81,11 @@ export type OrderMaxAggregateOutputType = {
   idempotencyHash: string | null
   fulfillmentStatus: $Enums.FulfillmentStatus | null
   paymentMethod: $Enums.PaymentMethod | null
+  channel: $Enums.OrderChannel | null
   currency: string | null
+  timezoneSnapshot: string | null
+  localDay: string | null
+  localHour: number | null
   subtotalAmount: number | null
   discountAmount: number | null
   serviceCharge: number | null
@@ -97,7 +107,11 @@ export type OrderCountAggregateOutputType = {
   idempotencyHash: number
   fulfillmentStatus: number
   paymentMethod: number
+  channel: number
   currency: number
+  timezoneSnapshot: number
+  localDay: number
+  localHour: number
   subtotalAmount: number
   discountAmount: number
   serviceCharge: number
@@ -116,6 +130,7 @@ export type OrderCountAggregateOutputType = {
 
 
 export type OrderAvgAggregateInputType = {
+  localHour?: true
   subtotalAmount?: true
   discountAmount?: true
   serviceCharge?: true
@@ -126,6 +141,7 @@ export type OrderAvgAggregateInputType = {
 }
 
 export type OrderSumAggregateInputType = {
+  localHour?: true
   subtotalAmount?: true
   discountAmount?: true
   serviceCharge?: true
@@ -142,7 +158,11 @@ export type OrderMinAggregateInputType = {
   idempotencyHash?: true
   fulfillmentStatus?: true
   paymentMethod?: true
+  channel?: true
   currency?: true
+  timezoneSnapshot?: true
+  localDay?: true
+  localHour?: true
   subtotalAmount?: true
   discountAmount?: true
   serviceCharge?: true
@@ -164,7 +184,11 @@ export type OrderMaxAggregateInputType = {
   idempotencyHash?: true
   fulfillmentStatus?: true
   paymentMethod?: true
+  channel?: true
   currency?: true
+  timezoneSnapshot?: true
+  localDay?: true
+  localHour?: true
   subtotalAmount?: true
   discountAmount?: true
   serviceCharge?: true
@@ -186,7 +210,11 @@ export type OrderCountAggregateInputType = {
   idempotencyHash?: true
   fulfillmentStatus?: true
   paymentMethod?: true
+  channel?: true
   currency?: true
+  timezoneSnapshot?: true
+  localDay?: true
+  localHour?: true
   subtotalAmount?: true
   discountAmount?: true
   serviceCharge?: true
@@ -296,7 +324,11 @@ export type OrderGroupByOutputType = {
   idempotencyHash: string
   fulfillmentStatus: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel: $Enums.OrderChannel
   currency: string
+  timezoneSnapshot: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount: number
   serviceCharge: number
@@ -342,7 +374,11 @@ export type OrderWhereInput = {
   idempotencyHash?: Prisma.StringFilter<"Order"> | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFilter<"Order"> | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFilter<"Order"> | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFilter<"Order"> | $Enums.OrderChannel
   currency?: Prisma.StringFilter<"Order"> | string
+  timezoneSnapshot?: Prisma.StringFilter<"Order"> | string
+  localDay?: Prisma.StringFilter<"Order"> | string
+  localHour?: Prisma.IntFilter<"Order"> | number
   subtotalAmount?: Prisma.IntFilter<"Order"> | number
   discountAmount?: Prisma.IntFilter<"Order"> | number
   serviceCharge?: Prisma.IntFilter<"Order"> | number
@@ -371,7 +407,11 @@ export type OrderOrderByWithRelationInput = {
   idempotencyHash?: Prisma.SortOrder
   fulfillmentStatus?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
+  channel?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  timezoneSnapshot?: Prisma.SortOrder
+  localDay?: Prisma.SortOrder
+  localHour?: Prisma.SortOrder
   subtotalAmount?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
@@ -405,7 +445,11 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   idempotencyHash?: Prisma.StringFilter<"Order"> | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFilter<"Order"> | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFilter<"Order"> | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFilter<"Order"> | $Enums.OrderChannel
   currency?: Prisma.StringFilter<"Order"> | string
+  timezoneSnapshot?: Prisma.StringFilter<"Order"> | string
+  localDay?: Prisma.StringFilter<"Order"> | string
+  localHour?: Prisma.IntFilter<"Order"> | number
   subtotalAmount?: Prisma.IntFilter<"Order"> | number
   discountAmount?: Prisma.IntFilter<"Order"> | number
   serviceCharge?: Prisma.IntFilter<"Order"> | number
@@ -434,7 +478,11 @@ export type OrderOrderByWithAggregationInput = {
   idempotencyHash?: Prisma.SortOrder
   fulfillmentStatus?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
+  channel?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  timezoneSnapshot?: Prisma.SortOrder
+  localDay?: Prisma.SortOrder
+  localHour?: Prisma.SortOrder
   subtotalAmount?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
@@ -465,7 +513,11 @@ export type OrderScalarWhereWithAggregatesInput = {
   idempotencyHash?: Prisma.StringWithAggregatesFilter<"Order"> | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusWithAggregatesFilter<"Order"> | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodWithAggregatesFilter<"Order"> | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelWithAggregatesFilter<"Order"> | $Enums.OrderChannel
   currency?: Prisma.StringWithAggregatesFilter<"Order"> | string
+  timezoneSnapshot?: Prisma.StringWithAggregatesFilter<"Order"> | string
+  localDay?: Prisma.StringWithAggregatesFilter<"Order"> | string
+  localHour?: Prisma.IntWithAggregatesFilter<"Order"> | number
   subtotalAmount?: Prisma.IntWithAggregatesFilter<"Order"> | number
   discountAmount?: Prisma.IntWithAggregatesFilter<"Order"> | number
   serviceCharge?: Prisma.IntWithAggregatesFilter<"Order"> | number
@@ -487,7 +539,11 @@ export type OrderCreateInput = {
   idempotencyHash: string
   fulfillmentStatus?: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel?: $Enums.OrderChannel
   currency?: string
+  timezoneSnapshot?: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount?: number
   serviceCharge?: number
@@ -514,7 +570,11 @@ export type OrderUncheckedCreateInput = {
   idempotencyHash: string
   fulfillmentStatus?: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel?: $Enums.OrderChannel
   currency?: string
+  timezoneSnapshot?: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount?: number
   serviceCharge?: number
@@ -539,7 +599,11 @@ export type OrderUpdateInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -566,7 +630,11 @@ export type OrderUncheckedUpdateInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -592,7 +660,11 @@ export type OrderCreateManyInput = {
   idempotencyHash: string
   fulfillmentStatus?: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel?: $Enums.OrderChannel
   currency?: string
+  timezoneSnapshot?: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount?: number
   serviceCharge?: number
@@ -614,7 +686,11 @@ export type OrderUpdateManyMutationInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -635,7 +711,11 @@ export type OrderUncheckedUpdateManyInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -678,7 +758,11 @@ export type OrderCountOrderByAggregateInput = {
   idempotencyHash?: Prisma.SortOrder
   fulfillmentStatus?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
+  channel?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  timezoneSnapshot?: Prisma.SortOrder
+  localDay?: Prisma.SortOrder
+  localHour?: Prisma.SortOrder
   subtotalAmount?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
@@ -695,6 +779,7 @@ export type OrderCountOrderByAggregateInput = {
 }
 
 export type OrderAvgOrderByAggregateInput = {
+  localHour?: Prisma.SortOrder
   subtotalAmount?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
@@ -711,7 +796,11 @@ export type OrderMaxOrderByAggregateInput = {
   idempotencyHash?: Prisma.SortOrder
   fulfillmentStatus?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
+  channel?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  timezoneSnapshot?: Prisma.SortOrder
+  localDay?: Prisma.SortOrder
+  localHour?: Prisma.SortOrder
   subtotalAmount?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
@@ -733,7 +822,11 @@ export type OrderMinOrderByAggregateInput = {
   idempotencyHash?: Prisma.SortOrder
   fulfillmentStatus?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
+  channel?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  timezoneSnapshot?: Prisma.SortOrder
+  localDay?: Prisma.SortOrder
+  localHour?: Prisma.SortOrder
   subtotalAmount?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
@@ -749,6 +842,7 @@ export type OrderMinOrderByAggregateInput = {
 }
 
 export type OrderSumOrderByAggregateInput = {
+  localHour?: Prisma.SortOrder
   subtotalAmount?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
@@ -855,6 +949,10 @@ export type EnumPaymentMethodFieldUpdateOperationsInput = {
   set?: $Enums.PaymentMethod
 }
 
+export type EnumOrderChannelFieldUpdateOperationsInput = {
+  set?: $Enums.OrderChannel
+}
+
 export type NullableIntFieldUpdateOperationsInput = {
   set?: number | null
   increment?: number
@@ -953,7 +1051,11 @@ export type OrderCreateWithoutOutletInput = {
   idempotencyHash: string
   fulfillmentStatus?: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel?: $Enums.OrderChannel
   currency?: string
+  timezoneSnapshot?: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount?: number
   serviceCharge?: number
@@ -978,7 +1080,11 @@ export type OrderUncheckedCreateWithoutOutletInput = {
   idempotencyHash: string
   fulfillmentStatus?: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel?: $Enums.OrderChannel
   currency?: string
+  timezoneSnapshot?: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount?: number
   serviceCharge?: number
@@ -1033,7 +1139,11 @@ export type OrderScalarWhereInput = {
   idempotencyHash?: Prisma.StringFilter<"Order"> | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFilter<"Order"> | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFilter<"Order"> | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFilter<"Order"> | $Enums.OrderChannel
   currency?: Prisma.StringFilter<"Order"> | string
+  timezoneSnapshot?: Prisma.StringFilter<"Order"> | string
+  localDay?: Prisma.StringFilter<"Order"> | string
+  localHour?: Prisma.IntFilter<"Order"> | number
   subtotalAmount?: Prisma.IntFilter<"Order"> | number
   discountAmount?: Prisma.IntFilter<"Order"> | number
   serviceCharge?: Prisma.IntFilter<"Order"> | number
@@ -1055,7 +1165,11 @@ export type OrderCreateWithoutCreatedByInput = {
   idempotencyHash: string
   fulfillmentStatus?: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel?: $Enums.OrderChannel
   currency?: string
+  timezoneSnapshot?: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount?: number
   serviceCharge?: number
@@ -1080,7 +1194,11 @@ export type OrderUncheckedCreateWithoutCreatedByInput = {
   idempotencyHash: string
   fulfillmentStatus?: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel?: $Enums.OrderChannel
   currency?: string
+  timezoneSnapshot?: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount?: number
   serviceCharge?: number
@@ -1130,7 +1248,11 @@ export type OrderCreateWithoutDiscountPresetInput = {
   idempotencyHash: string
   fulfillmentStatus?: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel?: $Enums.OrderChannel
   currency?: string
+  timezoneSnapshot?: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount?: number
   serviceCharge?: number
@@ -1155,7 +1277,11 @@ export type OrderUncheckedCreateWithoutDiscountPresetInput = {
   idempotencyHash: string
   fulfillmentStatus?: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel?: $Enums.OrderChannel
   currency?: string
+  timezoneSnapshot?: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount?: number
   serviceCharge?: number
@@ -1205,7 +1331,11 @@ export type OrderCreateWithoutFinancialEventsInput = {
   idempotencyHash: string
   fulfillmentStatus?: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel?: $Enums.OrderChannel
   currency?: string
+  timezoneSnapshot?: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount?: number
   serviceCharge?: number
@@ -1231,7 +1361,11 @@ export type OrderUncheckedCreateWithoutFinancialEventsInput = {
   idempotencyHash: string
   fulfillmentStatus?: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel?: $Enums.OrderChannel
   currency?: string
+  timezoneSnapshot?: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount?: number
   serviceCharge?: number
@@ -1271,7 +1405,11 @@ export type OrderUpdateWithoutFinancialEventsInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1297,7 +1435,11 @@ export type OrderUncheckedUpdateWithoutFinancialEventsInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1321,7 +1463,11 @@ export type OrderCreateWithoutLinesInput = {
   idempotencyHash: string
   fulfillmentStatus?: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel?: $Enums.OrderChannel
   currency?: string
+  timezoneSnapshot?: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount?: number
   serviceCharge?: number
@@ -1347,7 +1493,11 @@ export type OrderUncheckedCreateWithoutLinesInput = {
   idempotencyHash: string
   fulfillmentStatus?: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel?: $Enums.OrderChannel
   currency?: string
+  timezoneSnapshot?: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount?: number
   serviceCharge?: number
@@ -1387,7 +1537,11 @@ export type OrderUpdateWithoutLinesInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1413,7 +1567,11 @@ export type OrderUncheckedUpdateWithoutLinesInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1437,7 +1595,11 @@ export type OrderCreateWithoutStatusEventsInput = {
   idempotencyHash: string
   fulfillmentStatus?: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel?: $Enums.OrderChannel
   currency?: string
+  timezoneSnapshot?: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount?: number
   serviceCharge?: number
@@ -1463,7 +1625,11 @@ export type OrderUncheckedCreateWithoutStatusEventsInput = {
   idempotencyHash: string
   fulfillmentStatus?: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel?: $Enums.OrderChannel
   currency?: string
+  timezoneSnapshot?: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount?: number
   serviceCharge?: number
@@ -1503,7 +1669,11 @@ export type OrderUpdateWithoutStatusEventsInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1529,7 +1699,11 @@ export type OrderUncheckedUpdateWithoutStatusEventsInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1553,7 +1727,11 @@ export type OrderCreateManyOutletInput = {
   idempotencyHash: string
   fulfillmentStatus?: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel?: $Enums.OrderChannel
   currency?: string
+  timezoneSnapshot?: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount?: number
   serviceCharge?: number
@@ -1575,7 +1753,11 @@ export type OrderUpdateWithoutOutletInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1600,7 +1782,11 @@ export type OrderUncheckedUpdateWithoutOutletInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1625,7 +1811,11 @@ export type OrderUncheckedUpdateManyWithoutOutletInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1647,7 +1837,11 @@ export type OrderCreateManyCreatedByInput = {
   idempotencyHash: string
   fulfillmentStatus?: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel?: $Enums.OrderChannel
   currency?: string
+  timezoneSnapshot?: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount?: number
   serviceCharge?: number
@@ -1668,7 +1862,11 @@ export type OrderUpdateWithoutCreatedByInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1693,7 +1891,11 @@ export type OrderUncheckedUpdateWithoutCreatedByInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1717,7 +1919,11 @@ export type OrderUncheckedUpdateManyWithoutCreatedByInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1738,7 +1944,11 @@ export type OrderCreateManyDiscountPresetInput = {
   idempotencyHash: string
   fulfillmentStatus?: $Enums.FulfillmentStatus
   paymentMethod: $Enums.PaymentMethod
+  channel?: $Enums.OrderChannel
   currency?: string
+  timezoneSnapshot?: string
+  localDay: string
+  localHour: number
   subtotalAmount: number
   discountAmount?: number
   serviceCharge?: number
@@ -1759,7 +1969,11 @@ export type OrderUpdateWithoutDiscountPresetInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1784,7 +1998,11 @@ export type OrderUncheckedUpdateWithoutDiscountPresetInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1808,7 +2026,11 @@ export type OrderUncheckedUpdateManyWithoutDiscountPresetInput = {
   idempotencyHash?: Prisma.StringFieldUpdateOperationsInput | string
   fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
   paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+  channel?: Prisma.EnumOrderChannelFieldUpdateOperationsInput | $Enums.OrderChannel
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezoneSnapshot?: Prisma.StringFieldUpdateOperationsInput | string
+  localDay?: Prisma.StringFieldUpdateOperationsInput | string
+  localHour?: Prisma.IntFieldUpdateOperationsInput | number
   subtotalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1879,7 +2101,11 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   idempotencyHash?: boolean
   fulfillmentStatus?: boolean
   paymentMethod?: boolean
+  channel?: boolean
   currency?: boolean
+  timezoneSnapshot?: boolean
+  localDay?: boolean
+  localHour?: boolean
   subtotalAmount?: boolean
   discountAmount?: boolean
   serviceCharge?: boolean
@@ -1909,7 +2135,11 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   idempotencyHash?: boolean
   fulfillmentStatus?: boolean
   paymentMethod?: boolean
+  channel?: boolean
   currency?: boolean
+  timezoneSnapshot?: boolean
+  localDay?: boolean
+  localHour?: boolean
   subtotalAmount?: boolean
   discountAmount?: boolean
   serviceCharge?: boolean
@@ -1935,7 +2165,11 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   idempotencyHash?: boolean
   fulfillmentStatus?: boolean
   paymentMethod?: boolean
+  channel?: boolean
   currency?: boolean
+  timezoneSnapshot?: boolean
+  localDay?: boolean
+  localHour?: boolean
   subtotalAmount?: boolean
   discountAmount?: boolean
   serviceCharge?: boolean
@@ -1961,7 +2195,11 @@ export type OrderSelectScalar = {
   idempotencyHash?: boolean
   fulfillmentStatus?: boolean
   paymentMethod?: boolean
+  channel?: boolean
   currency?: boolean
+  timezoneSnapshot?: boolean
+  localDay?: boolean
+  localHour?: boolean
   subtotalAmount?: boolean
   discountAmount?: boolean
   serviceCharge?: boolean
@@ -1977,7 +2215,7 @@ export type OrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "idempotencyKey" | "idempotencyHash" | "fulfillmentStatus" | "paymentMethod" | "currency" | "subtotalAmount" | "discountAmount" | "serviceCharge" | "taxAmount" | "totalAmount" | "amountReceived" | "changeAmount" | "discountPresetId" | "discountSnapshot" | "serverReceivedAt" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "idempotencyKey" | "idempotencyHash" | "fulfillmentStatus" | "paymentMethod" | "channel" | "currency" | "timezoneSnapshot" | "localDay" | "localHour" | "subtotalAmount" | "discountAmount" | "serviceCharge" | "taxAmount" | "totalAmount" | "amountReceived" | "changeAmount" | "discountPresetId" | "discountSnapshot" | "serverReceivedAt" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   discountPreset?: boolean | Prisma.Order$discountPresetArgs<ExtArgs>
@@ -2015,7 +2253,11 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     idempotencyHash: string
     fulfillmentStatus: $Enums.FulfillmentStatus
     paymentMethod: $Enums.PaymentMethod
+    channel: $Enums.OrderChannel
     currency: string
+    timezoneSnapshot: string
+    localDay: string
+    localHour: number
     subtotalAmount: number
     discountAmount: number
     serviceCharge: number
@@ -2464,7 +2706,11 @@ export interface OrderFieldRefs {
   readonly idempotencyHash: Prisma.FieldRef<"Order", 'String'>
   readonly fulfillmentStatus: Prisma.FieldRef<"Order", 'FulfillmentStatus'>
   readonly paymentMethod: Prisma.FieldRef<"Order", 'PaymentMethod'>
+  readonly channel: Prisma.FieldRef<"Order", 'OrderChannel'>
   readonly currency: Prisma.FieldRef<"Order", 'String'>
+  readonly timezoneSnapshot: Prisma.FieldRef<"Order", 'String'>
+  readonly localDay: Prisma.FieldRef<"Order", 'String'>
+  readonly localHour: Prisma.FieldRef<"Order", 'Int'>
   readonly subtotalAmount: Prisma.FieldRef<"Order", 'Int'>
   readonly discountAmount: Prisma.FieldRef<"Order", 'Int'>
   readonly serviceCharge: Prisma.FieldRef<"Order", 'Int'>

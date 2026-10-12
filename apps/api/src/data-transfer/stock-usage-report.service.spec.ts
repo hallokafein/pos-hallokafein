@@ -37,6 +37,13 @@ describe('StockUsageReportService', () => {
         name: 'Latte saat transaksi',
         categorySnapshot: 'Kopi',
         quantity: 2,
+        recipeSnapshotKnown: true,
+        transactionComponents: [
+          {
+            inventoryItemId: 'beans-id',
+            totalQuantity: new Prisma.Decimal('36'),
+          },
+        ],
         recipeSnapshot: [
           {
             inventoryItemId: 'beans-id',
@@ -104,12 +111,15 @@ describe('StockUsageReportService', () => {
     const inventoryItem = {
       ...movement.inventoryItem,
       name: 'Biji kopi saat ini',
+      quantityDelta: movement.quantityDelta,
+      valueDelta: movement.valueDelta,
     };
     const db = {
       outlet: {
         findUniqueOrThrow: jest.fn(async () => ({
           id: OUTLET_ID,
           name: 'Kafe',
+          timezone: 'Asia/Jakarta',
         })),
       },
       menuItem: {
@@ -154,6 +164,12 @@ describe('StockUsageReportService', () => {
         ]),
       },
       order: { findMany: jest.fn(async () => [order]) },
+      purchaseOrder: { findMany: jest.fn(async () => []) },
+      holidayCalendar: { findMany: jest.fn(async () => []) },
+      operatingExpense: { findMany: jest.fn(async () => []) },
+      menuAvailabilityEvent: { findMany: jest.fn(async () => []) },
+      menuPriceHistory: { findMany: jest.fn(async () => []) },
+      menuRecipeVersion: { findMany: jest.fn(async () => []) },
       stockMovement: { findMany: jest.fn(async () => [movement]) },
       orderFinancialEvent: {
         findMany: jest.fn(async () => [
@@ -176,7 +192,7 @@ describe('StockUsageReportService', () => {
     return { db, order, movement };
   };
 
-  it('exports seven readable sheets with distinct current, historical, and UTC values', async () => {
+  it('exports readable sheets with distinct current, historical, UTC, and local values', async () => {
     const { db } = makeDatabase();
     const service = new StockUsageReportService(db as unknown as PrismaService);
     const bytes = await service.export(OUTLET_ID);
@@ -191,6 +207,13 @@ describe('StockUsageReportService', () => {
       'Rincian Penjualan',
       'Pemakaian Bahan',
       'Refund-Void',
+      'Pembelian',
+      'Hari Khusus',
+      'Biaya Operasional',
+      'Rekonsiliasi Stok',
+      'Ketersediaan Menu',
+      'Riwayat Harga',
+      'Versi Resep',
     ]);
     expect(
       workbook.worksheets.every((sheet) => sheet.state === 'visible'),
@@ -230,21 +253,35 @@ describe('StockUsageReportService', () => {
 
     const sales = workbook.getWorksheet('Penjualan')!;
     expect(sales.getRow(2).getCell(3).value).toBe('2026-10-05T18:30:00.000Z');
-    expect(sales.getRow(2).getCell(4).value).toBe('2026-10-06T02:00:00.000Z');
-    expect(sales.getRow(2).getCell(6).value).toBe('QRIS · dicatat');
-    expect(sales.getRow(2).getCell(12).value).toBe(62160);
+    expect(sales.getRow(2).getCell(4).value).toBe('2026-10-06T01:30:00');
+    expect(sales.getRow(2).getCell(5).value).toBe('Asia/Jakarta');
+    expect(sales.getRow(2).getCell(6).value).toBe('2026-10-06');
+    expect(sales.getRow(2).getCell(7).value).toBe(1);
+    expect(sales.getRow(2).getCell(9).value).toBe('2026-10-06T02:00:00.000Z');
+    expect(sales.getRow(2).getCell(11).value).toBe('QRIS · dicatat');
+    expect(sales.getRow(2).getCell(17).value).toBe(62160);
 
     const saleLines = workbook.getWorksheet('Rincian Penjualan')!;
     expect(saleLines.getRow(2).getCell(4).value).toBe('Latte saat transaksi');
     expect(saleLines.getRow(2).getCell(7).value).toBe(2);
-    expect(saleLines.getRow(2).getCell(12).value).toBe(8500);
+    expect(saleLines.getRow(2).getCell(17).value).toBe(8500);
 
     const usage = workbook.getWorksheet('Pemakaian Bahan')!;
     expect(usage.getRow(2).getCell(1).value).toBe('2026-10-05T18:31:00.000Z');
-    expect(usage.getRow(2).getCell(6).value).toBe('Biji kopi historis');
-    expect(usage.getRow(2).getCell(9).value).toBe(36);
-    expect(usage.getRow(2).getCell(11).value).toBe(0.12);
-    expect(usage.getRow(2).getCell(12).value).toBe(4.32);
+    expect(usage.getRow(2).getCell(6).value).toBe('Biji kopi saat ini');
+    expect(usage.getRow(2).getCell(8).value).toBe('SALE_CONSUMPTION');
+    expect(usage.getRow(2).getCell(10).value).toBe('Ya');
+    expect(usage.getRow(2).getCell(11).value).toBe(36);
+    expect(usage.getRow(2).getCell(13).value).toBe(0.12);
+    expect(usage.getRow(2).getCell(14).value).toBe(4.32);
+
+    const reconciliation = workbook.getWorksheet('Rekonsiliasi Stok')!;
+    expect(reconciliation.getRow(1).getCell(13).value).toBe(
+      'Nilai waste tercatat (Rp)',
+    );
+    expect(reconciliation.getRow(2).getCell(6).value).toBe('Ya');
+    expect(reconciliation.getRow(2).getCell(8).value).toBe(0);
+    expect(reconciliation.getRow(2).getCell(13).value).toBe(0);
 
     const events = workbook.getWorksheet('Refund-Void')!;
     expect(events.getRow(2).getCell(1).value).toBe('2026-10-06T03:00:00.000Z');
@@ -267,7 +304,7 @@ describe('StockUsageReportService', () => {
       expect.objectContaining({
         where: {
           outletId: OUTLET_ID,
-          kind: 'SALE_CONSUMPTION',
+          kind: { in: ['SALE_CONSUMPTION', 'WASTE', 'ADJUSTMENT', 'RECEIPT'] },
           createdAt: expectedUtcRange,
         },
       }),

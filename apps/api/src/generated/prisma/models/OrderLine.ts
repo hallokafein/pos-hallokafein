@@ -32,6 +32,9 @@ export type OrderLineAvgAggregateOutputType = {
   total: number | null
   discountAmount: number | null
   hppSnapshot: number | null
+  menuPriceSnapshot: number | null
+  taxSnapshot: number | null
+  modifierPriceSnapshot: number | null
 }
 
 export type OrderLineSumAggregateOutputType = {
@@ -40,6 +43,9 @@ export type OrderLineSumAggregateOutputType = {
   total: number | null
   discountAmount: number | null
   hppSnapshot: number | null
+  menuPriceSnapshot: number | null
+  taxSnapshot: number | null
+  modifierPriceSnapshot: number | null
 }
 
 export type OrderLineMinAggregateOutputType = {
@@ -55,6 +61,12 @@ export type OrderLineMinAggregateOutputType = {
   discountAmount: number | null
   categorySnapshot: string | null
   hppSnapshot: number | null
+  recipeSnapshotKnown: boolean | null
+  menuPriceSnapshot: number | null
+  taxSnapshot: number | null
+  promoCodeSnapshot: string | null
+  modifierPriceSnapshot: number | null
+  recipeVersionId: string | null
   createdAt: Date | null
 }
 
@@ -71,6 +83,12 @@ export type OrderLineMaxAggregateOutputType = {
   discountAmount: number | null
   categorySnapshot: string | null
   hppSnapshot: number | null
+  recipeSnapshotKnown: boolean | null
+  menuPriceSnapshot: number | null
+  taxSnapshot: number | null
+  promoCodeSnapshot: string | null
+  modifierPriceSnapshot: number | null
+  recipeVersionId: string | null
   createdAt: Date | null
 }
 
@@ -90,6 +108,15 @@ export type OrderLineCountAggregateOutputType = {
   recipeSnapshot: number
   categorySnapshot: number
   hppSnapshot: number
+  recipeSnapshotKnown: number
+  menuPriceSnapshot: number
+  modifierIdsSnapshot: number
+  discountSnapshot: number
+  taxSnapshot: number
+  promoCodeSnapshot: number
+  modifierPriceSnapshot: number
+  modifierSnapshot: number
+  recipeVersionId: number
   createdAt: number
   _all: number
 }
@@ -101,6 +128,9 @@ export type OrderLineAvgAggregateInputType = {
   total?: true
   discountAmount?: true
   hppSnapshot?: true
+  menuPriceSnapshot?: true
+  taxSnapshot?: true
+  modifierPriceSnapshot?: true
 }
 
 export type OrderLineSumAggregateInputType = {
@@ -109,6 +139,9 @@ export type OrderLineSumAggregateInputType = {
   total?: true
   discountAmount?: true
   hppSnapshot?: true
+  menuPriceSnapshot?: true
+  taxSnapshot?: true
+  modifierPriceSnapshot?: true
 }
 
 export type OrderLineMinAggregateInputType = {
@@ -124,6 +157,12 @@ export type OrderLineMinAggregateInputType = {
   discountAmount?: true
   categorySnapshot?: true
   hppSnapshot?: true
+  recipeSnapshotKnown?: true
+  menuPriceSnapshot?: true
+  taxSnapshot?: true
+  promoCodeSnapshot?: true
+  modifierPriceSnapshot?: true
+  recipeVersionId?: true
   createdAt?: true
 }
 
@@ -140,6 +179,12 @@ export type OrderLineMaxAggregateInputType = {
   discountAmount?: true
   categorySnapshot?: true
   hppSnapshot?: true
+  recipeSnapshotKnown?: true
+  menuPriceSnapshot?: true
+  taxSnapshot?: true
+  promoCodeSnapshot?: true
+  modifierPriceSnapshot?: true
+  recipeVersionId?: true
   createdAt?: true
 }
 
@@ -159,6 +204,15 @@ export type OrderLineCountAggregateInputType = {
   recipeSnapshot?: true
   categorySnapshot?: true
   hppSnapshot?: true
+  recipeSnapshotKnown?: true
+  menuPriceSnapshot?: true
+  modifierIdsSnapshot?: true
+  discountSnapshot?: true
+  taxSnapshot?: true
+  promoCodeSnapshot?: true
+  modifierPriceSnapshot?: true
+  modifierSnapshot?: true
+  recipeVersionId?: true
   createdAt?: true
   _all?: true
 }
@@ -265,6 +319,15 @@ export type OrderLineGroupByOutputType = {
   recipeSnapshot: runtime.JsonValue
   categorySnapshot: string | null
   hppSnapshot: number | null
+  recipeSnapshotKnown: boolean
+  menuPriceSnapshot: number | null
+  modifierIdsSnapshot: runtime.JsonValue
+  discountSnapshot: runtime.JsonValue | null
+  taxSnapshot: number | null
+  promoCodeSnapshot: string | null
+  modifierPriceSnapshot: number | null
+  modifierSnapshot: runtime.JsonValue
+  recipeVersionId: string | null
   createdAt: Date
   _count: OrderLineCountAggregateOutputType | null
   _avg: OrderLineAvgAggregateOutputType | null
@@ -307,9 +370,20 @@ export type OrderLineWhereInput = {
   recipeSnapshot?: Prisma.JsonFilter<"OrderLine">
   categorySnapshot?: Prisma.StringNullableFilter<"OrderLine"> | string | null
   hppSnapshot?: Prisma.IntNullableFilter<"OrderLine"> | number | null
+  recipeSnapshotKnown?: Prisma.BoolFilter<"OrderLine"> | boolean
+  menuPriceSnapshot?: Prisma.IntNullableFilter<"OrderLine"> | number | null
+  modifierIdsSnapshot?: Prisma.JsonFilter<"OrderLine">
+  discountSnapshot?: Prisma.JsonNullableFilter<"OrderLine">
+  taxSnapshot?: Prisma.IntNullableFilter<"OrderLine"> | number | null
+  promoCodeSnapshot?: Prisma.StringNullableFilter<"OrderLine"> | string | null
+  modifierPriceSnapshot?: Prisma.IntNullableFilter<"OrderLine"> | number | null
+  modifierSnapshot?: Prisma.JsonFilter<"OrderLine">
+  recipeVersionId?: Prisma.UuidNullableFilter<"OrderLine"> | string | null
   createdAt?: Prisma.DateTimeFilter<"OrderLine"> | Date | string
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   menuItem?: Prisma.XOR<Prisma.MenuItemNullableScalarRelationFilter, Prisma.MenuItemWhereInput> | null
+  recipeVersion?: Prisma.XOR<Prisma.MenuRecipeVersionNullableScalarRelationFilter, Prisma.MenuRecipeVersionWhereInput> | null
+  transactionComponents?: Prisma.TransactionItemComponentListRelationFilter
   stockMovements?: Prisma.StockMovementListRelationFilter
   reservations?: Prisma.InventoryReservationListRelationFilter
 }
@@ -330,9 +404,20 @@ export type OrderLineOrderByWithRelationInput = {
   recipeSnapshot?: Prisma.SortOrder
   categorySnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   hppSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  recipeSnapshotKnown?: Prisma.SortOrder
+  menuPriceSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  modifierIdsSnapshot?: Prisma.SortOrder
+  discountSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  taxSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  promoCodeSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  modifierPriceSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  modifierSnapshot?: Prisma.SortOrder
+  recipeVersionId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   order?: Prisma.OrderOrderByWithRelationInput
   menuItem?: Prisma.MenuItemOrderByWithRelationInput
+  recipeVersion?: Prisma.MenuRecipeVersionOrderByWithRelationInput
+  transactionComponents?: Prisma.TransactionItemComponentOrderByRelationAggregateInput
   stockMovements?: Prisma.StockMovementOrderByRelationAggregateInput
   reservations?: Prisma.InventoryReservationOrderByRelationAggregateInput
 }
@@ -357,9 +442,20 @@ export type OrderLineWhereUniqueInput = Prisma.AtLeast<{
   recipeSnapshot?: Prisma.JsonFilter<"OrderLine">
   categorySnapshot?: Prisma.StringNullableFilter<"OrderLine"> | string | null
   hppSnapshot?: Prisma.IntNullableFilter<"OrderLine"> | number | null
+  recipeSnapshotKnown?: Prisma.BoolFilter<"OrderLine"> | boolean
+  menuPriceSnapshot?: Prisma.IntNullableFilter<"OrderLine"> | number | null
+  modifierIdsSnapshot?: Prisma.JsonFilter<"OrderLine">
+  discountSnapshot?: Prisma.JsonNullableFilter<"OrderLine">
+  taxSnapshot?: Prisma.IntNullableFilter<"OrderLine"> | number | null
+  promoCodeSnapshot?: Prisma.StringNullableFilter<"OrderLine"> | string | null
+  modifierPriceSnapshot?: Prisma.IntNullableFilter<"OrderLine"> | number | null
+  modifierSnapshot?: Prisma.JsonFilter<"OrderLine">
+  recipeVersionId?: Prisma.UuidNullableFilter<"OrderLine"> | string | null
   createdAt?: Prisma.DateTimeFilter<"OrderLine"> | Date | string
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   menuItem?: Prisma.XOR<Prisma.MenuItemNullableScalarRelationFilter, Prisma.MenuItemWhereInput> | null
+  recipeVersion?: Prisma.XOR<Prisma.MenuRecipeVersionNullableScalarRelationFilter, Prisma.MenuRecipeVersionWhereInput> | null
+  transactionComponents?: Prisma.TransactionItemComponentListRelationFilter
   stockMovements?: Prisma.StockMovementListRelationFilter
   reservations?: Prisma.InventoryReservationListRelationFilter
 }, "id" | "id_outletId">
@@ -380,6 +476,15 @@ export type OrderLineOrderByWithAggregationInput = {
   recipeSnapshot?: Prisma.SortOrder
   categorySnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
   hppSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  recipeSnapshotKnown?: Prisma.SortOrder
+  menuPriceSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  modifierIdsSnapshot?: Prisma.SortOrder
+  discountSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  taxSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  promoCodeSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  modifierPriceSnapshot?: Prisma.SortOrderInput | Prisma.SortOrder
+  modifierSnapshot?: Prisma.SortOrder
+  recipeVersionId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.OrderLineCountOrderByAggregateInput
   _avg?: Prisma.OrderLineAvgOrderByAggregateInput
@@ -407,6 +512,15 @@ export type OrderLineScalarWhereWithAggregatesInput = {
   recipeSnapshot?: Prisma.JsonWithAggregatesFilter<"OrderLine">
   categorySnapshot?: Prisma.StringNullableWithAggregatesFilter<"OrderLine"> | string | null
   hppSnapshot?: Prisma.IntNullableWithAggregatesFilter<"OrderLine"> | number | null
+  recipeSnapshotKnown?: Prisma.BoolWithAggregatesFilter<"OrderLine"> | boolean
+  menuPriceSnapshot?: Prisma.IntNullableWithAggregatesFilter<"OrderLine"> | number | null
+  modifierIdsSnapshot?: Prisma.JsonWithAggregatesFilter<"OrderLine">
+  discountSnapshot?: Prisma.JsonNullableWithAggregatesFilter<"OrderLine">
+  taxSnapshot?: Prisma.IntNullableWithAggregatesFilter<"OrderLine"> | number | null
+  promoCodeSnapshot?: Prisma.StringNullableWithAggregatesFilter<"OrderLine"> | string | null
+  modifierPriceSnapshot?: Prisma.IntNullableWithAggregatesFilter<"OrderLine"> | number | null
+  modifierSnapshot?: Prisma.JsonWithAggregatesFilter<"OrderLine">
+  recipeVersionId?: Prisma.UuidNullableWithAggregatesFilter<"OrderLine"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"OrderLine"> | Date | string
 }
 
@@ -423,9 +537,19 @@ export type OrderLineCreateInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: string | null
   hppSnapshot?: number | null
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: number | null
+  promoCodeSnapshot?: string | null
+  modifierPriceSnapshot?: number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutLinesInput
   menuItem?: Prisma.MenuItemCreateNestedOneWithoutOrderLinesInput
+  recipeVersion?: Prisma.MenuRecipeVersionCreateNestedOneWithoutOrderLinesInput
+  transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutOrderLineInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOrderLineInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutOrderLineInput
 }
@@ -446,7 +570,17 @@ export type OrderLineUncheckedCreateInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: string | null
   hppSnapshot?: number | null
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: number | null
+  promoCodeSnapshot?: string | null
+  modifierPriceSnapshot?: number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeVersionId?: string | null
   createdAt?: Date | string
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutOrderLineInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOrderLineInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutOrderLineInput
 }
@@ -464,9 +598,19 @@ export type OrderLineUpdateInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutLinesNestedInput
   menuItem?: Prisma.MenuItemUpdateOneWithoutOrderLinesNestedInput
+  recipeVersion?: Prisma.MenuRecipeVersionUpdateOneWithoutOrderLinesNestedInput
+  transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutOrderLineNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutOrderLineNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutOrderLineNestedInput
 }
@@ -487,7 +631,17 @@ export type OrderLineUncheckedUpdateInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutOrderLineNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOrderLineNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutOrderLineNestedInput
 }
@@ -508,6 +662,15 @@ export type OrderLineCreateManyInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: string | null
   hppSnapshot?: number | null
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: number | null
+  promoCodeSnapshot?: string | null
+  modifierPriceSnapshot?: number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeVersionId?: string | null
   createdAt?: Date | string
 }
 
@@ -524,6 +687,14 @@ export type OrderLineUpdateManyMutationInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -543,6 +714,15 @@ export type OrderLineUncheckedUpdateManyInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -577,6 +757,15 @@ export type OrderLineCountOrderByAggregateInput = {
   recipeSnapshot?: Prisma.SortOrder
   categorySnapshot?: Prisma.SortOrder
   hppSnapshot?: Prisma.SortOrder
+  recipeSnapshotKnown?: Prisma.SortOrder
+  menuPriceSnapshot?: Prisma.SortOrder
+  modifierIdsSnapshot?: Prisma.SortOrder
+  discountSnapshot?: Prisma.SortOrder
+  taxSnapshot?: Prisma.SortOrder
+  promoCodeSnapshot?: Prisma.SortOrder
+  modifierPriceSnapshot?: Prisma.SortOrder
+  modifierSnapshot?: Prisma.SortOrder
+  recipeVersionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -586,6 +775,9 @@ export type OrderLineAvgOrderByAggregateInput = {
   total?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   hppSnapshot?: Prisma.SortOrder
+  menuPriceSnapshot?: Prisma.SortOrder
+  taxSnapshot?: Prisma.SortOrder
+  modifierPriceSnapshot?: Prisma.SortOrder
 }
 
 export type OrderLineMaxOrderByAggregateInput = {
@@ -601,6 +793,12 @@ export type OrderLineMaxOrderByAggregateInput = {
   discountAmount?: Prisma.SortOrder
   categorySnapshot?: Prisma.SortOrder
   hppSnapshot?: Prisma.SortOrder
+  recipeSnapshotKnown?: Prisma.SortOrder
+  menuPriceSnapshot?: Prisma.SortOrder
+  taxSnapshot?: Prisma.SortOrder
+  promoCodeSnapshot?: Prisma.SortOrder
+  modifierPriceSnapshot?: Prisma.SortOrder
+  recipeVersionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -617,6 +815,12 @@ export type OrderLineMinOrderByAggregateInput = {
   discountAmount?: Prisma.SortOrder
   categorySnapshot?: Prisma.SortOrder
   hppSnapshot?: Prisma.SortOrder
+  recipeSnapshotKnown?: Prisma.SortOrder
+  menuPriceSnapshot?: Prisma.SortOrder
+  taxSnapshot?: Prisma.SortOrder
+  promoCodeSnapshot?: Prisma.SortOrder
+  modifierPriceSnapshot?: Prisma.SortOrder
+  recipeVersionId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -626,6 +830,9 @@ export type OrderLineSumOrderByAggregateInput = {
   total?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   hppSnapshot?: Prisma.SortOrder
+  menuPriceSnapshot?: Prisma.SortOrder
+  taxSnapshot?: Prisma.SortOrder
+  modifierPriceSnapshot?: Prisma.SortOrder
 }
 
 export type OrderLineScalarRelationFilter = {
@@ -722,6 +929,62 @@ export type OrderLineUncheckedUpdateManyWithoutOrderNestedInput = {
   deleteMany?: Prisma.OrderLineScalarWhereInput | Prisma.OrderLineScalarWhereInput[]
 }
 
+export type OrderLineCreateNestedManyWithoutRecipeVersionInput = {
+  create?: Prisma.XOR<Prisma.OrderLineCreateWithoutRecipeVersionInput, Prisma.OrderLineUncheckedCreateWithoutRecipeVersionInput> | Prisma.OrderLineCreateWithoutRecipeVersionInput[] | Prisma.OrderLineUncheckedCreateWithoutRecipeVersionInput[]
+  connectOrCreate?: Prisma.OrderLineCreateOrConnectWithoutRecipeVersionInput | Prisma.OrderLineCreateOrConnectWithoutRecipeVersionInput[]
+  createMany?: Prisma.OrderLineCreateManyRecipeVersionInputEnvelope
+  connect?: Prisma.OrderLineWhereUniqueInput | Prisma.OrderLineWhereUniqueInput[]
+}
+
+export type OrderLineUncheckedCreateNestedManyWithoutRecipeVersionInput = {
+  create?: Prisma.XOR<Prisma.OrderLineCreateWithoutRecipeVersionInput, Prisma.OrderLineUncheckedCreateWithoutRecipeVersionInput> | Prisma.OrderLineCreateWithoutRecipeVersionInput[] | Prisma.OrderLineUncheckedCreateWithoutRecipeVersionInput[]
+  connectOrCreate?: Prisma.OrderLineCreateOrConnectWithoutRecipeVersionInput | Prisma.OrderLineCreateOrConnectWithoutRecipeVersionInput[]
+  createMany?: Prisma.OrderLineCreateManyRecipeVersionInputEnvelope
+  connect?: Prisma.OrderLineWhereUniqueInput | Prisma.OrderLineWhereUniqueInput[]
+}
+
+export type OrderLineUpdateManyWithoutRecipeVersionNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderLineCreateWithoutRecipeVersionInput, Prisma.OrderLineUncheckedCreateWithoutRecipeVersionInput> | Prisma.OrderLineCreateWithoutRecipeVersionInput[] | Prisma.OrderLineUncheckedCreateWithoutRecipeVersionInput[]
+  connectOrCreate?: Prisma.OrderLineCreateOrConnectWithoutRecipeVersionInput | Prisma.OrderLineCreateOrConnectWithoutRecipeVersionInput[]
+  upsert?: Prisma.OrderLineUpsertWithWhereUniqueWithoutRecipeVersionInput | Prisma.OrderLineUpsertWithWhereUniqueWithoutRecipeVersionInput[]
+  createMany?: Prisma.OrderLineCreateManyRecipeVersionInputEnvelope
+  set?: Prisma.OrderLineWhereUniqueInput | Prisma.OrderLineWhereUniqueInput[]
+  disconnect?: Prisma.OrderLineWhereUniqueInput | Prisma.OrderLineWhereUniqueInput[]
+  delete?: Prisma.OrderLineWhereUniqueInput | Prisma.OrderLineWhereUniqueInput[]
+  connect?: Prisma.OrderLineWhereUniqueInput | Prisma.OrderLineWhereUniqueInput[]
+  update?: Prisma.OrderLineUpdateWithWhereUniqueWithoutRecipeVersionInput | Prisma.OrderLineUpdateWithWhereUniqueWithoutRecipeVersionInput[]
+  updateMany?: Prisma.OrderLineUpdateManyWithWhereWithoutRecipeVersionInput | Prisma.OrderLineUpdateManyWithWhereWithoutRecipeVersionInput[]
+  deleteMany?: Prisma.OrderLineScalarWhereInput | Prisma.OrderLineScalarWhereInput[]
+}
+
+export type OrderLineUncheckedUpdateManyWithoutRecipeVersionNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderLineCreateWithoutRecipeVersionInput, Prisma.OrderLineUncheckedCreateWithoutRecipeVersionInput> | Prisma.OrderLineCreateWithoutRecipeVersionInput[] | Prisma.OrderLineUncheckedCreateWithoutRecipeVersionInput[]
+  connectOrCreate?: Prisma.OrderLineCreateOrConnectWithoutRecipeVersionInput | Prisma.OrderLineCreateOrConnectWithoutRecipeVersionInput[]
+  upsert?: Prisma.OrderLineUpsertWithWhereUniqueWithoutRecipeVersionInput | Prisma.OrderLineUpsertWithWhereUniqueWithoutRecipeVersionInput[]
+  createMany?: Prisma.OrderLineCreateManyRecipeVersionInputEnvelope
+  set?: Prisma.OrderLineWhereUniqueInput | Prisma.OrderLineWhereUniqueInput[]
+  disconnect?: Prisma.OrderLineWhereUniqueInput | Prisma.OrderLineWhereUniqueInput[]
+  delete?: Prisma.OrderLineWhereUniqueInput | Prisma.OrderLineWhereUniqueInput[]
+  connect?: Prisma.OrderLineWhereUniqueInput | Prisma.OrderLineWhereUniqueInput[]
+  update?: Prisma.OrderLineUpdateWithWhereUniqueWithoutRecipeVersionInput | Prisma.OrderLineUpdateWithWhereUniqueWithoutRecipeVersionInput[]
+  updateMany?: Prisma.OrderLineUpdateManyWithWhereWithoutRecipeVersionInput | Prisma.OrderLineUpdateManyWithWhereWithoutRecipeVersionInput[]
+  deleteMany?: Prisma.OrderLineScalarWhereInput | Prisma.OrderLineScalarWhereInput[]
+}
+
+export type OrderLineCreateNestedOneWithoutTransactionComponentsInput = {
+  create?: Prisma.XOR<Prisma.OrderLineCreateWithoutTransactionComponentsInput, Prisma.OrderLineUncheckedCreateWithoutTransactionComponentsInput>
+  connectOrCreate?: Prisma.OrderLineCreateOrConnectWithoutTransactionComponentsInput
+  connect?: Prisma.OrderLineWhereUniqueInput
+}
+
+export type OrderLineUpdateOneRequiredWithoutTransactionComponentsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderLineCreateWithoutTransactionComponentsInput, Prisma.OrderLineUncheckedCreateWithoutTransactionComponentsInput>
+  connectOrCreate?: Prisma.OrderLineCreateOrConnectWithoutTransactionComponentsInput
+  upsert?: Prisma.OrderLineUpsertWithoutTransactionComponentsInput
+  connect?: Prisma.OrderLineWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrderLineUpdateToOneWithWhereWithoutTransactionComponentsInput, Prisma.OrderLineUpdateWithoutTransactionComponentsInput>, Prisma.OrderLineUncheckedUpdateWithoutTransactionComponentsInput>
+}
+
 export type OrderLineCreateNestedOneWithoutReservationsInput = {
   create?: Prisma.XOR<Prisma.OrderLineCreateWithoutReservationsInput, Prisma.OrderLineUncheckedCreateWithoutReservationsInput>
   connectOrCreate?: Prisma.OrderLineCreateOrConnectWithoutReservationsInput
@@ -765,8 +1028,18 @@ export type OrderLineCreateWithoutMenuItemInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: string | null
   hppSnapshot?: number | null
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: number | null
+  promoCodeSnapshot?: string | null
+  modifierPriceSnapshot?: number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutLinesInput
+  recipeVersion?: Prisma.MenuRecipeVersionCreateNestedOneWithoutOrderLinesInput
+  transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutOrderLineInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOrderLineInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutOrderLineInput
 }
@@ -785,7 +1058,17 @@ export type OrderLineUncheckedCreateWithoutMenuItemInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: string | null
   hppSnapshot?: number | null
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: number | null
+  promoCodeSnapshot?: string | null
+  modifierPriceSnapshot?: number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeVersionId?: string | null
   createdAt?: Date | string
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutOrderLineInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOrderLineInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutOrderLineInput
 }
@@ -835,6 +1118,15 @@ export type OrderLineScalarWhereInput = {
   recipeSnapshot?: Prisma.JsonFilter<"OrderLine">
   categorySnapshot?: Prisma.StringNullableFilter<"OrderLine"> | string | null
   hppSnapshot?: Prisma.IntNullableFilter<"OrderLine"> | number | null
+  recipeSnapshotKnown?: Prisma.BoolFilter<"OrderLine"> | boolean
+  menuPriceSnapshot?: Prisma.IntNullableFilter<"OrderLine"> | number | null
+  modifierIdsSnapshot?: Prisma.JsonFilter<"OrderLine">
+  discountSnapshot?: Prisma.JsonNullableFilter<"OrderLine">
+  taxSnapshot?: Prisma.IntNullableFilter<"OrderLine"> | number | null
+  promoCodeSnapshot?: Prisma.StringNullableFilter<"OrderLine"> | string | null
+  modifierPriceSnapshot?: Prisma.IntNullableFilter<"OrderLine"> | number | null
+  modifierSnapshot?: Prisma.JsonFilter<"OrderLine">
+  recipeVersionId?: Prisma.UuidNullableFilter<"OrderLine"> | string | null
   createdAt?: Prisma.DateTimeFilter<"OrderLine"> | Date | string
 }
 
@@ -851,8 +1143,18 @@ export type OrderLineCreateWithoutOrderInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: string | null
   hppSnapshot?: number | null
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: number | null
+  promoCodeSnapshot?: string | null
+  modifierPriceSnapshot?: number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   menuItem?: Prisma.MenuItemCreateNestedOneWithoutOrderLinesInput
+  recipeVersion?: Prisma.MenuRecipeVersionCreateNestedOneWithoutOrderLinesInput
+  transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutOrderLineInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOrderLineInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutOrderLineInput
 }
@@ -871,7 +1173,17 @@ export type OrderLineUncheckedCreateWithoutOrderInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: string | null
   hppSnapshot?: number | null
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: number | null
+  promoCodeSnapshot?: string | null
+  modifierPriceSnapshot?: number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeVersionId?: string | null
   createdAt?: Date | string
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutOrderLineInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOrderLineInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutOrderLineInput
 }
@@ -902,6 +1214,224 @@ export type OrderLineUpdateManyWithWhereWithoutOrderInput = {
   data: Prisma.XOR<Prisma.OrderLineUpdateManyMutationInput, Prisma.OrderLineUncheckedUpdateManyWithoutOrderInput>
 }
 
+export type OrderLineCreateWithoutRecipeVersionInput = {
+  id?: string
+  productId: string
+  name: string
+  quantity: number
+  unitPrice: number
+  total: number
+  discountAmount?: number | null
+  options: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  modifierIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  categorySnapshot?: string | null
+  hppSnapshot?: number | null
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: number | null
+  promoCodeSnapshot?: string | null
+  modifierPriceSnapshot?: number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  order: Prisma.OrderCreateNestedOneWithoutLinesInput
+  menuItem?: Prisma.MenuItemCreateNestedOneWithoutOrderLinesInput
+  transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutOrderLineInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOrderLineInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutOrderLineInput
+}
+
+export type OrderLineUncheckedCreateWithoutRecipeVersionInput = {
+  id?: string
+  orderId: string
+  productId: string
+  menuItemId?: string | null
+  name: string
+  quantity: number
+  unitPrice: number
+  total: number
+  discountAmount?: number | null
+  options: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  modifierIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  categorySnapshot?: string | null
+  hppSnapshot?: number | null
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: number | null
+  promoCodeSnapshot?: string | null
+  modifierPriceSnapshot?: number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutOrderLineInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOrderLineInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutOrderLineInput
+}
+
+export type OrderLineCreateOrConnectWithoutRecipeVersionInput = {
+  where: Prisma.OrderLineWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderLineCreateWithoutRecipeVersionInput, Prisma.OrderLineUncheckedCreateWithoutRecipeVersionInput>
+}
+
+export type OrderLineCreateManyRecipeVersionInputEnvelope = {
+  data: Prisma.OrderLineCreateManyRecipeVersionInput | Prisma.OrderLineCreateManyRecipeVersionInput[]
+  skipDuplicates?: boolean
+}
+
+export type OrderLineUpsertWithWhereUniqueWithoutRecipeVersionInput = {
+  where: Prisma.OrderLineWhereUniqueInput
+  update: Prisma.XOR<Prisma.OrderLineUpdateWithoutRecipeVersionInput, Prisma.OrderLineUncheckedUpdateWithoutRecipeVersionInput>
+  create: Prisma.XOR<Prisma.OrderLineCreateWithoutRecipeVersionInput, Prisma.OrderLineUncheckedCreateWithoutRecipeVersionInput>
+}
+
+export type OrderLineUpdateWithWhereUniqueWithoutRecipeVersionInput = {
+  where: Prisma.OrderLineWhereUniqueInput
+  data: Prisma.XOR<Prisma.OrderLineUpdateWithoutRecipeVersionInput, Prisma.OrderLineUncheckedUpdateWithoutRecipeVersionInput>
+}
+
+export type OrderLineUpdateManyWithWhereWithoutRecipeVersionInput = {
+  where: Prisma.OrderLineScalarWhereInput
+  data: Prisma.XOR<Prisma.OrderLineUpdateManyMutationInput, Prisma.OrderLineUncheckedUpdateManyWithoutRecipeVersionInput>
+}
+
+export type OrderLineCreateWithoutTransactionComponentsInput = {
+  id?: string
+  productId: string
+  name: string
+  quantity: number
+  unitPrice: number
+  total: number
+  discountAmount?: number | null
+  options: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  modifierIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  categorySnapshot?: string | null
+  hppSnapshot?: number | null
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: number | null
+  promoCodeSnapshot?: string | null
+  modifierPriceSnapshot?: number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  order: Prisma.OrderCreateNestedOneWithoutLinesInput
+  menuItem?: Prisma.MenuItemCreateNestedOneWithoutOrderLinesInput
+  recipeVersion?: Prisma.MenuRecipeVersionCreateNestedOneWithoutOrderLinesInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOrderLineInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutOrderLineInput
+}
+
+export type OrderLineUncheckedCreateWithoutTransactionComponentsInput = {
+  id?: string
+  orderId: string
+  outletId: string
+  productId: string
+  menuItemId?: string | null
+  name: string
+  quantity: number
+  unitPrice: number
+  total: number
+  discountAmount?: number | null
+  options: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  modifierIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  categorySnapshot?: string | null
+  hppSnapshot?: number | null
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: number | null
+  promoCodeSnapshot?: string | null
+  modifierPriceSnapshot?: number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeVersionId?: string | null
+  createdAt?: Date | string
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOrderLineInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutOrderLineInput
+}
+
+export type OrderLineCreateOrConnectWithoutTransactionComponentsInput = {
+  where: Prisma.OrderLineWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderLineCreateWithoutTransactionComponentsInput, Prisma.OrderLineUncheckedCreateWithoutTransactionComponentsInput>
+}
+
+export type OrderLineUpsertWithoutTransactionComponentsInput = {
+  update: Prisma.XOR<Prisma.OrderLineUpdateWithoutTransactionComponentsInput, Prisma.OrderLineUncheckedUpdateWithoutTransactionComponentsInput>
+  create: Prisma.XOR<Prisma.OrderLineCreateWithoutTransactionComponentsInput, Prisma.OrderLineUncheckedCreateWithoutTransactionComponentsInput>
+  where?: Prisma.OrderLineWhereInput
+}
+
+export type OrderLineUpdateToOneWithWhereWithoutTransactionComponentsInput = {
+  where?: Prisma.OrderLineWhereInput
+  data: Prisma.XOR<Prisma.OrderLineUpdateWithoutTransactionComponentsInput, Prisma.OrderLineUncheckedUpdateWithoutTransactionComponentsInput>
+}
+
+export type OrderLineUpdateWithoutTransactionComponentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  total?: Prisma.IntFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  options?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  modifierIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  order?: Prisma.OrderUpdateOneRequiredWithoutLinesNestedInput
+  menuItem?: Prisma.MenuItemUpdateOneWithoutOrderLinesNestedInput
+  recipeVersion?: Prisma.MenuRecipeVersionUpdateOneWithoutOrderLinesNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutOrderLineNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutOrderLineNestedInput
+}
+
+export type OrderLineUncheckedUpdateWithoutTransactionComponentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  menuItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  total?: Prisma.IntFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  options?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  modifierIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOrderLineNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutOrderLineNestedInput
+}
+
 export type OrderLineCreateWithoutReservationsInput = {
   id?: string
   productId: string
@@ -915,9 +1445,19 @@ export type OrderLineCreateWithoutReservationsInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: string | null
   hppSnapshot?: number | null
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: number | null
+  promoCodeSnapshot?: string | null
+  modifierPriceSnapshot?: number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutLinesInput
   menuItem?: Prisma.MenuItemCreateNestedOneWithoutOrderLinesInput
+  recipeVersion?: Prisma.MenuRecipeVersionCreateNestedOneWithoutOrderLinesInput
+  transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutOrderLineInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOrderLineInput
 }
 
@@ -937,7 +1477,17 @@ export type OrderLineUncheckedCreateWithoutReservationsInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: string | null
   hppSnapshot?: number | null
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: number | null
+  promoCodeSnapshot?: string | null
+  modifierPriceSnapshot?: number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeVersionId?: string | null
   createdAt?: Date | string
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutOrderLineInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOrderLineInput
 }
 
@@ -970,9 +1520,19 @@ export type OrderLineUpdateWithoutReservationsInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutLinesNestedInput
   menuItem?: Prisma.MenuItemUpdateOneWithoutOrderLinesNestedInput
+  recipeVersion?: Prisma.MenuRecipeVersionUpdateOneWithoutOrderLinesNestedInput
+  transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutOrderLineNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutOrderLineNestedInput
 }
 
@@ -992,7 +1552,17 @@ export type OrderLineUncheckedUpdateWithoutReservationsInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutOrderLineNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOrderLineNestedInput
 }
 
@@ -1009,9 +1579,19 @@ export type OrderLineCreateWithoutStockMovementsInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: string | null
   hppSnapshot?: number | null
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: number | null
+  promoCodeSnapshot?: string | null
+  modifierPriceSnapshot?: number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutLinesInput
   menuItem?: Prisma.MenuItemCreateNestedOneWithoutOrderLinesInput
+  recipeVersion?: Prisma.MenuRecipeVersionCreateNestedOneWithoutOrderLinesInput
+  transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutOrderLineInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutOrderLineInput
 }
 
@@ -1031,7 +1611,17 @@ export type OrderLineUncheckedCreateWithoutStockMovementsInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: string | null
   hppSnapshot?: number | null
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: number | null
+  promoCodeSnapshot?: string | null
+  modifierPriceSnapshot?: number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeVersionId?: string | null
   createdAt?: Date | string
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutOrderLineInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutOrderLineInput
 }
 
@@ -1064,9 +1654,19 @@ export type OrderLineUpdateWithoutStockMovementsInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutLinesNestedInput
   menuItem?: Prisma.MenuItemUpdateOneWithoutOrderLinesNestedInput
+  recipeVersion?: Prisma.MenuRecipeVersionUpdateOneWithoutOrderLinesNestedInput
+  transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutOrderLineNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutOrderLineNestedInput
 }
 
@@ -1086,7 +1686,17 @@ export type OrderLineUncheckedUpdateWithoutStockMovementsInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutOrderLineNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutOrderLineNestedInput
 }
 
@@ -1104,6 +1714,15 @@ export type OrderLineCreateManyMenuItemInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: string | null
   hppSnapshot?: number | null
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: number | null
+  promoCodeSnapshot?: string | null
+  modifierPriceSnapshot?: number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeVersionId?: string | null
   createdAt?: Date | string
 }
 
@@ -1120,8 +1739,18 @@ export type OrderLineUpdateWithoutMenuItemInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutLinesNestedInput
+  recipeVersion?: Prisma.MenuRecipeVersionUpdateOneWithoutOrderLinesNestedInput
+  transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutOrderLineNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutOrderLineNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutOrderLineNestedInput
 }
@@ -1140,7 +1769,17 @@ export type OrderLineUncheckedUpdateWithoutMenuItemInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutOrderLineNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOrderLineNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutOrderLineNestedInput
 }
@@ -1159,6 +1798,15 @@ export type OrderLineUncheckedUpdateManyWithoutMenuItemInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1176,6 +1824,15 @@ export type OrderLineCreateManyOrderInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: string | null
   hppSnapshot?: number | null
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: number | null
+  promoCodeSnapshot?: string | null
+  modifierPriceSnapshot?: number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeVersionId?: string | null
   createdAt?: Date | string
 }
 
@@ -1192,8 +1849,18 @@ export type OrderLineUpdateWithoutOrderInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   menuItem?: Prisma.MenuItemUpdateOneWithoutOrderLinesNestedInput
+  recipeVersion?: Prisma.MenuRecipeVersionUpdateOneWithoutOrderLinesNestedInput
+  transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutOrderLineNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutOrderLineNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutOrderLineNestedInput
 }
@@ -1212,7 +1879,17 @@ export type OrderLineUncheckedUpdateWithoutOrderInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutOrderLineNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOrderLineNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutOrderLineNestedInput
 }
@@ -1231,6 +1908,125 @@ export type OrderLineUncheckedUpdateManyWithoutOrderInput = {
   recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type OrderLineCreateManyRecipeVersionInput = {
+  id?: string
+  orderId: string
+  productId: string
+  menuItemId?: string | null
+  name: string
+  quantity: number
+  unitPrice: number
+  total: number
+  discountAmount?: number | null
+  options: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  modifierIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  categorySnapshot?: string | null
+  hppSnapshot?: number | null
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: number | null
+  promoCodeSnapshot?: string | null
+  modifierPriceSnapshot?: number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+}
+
+export type OrderLineUpdateWithoutRecipeVersionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  total?: Prisma.IntFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  options?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  modifierIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  order?: Prisma.OrderUpdateOneRequiredWithoutLinesNestedInput
+  menuItem?: Prisma.MenuItemUpdateOneWithoutOrderLinesNestedInput
+  transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutOrderLineNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutOrderLineNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutOrderLineNestedInput
+}
+
+export type OrderLineUncheckedUpdateWithoutRecipeVersionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  menuItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  total?: Prisma.IntFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  options?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  modifierIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutOrderLineNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOrderLineNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutOrderLineNestedInput
+}
+
+export type OrderLineUncheckedUpdateManyWithoutRecipeVersionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  menuItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.IntFieldUpdateOperationsInput | number
+  total?: Prisma.IntFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  options?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  modifierIds?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  recipeSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  categorySnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hppSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  recipeSnapshotKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  menuPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierIdsSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  discountSnapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  taxSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  promoCodeSnapshot?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modifierPriceSnapshot?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  modifierSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1240,11 +2036,13 @@ export type OrderLineUncheckedUpdateManyWithoutOrderInput = {
  */
 
 export type OrderLineCountOutputType = {
+  transactionComponents: number
   stockMovements: number
   reservations: number
 }
 
 export type OrderLineCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  transactionComponents?: boolean | OrderLineCountOutputTypeCountTransactionComponentsArgs
   stockMovements?: boolean | OrderLineCountOutputTypeCountStockMovementsArgs
   reservations?: boolean | OrderLineCountOutputTypeCountReservationsArgs
 }
@@ -1257,6 +2055,13 @@ export type OrderLineCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Ex
    * Select specific fields to fetch from the OrderLineCountOutputType
    */
   select?: Prisma.OrderLineCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * OrderLineCountOutputType without action
+ */
+export type OrderLineCountOutputTypeCountTransactionComponentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TransactionItemComponentWhereInput
 }
 
 /**
@@ -1290,9 +2095,20 @@ export type OrderLineSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   recipeSnapshot?: boolean
   categorySnapshot?: boolean
   hppSnapshot?: boolean
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: boolean
+  modifierIdsSnapshot?: boolean
+  discountSnapshot?: boolean
+  taxSnapshot?: boolean
+  promoCodeSnapshot?: boolean
+  modifierPriceSnapshot?: boolean
+  modifierSnapshot?: boolean
+  recipeVersionId?: boolean
   createdAt?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   menuItem?: boolean | Prisma.OrderLine$menuItemArgs<ExtArgs>
+  recipeVersion?: boolean | Prisma.OrderLine$recipeVersionArgs<ExtArgs>
+  transactionComponents?: boolean | Prisma.OrderLine$transactionComponentsArgs<ExtArgs>
   stockMovements?: boolean | Prisma.OrderLine$stockMovementsArgs<ExtArgs>
   reservations?: boolean | Prisma.OrderLine$reservationsArgs<ExtArgs>
   _count?: boolean | Prisma.OrderLineCountOutputTypeDefaultArgs<ExtArgs>
@@ -1314,9 +2130,19 @@ export type OrderLineSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   recipeSnapshot?: boolean
   categorySnapshot?: boolean
   hppSnapshot?: boolean
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: boolean
+  modifierIdsSnapshot?: boolean
+  discountSnapshot?: boolean
+  taxSnapshot?: boolean
+  promoCodeSnapshot?: boolean
+  modifierPriceSnapshot?: boolean
+  modifierSnapshot?: boolean
+  recipeVersionId?: boolean
   createdAt?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   menuItem?: boolean | Prisma.OrderLine$menuItemArgs<ExtArgs>
+  recipeVersion?: boolean | Prisma.OrderLine$recipeVersionArgs<ExtArgs>
 }, ExtArgs["result"]["orderLine"]>
 
 export type OrderLineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1335,9 +2161,19 @@ export type OrderLineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   recipeSnapshot?: boolean
   categorySnapshot?: boolean
   hppSnapshot?: boolean
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: boolean
+  modifierIdsSnapshot?: boolean
+  discountSnapshot?: boolean
+  taxSnapshot?: boolean
+  promoCodeSnapshot?: boolean
+  modifierPriceSnapshot?: boolean
+  modifierSnapshot?: boolean
+  recipeVersionId?: boolean
   createdAt?: boolean
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   menuItem?: boolean | Prisma.OrderLine$menuItemArgs<ExtArgs>
+  recipeVersion?: boolean | Prisma.OrderLine$recipeVersionArgs<ExtArgs>
 }, ExtArgs["result"]["orderLine"]>
 
 export type OrderLineSelectScalar = {
@@ -1356,13 +2192,24 @@ export type OrderLineSelectScalar = {
   recipeSnapshot?: boolean
   categorySnapshot?: boolean
   hppSnapshot?: boolean
+  recipeSnapshotKnown?: boolean
+  menuPriceSnapshot?: boolean
+  modifierIdsSnapshot?: boolean
+  discountSnapshot?: boolean
+  taxSnapshot?: boolean
+  promoCodeSnapshot?: boolean
+  modifierPriceSnapshot?: boolean
+  modifierSnapshot?: boolean
+  recipeVersionId?: boolean
   createdAt?: boolean
 }
 
-export type OrderLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "outletId" | "productId" | "menuItemId" | "name" | "quantity" | "unitPrice" | "total" | "discountAmount" | "options" | "modifierIds" | "recipeSnapshot" | "categorySnapshot" | "hppSnapshot" | "createdAt", ExtArgs["result"]["orderLine"]>
+export type OrderLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "outletId" | "productId" | "menuItemId" | "name" | "quantity" | "unitPrice" | "total" | "discountAmount" | "options" | "modifierIds" | "recipeSnapshot" | "categorySnapshot" | "hppSnapshot" | "recipeSnapshotKnown" | "menuPriceSnapshot" | "modifierIdsSnapshot" | "discountSnapshot" | "taxSnapshot" | "promoCodeSnapshot" | "modifierPriceSnapshot" | "modifierSnapshot" | "recipeVersionId" | "createdAt", ExtArgs["result"]["orderLine"]>
 export type OrderLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   menuItem?: boolean | Prisma.OrderLine$menuItemArgs<ExtArgs>
+  recipeVersion?: boolean | Prisma.OrderLine$recipeVersionArgs<ExtArgs>
+  transactionComponents?: boolean | Prisma.OrderLine$transactionComponentsArgs<ExtArgs>
   stockMovements?: boolean | Prisma.OrderLine$stockMovementsArgs<ExtArgs>
   reservations?: boolean | Prisma.OrderLine$reservationsArgs<ExtArgs>
   _count?: boolean | Prisma.OrderLineCountOutputTypeDefaultArgs<ExtArgs>
@@ -1370,10 +2217,12 @@ export type OrderLineInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
 export type OrderLineIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   menuItem?: boolean | Prisma.OrderLine$menuItemArgs<ExtArgs>
+  recipeVersion?: boolean | Prisma.OrderLine$recipeVersionArgs<ExtArgs>
 }
 export type OrderLineIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   menuItem?: boolean | Prisma.OrderLine$menuItemArgs<ExtArgs>
+  recipeVersion?: boolean | Prisma.OrderLine$recipeVersionArgs<ExtArgs>
 }
 
 export type $OrderLinePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1381,6 +2230,8 @@ export type $OrderLinePayload<ExtArgs extends runtime.Types.Extensions.InternalA
   objects: {
     order: Prisma.$OrderPayload<ExtArgs>
     menuItem: Prisma.$MenuItemPayload<ExtArgs> | null
+    recipeVersion: Prisma.$MenuRecipeVersionPayload<ExtArgs> | null
+    transactionComponents: Prisma.$TransactionItemComponentPayload<ExtArgs>[]
     stockMovements: Prisma.$StockMovementPayload<ExtArgs>[]
     reservations: Prisma.$InventoryReservationPayload<ExtArgs>[]
   }
@@ -1400,6 +2251,15 @@ export type $OrderLinePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     recipeSnapshot: runtime.JsonValue
     categorySnapshot: string | null
     hppSnapshot: number | null
+    recipeSnapshotKnown: boolean
+    menuPriceSnapshot: number | null
+    modifierIdsSnapshot: runtime.JsonValue
+    discountSnapshot: runtime.JsonValue | null
+    taxSnapshot: number | null
+    promoCodeSnapshot: string | null
+    modifierPriceSnapshot: number | null
+    modifierSnapshot: runtime.JsonValue
+    recipeVersionId: string | null
     createdAt: Date
   }, ExtArgs["result"]["orderLine"]>
   composites: {}
@@ -1797,6 +2657,8 @@ export interface Prisma__OrderLineClient<T, Null = never, ExtArgs extends runtim
   readonly [Symbol.toStringTag]: "PrismaPromise"
   order<T extends Prisma.OrderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderDefaultArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   menuItem<T extends Prisma.OrderLine$menuItemArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderLine$menuItemArgs<ExtArgs>>): Prisma.Prisma__MenuItemClient<runtime.Types.Result.GetResult<Prisma.$MenuItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  recipeVersion<T extends Prisma.OrderLine$recipeVersionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderLine$recipeVersionArgs<ExtArgs>>): Prisma.Prisma__MenuRecipeVersionClient<runtime.Types.Result.GetResult<Prisma.$MenuRecipeVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  transactionComponents<T extends Prisma.OrderLine$transactionComponentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderLine$transactionComponentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransactionItemComponentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stockMovements<T extends Prisma.OrderLine$stockMovementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderLine$stockMovementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reservations<T extends Prisma.OrderLine$reservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderLine$reservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1843,6 +2705,15 @@ export interface OrderLineFieldRefs {
   readonly recipeSnapshot: Prisma.FieldRef<"OrderLine", 'Json'>
   readonly categorySnapshot: Prisma.FieldRef<"OrderLine", 'String'>
   readonly hppSnapshot: Prisma.FieldRef<"OrderLine", 'Int'>
+  readonly recipeSnapshotKnown: Prisma.FieldRef<"OrderLine", 'Boolean'>
+  readonly menuPriceSnapshot: Prisma.FieldRef<"OrderLine", 'Int'>
+  readonly modifierIdsSnapshot: Prisma.FieldRef<"OrderLine", 'Json'>
+  readonly discountSnapshot: Prisma.FieldRef<"OrderLine", 'Json'>
+  readonly taxSnapshot: Prisma.FieldRef<"OrderLine", 'Int'>
+  readonly promoCodeSnapshot: Prisma.FieldRef<"OrderLine", 'String'>
+  readonly modifierPriceSnapshot: Prisma.FieldRef<"OrderLine", 'Int'>
+  readonly modifierSnapshot: Prisma.FieldRef<"OrderLine", 'Json'>
+  readonly recipeVersionId: Prisma.FieldRef<"OrderLine", 'String'>
   readonly createdAt: Prisma.FieldRef<"OrderLine", 'DateTime'>
 }
     
@@ -2261,6 +3132,49 @@ export type OrderLine$menuItemArgs<ExtArgs extends runtime.Types.Extensions.Inte
    */
   include?: Prisma.MenuItemInclude<ExtArgs> | null
   where?: Prisma.MenuItemWhereInput
+}
+
+/**
+ * OrderLine.recipeVersion
+ */
+export type OrderLine$recipeVersionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MenuRecipeVersion
+   */
+  select?: Prisma.MenuRecipeVersionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MenuRecipeVersion
+   */
+  omit?: Prisma.MenuRecipeVersionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MenuRecipeVersionInclude<ExtArgs> | null
+  where?: Prisma.MenuRecipeVersionWhereInput
+}
+
+/**
+ * OrderLine.transactionComponents
+ */
+export type OrderLine$transactionComponentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TransactionItemComponent
+   */
+  select?: Prisma.TransactionItemComponentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TransactionItemComponent
+   */
+  omit?: Prisma.TransactionItemComponentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransactionItemComponentInclude<ExtArgs> | null
+  where?: Prisma.TransactionItemComponentWhereInput
+  orderBy?: Prisma.TransactionItemComponentOrderByWithRelationInput | Prisma.TransactionItemComponentOrderByWithRelationInput[]
+  cursor?: Prisma.TransactionItemComponentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TransactionItemComponentScalarFieldEnum | Prisma.TransactionItemComponentScalarFieldEnum[]
 }
 
 /**

@@ -11,6 +11,7 @@ describe('MenuService', () => {
   const menuModifierGroupFindMany =
     jest.fn<(...args: never[]) => Promise<unknown>>();
   const menuItemFindFirst = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const menuItemTxFindFirst = jest.fn<(...args: never[]) => Promise<unknown>>();
   const modifierOptionFindMany =
     jest.fn<(...args: never[]) => Promise<unknown>>();
   const modifierOptionCreate =
@@ -25,6 +26,20 @@ describe('MenuService', () => {
     $transaction: jest.fn(
       async (operation: (tx: unknown) => Promise<unknown>) =>
         operation({
+          menuAvailabilityEvent: {
+            create: jest.fn(async () => ({})),
+          },
+          menuPriceHistory: {
+            create: jest.fn(async () => ({})),
+            updateMany: jest.fn(async () => ({ count: 1 })),
+            findFirst: jest.fn(async () => null),
+          },
+          menuItem: {
+            findFirst: menuItemTxFindFirst,
+            updateMany,
+            create,
+            findFirstOrThrow,
+          },
           menuModifierGroup: {
             findMany: menuModifierGroupFindMany,
             upsert: jest.fn(async () => ({ id: 'mapping-1' })),
@@ -40,6 +55,7 @@ describe('MenuService', () => {
       update: jest.fn(async () => ({})),
     },
     menuModifierGroupOption: { count: jest.fn(async () => 0) },
+    menuAvailabilityEvent: { create: jest.fn(async () => ({})) },
     menuItem: {
       findMany,
       findFirstOrThrow,
@@ -68,6 +84,7 @@ describe('MenuService', () => {
     targetMarginPercent: 60,
     status: 'ACTIVE',
     modifierGroups: [],
+    modifierMappings: [],
   };
 
   beforeEach(() => jest.clearAllMocks());
@@ -185,7 +202,23 @@ describe('MenuService', () => {
 
     expect(modifierOptionCreate).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ outletId: 'outlet-1', title: 'Milk' }),
+        data: {
+          id: expect.any(String),
+          outletId: 'outlet-1',
+          code: expect.any(String),
+          title: 'Milk',
+          options: {
+            create: [
+              {
+                id: expect.any(String),
+                code: expect.stringMatching(/^option-0-/),
+                name: 'Oat',
+                priceAdjustment: 5000,
+              },
+            ],
+          },
+        },
+        include: { options: true },
       }),
     );
     expect(result).toMatchObject({ title: 'Milk' });
@@ -265,6 +298,11 @@ describe('MenuService', () => {
   });
 
   it('updates and changes availability only in the matching outlet', async () => {
+    menuItemTxFindFirst.mockResolvedValueOnce({
+      id: 'uuid-item',
+      price: new Prisma.Decimal(18000),
+      status: 'ACTIVE',
+    });
     updateMany.mockResolvedValueOnce({ count: 1 });
     findFirstOrThrow.mockResolvedValueOnce({
       ...item,

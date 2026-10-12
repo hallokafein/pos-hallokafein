@@ -1182,6 +1182,17 @@ export class WorkbookService {
               fulfillmentStatus: order.row
                 .fulfillmentStatus as FulfillmentStatus,
               paymentMethod: order.row.paymentMethod as PaymentMethod,
+              channel: 'UNKNOWN',
+              timezoneSnapshot: 'Asia/Jakarta',
+              localDay: dateValue(order.row.createdAt, 'Orders', 0, 'createdAt')
+                .toISOString()
+                .slice(0, 10),
+              localHour: dateValue(
+                order.row.createdAt,
+                'Orders',
+                0,
+                'createdAt',
+              ).getUTCHours(),
               currency: String(order.row.currency),
               discountPresetId: null,
               discountSnapshot:
@@ -1254,6 +1265,14 @@ export class WorkbookService {
                       line.hppSnapshot === null || line.hppSnapshot === ''
                         ? null
                         : Number(line.hppSnapshot),
+                    menuPriceSnapshot: Number(line.unitPrice),
+                    modifierIdsSnapshot:
+                      line.modifierIds as Prisma.InputJsonValue,
+                    discountSnapshot: Prisma.JsonNull,
+                    taxSnapshot: 0,
+                    promoCodeSnapshot: null,
+                    modifierPriceSnapshot: 0,
+                    modifierSnapshot: Prisma.JsonNull,
                     createdAt: dateValue(
                       line.createdAt,
                       'OrderLines',

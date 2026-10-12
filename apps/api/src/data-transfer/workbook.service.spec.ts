@@ -545,6 +545,13 @@ describe('WorkbookService', () => {
           quantity: '18',
         },
       ],
+      recipeSnapshotKnown: true,
+      transactionComponents: [
+        {
+          inventoryItemId: SOURCE_ITEM_ID,
+          totalQuantity: new Prisma.Decimal('36'),
+        },
+      ],
     };
     const reportMovement = {
       id: MOVEMENT_ID,
@@ -563,6 +570,12 @@ describe('WorkbookService', () => {
       inventoryItem: { findMany: jest.fn(async () => [item]) },
       inventoryRecipe: { findMany: jest.fn(async () => []) },
       order: { findMany: jest.fn(async () => []) },
+      purchaseOrder: { findMany: jest.fn(async () => []) },
+      holidayCalendar: { findMany: jest.fn(async () => []) },
+      operatingExpense: { findMany: jest.fn(async () => []) },
+      menuAvailabilityEvent: { findMany: jest.fn(async () => []) },
+      menuPriceHistory: { findMany: jest.fn(async () => []) },
+      menuRecipeVersion: { findMany: jest.fn(async () => []) },
       stockMovement: { findMany: jest.fn(async () => [reportMovement]) },
       orderFinancialEvent: { findMany: jest.fn(async () => []) },
     };
@@ -578,6 +591,13 @@ describe('WorkbookService', () => {
       'Rincian Penjualan',
       'Pemakaian Bahan',
       'Refund-Void',
+      'Pembelian',
+      'Hari Khusus',
+      'Biaya Operasional',
+      'Rekonsiliasi Stok',
+      'Ketersediaan Menu',
+      'Riwayat Harga',
+      'Versi Resep',
     ]);
     expect(report.worksheets.every((sheet) => sheet.state === 'visible')).toBe(
       true,

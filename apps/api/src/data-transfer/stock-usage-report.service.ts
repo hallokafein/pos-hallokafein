@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import ExcelJS from 'exceljs';
 import type { CellValue, Worksheet } from 'exceljs';
 import type { PrismaService } from '../prisma/prisma.service.js';
+import { reconcileStockMovements } from '../inventory/stock-reconciliation.js';
 
 const MAX_REPORT_ROWS_PER_SHEET = 20_000;
 const MAX_REPORT_ROWS = 50_000;
@@ -50,6 +51,11 @@ const REPORT_SHEETS = {
     'ID transaksi',
     'Kunci transaksi',
     'Waktu transaksi (UTC)',
+    'Waktu outlet lokal',
+    'Zona waktu outlet',
+    'Tanggal lokal',
+    'Jam lokal',
+    'Kanal',
     'Waktu diterima server (UTC)',
     'Status pesanan',
     'Metode pembayaran dicatat',
@@ -74,7 +80,40 @@ const REPORT_SHEETS = {
     'Diskon item (Rp)',
     'Total item (Rp)',
     'Modifier / pilihan',
+    'Snapshot modifier dan harga (JSON)',
+    'Harga dasar menu (Rp)',
+    'Tambahan harga modifier (Rp)',
+    'Diskon/promo (JSON)',
+    'Pajak item (Rp)',
     'HPP snapshot per menu (Rp)',
+    'Versi resep',
+  ],
+  reconciliation: [
+    'ID bahan',
+    'Nama bahan',
+    'Kode bahan',
+    'Satuan',
+    'Pemakaian teoritis',
+    'Snapshot lengkap',
+    'Pemakaian aktual penjualan',
+    'Variance aktual - teoritis',
+    'Waste',
+    'Adjustment bersih',
+    'Penerimaan',
+    'Nilai pemakaian penjualan tercatat (Rp)',
+    'Nilai waste tercatat (Rp)',
+    'Nilai adjustment bersih tercatat (Rp)',
+    'Nilai penerimaan tercatat (Rp)',
+    'Nilai mutasi tercatat (Rp)',
+  ],
+  availability: [
+    'Kode menu',
+    'Nama menu',
+    'Tersedia',
+    'Mulai (UTC)',
+    'Selesai (UTC)',
+    'Alasan',
+    'Sumber',
   ],
   usage: [
     'Waktu stok dipotong (UTC)',
@@ -84,6 +123,8 @@ const REPORT_SHEETS = {
     'Jumlah menu terjual',
     'Nama bahan baku',
     'Kode bahan',
+    'Jenis mutasi',
+    'Alasan mutasi',
     'Nama historis tersedia',
     'Jumlah terpakai',
     'Satuan',
@@ -109,8 +150,30 @@ const REPORT_SHEETS = {
 
 const timestampUtc = (value: Date | null | undefined): string =>
   value ? value.toISOString() : '';
+const partsInTimeZone = (value: Date, timeZone: string) => {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(value);
+  const part = (type: string) =>
+    parts.find((entry) => entry.type === type)?.value ?? '00';
+  const day = `${part('year')}-${part('month')}-${part('day')}`;
+  const hour = part('hour');
+  return {
+    day,
+    hour: Number(hour) % 24,
+    timestamp: `${day}T${hour}:${part('minute')}:${part('second')}`,
+  };
+};
 const roundDecimal = (value: number, scale: number): number =>
   Number(value.toFixed(scale));
+
 const jsonText = (value: unknown): string => {
   if (value == null) return '';
   if (typeof value === 'string') return value;
@@ -238,10 +301,16 @@ export class StockUsageReportService {
       orders,
       movements,
       financialEvents,
+      purchaseOrders,
+      holidays,
+      expenses,
+      availabilityEvents,
+      priceHistory,
+      recipeVersions,
     ] = await Promise.all([
       this.prisma.outlet.findUniqueOrThrow({
         where: { id: outletId },
-        select: { id: true, name: true },
+        select: { id: true, name: true, timezone: true },
       }),
       this.prisma.menuItem.findMany({
         where: { outletId },
@@ -273,13 +342,14 @@ export class StockUsageReportService {
       this.prisma.stockMovement.findMany({
         where: {
           outletId,
-          kind: 'SALE_CONSUMPTION',
+          kind: { in: ['SALE_CONSUMPTION', 'WASTE', 'ADJUSTMENT', 'RECEIPT'] },
           ...(movementDateFilter ? { createdAt: movementDateFilter } : {}),
         },
         include: {
           inventoryItem: true,
           orderLine: {
             include: {
+              transactionComponents: true,
               order: {
                 select: {
                   id: true,
@@ -301,10 +371,96 @@ export class StockUsageReportService {
             ? { occurredAt: dateFilter(bounds) }
             : {}),
         },
-        include: {
-          order: { select: { id: true, idempotencyKey: true } },
-        },
+        include: { order: { select: { id: true, idempotencyKey: true } } },
         orderBy: [{ occurredAt: 'asc' }, { id: 'asc' }],
+        take: MAX_REPORT_ROWS_PER_SHEET + 1,
+      }),
+      this.prisma.purchaseOrder.findMany({
+        where: {
+          outletId,
+          ...(bounds.from || bounds.toExclusive
+            ? { createdAt: dateFilter(bounds) }
+            : {}),
+        },
+        include: {
+          supplier: { select: { name: true } },
+          lines: {
+            include: {
+              inventoryItem: {
+                select: { code: true, name: true, baseUnit: true },
+              },
+            },
+          },
+        },
+        orderBy: [{ createdAt: 'asc' }],
+        take: MAX_REPORT_ROWS_PER_SHEET + 1,
+      }),
+      this.prisma.holidayCalendar.findMany({
+        where: {
+          outletId,
+          ...(bounds.from || bounds.toExclusive
+            ? {
+                date: {
+                  ...(bounds.from ? { gte: bounds.from } : {}),
+                  ...(bounds.toExclusive ? { lt: bounds.toExclusive } : {}),
+                },
+              }
+            : {}),
+        },
+        orderBy: [{ date: 'asc' }],
+        take: MAX_REPORT_ROWS_PER_SHEET + 1,
+      }),
+      this.prisma.operatingExpense.findMany({
+        where: {
+          outletId,
+          ...(bounds.from || bounds.toExclusive
+            ? { occurredAt: dateFilter(bounds) }
+            : {}),
+        },
+        orderBy: [{ occurredAt: 'asc' }],
+        take: MAX_REPORT_ROWS_PER_SHEET + 1,
+      }),
+      this.prisma.menuAvailabilityEvent.findMany({
+        where: {
+          outletId,
+          ...(bounds.from || bounds.toExclusive
+            ? {
+                ...(bounds.toExclusive
+                  ? { startsAt: { lt: bounds.toExclusive } }
+                  : {}),
+                ...(bounds.from
+                  ? { OR: [{ endsAt: null }, { endsAt: { gt: bounds.from } }] }
+                  : {}),
+              }
+            : {}),
+        },
+        include: { menuItem: { select: { code: true, name: true } } },
+        orderBy: [{ startsAt: 'asc' }],
+        take: MAX_REPORT_ROWS_PER_SHEET + 1,
+      }),
+      this.prisma.menuPriceHistory.findMany({
+        where: {
+          outletId,
+          ...(bounds.from || bounds.toExclusive
+            ? { validFrom: dateFilter(bounds) }
+            : {}),
+        },
+        include: { menuItem: { select: { code: true, name: true } } },
+        orderBy: [{ validFrom: 'asc' }],
+        take: MAX_REPORT_ROWS_PER_SHEET + 1,
+      }),
+      this.prisma.menuRecipeVersion.findMany({
+        where: {
+          outletId,
+          ...(bounds.from || bounds.toExclusive
+            ? { validFrom: dateFilter(bounds) }
+            : {}),
+        },
+        include: {
+          menuItem: { select: { code: true, name: true } },
+          components: true,
+        },
+        orderBy: [{ validFrom: 'asc' }],
         take: MAX_REPORT_ROWS_PER_SHEET + 1,
       }),
     ]);
@@ -318,8 +474,32 @@ export class StockUsageReportService {
       const recipe = recipeByMenuId.get(menu.id);
       return count + Math.max(recipe?.lines.length ?? 0, 1);
     }, 0);
+    const reconciliation = reconcileStockMovements(
+      movements.map((movement) => ({
+        kind: movement.kind,
+        quantityDelta: movement.quantityDelta,
+        valueDelta: movement.valueDelta,
+        inventoryItem: {
+          id: movement.inventoryItem.id,
+          code: movement.inventoryItem.code,
+          name: movement.inventoryItem.name,
+          baseUnit: movement.inventoryItem.baseUnit,
+        },
+        orderLine: movement.orderLine
+          ? {
+              recipeSnapshotKnown: movement.orderLine.recipeSnapshotKnown,
+              transactionComponents:
+                movement.orderLine.transactionComponents.map((component) => ({
+                  inventoryItemId: component.inventoryItemId,
+                  totalQuantity: component.totalQuantity,
+                })),
+            }
+          : null,
+      })),
+    );
     const rowCounts: Array<[string, number]> = [
       ['Bahan Baku', inventory.length],
+      ['Rekonsiliasi Stok', reconciliation.length],
       ['Resep Menu', recipeRowsCount],
       ['Penjualan', orders.length],
       [
@@ -328,6 +508,24 @@ export class StockUsageReportService {
       ],
       ['Pemakaian Bahan', movements.length],
       ['Refund-Void', financialEvents.length],
+      [
+        'Pembelian',
+        purchaseOrders.reduce(
+          (count, order) => count + Math.max(order.lines.length, 1),
+          0,
+        ),
+      ],
+      ['Libur', holidays.length],
+      ['Biaya Operasional', expenses.length],
+      ['Ketersediaan Menu', availabilityEvents.length],
+      ['Riwayat Harga', priceHistory.length],
+      [
+        'Versi Resep',
+        recipeVersions.reduce(
+          (count, version) => count + Math.max(version.components.length, 1),
+          0,
+        ),
+      ],
     ];
     const oversized = rowCounts.find(
       ([, count]) => count > MAX_REPORT_ROWS_PER_SHEET,
@@ -345,7 +543,14 @@ export class StockUsageReportService {
       orders.reduce((count, order) => count + order.lines.length, 0) + 1 >
         MAX_REPORT_ROWS_PER_SHEET ||
       movements.length + 1 > MAX_REPORT_ROWS_PER_SHEET ||
-      financialEvents.length + 1 > MAX_REPORT_ROWS_PER_SHEET
+      financialEvents.length + 1 > MAX_REPORT_ROWS_PER_SHEET ||
+      purchaseOrders.length + 1 > MAX_REPORT_ROWS_PER_SHEET ||
+      holidays.length + 1 > MAX_REPORT_ROWS_PER_SHEET ||
+      expenses.length + 1 > MAX_REPORT_ROWS_PER_SHEET ||
+      availabilityEvents.length + 1 > MAX_REPORT_ROWS_PER_SHEET ||
+      reconciliation.length + 1 > MAX_REPORT_ROWS_PER_SHEET ||
+      priceHistory.length + 1 > MAX_REPORT_ROWS_PER_SHEET ||
+      recipeVersions.length + 1 > MAX_REPORT_ROWS_PER_SHEET
     ) {
       throw new BadRequestException(
         `Laporan melebihi batas ${MAX_REPORT_ROWS} total baris; tidak ada data yang dipotong.`,
@@ -361,16 +566,106 @@ export class StockUsageReportService {
         quantity: 0,
         cost: 0,
       };
-      prior.quantity = roundDecimal(
-        prior.quantity + Math.abs(movement.quantityDelta.toNumber()),
-        3,
-      );
-      prior.cost = roundDecimal(
-        prior.cost + Math.abs(movement.valueDelta.toNumber()),
-        2,
-      );
+      if (movement.kind === 'SALE_CONSUMPTION') {
+        prior.quantity = roundDecimal(
+          prior.quantity + Math.abs(movement.quantityDelta.toNumber()),
+          3,
+        );
+        prior.cost = roundDecimal(
+          prior.cost + Math.abs(movement.valueDelta.toNumber()),
+          2,
+        );
+      }
       usageByInventory.set(movement.inventoryItemId, prior);
     }
+
+    const purchaseRows: CellValue[][] = purchaseOrders.flatMap((order) =>
+      (order.lines.length ? order.lines : [null]).map((line) => [
+        order.id,
+        order.orderNumber ?? '',
+        order.status,
+        timestampUtc(order.orderedAt),
+        timestampUtc(order.expectedAt),
+        timestampUtc(order.receivedAt),
+        order.supplier.name,
+        line?.inventoryItem.name ?? '',
+        line?.inventoryItem.code ?? '',
+        line?.quantityOrdered.toNumber() ?? null,
+        line?.quantityReceived.toNumber() ?? null,
+        line?.unitCost.toNumber() ?? null,
+      ]),
+    );
+    const holidayRows: CellValue[][] = holidays.map((holiday) => [
+      holiday.date.toISOString().slice(0, 10),
+      holiday.name,
+      holiday.isOpen ? 'Buka' : 'Tutup',
+      holiday.notes ?? '',
+    ]);
+    const expenseRows: CellValue[][] = expenses.map((expense) => [
+      timestampUtc(expense.occurredAt),
+      expense.category,
+      expense.description ?? '',
+      expense.amount,
+      expense.idempotencyKey,
+    ]);
+    const availabilityRows: CellValue[][] = availabilityEvents.map((event) => [
+      event.menuItem.code,
+      event.menuItem.name,
+      event.isAvailable ? 'Tersedia' : 'Tidak tersedia',
+      timestampUtc(event.startsAt),
+      timestampUtc(event.endsAt),
+      event.reason ?? '',
+      event.source,
+    ]);
+    const reconciliationRows: CellValue[][] = reconciliation.map((row) => [
+      row.inventoryItemId,
+      row.name,
+      row.code,
+      unitLabel(row.unit),
+      roundDecimal(row.theoreticalUsage, 3),
+      row.theoreticalComplete
+        ? 'Ya'
+        : 'Tidak; snapshot transaksi tidak diketahui',
+      roundDecimal(row.actualSaleConsumption, 3),
+      row.variance === null ? null : roundDecimal(row.variance, 3),
+      roundDecimal(row.waste, 3),
+      roundDecimal(row.adjustment, 3),
+      roundDecimal(row.receipts, 3),
+      roundDecimal(row.saleConsumptionValue, 2),
+      roundDecimal(row.wasteValue, 2),
+      roundDecimal(row.adjustmentValue, 2),
+      roundDecimal(row.receiptValue, 2),
+      roundDecimal(row.recordedMovementValue, 2),
+    ]);
+    const priceRows: CellValue[][] = priceHistory.map((price) => [
+      price.menuItem.code,
+      price.menuItem.name,
+      price.price,
+      timestampUtc(price.validFrom),
+      timestampUtc(price.validTo),
+      price.discountPercent,
+      price.promoCode ?? '',
+      price.source,
+    ]);
+    const recipeVersionRows: CellValue[][] = recipeVersions.flatMap((version) =>
+      (version.components.length ? version.components : [null]).map(
+        (component) => [
+          version.menuItem.code,
+          version.menuItem.name,
+          version.version,
+          version.contentHash,
+          timestampUtc(version.validFrom),
+          timestampUtc(version.validTo),
+          version.source,
+          component?.ingredientCode ?? '',
+          component?.ingredientName ?? '',
+          component?.baseUnit ? unitLabel(component.baseUnit) : '',
+          component?.quantityPerMenu.toNumber() ?? null,
+          jsonText(component?.modifierIds),
+          component?.unitCostSnapshot?.toNumber() ?? null,
+        ],
+      ),
+    );
 
     const inventoryRows: CellValue[][] = inventory.map((item) => {
       const usage = usageByInventory.get(item.id) ?? { quantity: 0, cost: 0 };
@@ -451,6 +746,14 @@ export class StockUsageReportService {
       order.id,
       order.idempotencyKey,
       timestampUtc(order.createdAt),
+      partsInTimeZone(
+        order.createdAt,
+        order.timezoneSnapshot ?? outlet.timezone,
+      ).timestamp,
+      order.timezoneSnapshot ?? outlet.timezone,
+      order.localDay ?? partsInTimeZone(order.createdAt, outlet.timezone).day,
+      order.localHour ?? partsInTimeZone(order.createdAt, outlet.timezone).hour,
+      order.channel ?? 'UNKNOWN',
       timestampUtc(order.serverReceivedAt),
       orderStatusLabel(order.fulfillmentStatus),
       paymentLabel(order.paymentMethod),
@@ -476,11 +779,36 @@ export class StockUsageReportService {
         line.discountAmount,
         line.total,
         jsonText(line.options),
+        jsonText(line.modifierSnapshot),
+        line.menuPriceSnapshot,
+        line.modifierPriceSnapshot,
+        jsonText(line.discountSnapshot),
+        line.taxSnapshot,
         line.hppSnapshot,
+        line.recipeVersionId ?? '',
       ]),
     );
     const usageRows: CellValue[][] = movements.map((movement) => {
       const line = movement.orderLine?.order ? movement.orderLine : null;
+      if (movement.kind !== 'SALE_CONSUMPTION') {
+        return [
+          timestampUtc(movement.createdAt),
+          '',
+          '',
+          '',
+          null,
+          movement.inventoryItem.name,
+          movement.inventoryItem.code,
+          movement.kind,
+          movement.reason ?? '',
+          'Tidak berlaku',
+          Math.abs(movement.quantityDelta.toNumber()),
+          unitLabel(movement.inventoryItem.baseUnit),
+          movement.unitCostSnapshot.toNumber(),
+          Math.abs(movement.valueDelta.toNumber()),
+          movement.id,
+        ];
+      }
       const snapshot = Array.isArray(line?.recipeSnapshot)
         ? line.recipeSnapshot
         : [];
@@ -504,10 +832,10 @@ export class StockUsageReportService {
         line?.order.idempotencyKey ?? '',
         line?.name ?? '',
         line?.quantity ?? null,
-        historicalName
-          ? (requirement.name as string)
-          : movement.inventoryItem.name,
+        movement.inventoryItem.name,
         movement.inventoryItem.code,
+        movement.kind,
+        movement.reason ?? '',
         historicalName ? 'Ya' : 'Tidak; memakai nama bahan saat ini',
         Math.abs(movement.quantityDelta.toNumber()),
         unit,
@@ -540,10 +868,12 @@ export class StockUsageReportService {
     const totalRefunds = financialEvents
       .filter((event) => event.type === 'REFUND')
       .reduce((sum, event) => sum + event.amount, 0);
-    const totalUsageCost = movements.reduce(
-      (sum, movement) => sum + Math.abs(movement.valueDelta.toNumber()),
-      0,
-    );
+    const totalUsageCost = movements
+      .filter((movement) => movement.kind === 'SALE_CONSUMPTION')
+      .reduce(
+        (sum, movement) => sum + Math.abs(movement.valueDelta.toNumber()),
+        0,
+      );
     const summaryRows: CellValue[][] = [
       ['Nama outlet', outlet.name, 'Outlet ditentukan dari sesi Owner aktif.'],
       [
@@ -619,6 +949,84 @@ export class StockUsageReportService {
     );
     addTable(workbook, 'Pemakaian Bahan', REPORT_SHEETS.usage, usageRows);
     addTable(workbook, 'Refund-Void', REPORT_SHEETS.financial, financialRows);
+    addTable(
+      workbook,
+      'Pembelian',
+      [
+        'ID PO',
+        'Nomor PO',
+        'Status',
+        'Waktu pesan UTC',
+        'Perkiraan tiba UTC',
+        'Diterima UTC',
+        'Pemasok',
+        'Bahan',
+        'Kode bahan',
+        'Jumlah dipesan',
+        'Jumlah diterima',
+        'Biaya/satuan Rp',
+      ],
+      purchaseRows,
+    );
+    addTable(
+      workbook,
+      'Hari Khusus',
+      ['Tanggal lokal', 'Nama', 'Status buka', 'Catatan'],
+      holidayRows,
+    );
+    addTable(
+      workbook,
+      'Biaya Operasional',
+      ['Waktu UTC', 'Kategori', 'Deskripsi', 'Jumlah Rp', 'Kunci idempotensi'],
+      expenseRows,
+    );
+    addTable(
+      workbook,
+      'Rekonsiliasi Stok',
+      REPORT_SHEETS.reconciliation,
+      reconciliationRows,
+    );
+    addTable(
+      workbook,
+      'Ketersediaan Menu',
+      REPORT_SHEETS.availability,
+      availabilityRows,
+    );
+    addTable(
+      workbook,
+      'Riwayat Harga',
+      [
+        'Kode menu',
+        'Nama menu',
+        'Harga dasar Rp',
+        'Mulai UTC',
+        'Selesai UTC',
+        'Diskon %',
+        'Kode promo',
+        'Sumber',
+      ],
+      priceRows,
+    );
+    addTable(
+      workbook,
+      'Versi Resep',
+      [
+        'Kode menu',
+        'Nama menu',
+        'Versi',
+        'Hash konten',
+        'Mulai UTC',
+        'Selesai UTC',
+        'Sumber',
+        'Kode bahan',
+        'Nama bahan',
+        'Satuan',
+        'Takaran/menu',
+        'Modifier IDs',
+        'Biaya/unit Rp',
+      ],
+      recipeVersionRows,
+    );
 
     const bytes = Buffer.from(await workbook.xlsx.writeBuffer());
     if (bytes.length > MAX_REPORT_BYTES) {

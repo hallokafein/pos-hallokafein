@@ -6,6 +6,7 @@ import {
 import { randomUUID } from 'node:crypto';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { transitionMenuAvailability } from './menu-availability.js';
 import {
   AttachModifierGroupDto,
   CreateMenuItemDto,
@@ -96,7 +97,6 @@ export class MenuService {
         options: {
           create: input.options.map((option, index) => ({
             id: randomUUID(),
-            outletId,
             code: `option-${index}-${randomUUID()}`,
             name: option.name.trim(),
             priceAdjustment: option.priceAdjustment,
@@ -149,7 +149,9 @@ export class MenuService {
     });
     if (!group) throw new NotFoundException('Active modifier group not found');
     if (input.modifierIds.length > group.options.length) {
-      throw new ConflictException('Modifier selection limit exceeds active options');
+      throw new ConflictException(
+        'Modifier selection limit exceeds active options',
+      );
     }
     const modifierIds = input.modifierIds.map((id) => id.trim());
     const optionIds = new Set(group.options.map((option) => option.id));
@@ -267,18 +269,41 @@ export class MenuService {
       );
     }
     try {
-      const item = await this.prisma.menuItem.create({
-        data: {
-          outletId,
-          code: input.code.trim(),
-          name: input.name.trim(),
-          category: input.category?.trim() || 'Menu',
-          description: input.description?.trim() ?? '',
-          price: input.price,
-          accent: input.accent ?? 0xffb8865a,
-          targetMarginPercent: input.targetMarginPercent ?? 60,
-          modifierGroups: [],
-        },
+      const item = await this.prisma.$transaction(async (tx) => {
+        const created = await tx.menuItem.create({
+          data: {
+            outletId,
+            code: input.code.trim(),
+            name: input.name.trim(),
+            category: input.category?.trim() || 'Menu',
+            description: input.description?.trim() ?? '',
+            price: input.price,
+            accent: input.accent ?? 0xffb8865a,
+            targetMarginPercent: input.targetMarginPercent ?? 60,
+            modifierGroups: [],
+            recipeKnown: false,
+            recipeUnknownSince: new Date(),
+          },
+        });
+        await tx.menuAvailabilityEvent.create({
+          data: {
+            outletId,
+            menuItemId: created.id,
+            isAvailable: true,
+            source: 'UNKNOWN',
+            reason: 'Initial catalog state; prior history unknown',
+            startsAt: created.createdAt,
+          },
+        });
+        await tx.menuPriceHistory.create({
+          data: {
+            outletId,
+            menuItemId: created.id,
+            price: input.price,
+            validFrom: created.createdAt,
+          },
+        });
+        return created;
       });
       return this.toClientItem(item);
     } catch (error) {
@@ -295,24 +320,46 @@ export class MenuService {
         'Use reusable modifier groups instead of editing inline modifier JSON',
       );
     }
-    const result = await this.prisma.menuItem.updateMany({
-      where: { code, outletId },
-      data: {
-        ...(input.name !== undefined ? { name: input.name.trim() } : {}),
-        ...(input.category !== undefined
-          ? { category: input.category.trim() }
-          : {}),
-        ...(input.description !== undefined
-          ? { description: input.description.trim() }
-          : {}),
-        ...(input.accent !== undefined ? { accent: input.accent } : {}),
-        ...(input.price !== undefined ? { price: input.price } : {}),
-        ...(input.targetMarginPercent !== undefined
-          ? { targetMarginPercent: input.targetMarginPercent }
-          : {}),
-      },
+    await this.prisma.$transaction(async (tx) => {
+      const current = await tx.menuItem.findFirst({
+        where: { code, outletId },
+        select: { id: true, price: true },
+      });
+      if (!current) throw new NotFoundException('Menu item not found');
+      const result = await tx.menuItem.updateMany({
+        where: { code, outletId },
+        data: {
+          ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+          ...(input.category !== undefined
+            ? { category: input.category.trim() }
+            : {}),
+          ...(input.description !== undefined
+            ? { description: input.description.trim() }
+            : {}),
+          ...(input.accent !== undefined ? { accent: input.accent } : {}),
+          ...(input.price !== undefined ? { price: input.price } : {}),
+          ...(input.targetMarginPercent !== undefined
+            ? { targetMarginPercent: input.targetMarginPercent }
+            : {}),
+        },
+      });
+      if (!result.count) throw new NotFoundException('Menu item not found');
+      if (input.price !== undefined && !current.price.equals(input.price)) {
+        const now = new Date();
+        await tx.menuPriceHistory.updateMany({
+          where: { outletId, menuItemId: current.id, validTo: null },
+          data: { validTo: now },
+        });
+        await tx.menuPriceHistory.create({
+          data: {
+            outletId,
+            menuItemId: current.id,
+            price: input.price,
+            validFrom: now,
+          },
+        });
+      }
     });
-    if (!result.count) throw new NotFoundException('Menu item not found');
     const item = await this.prisma.menuItem.findFirstOrThrow({
       where: { code, outletId },
       include: { modifierMappings: this.modifierMappingInclude },
@@ -320,15 +367,40 @@ export class MenuService {
     return this.toClientItem(item, this.resolveMappedModifierGroups(item));
   }
 
-  async setAvailability(outletId: string, code: string, active: boolean) {
-    const result = await this.prisma.menuItem.updateMany({
-      where: { code, outletId },
-      data: { status: active ? 'ACTIVE' : 'INACTIVE' },
-    });
-    if (!result.count) throw new NotFoundException('Menu item not found');
-    const item = await this.prisma.menuItem.findFirstOrThrow({
-      where: { code, outletId },
-      include: { modifierMappings: this.modifierMappingInclude },
+  async setAvailability(
+    outletId: string,
+    code: string,
+    active: boolean,
+    actorUserId?: string,
+  ) {
+    const item = await this.prisma.$transaction(async (tx) => {
+      const itemBefore = await tx.menuItem.findFirst({
+        where: { code, outletId },
+        select: { id: true, status: true },
+      });
+      if (!itemBefore) throw new NotFoundException('Menu item not found');
+      if (itemBefore.status !== (active ? 'ACTIVE' : 'INACTIVE')) {
+        const latest = await tx.menuAvailabilityEvent.findFirst({
+          where: { outletId, menuItemId: itemBefore.id },
+          orderBy: [{ startsAt: 'desc' }, { id: 'desc' }],
+          select: { isAvailable: true, source: true },
+        });
+        if (!active && latest?.source === 'STOCK_OUT') {
+          throw new ConflictException('Menu is already unavailable due to stockout');
+        }
+        await transitionMenuAvailability(tx, {
+          outletId,
+          menuItemId: itemBefore.id,
+          isAvailable: active,
+          source: 'MANUAL',
+          reason: 'Menu status changed by operator',
+          actorUserId,
+        });
+      }
+      return tx.menuItem.findFirstOrThrow({
+        where: { code, outletId },
+        include: { modifierMappings: this.modifierMappingInclude },
+      });
     });
     return this.toClientItem(item, this.resolveMappedModifierGroups(item));
   }

@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SalesReportQueryDto } from './sales-report.dto.js';
+import { reconcileStockMovements } from '../inventory/stock-reconciliation.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_RANGE_DAYS = 366;
@@ -605,20 +606,24 @@ export class SalesReportService {
     const priorNet = priorGross - priorRefunds;
     const salesGrowth =
       !allHistory && priorNet > 0 ? ((net - priorNet) / priorNet) * 100 : null;
-    const inventoryVsSales = new Map<
-      string,
-      {
-        code: string;
+    const reconciliationMovements: Array<{
+      kind: 'RECEIPT' | 'ADJUSTMENT' | 'SALE_CONSUMPTION' | 'WASTE';
+      quantityDelta: number;
+      valueDelta: number;
+      inventoryItem: {
+        id: string;
         name: string;
-        unit: string;
-        theoreticalUsage: number;
-        movementUsage: number;
-        recordedMovementValue: number;
-        saleMovement: number;
-        waste: number;
-        adjustment: number;
-      }
-    >();
+        code: string;
+        baseUnit: string;
+      };
+      orderLine?: {
+        recipeSnapshotKnown: boolean;
+        transactionComponents: Array<{
+          inventoryItemId: string | null;
+          totalQuantity: number;
+        }>;
+      } | null;
+    }> = [];
     const movementPageSize = 1_000;
     let movementCursor: { id: string; createdAt: Date } | undefined;
     while (true) {
@@ -647,47 +652,34 @@ export class SalesReportService {
           inventoryItem: {
             select: { id: true, name: true, code: true, baseUnit: true },
           },
-          orderLine: { select: { recipeSnapshot: true } },
+          orderLine: {
+            select: {
+              recipeSnapshotKnown: true,
+              transactionComponents: {
+                select: { inventoryItemId: true, totalQuantity: true },
+              },
+            },
+          },
         },
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
         take: movementPageSize,
       });
       for (const movement of movementPage) {
-        const item = movement.inventoryItem;
-        const row = inventoryVsSales.get(item.id) ?? {
-          code: item.code,
-          name: item.name,
-          unit: item.baseUnit,
-          theoreticalUsage: 0,
-          movementUsage: 0,
-          recordedMovementValue: 0,
-          saleMovement: 0,
-          waste: 0,
-          adjustment: 0,
-        };
-        row.recordedMovementValue += Math.abs(Number(movement.valueDelta));
-        if (movement.kind === 'SALE_CONSUMPTION') {
-          row.saleMovement += Math.abs(Number(movement.quantityDelta));
-          row.movementUsage += Math.abs(Number(movement.quantityDelta));
-        } else if (movement.kind === 'WASTE') {
-          row.waste += Math.abs(Number(movement.quantityDelta));
-        } else if (movement.kind === 'ADJUSTMENT') {
-          row.adjustment += Number(movement.quantityDelta);
-        }
-        const recipeRows = objectRows(
-          movement.orderLine?.recipeSnapshot ?? ([] as Prisma.JsonValue),
-        );
-        for (const recipe of recipeRows) {
-          if (
-            recipe.inventoryItemId === item.id &&
-            typeof recipe.quantity === 'string'
-          ) {
-            row.theoreticalUsage +=
-              Number(recipe.quantity) *
-              Math.abs(Number(movement.quantityDelta));
-          }
-        }
-        inventoryVsSales.set(item.id, row);
+        reconciliationMovements.push({
+          ...movement,
+          quantityDelta: Number(movement.quantityDelta),
+          valueDelta: Number(movement.valueDelta),
+          orderLine: movement.orderLine
+            ? {
+                recipeSnapshotKnown: movement.orderLine.recipeSnapshotKnown,
+                transactionComponents:
+                  movement.orderLine.transactionComponents.map((component) => ({
+                    inventoryItemId: component.inventoryItemId,
+                    totalQuantity: Number(component.totalQuantity),
+                  })),
+              }
+            : null,
+        });
       }
       if (movementPage.length < movementPageSize) break;
       const lastMovement = movementPage[movementPage.length - 1] as {
@@ -763,8 +755,18 @@ export class SalesReportService {
           ratio: lineCount === 0 ? 0 : hppCovered / lineCount,
           refundAllocationEventsMissing: snapshotRefundAllocationMissing,
         },
-        inventoryVsSales: [...inventoryVsSales.entries()].map(
-          ([inventoryItemId, row]) => ({ inventoryItemId, ...row }),
+        inventoryVsSales: reconcileStockMovements(reconciliationMovements).map(
+          (row) => ({
+            ...row,
+            theoreticalUsage: Number(row.theoreticalUsage.toFixed(3)),
+            actualSaleConsumption: Number(row.actualSaleConsumption.toFixed(3)),
+            variance:
+              row.variance === null ? null : Number(row.variance.toFixed(3)),
+            waste: Number(row.waste.toFixed(3)),
+            adjustment: Number(row.adjustment.toFixed(3)),
+            receipts: Number(row.receipts.toFixed(3)),
+            recordedMovementValue: Number(row.recordedMovementValue.toFixed(2)),
+          }),
         ),
       },
       periodComparison: allHistory

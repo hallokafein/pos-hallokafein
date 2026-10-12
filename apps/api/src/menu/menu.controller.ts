@@ -65,7 +65,11 @@ export class MenuController {
     @Param('id') code: string,
     @Body() input: AttachModifierGroupDto,
   ) {
-    return this.menu.attachModifierGroup(request.identity.outletId, code, input);
+    return this.menu.attachModifierGroup(
+      request.identity.outletId,
+      code,
+      input,
+    );
   }
 
   @Delete(':id/modifier-groups/:groupId')
@@ -75,7 +79,11 @@ export class MenuController {
     @Param('id') code: string,
     @Param('groupId') groupId: string,
   ) {
-    return this.menu.detachModifierGroup(request.identity.outletId, code, groupId);
+    return this.menu.detachModifierGroup(
+      request.identity.outletId,
+      code,
+      groupId,
+    );
   }
 
   @Post()
@@ -108,6 +116,11 @@ export class MenuController {
     if (typeof active !== 'boolean') {
       throw new BadRequestException('Availability must be a boolean');
     }
-    return this.menu.setAvailability(request.identity.outletId, code, active);
+    return this.menu.setAvailability(
+      request.identity.outletId,
+      code,
+      active,
+      request.identity.userId,
+    );
   }
 }

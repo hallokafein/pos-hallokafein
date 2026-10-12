@@ -27,6 +27,21 @@ enum PaymentMethod {
   QRIS
 }
 
+enum OrderChannel {
+  UNKNOWN
+  ONSITE
+  PICKUP
+  DELIVERY
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  ORDERED
+  PARTIALLY_RECEIVED
+  RECEIVED
+  CANCELLED
+}
+
 enum InventoryUnit {
   GRAM
   MILLILITER
@@ -38,6 +53,12 @@ enum StockMovementKind {
   ADJUSTMENT
   SALE_CONSUMPTION
   WASTE
+}
+
+enum MenuAvailabilitySource {
+  UNKNOWN
+  MANUAL
+  STOCK_OUT
 }
 
 enum OpenedPackageStatus {
@@ -64,9 +85,9 @@ enum InventoryReservationStatus {
 }
 
 model Outlet {
-  id                      String                    @id @default(uuid()) @db.Uuid
+  id                      String                     @id @default(uuid()) @db.Uuid
   name                    String
-  timezone                String                    @default("Asia/Jakarta")
+  timezone                String                     @default("Asia/Jakarta")
   users                   User[]
   menuItems               MenuItem[]
   modifierGroups          ModifierGroup[]
@@ -84,31 +105,43 @@ model Outlet {
   discountPresets         DiscountPreset[]
   orderFinancialEvents    OrderFinancialEvent[]
   inventoryReservations   InventoryReservation[]
-  createdAt               DateTime                  @default(now()) @map("created_at")
-  updatedAt               DateTime                  @updatedAt @map("updated_at")
+  purchaseOrders          PurchaseOrder[]
+  menuPriceHistory        MenuPriceHistory[]
+  transactionComponents   TransactionItemComponent[]
+  menuRecipeVersions      MenuRecipeVersion[]
+  menuAvailabilityEvents  MenuAvailabilityEvent[]
+  holidays                HolidayCalendar[]
+
+  operatingExpenses OperatingExpense[]
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
 
   @@map("outlets")
 }
 
 model User {
-  id              String                   @id @default(uuid()) @db.Uuid
-  outletId        String                   @map("outlet_id") @db.Uuid
-  outlet          Outlet                   @relation(fields: [outletId], references: [id])
-  name            String
-  email           String                   @unique
-  passwordHash    String                   @map("password_hash")
-  ownerPinHash    String?                  @map("owner_pin_hash")
-  role            UserRole
-  isActive        Boolean                  @default(true) @map("is_active")
-  sessions        AuthSession[]
-  createdOrders   Order[]
-  orderEvents     OrderStatusEvent[]
-  financialEvents OrderFinancialEvent[]
-  goodsReceipts   GoodsReceipt[]
-  stockMovements  StockMovement[]
-  openedPackages  OpenedInventoryPackage[]
-  createdAt       DateTime                 @default(now()) @map("created_at")
-  updatedAt       DateTime                 @updatedAt @map("updated_at")
+  id                     String                   @id @default(uuid()) @db.Uuid
+  outletId               String                   @map("outlet_id") @db.Uuid
+  outlet                 Outlet                   @relation(fields: [outletId], references: [id])
+  name                   String
+  email                  String                   @unique
+  passwordHash           String                   @map("password_hash")
+  ownerPinHash           String?                  @map("owner_pin_hash")
+  role                   UserRole
+  isActive               Boolean                  @default(true) @map("is_active")
+  sessions               AuthSession[]
+  createdOrders          Order[]
+  orderEvents            OrderStatusEvent[]
+  financialEvents        OrderFinancialEvent[]
+  goodsReceipts          GoodsReceipt[]
+  menuAvailabilityEvents MenuAvailabilityEvent[]
+  operatingExpenses      OperatingExpense[]
+  holidayEvents          HolidayCalendar[]
+  purchaseOrders         PurchaseOrder[]
+  stockMovements         StockMovement[]
+  openedPackages         OpenedInventoryPackage[]
+  createdAt              DateTime                 @default(now()) @map("created_at")
+  updatedAt              DateTime                 @updatedAt @map("updated_at")
 
   @@unique([id, outletId])
   @@index([outletId, role])
@@ -116,26 +149,33 @@ model User {
 }
 
 model MenuItem {
-  id                  String               @id @default(uuid()) @db.Uuid
-  outletId            String               @map("outlet_id") @db.Uuid
-  outlet              Outlet               @relation(fields: [outletId], references: [id])
-  code                String
-  name                String
-  category            String               @default("Menu")
-  description         String               @default("")
-  price               Decimal              @db.Decimal(12, 2)
-  status              MenuItemStatus       @default(ACTIVE)
-  modifierGroups      Json                 @default("[]") @map("modifier_groups")
+  id          String  @id @default(uuid()) @db.Uuid
+  outletId    String  @map("outlet_id") @db.Uuid
+  outlet      Outlet  @relation(fields: [outletId], references: [id])
+  code        String
+  name        String
+  category    String  @default("Menu")
+  description String  @default("")
+  price       Decimal @db.Decimal(12, 2)
+
+  status MenuItemStatus @default(ACTIVE)
+
+  modifierGroups      Json                    @default("[]") @map("modifier_groups")
   modifierMappings    MenuModifierGroup[]
-  accent              Int                  @default(12027994)
-  targetMarginPercent Int                  @default(60) @map("target_margin_percent")
-  inventoryTracked    Boolean              @default(false) @map("inventory_tracked")
+  accent              Int                     @default(12027994)
+  targetMarginPercent Int                     @default(60) @map("target_margin_percent")
+  inventoryTracked    Boolean                 @default(false) @map("inventory_tracked")
   inventoryRecipes    InventoryRecipe[]
   recipeLines         RecipeLine[]
   orderLines          OrderLine[]
   discountPresets     DiscountPresetMenu[]
-  createdAt           DateTime             @default(now()) @map("created_at")
-  updatedAt           DateTime             @updatedAt @map("updated_at")
+  priceHistory        MenuPriceHistory[]
+  recipeVersions      MenuRecipeVersion[]
+  availabilityEvents  MenuAvailabilityEvent[]
+  recipeKnown         Boolean                 @default(false) @map("recipe_known")
+  recipeUnknownSince  DateTime?               @map("recipe_unknown_since") @db.Timestamptz(3)
+  createdAt           DateTime                @default(now()) @map("created_at")
+  updatedAt           DateTime                @updatedAt @map("updated_at")
 
   @@unique([id, outletId])
   @@unique([outletId, code])
@@ -242,7 +282,11 @@ model Order {
   idempotencyHash   String                @map("idempotency_hash")
   fulfillmentStatus FulfillmentStatus     @default(PROCESSING) @map("fulfillment_status")
   paymentMethod     PaymentMethod         @map("payment_method")
+  channel           OrderChannel          @default(UNKNOWN)
   currency          String                @default("IDR") @db.Char(3)
+  timezoneSnapshot  String                @default("Asia/Jakarta") @map("timezone_snapshot")
+  localDay          String                @map("local_day") @db.VarChar(10)
+  localHour         Int                   @map("local_hour")
   subtotalAmount    Int                   @map("subtotal_amount")
   discountAmount    Int                   @default(0) @map("discount_amount")
   serviceCharge     Int                   @default(0) @map("service_charge")
@@ -327,26 +371,38 @@ model OrderFinancialEvent {
 }
 
 model OrderLine {
-  id               String                 @id @default(uuid()) @db.Uuid
-  orderId          String                 @map("order_id") @db.Uuid
-  outletId         String                 @map("outlet_id") @db.Uuid
-  order            Order                  @relation(fields: [orderId, outletId], references: [id, outletId], onDelete: Cascade)
-  productId        String                 @map("product_id")
-  menuItemId       String?                @map("menu_item_id") @db.Uuid
-  menuItem         MenuItem?              @relation(fields: [menuItemId, outletId], references: [id, outletId], onDelete: Restrict)
-  name             String
-  quantity         Int
-  unitPrice        Int                    @map("unit_price")
-  total            Int
-  discountAmount   Int?                   @map("discount_amount")
-  options          Json
-  modifierIds      Json                   @default("[]") @map("modifier_ids")
-  recipeSnapshot   Json                   @default("[]") @map("recipe_snapshot")
-  categorySnapshot String?                @map("category_snapshot")
-  hppSnapshot      Int?                   @map("hpp_snapshot")
-  stockMovements   StockMovement[]
-  reservations     InventoryReservation[]
-  createdAt        DateTime               @default(now()) @map("created_at")
+  id                    String    @id @default(uuid()) @db.Uuid
+  orderId               String    @map("order_id") @db.Uuid
+  outletId              String    @map("outlet_id") @db.Uuid
+  order                 Order     @relation(fields: [orderId, outletId], references: [id, outletId], onDelete: Cascade)
+  productId             String    @map("product_id")
+  menuItemId            String?   @map("menu_item_id") @db.Uuid
+  menuItem              MenuItem? @relation(fields: [menuItemId, outletId], references: [id, outletId], onDelete: Restrict)
+  name                  String
+  quantity              Int
+  unitPrice             Int       @map("unit_price")
+  total                 Int
+  discountAmount        Int?      @map("discount_amount")
+  options               Json
+  modifierIds           Json      @default("[]") @map("modifier_ids")
+  recipeSnapshot        Json      @default("[]") @map("recipe_snapshot")
+  categorySnapshot      String?   @map("category_snapshot")
+  hppSnapshot           Int?      @map("hpp_snapshot")
+  recipeSnapshotKnown   Boolean   @default(false) @map("recipe_snapshot_known")
+  menuPriceSnapshot     Int?      @map("menu_price_snapshot")
+  modifierIdsSnapshot   Json      @default("[]") @map("modifier_ids_snapshot")
+  discountSnapshot      Json?     @map("discount_snapshot")
+  taxSnapshot           Int?      @map("tax_snapshot")
+  promoCodeSnapshot     String?   @map("promo_code_snapshot")
+  modifierPriceSnapshot Int?      @default(0) @map("modifier_price_snapshot")
+  modifierSnapshot      Json      @default("[]") @map("modifier_snapshot")
+
+  recipeVersionId       String?                    @map("recipe_version_id") @db.Uuid
+  recipeVersion         MenuRecipeVersion?         @relation(fields: [recipeVersionId, outletId], references: [id, outletId], onDelete: Restrict)
+  transactionComponents TransactionItemComponent[]
+  stockMovements        StockMovement[]
+  reservations          InventoryReservation[]
+  createdAt             DateTime                   @default(now()) @map("created_at")
 
   @@unique([id, outletId])
   @@index([orderId, outletId])
@@ -370,31 +426,34 @@ model OrderStatusEvent {
 }
 
 model InventoryItem {
-  id                  String                   @id @default(uuid()) @db.Uuid
-  outletId            String                   @map("outlet_id") @db.Uuid
-  outlet              Outlet                   @relation(fields: [outletId], references: [id], onDelete: Restrict)
-  code                String
-  name                String
-  category            String?
-  nutrition           Json?
-  baseUnit            InventoryUnit            @map("base_unit")
-  packageLabel        String?                  @map("package_label")
-  packageQuantity     Decimal?                 @map("package_quantity") @db.Decimal(14, 3)
-  openedShelfLifeDays Int?                     @map("opened_shelf_life_days")
-  onHand              Decimal                  @default(0) @map("on_hand") @db.Decimal(14, 3)
-  reservedQuantity    Decimal                  @default(0) @map("reserved_quantity") @db.Decimal(14, 3)
-  reorderLevel        Decimal                  @default(0) @map("reorder_level") @db.Decimal(14, 3)
-  averageUnitCost     Decimal                  @default(0) @map("average_unit_cost") @db.Decimal(14, 2)
-  isActive            Boolean                  @default(true) @map("is_active")
-  recipeLines         RecipeLine[]
-  replacedRecipeLines RecipeLine[]             @relation("RecipeLineReplacement")
-  receiptLines        GoodsReceiptLine[]
-  movements           StockMovement[]
-  packageLots         InventoryPackageLot[]
-  openedPackages      OpenedInventoryPackage[]
-  reservations        InventoryReservation[]
-  createdAt           DateTime                 @default(now()) @map("created_at")
-  updatedAt           DateTime                 @updatedAt @map("updated_at")
+  id                      String                       @id @default(uuid()) @db.Uuid
+  outletId                String                       @map("outlet_id") @db.Uuid
+  outlet                  Outlet                       @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  code                    String
+  name                    String
+  category                String?
+  nutrition               Json?
+  baseUnit                InventoryUnit                @map("base_unit")
+  packageLabel            String?                      @map("package_label")
+  packageQuantity         Decimal?                     @map("package_quantity") @db.Decimal(14, 3)
+  openedShelfLifeDays     Int?                         @map("opened_shelf_life_days")
+  onHand                  Decimal                      @default(0) @map("on_hand") @db.Decimal(14, 3)
+  reservedQuantity        Decimal                      @default(0) @map("reserved_quantity") @db.Decimal(14, 3)
+  reorderLevel            Decimal                      @default(0) @map("reorder_level") @db.Decimal(14, 3)
+  averageUnitCost         Decimal                      @default(0) @map("average_unit_cost") @db.Decimal(14, 2)
+  isActive                Boolean                      @default(true) @map("is_active")
+  recipeLines             RecipeLine[]
+  replacedRecipeLines     RecipeLine[]                 @relation("RecipeLineReplacement")
+  receiptLines            GoodsReceiptLine[]
+  movements               StockMovement[]
+  purchaseOrderItems      PurchaseOrderItem[]
+  recipeVersionComponents MenuRecipeVersionComponent[]
+  transactionComponents   TransactionItemComponent[]
+  packageLots             InventoryPackageLot[]
+  openedPackages          OpenedInventoryPackage[]
+  reservations            InventoryReservation[]
+  createdAt               DateTime                     @default(now()) @map("created_at")
+  updatedAt               DateTime                     @updatedAt @map("updated_at")
 
   @@unique([id, outletId])
   @@unique([outletId, code])
@@ -508,18 +567,209 @@ model RecipeComponent {
   @@map("recipe_components")
 }
 
+model MenuPriceHistory {
+  id              String    @id @default(uuid()) @db.Uuid
+  outletId        String    @map("outlet_id") @db.Uuid
+  outlet          Outlet    @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  menuItemId      String    @map("menu_item_id") @db.Uuid
+  menuItem        MenuItem  @relation(fields: [menuItemId, outletId], references: [id, outletId], onDelete: Restrict)
+  price           Int
+  sourceEventId   String?   @map("source_event_id")
+  validFrom       DateTime  @map("valid_from") @db.Timestamptz(3)
+  validTo         DateTime? @map("valid_to") @db.Timestamptz(3)
+  discountPercent Int?      @map("discount_percent")
+  promoCode       String?   @map("promo_code")
+  source          String    @default("MANUAL")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([id, outletId])
+  @@index([outletId, menuItemId, validFrom])
+  @@map("menu_price_history")
+}
+
+model MenuRecipeVersion {
+  id          String                       @id @default(uuid()) @db.Uuid
+  outletId    String                       @map("outlet_id") @db.Uuid
+  outlet      Outlet                       @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  menuItemId  String                       @map("menu_item_id") @db.Uuid
+  menuItem    MenuItem                     @relation(fields: [menuItemId, outletId], references: [id, outletId], onDelete: Restrict)
+  version     Int
+  contentHash String                       @map("content_hash")
+  validFrom   DateTime                     @map("valid_from") @db.Timestamptz(3)
+  validTo     DateTime?                    @map("valid_to") @db.Timestamptz(3)
+  source      String                       @default("MANUAL")
+  components  MenuRecipeVersionComponent[]
+  orderLines  OrderLine[]
+  createdAt   DateTime                     @default(now()) @map("created_at")
+
+  @@unique([id, outletId])
+  @@unique([outletId, menuItemId, version])
+  @@index([outletId, menuItemId, validFrom, validTo])
+  @@map("recipe_versions")
+}
+
+model MenuRecipeVersionComponent {
+  id              String            @id @default(uuid()) @db.Uuid
+  outletId        String            @map("outlet_id") @db.Uuid
+  recipeVersionId String            @map("recipe_version_id") @db.Uuid
+  recipeVersion   MenuRecipeVersion @relation(fields: [recipeVersionId, outletId], references: [id, outletId], onDelete: Restrict)
+  inventoryItemId String?           @map("inventory_item_id") @db.Uuid
+  inventoryItem   InventoryItem?    @relation(fields: [inventoryItemId, outletId], references: [id, outletId], onDelete: Restrict)
+  ingredientCode  String?           @map("ingredient_code")
+  ingredientName  String            @map("ingredient_name")
+  baseUnit        InventoryUnit?    @map("base_unit")
+  modifierId      String            @default("") @map("modifier_id")
+  modifierName    String            @default("") @map("modifier_name")
+  modifierIds     Json              @default("[]") @map("modifier_ids")
+  replacesItemId  String?           @map("replaces_item_id") @db.Uuid
+  quantityPerMenu Decimal           @map("quantity_per_menu") @db.Decimal(14, 3)
+
+  unitCostSnapshot Decimal? @map("unit_cost_snapshot") @db.Decimal(14, 2)
+
+  @@unique([id, outletId])
+  @@index([outletId, recipeVersionId])
+  @@map("recipe_version_components")
+}
+
+model TransactionItemComponent {
+  id              String         @id @default(uuid()) @db.Uuid
+  outletId        String         @map("outlet_id") @db.Uuid
+  orderLineId     String         @map("order_line_id") @db.Uuid
+  orderLine       OrderLine      @relation(fields: [orderLineId, outletId], references: [id, outletId], onDelete: Cascade)
+  inventoryItemId String?        @map("inventory_item_id") @db.Uuid
+  inventoryItem   InventoryItem? @relation(fields: [inventoryItemId, outletId], references: [id, outletId], onDelete: Restrict)
+  ingredientCode  String?        @map("ingredient_code")
+  ingredientName  String         @map("ingredient_name")
+  baseUnit        InventoryUnit? @map("base_unit")
+  modifierId      String         @default("") @map("modifier_id")
+  modifierName    String         @default("") @map("modifier_name")
+  modifierIds     Json           @default("[]") @map("modifier_ids")
+  quantityPerMenu Decimal        @map("quantity_per_menu") @db.Decimal(14, 3)
+
+  totalQuantity    Decimal  @map("total_quantity") @db.Decimal(14, 3)
+  unitCostSnapshot Decimal? @map("unit_cost_snapshot") @db.Decimal(14, 2)
+  createdAt        DateTime @default(now()) @map("created_at")
+  outlet           Outlet   @relation(fields: [outletId], references: [id])
+
+  @@unique([id, outletId])
+  @@index([outletId, orderLineId])
+  @@map("transaction_item_components")
+}
+
+model MenuAvailabilityEvent {
+  id          String    @id @default(uuid()) @db.Uuid
+  outletId    String    @map("outlet_id") @db.Uuid
+  outlet      Outlet    @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  menuItemId  String    @map("menu_item_id") @db.Uuid
+  menuItem    MenuItem  @relation(fields: [menuItemId, outletId], references: [id, outletId], onDelete: Restrict)
+  isAvailable Boolean   @map("is_available")
+  reason      String?
+  source      MenuAvailabilitySource @default(UNKNOWN)
+  startsAt    DateTime  @map("starts_at") @db.Timestamptz(3)
+  endsAt      DateTime? @map("ends_at") @db.Timestamptz(3)
+  createdById String?   @map("created_by_id") @db.Uuid
+  createdBy   User?     @relation(fields: [createdById, outletId], references: [id, outletId], onDelete: Restrict)
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@unique([id, outletId])
+  @@index([outletId, menuItemId, startsAt])
+  @@map("menu_availability_events")
+}
+
+model HolidayCalendar {
+  id          String   @id @default(uuid()) @db.Uuid
+  outletId    String   @map("outlet_id") @db.Uuid
+  outlet      Outlet   @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  date        DateTime @db.Date
+  name        String
+  isOpen      Boolean  @default(false) @map("is_open")
+  notes       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  createdById String?  @map("created_by_id") @db.Uuid
+  createdBy   User?    @relation(fields: [createdById, outletId], references: [id, outletId], onDelete: Restrict)
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([outletId, date])
+  @@map("holiday_calendar")
+}
+
+model OperatingExpense {
+  id             String   @id @default(uuid()) @db.Uuid
+  outletId       String   @map("outlet_id") @db.Uuid
+  outlet         Outlet   @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  occurredAt     DateTime @map("occurred_at") @db.Timestamptz(3)
+  category       String
+  description    String?
+  amount         Int
+  idempotencyKey String   @map("idempotency_key")
+  requestHash    String   @map("request_hash")
+  createdById    String?  @map("created_by_id") @db.Uuid
+  createdBy      User?    @relation(fields: [createdById, outletId], references: [id, outletId], onDelete: Restrict)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@unique([id, outletId])
+  @@unique([outletId, idempotencyKey])
+  @@index([outletId, occurredAt])
+  @@map("operating_expenses")
+}
+
+model PurchaseOrder {
+  id             String              @id @default(uuid()) @db.Uuid
+  outletId       String              @map("outlet_id") @db.Uuid
+  outlet         Outlet              @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  supplierId     String              @map("supplier_id") @db.Uuid
+  supplier       Supplier            @relation(fields: [supplierId, outletId], references: [id, outletId], onDelete: Restrict)
+  status         PurchaseOrderStatus @default(DRAFT)
+  orderNumber    String?             @map("order_number")
+  orderedAt      DateTime?           @map("ordered_at") @db.Timestamptz(3)
+  expectedAt     DateTime?           @map("expected_at") @db.Timestamptz(3)
+  receivedAt     DateTime?           @map("received_at") @db.Timestamptz(3)
+  notes          String?
+  idempotencyKey String              @map("idempotency_key")
+  requestHash    String              @map("request_hash")
+  createdById    String?             @map("created_by_id") @db.Uuid
+  createdBy      User?               @relation(fields: [createdById, outletId], references: [id, outletId], onDelete: Restrict)
+  lines          PurchaseOrderItem[]
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  @@unique([id, outletId])
+  @@unique([outletId, idempotencyKey])
+  @@index([outletId, status, expectedAt])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderItem {
+  id               String        @id @default(uuid()) @db.Uuid
+  outletId         String        @map("outlet_id") @db.Uuid
+  purchaseOrderId  String        @map("purchase_order_id") @db.Uuid
+  purchaseOrder    PurchaseOrder @relation(fields: [purchaseOrderId, outletId], references: [id, outletId], onDelete: Cascade)
+  inventoryItemId  String        @map("inventory_item_id") @db.Uuid
+  inventoryItem    InventoryItem @relation(fields: [inventoryItemId, outletId], references: [id, outletId], onDelete: Restrict)
+  quantityOrdered  Decimal       @map("quantity_ordered") @db.Decimal(14, 3)
+  quantityReceived Decimal       @default(0) @map("quantity_received") @db.Decimal(14, 3)
+  unitCost         Decimal       @map("unit_cost") @db.Decimal(14, 2)
+
+  @@unique([id, outletId])
+  @@unique([purchaseOrderId, inventoryItemId])
+  @@index([outletId, inventoryItemId])
+  @@map("purchase_order_items")
+}
+
 model Supplier {
-  id        String         @id @default(uuid()) @db.Uuid
-  outletId  String         @map("outlet_id") @db.Uuid
-  outlet    Outlet         @relation(fields: [outletId], references: [id], onDelete: Restrict)
-  code      String
-  name      String
-  phone     String?
-  notes     String?
-  isActive  Boolean        @default(true) @map("is_active")
-  receipts  GoodsReceipt[]
-  createdAt DateTime       @default(now()) @map("created_at")
-  updatedAt DateTime       @updatedAt @map("updated_at")
+  id             String          @id @default(uuid()) @db.Uuid
+  outletId       String          @map("outlet_id") @db.Uuid
+  outlet         Outlet          @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  code           String
+  name           String
+  phone          String?
+  notes          String?
+  isActive       Boolean         @default(true) @map("is_active")
+  receipts       GoodsReceipt[]
+  purchaseOrders PurchaseOrder[]
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
 
   @@unique([id, outletId])
   @@unique([outletId, code])

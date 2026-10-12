@@ -26,6 +26,12 @@ enum FulfillmentStatusDto {
   COMPLETED = 'COMPLETED',
 }
 
+enum OrderChannelDto {
+  ONSITE = 'ONSITE',
+  PICKUP = 'PICKUP',
+  DELIVERY = 'DELIVERY',
+}
+
 export class CreateOrderLineDto {
   @IsString()
   @MinLength(1)
@@ -79,6 +85,10 @@ export class CreateOrderDto {
 
   @IsEnum(PaymentMethodDto)
   paymentMethod!: PaymentMethodDto;
+
+  @IsOptional()
+  @IsEnum(OrderChannelDto)
+  channel?: OrderChannelDto;
 
   @IsOptional()
   @IsString()

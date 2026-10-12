@@ -118,6 +118,51 @@ export type RecipeLine = Prisma.RecipeLineModel
  */
 export type RecipeComponent = Prisma.RecipeComponentModel
 /**
+ * Model MenuPriceHistory
+ * 
+ */
+export type MenuPriceHistory = Prisma.MenuPriceHistoryModel
+/**
+ * Model MenuRecipeVersion
+ * 
+ */
+export type MenuRecipeVersion = Prisma.MenuRecipeVersionModel
+/**
+ * Model MenuRecipeVersionComponent
+ * 
+ */
+export type MenuRecipeVersionComponent = Prisma.MenuRecipeVersionComponentModel
+/**
+ * Model TransactionItemComponent
+ * 
+ */
+export type TransactionItemComponent = Prisma.TransactionItemComponentModel
+/**
+ * Model MenuAvailabilityEvent
+ * 
+ */
+export type MenuAvailabilityEvent = Prisma.MenuAvailabilityEventModel
+/**
+ * Model HolidayCalendar
+ * 
+ */
+export type HolidayCalendar = Prisma.HolidayCalendarModel
+/**
+ * Model OperatingExpense
+ * 
+ */
+export type OperatingExpense = Prisma.OperatingExpenseModel
+/**
+ * Model PurchaseOrder
+ * 
+ */
+export type PurchaseOrder = Prisma.PurchaseOrderModel
+/**
+ * Model PurchaseOrderItem
+ * 
+ */
+export type PurchaseOrderItem = Prisma.PurchaseOrderItemModel
+/**
  * Model Supplier
  * 
  */

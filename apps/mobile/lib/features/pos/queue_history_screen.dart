@@ -54,33 +54,24 @@ class QueueScreen extends ConsumerWidget {
 
 enum _BiPeriod { all, today, last7Days, last30Days, custom }
 
-const _ledgerPaper = Color(0xfff4f0e7);
-const _ledgerSurface = Color(0xfffbf9f3);
-const _ledgerInk = Color(0xff292a25);
-const _ledgerInkSoft = Color(0xff5d5148);
-const _ledgerRule = Color(0xffded7c9);
-const _ledgerEspresso = Color(0xff4b3328);
-const _ledgerTerracotta = Color(0xffa95638);
-const _ledgerSage = Color(0xff66735c);
-
 TextStyle _ledgerLabelStyle({double fontSize = 10}) => TextStyle(
       fontSize: fontSize,
-      color: _ledgerInkSoft,
+      color: AppPalette.inkSoft,
       letterSpacing: .15,
     );
 
 TextStyle _ledgerSectionStyle({double fontSize = 14}) => TextStyle(
       fontSize: fontSize,
       fontWeight: FontWeight.w800,
-      color: _ledgerInk,
+      color: AppPalette.ink,
       letterSpacing: -.2,
     );
 
 TextStyle _ledgerFigureStyle({double fontSize = 31}) => TextStyle(
-      fontFamily: 'serif',
+      fontFamily: 'Roboto',
       fontSize: fontSize,
       fontWeight: FontWeight.w700,
-      color: _ledgerEspresso,
+      color: AppPalette.roastDeep,
       letterSpacing: -1.1,
       height: 1.08,
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -714,8 +705,8 @@ class _PeriodSelector extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
       decoration: const BoxDecoration(
-        color: _ledgerPaper,
-        border: Border(bottom: BorderSide(color: _ledgerRule)),
+        color: AppPalette.canvas,
+        border: Border(bottom: BorderSide(color: AppPalette.line)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -744,14 +735,14 @@ class _PeriodSelector extends StatelessWidget {
                             ? FontWeight.w700
                             : FontWeight.w500,
                         color: selected == option.$1
-                            ? _ledgerEspresso
-                            : _ledgerInkSoft,
+                            ? AppPalette.roastDeep
+                            : AppPalette.inkSoft,
                       ),
-                      selectedColor: const Color(0xffeadfd2),
+                      selectedColor: AppPalette.crema,
                       side: BorderSide(
                         color: selected == option.$1
-                            ? _ledgerTerracotta.withValues(alpha: .55)
-                            : _ledgerRule,
+                            ? AppPalette.roast.withValues(alpha: .55)
+                            : AppPalette.line,
                       ),
                       showCheckmark: false,
                     ),
@@ -924,8 +915,8 @@ class _SalesTrendState extends State<_SalesTrend> {
       key: const ValueKey('sales-ledger-trend-section'),
       padding: const EdgeInsets.fromLTRB(16, 15, 16, 16),
       decoration: BoxDecoration(
-        color: _ledgerSurface,
-        border: Border.all(color: _ledgerRule),
+        color: AppPalette.surface,
+        border: Border.all(color: AppPalette.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -943,8 +934,8 @@ class _SalesTrendState extends State<_SalesTrend> {
             key: const ValueKey('sales-trend-chart'),
             padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
             decoration: const BoxDecoration(
-              color: _ledgerSurface,
-              border: Border(top: BorderSide(color: _ledgerRule)),
+              color: AppPalette.surface,
+              border: Border(top: BorderSide(color: AppPalette.line)),
             ),
             child: Column(children: [
               SizedBox(
@@ -982,8 +973,8 @@ class _SalesTrendState extends State<_SalesTrend> {
                             values: values,
                             selectedIndex: safeIndex,
                             maximum: maximum,
-                            color: _ledgerTerracotta,
-                            gridColor: _ledgerRule),
+                            color: AppPalette.roast,
+                            gridColor: AppPalette.line),
                       ),
                     ),
                   );
@@ -996,7 +987,7 @@ class _SalesTrendState extends State<_SalesTrend> {
                     textAlign: TextAlign.center,
                     style: _ledgerLabelStyle(fontSize: 11).copyWith(
                       fontWeight: FontWeight.w700,
-                      color: _ledgerInk,
+                      color: AppPalette.ink,
                     )),
             ]),
           ),
@@ -1034,7 +1025,7 @@ class _LedgerEmptyMenuPanel extends StatelessWidget {
           children: [
             Icon(
               Icons.local_cafe_outlined,
-              color: _ledgerSage.withValues(alpha: .8),
+              color: AppPalette.success.withValues(alpha: .8),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -1064,7 +1055,7 @@ class _SoldMenuCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 0),
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: _ledgerRule)),
+        border: Border(bottom: BorderSide(color: AppPalette.line)),
       ),
       child: Row(children: [
         Container(
@@ -1074,10 +1065,10 @@ class _SoldMenuCard extends StatelessWidget {
             color: Colors.transparent,
             child: Text('${index + 1}'.padLeft(2, '0'),
                 style: const TextStyle(
-                    fontFamily: 'serif',
+                    fontFamily: 'Roboto',
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: _ledgerTerracotta))),
+                    color: AppPalette.roast))),
         const SizedBox(width: 10),
         Expanded(
             child:
@@ -1087,7 +1078,7 @@ class _SoldMenuCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                color: _ledgerInk,
+                color: AppPalette.ink,
                 fontSize: 13,
               )),
           const SizedBox(height: 6),
@@ -1096,15 +1087,15 @@ class _SoldMenuCard extends StatelessWidget {
               child: LinearProgressIndicator(
                   value: share,
                   minHeight: 3,
-                  backgroundColor: _ledgerRule,
-                  color: _ledgerTerracotta)),
+                  backgroundColor: AppPalette.line,
+                  color: AppPalette.roast)),
         ])),
         const SizedBox(width: 12),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text('${units.toInt()} unit',
               style: const TextStyle(
                   fontWeight: FontWeight.w800,
-                  color: _ledgerEspresso,
+                  color: AppPalette.roastDeep,
                   fontFeatures: [FontFeature.tabularFigures()])),
           Text('${(share * 100).toStringAsFixed(0)}%',
               style: _ledgerLabelStyle(fontSize: 9)),
@@ -1193,7 +1184,7 @@ class _SalesTrendPainter extends CustomPainter {
         ..strokeWidth = 1,
     );
     canvas.drawCircle(selected, 5, Paint()..color = color);
-    canvas.drawCircle(selected, 2, Paint()..color = Colors.white);
+    canvas.drawCircle(selected, 2, Paint()..color = AppPalette.surface);
   }
 
   @override
@@ -1251,14 +1242,14 @@ class _SalesReportTab extends StatelessWidget {
             : 'periode terpilih';
         return Container(
           key: const ValueKey('sales-ledger-report'),
-          color: _ledgerPaper,
+          color: AppPalette.canvas,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
                 decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: _ledgerRule)),
+                  border: Border(bottom: BorderSide(color: AppPalette.line)),
                 ),
                 child: Row(children: [
                   const Expanded(
@@ -1270,14 +1261,14 @@ class _SalesReportTab extends StatelessWidget {
                                 fontSize: 9,
                                 letterSpacing: 1.4,
                                 fontWeight: FontWeight.w800,
-                                color: _ledgerTerracotta)),
+                                color: AppPalette.roast)),
                         SizedBox(height: 6),
                         Text('Catatan penjualan',
                             style: TextStyle(
-                                fontFamily: 'serif',
+                                fontFamily: 'Roboto',
                                 fontSize: 24,
                                 fontWeight: FontWeight.w700,
-                                color: _ledgerInk,
+                                color: AppPalette.ink,
                                 letterSpacing: -.45)),
                       ])),
                   if (ownerModeActive)
@@ -1369,12 +1360,13 @@ class _SalesReportTab extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: const BoxDecoration(
-                          color: _ledgerSurface,
+                          color: AppPalette.surface,
                           border: Border(
-                            top: BorderSide(color: _ledgerEspresso, width: 2),
-                            bottom: BorderSide(color: _ledgerRule),
-                            left: BorderSide(color: _ledgerRule),
-                            right: BorderSide(color: _ledgerRule),
+                            top: BorderSide(
+                                color: AppPalette.roastDeep, width: 2),
+                            bottom: BorderSide(color: AppPalette.line),
+                            left: BorderSide(color: AppPalette.line),
+                            right: BorderSide(color: AppPalette.line),
                           ),
                         ),
                         child: _OwnerSalesAnalysis(data: ownerData),
@@ -1470,12 +1462,12 @@ class _LedgerSummaryPanel extends StatelessWidget {
       margin: const EdgeInsets.only(top: 14),
       padding: const EdgeInsets.fromLTRB(16, 15, 16, 13),
       decoration: const BoxDecoration(
-        color: _ledgerSurface,
+        color: AppPalette.surface,
         border: Border(
-          left: BorderSide(color: _ledgerTerracotta, width: 3),
-          top: BorderSide(color: _ledgerRule),
-          right: BorderSide(color: _ledgerRule),
-          bottom: BorderSide(color: _ledgerRule),
+          left: BorderSide(color: AppPalette.roast, width: 3),
+          top: BorderSide(color: AppPalette.line),
+          right: BorderSide(color: AppPalette.line),
+          bottom: BorderSide(color: AppPalette.line),
         ),
       ),
       child: Column(
@@ -1485,7 +1477,7 @@ class _LedgerSummaryPanel extends StatelessWidget {
               style: _ledgerLabelStyle(fontSize: 9).copyWith(
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1.05,
-                color: _ledgerTerracotta,
+                color: AppPalette.roast,
               )),
           const SizedBox(height: 5),
           Text(
@@ -1503,7 +1495,7 @@ class _LedgerSummaryPanel extends StatelessWidget {
             key: const ValueKey('sales-summary-server-count'),
             style: _ledgerLabelStyle(fontSize: 11).copyWith(
               fontWeight: FontWeight.w600,
-              color: _ledgerInk,
+              color: AppPalette.ink,
             ),
           ),
           const SizedBox(height: 10),
@@ -1530,7 +1522,7 @@ class _LedgerSummaryPanel extends StatelessWidget {
           ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 12),
-            child: Divider(height: 1, color: _ledgerRule),
+            child: Divider(height: 1, color: AppPalette.line),
           ),
           Row(
             children: [
@@ -1540,11 +1532,11 @@ class _LedgerSummaryPanel extends StatelessWidget {
                   label: 'Tunai',
                   count: (cash?['count'] as num?)?.toInt() ?? 0,
                   total: (cash?['amount'] as num?)?.round() ?? 0,
-                  color: _ledgerEspresso,
+                  color: AppPalette.roastDeep,
                 ),
               ),
               const SizedBox(width: 12),
-              Container(width: 1, height: 38, color: _ledgerRule),
+              Container(width: 1, height: 38, color: AppPalette.line),
               const SizedBox(width: 12),
               Expanded(
                 child: _LedgerPaymentLine(
@@ -1552,7 +1544,7 @@ class _LedgerSummaryPanel extends StatelessWidget {
                   label: 'QRIS · manual',
                   count: (qris?['count'] as num?)?.toInt() ?? 0,
                   total: (qris?['amount'] as num?)?.round() ?? 0,
-                  color: _ledgerSage,
+                  color: AppPalette.success,
                 ),
               ),
             ],
@@ -1585,7 +1577,7 @@ class _LedgerCountNote extends StatelessWidget {
           Text(value,
               style: _ledgerLabelStyle(fontSize: 10).copyWith(
                 fontWeight: FontWeight.w800,
-                color: _ledgerEspresso,
+                color: AppPalette.roastDeep,
               )),
           const SizedBox(width: 4),
           Text(label, style: _ledgerLabelStyle(fontSize: 9)),

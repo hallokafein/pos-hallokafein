@@ -417,6 +417,15 @@ export const ModelName = {
   InventoryRecipe: 'InventoryRecipe',
   RecipeLine: 'RecipeLine',
   RecipeComponent: 'RecipeComponent',
+  MenuPriceHistory: 'MenuPriceHistory',
+  MenuRecipeVersion: 'MenuRecipeVersion',
+  MenuRecipeVersionComponent: 'MenuRecipeVersionComponent',
+  TransactionItemComponent: 'TransactionItemComponent',
+  MenuAvailabilityEvent: 'MenuAvailabilityEvent',
+  HolidayCalendar: 'HolidayCalendar',
+  OperatingExpense: 'OperatingExpense',
+  PurchaseOrder: 'PurchaseOrder',
+  PurchaseOrderItem: 'PurchaseOrderItem',
   Supplier: 'Supplier',
   GoodsReceipt: 'GoodsReceipt',
   GoodsReceiptLine: 'GoodsReceiptLine',
@@ -437,7 +446,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "outlet" | "user" | "menuItem" | "modifierGroup" | "modifierOption" | "menuModifierGroup" | "menuModifierGroupOption" | "authSession" | "order" | "discountPreset" | "discountPresetMenu" | "orderFinancialEvent" | "orderLine" | "orderStatusEvent" | "inventoryItem" | "inventoryPackageLot" | "openedInventoryPackage" | "inventoryRecipe" | "recipeLine" | "recipeComponent" | "supplier" | "goodsReceipt" | "goodsReceiptLine" | "inventoryReservation" | "stockMovement"
+    modelProps: "outlet" | "user" | "menuItem" | "modifierGroup" | "modifierOption" | "menuModifierGroup" | "menuModifierGroupOption" | "authSession" | "order" | "discountPreset" | "discountPresetMenu" | "orderFinancialEvent" | "orderLine" | "orderStatusEvent" | "inventoryItem" | "inventoryPackageLot" | "openedInventoryPackage" | "inventoryRecipe" | "recipeLine" | "recipeComponent" | "menuPriceHistory" | "menuRecipeVersion" | "menuRecipeVersionComponent" | "transactionItemComponent" | "menuAvailabilityEvent" | "holidayCalendar" | "operatingExpense" | "purchaseOrder" | "purchaseOrderItem" | "supplier" | "goodsReceipt" | "goodsReceiptLine" | "inventoryReservation" | "stockMovement"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1921,6 +1930,672 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MenuPriceHistory: {
+      payload: Prisma.$MenuPriceHistoryPayload<ExtArgs>
+      fields: Prisma.MenuPriceHistoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MenuPriceHistoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuPriceHistoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MenuPriceHistoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuPriceHistoryPayload>
+        }
+        findFirst: {
+          args: Prisma.MenuPriceHistoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuPriceHistoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MenuPriceHistoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuPriceHistoryPayload>
+        }
+        findMany: {
+          args: Prisma.MenuPriceHistoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuPriceHistoryPayload>[]
+        }
+        create: {
+          args: Prisma.MenuPriceHistoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuPriceHistoryPayload>
+        }
+        createMany: {
+          args: Prisma.MenuPriceHistoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MenuPriceHistoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuPriceHistoryPayload>[]
+        }
+        delete: {
+          args: Prisma.MenuPriceHistoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuPriceHistoryPayload>
+        }
+        update: {
+          args: Prisma.MenuPriceHistoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuPriceHistoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.MenuPriceHistoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MenuPriceHistoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MenuPriceHistoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuPriceHistoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.MenuPriceHistoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuPriceHistoryPayload>
+        }
+        aggregate: {
+          args: Prisma.MenuPriceHistoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMenuPriceHistory>
+        }
+        groupBy: {
+          args: Prisma.MenuPriceHistoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MenuPriceHistoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MenuPriceHistoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MenuPriceHistoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    MenuRecipeVersion: {
+      payload: Prisma.$MenuRecipeVersionPayload<ExtArgs>
+      fields: Prisma.MenuRecipeVersionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MenuRecipeVersionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MenuRecipeVersionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionPayload>
+        }
+        findFirst: {
+          args: Prisma.MenuRecipeVersionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MenuRecipeVersionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionPayload>
+        }
+        findMany: {
+          args: Prisma.MenuRecipeVersionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionPayload>[]
+        }
+        create: {
+          args: Prisma.MenuRecipeVersionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionPayload>
+        }
+        createMany: {
+          args: Prisma.MenuRecipeVersionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MenuRecipeVersionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionPayload>[]
+        }
+        delete: {
+          args: Prisma.MenuRecipeVersionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionPayload>
+        }
+        update: {
+          args: Prisma.MenuRecipeVersionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionPayload>
+        }
+        deleteMany: {
+          args: Prisma.MenuRecipeVersionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MenuRecipeVersionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MenuRecipeVersionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionPayload>[]
+        }
+        upsert: {
+          args: Prisma.MenuRecipeVersionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionPayload>
+        }
+        aggregate: {
+          args: Prisma.MenuRecipeVersionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMenuRecipeVersion>
+        }
+        groupBy: {
+          args: Prisma.MenuRecipeVersionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MenuRecipeVersionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MenuRecipeVersionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MenuRecipeVersionCountAggregateOutputType> | number
+        }
+      }
+    }
+    MenuRecipeVersionComponent: {
+      payload: Prisma.$MenuRecipeVersionComponentPayload<ExtArgs>
+      fields: Prisma.MenuRecipeVersionComponentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MenuRecipeVersionComponentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionComponentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MenuRecipeVersionComponentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionComponentPayload>
+        }
+        findFirst: {
+          args: Prisma.MenuRecipeVersionComponentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionComponentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MenuRecipeVersionComponentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionComponentPayload>
+        }
+        findMany: {
+          args: Prisma.MenuRecipeVersionComponentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionComponentPayload>[]
+        }
+        create: {
+          args: Prisma.MenuRecipeVersionComponentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionComponentPayload>
+        }
+        createMany: {
+          args: Prisma.MenuRecipeVersionComponentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MenuRecipeVersionComponentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionComponentPayload>[]
+        }
+        delete: {
+          args: Prisma.MenuRecipeVersionComponentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionComponentPayload>
+        }
+        update: {
+          args: Prisma.MenuRecipeVersionComponentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionComponentPayload>
+        }
+        deleteMany: {
+          args: Prisma.MenuRecipeVersionComponentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MenuRecipeVersionComponentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MenuRecipeVersionComponentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionComponentPayload>[]
+        }
+        upsert: {
+          args: Prisma.MenuRecipeVersionComponentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuRecipeVersionComponentPayload>
+        }
+        aggregate: {
+          args: Prisma.MenuRecipeVersionComponentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMenuRecipeVersionComponent>
+        }
+        groupBy: {
+          args: Prisma.MenuRecipeVersionComponentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MenuRecipeVersionComponentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MenuRecipeVersionComponentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MenuRecipeVersionComponentCountAggregateOutputType> | number
+        }
+      }
+    }
+    TransactionItemComponent: {
+      payload: Prisma.$TransactionItemComponentPayload<ExtArgs>
+      fields: Prisma.TransactionItemComponentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TransactionItemComponentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionItemComponentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TransactionItemComponentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionItemComponentPayload>
+        }
+        findFirst: {
+          args: Prisma.TransactionItemComponentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionItemComponentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TransactionItemComponentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionItemComponentPayload>
+        }
+        findMany: {
+          args: Prisma.TransactionItemComponentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionItemComponentPayload>[]
+        }
+        create: {
+          args: Prisma.TransactionItemComponentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionItemComponentPayload>
+        }
+        createMany: {
+          args: Prisma.TransactionItemComponentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TransactionItemComponentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionItemComponentPayload>[]
+        }
+        delete: {
+          args: Prisma.TransactionItemComponentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionItemComponentPayload>
+        }
+        update: {
+          args: Prisma.TransactionItemComponentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionItemComponentPayload>
+        }
+        deleteMany: {
+          args: Prisma.TransactionItemComponentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TransactionItemComponentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TransactionItemComponentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionItemComponentPayload>[]
+        }
+        upsert: {
+          args: Prisma.TransactionItemComponentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionItemComponentPayload>
+        }
+        aggregate: {
+          args: Prisma.TransactionItemComponentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTransactionItemComponent>
+        }
+        groupBy: {
+          args: Prisma.TransactionItemComponentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TransactionItemComponentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TransactionItemComponentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TransactionItemComponentCountAggregateOutputType> | number
+        }
+      }
+    }
+    MenuAvailabilityEvent: {
+      payload: Prisma.$MenuAvailabilityEventPayload<ExtArgs>
+      fields: Prisma.MenuAvailabilityEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MenuAvailabilityEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuAvailabilityEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MenuAvailabilityEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuAvailabilityEventPayload>
+        }
+        findFirst: {
+          args: Prisma.MenuAvailabilityEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuAvailabilityEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MenuAvailabilityEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuAvailabilityEventPayload>
+        }
+        findMany: {
+          args: Prisma.MenuAvailabilityEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuAvailabilityEventPayload>[]
+        }
+        create: {
+          args: Prisma.MenuAvailabilityEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuAvailabilityEventPayload>
+        }
+        createMany: {
+          args: Prisma.MenuAvailabilityEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MenuAvailabilityEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuAvailabilityEventPayload>[]
+        }
+        delete: {
+          args: Prisma.MenuAvailabilityEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuAvailabilityEventPayload>
+        }
+        update: {
+          args: Prisma.MenuAvailabilityEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuAvailabilityEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.MenuAvailabilityEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MenuAvailabilityEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MenuAvailabilityEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuAvailabilityEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.MenuAvailabilityEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuAvailabilityEventPayload>
+        }
+        aggregate: {
+          args: Prisma.MenuAvailabilityEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMenuAvailabilityEvent>
+        }
+        groupBy: {
+          args: Prisma.MenuAvailabilityEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MenuAvailabilityEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MenuAvailabilityEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MenuAvailabilityEventCountAggregateOutputType> | number
+        }
+      }
+    }
+    HolidayCalendar: {
+      payload: Prisma.$HolidayCalendarPayload<ExtArgs>
+      fields: Prisma.HolidayCalendarFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HolidayCalendarFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolidayCalendarPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HolidayCalendarFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolidayCalendarPayload>
+        }
+        findFirst: {
+          args: Prisma.HolidayCalendarFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolidayCalendarPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HolidayCalendarFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolidayCalendarPayload>
+        }
+        findMany: {
+          args: Prisma.HolidayCalendarFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolidayCalendarPayload>[]
+        }
+        create: {
+          args: Prisma.HolidayCalendarCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolidayCalendarPayload>
+        }
+        createMany: {
+          args: Prisma.HolidayCalendarCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HolidayCalendarCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolidayCalendarPayload>[]
+        }
+        delete: {
+          args: Prisma.HolidayCalendarDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolidayCalendarPayload>
+        }
+        update: {
+          args: Prisma.HolidayCalendarUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolidayCalendarPayload>
+        }
+        deleteMany: {
+          args: Prisma.HolidayCalendarDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HolidayCalendarUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HolidayCalendarUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolidayCalendarPayload>[]
+        }
+        upsert: {
+          args: Prisma.HolidayCalendarUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HolidayCalendarPayload>
+        }
+        aggregate: {
+          args: Prisma.HolidayCalendarAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHolidayCalendar>
+        }
+        groupBy: {
+          args: Prisma.HolidayCalendarGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HolidayCalendarGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HolidayCalendarCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HolidayCalendarCountAggregateOutputType> | number
+        }
+      }
+    }
+    OperatingExpense: {
+      payload: Prisma.$OperatingExpensePayload<ExtArgs>
+      fields: Prisma.OperatingExpenseFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OperatingExpenseFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingExpensePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OperatingExpenseFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingExpensePayload>
+        }
+        findFirst: {
+          args: Prisma.OperatingExpenseFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingExpensePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OperatingExpenseFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingExpensePayload>
+        }
+        findMany: {
+          args: Prisma.OperatingExpenseFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingExpensePayload>[]
+        }
+        create: {
+          args: Prisma.OperatingExpenseCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingExpensePayload>
+        }
+        createMany: {
+          args: Prisma.OperatingExpenseCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OperatingExpenseCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingExpensePayload>[]
+        }
+        delete: {
+          args: Prisma.OperatingExpenseDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingExpensePayload>
+        }
+        update: {
+          args: Prisma.OperatingExpenseUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingExpensePayload>
+        }
+        deleteMany: {
+          args: Prisma.OperatingExpenseDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OperatingExpenseUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OperatingExpenseUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingExpensePayload>[]
+        }
+        upsert: {
+          args: Prisma.OperatingExpenseUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatingExpensePayload>
+        }
+        aggregate: {
+          args: Prisma.OperatingExpenseAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOperatingExpense>
+        }
+        groupBy: {
+          args: Prisma.OperatingExpenseGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OperatingExpenseGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OperatingExpenseCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OperatingExpenseCountAggregateOutputType> | number
+        }
+      }
+    }
+    PurchaseOrder: {
+      payload: Prisma.$PurchaseOrderPayload<ExtArgs>
+      fields: Prisma.PurchaseOrderFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PurchaseOrderFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PurchaseOrderFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderPayload>
+        }
+        findFirst: {
+          args: Prisma.PurchaseOrderFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PurchaseOrderFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderPayload>
+        }
+        findMany: {
+          args: Prisma.PurchaseOrderFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderPayload>[]
+        }
+        create: {
+          args: Prisma.PurchaseOrderCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderPayload>
+        }
+        createMany: {
+          args: Prisma.PurchaseOrderCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PurchaseOrderCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderPayload>[]
+        }
+        delete: {
+          args: Prisma.PurchaseOrderDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderPayload>
+        }
+        update: {
+          args: Prisma.PurchaseOrderUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderPayload>
+        }
+        deleteMany: {
+          args: Prisma.PurchaseOrderDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PurchaseOrderUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PurchaseOrderUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderPayload>[]
+        }
+        upsert: {
+          args: Prisma.PurchaseOrderUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderPayload>
+        }
+        aggregate: {
+          args: Prisma.PurchaseOrderAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePurchaseOrder>
+        }
+        groupBy: {
+          args: Prisma.PurchaseOrderGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PurchaseOrderGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PurchaseOrderCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PurchaseOrderCountAggregateOutputType> | number
+        }
+      }
+    }
+    PurchaseOrderItem: {
+      payload: Prisma.$PurchaseOrderItemPayload<ExtArgs>
+      fields: Prisma.PurchaseOrderItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PurchaseOrderItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PurchaseOrderItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderItemPayload>
+        }
+        findFirst: {
+          args: Prisma.PurchaseOrderItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PurchaseOrderItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderItemPayload>
+        }
+        findMany: {
+          args: Prisma.PurchaseOrderItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderItemPayload>[]
+        }
+        create: {
+          args: Prisma.PurchaseOrderItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderItemPayload>
+        }
+        createMany: {
+          args: Prisma.PurchaseOrderItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PurchaseOrderItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderItemPayload>[]
+        }
+        delete: {
+          args: Prisma.PurchaseOrderItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderItemPayload>
+        }
+        update: {
+          args: Prisma.PurchaseOrderItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.PurchaseOrderItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PurchaseOrderItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PurchaseOrderItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.PurchaseOrderItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderItemPayload>
+        }
+        aggregate: {
+          args: Prisma.PurchaseOrderItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePurchaseOrderItem>
+        }
+        groupBy: {
+          args: Prisma.PurchaseOrderItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PurchaseOrderItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PurchaseOrderItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PurchaseOrderItemCountAggregateOutputType> | number
+        }
+      }
+    }
     Supplier: {
       payload: Prisma.$SupplierPayload<ExtArgs>
       fields: Prisma.SupplierFieldRefs
@@ -2370,6 +3045,8 @@ export const MenuItemScalarFieldEnum = {
   accent: 'accent',
   targetMarginPercent: 'targetMarginPercent',
   inventoryTracked: 'inventoryTracked',
+  recipeKnown: 'recipeKnown',
+  recipeUnknownSince: 'recipeUnknownSince',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2453,7 +3130,11 @@ export const OrderScalarFieldEnum = {
   idempotencyHash: 'idempotencyHash',
   fulfillmentStatus: 'fulfillmentStatus',
   paymentMethod: 'paymentMethod',
+  channel: 'channel',
   currency: 'currency',
+  timezoneSnapshot: 'timezoneSnapshot',
+  localDay: 'localDay',
+  localHour: 'localHour',
   subtotalAmount: 'subtotalAmount',
   discountAmount: 'discountAmount',
   serviceCharge: 'serviceCharge',
@@ -2532,6 +3213,15 @@ export const OrderLineScalarFieldEnum = {
   recipeSnapshot: 'recipeSnapshot',
   categorySnapshot: 'categorySnapshot',
   hppSnapshot: 'hppSnapshot',
+  recipeSnapshotKnown: 'recipeSnapshotKnown',
+  menuPriceSnapshot: 'menuPriceSnapshot',
+  modifierIdsSnapshot: 'modifierIdsSnapshot',
+  discountSnapshot: 'discountSnapshot',
+  taxSnapshot: 'taxSnapshot',
+  promoCodeSnapshot: 'promoCodeSnapshot',
+  modifierPriceSnapshot: 'modifierPriceSnapshot',
+  modifierSnapshot: 'modifierSnapshot',
+  recipeVersionId: 'recipeVersionId',
   createdAt: 'createdAt'
 } as const
 
@@ -2647,6 +3337,157 @@ export const RecipeComponentScalarFieldEnum = {
 } as const
 
 export type RecipeComponentScalarFieldEnum = (typeof RecipeComponentScalarFieldEnum)[keyof typeof RecipeComponentScalarFieldEnum]
+
+
+export const MenuPriceHistoryScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  menuItemId: 'menuItemId',
+  price: 'price',
+  sourceEventId: 'sourceEventId',
+  validFrom: 'validFrom',
+  validTo: 'validTo',
+  discountPercent: 'discountPercent',
+  promoCode: 'promoCode',
+  source: 'source',
+  createdAt: 'createdAt'
+} as const
+
+export type MenuPriceHistoryScalarFieldEnum = (typeof MenuPriceHistoryScalarFieldEnum)[keyof typeof MenuPriceHistoryScalarFieldEnum]
+
+
+export const MenuRecipeVersionScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  menuItemId: 'menuItemId',
+  version: 'version',
+  contentHash: 'contentHash',
+  validFrom: 'validFrom',
+  validTo: 'validTo',
+  source: 'source',
+  createdAt: 'createdAt'
+} as const
+
+export type MenuRecipeVersionScalarFieldEnum = (typeof MenuRecipeVersionScalarFieldEnum)[keyof typeof MenuRecipeVersionScalarFieldEnum]
+
+
+export const MenuRecipeVersionComponentScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  recipeVersionId: 'recipeVersionId',
+  inventoryItemId: 'inventoryItemId',
+  ingredientCode: 'ingredientCode',
+  ingredientName: 'ingredientName',
+  baseUnit: 'baseUnit',
+  modifierId: 'modifierId',
+  modifierName: 'modifierName',
+  modifierIds: 'modifierIds',
+  replacesItemId: 'replacesItemId',
+  quantityPerMenu: 'quantityPerMenu',
+  unitCostSnapshot: 'unitCostSnapshot'
+} as const
+
+export type MenuRecipeVersionComponentScalarFieldEnum = (typeof MenuRecipeVersionComponentScalarFieldEnum)[keyof typeof MenuRecipeVersionComponentScalarFieldEnum]
+
+
+export const TransactionItemComponentScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  orderLineId: 'orderLineId',
+  inventoryItemId: 'inventoryItemId',
+  ingredientCode: 'ingredientCode',
+  ingredientName: 'ingredientName',
+  baseUnit: 'baseUnit',
+  modifierId: 'modifierId',
+  modifierName: 'modifierName',
+  modifierIds: 'modifierIds',
+  quantityPerMenu: 'quantityPerMenu',
+  totalQuantity: 'totalQuantity',
+  unitCostSnapshot: 'unitCostSnapshot',
+  createdAt: 'createdAt'
+} as const
+
+export type TransactionItemComponentScalarFieldEnum = (typeof TransactionItemComponentScalarFieldEnum)[keyof typeof TransactionItemComponentScalarFieldEnum]
+
+
+export const MenuAvailabilityEventScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  menuItemId: 'menuItemId',
+  isAvailable: 'isAvailable',
+  reason: 'reason',
+  source: 'source',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type MenuAvailabilityEventScalarFieldEnum = (typeof MenuAvailabilityEventScalarFieldEnum)[keyof typeof MenuAvailabilityEventScalarFieldEnum]
+
+
+export const HolidayCalendarScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  date: 'date',
+  name: 'name',
+  isOpen: 'isOpen',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  createdById: 'createdById',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HolidayCalendarScalarFieldEnum = (typeof HolidayCalendarScalarFieldEnum)[keyof typeof HolidayCalendarScalarFieldEnum]
+
+
+export const OperatingExpenseScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  occurredAt: 'occurredAt',
+  category: 'category',
+  description: 'description',
+  amount: 'amount',
+  idempotencyKey: 'idempotencyKey',
+  requestHash: 'requestHash',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type OperatingExpenseScalarFieldEnum = (typeof OperatingExpenseScalarFieldEnum)[keyof typeof OperatingExpenseScalarFieldEnum]
+
+
+export const PurchaseOrderScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  supplierId: 'supplierId',
+  status: 'status',
+  orderNumber: 'orderNumber',
+  orderedAt: 'orderedAt',
+  expectedAt: 'expectedAt',
+  receivedAt: 'receivedAt',
+  notes: 'notes',
+  idempotencyKey: 'idempotencyKey',
+  requestHash: 'requestHash',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PurchaseOrderScalarFieldEnum = (typeof PurchaseOrderScalarFieldEnum)[keyof typeof PurchaseOrderScalarFieldEnum]
+
+
+export const PurchaseOrderItemScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  purchaseOrderId: 'purchaseOrderId',
+  inventoryItemId: 'inventoryItemId',
+  quantityOrdered: 'quantityOrdered',
+  quantityReceived: 'quantityReceived',
+  unitCost: 'unitCost'
+} as const
+
+export type PurchaseOrderItemScalarFieldEnum = (typeof PurchaseOrderItemScalarFieldEnum)[keyof typeof PurchaseOrderItemScalarFieldEnum]
 
 
 export const SupplierScalarFieldEnum = {
@@ -2915,6 +3756,20 @@ export type ListEnumPaymentMethodFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'OrderChannel'
+ */
+export type EnumOrderChannelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrderChannel'>
+    
+
+
+/**
+ * Reference to a field of type 'OrderChannel[]'
+ */
+export type ListEnumOrderChannelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrderChannel[]'>
+    
+
+
+/**
  * Reference to a field of type 'DiscountPresetType'
  */
 export type EnumDiscountPresetTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DiscountPresetType'>
@@ -2967,6 +3822,34 @@ export type EnumOpenedPackageStatusFieldRefInput<$PrismaModel> = FieldRefInputTy
  * Reference to a field of type 'OpenedPackageStatus[]'
  */
 export type ListEnumOpenedPackageStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OpenedPackageStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'MenuAvailabilitySource'
+ */
+export type EnumMenuAvailabilitySourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MenuAvailabilitySource'>
+    
+
+
+/**
+ * Reference to a field of type 'MenuAvailabilitySource[]'
+ */
+export type ListEnumMenuAvailabilitySourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MenuAvailabilitySource[]'>
+    
+
+
+/**
+ * Reference to a field of type 'PurchaseOrderStatus'
+ */
+export type EnumPurchaseOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PurchaseOrderStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'PurchaseOrderStatus[]'
+ */
+export type ListEnumPurchaseOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PurchaseOrderStatus[]'>
     
 
 
@@ -3182,6 +4065,15 @@ export type GlobalOmitConfig = {
   inventoryRecipe?: Prisma.InventoryRecipeOmit
   recipeLine?: Prisma.RecipeLineOmit
   recipeComponent?: Prisma.RecipeComponentOmit
+  menuPriceHistory?: Prisma.MenuPriceHistoryOmit
+  menuRecipeVersion?: Prisma.MenuRecipeVersionOmit
+  menuRecipeVersionComponent?: Prisma.MenuRecipeVersionComponentOmit
+  transactionItemComponent?: Prisma.TransactionItemComponentOmit
+  menuAvailabilityEvent?: Prisma.MenuAvailabilityEventOmit
+  holidayCalendar?: Prisma.HolidayCalendarOmit
+  operatingExpense?: Prisma.OperatingExpenseOmit
+  purchaseOrder?: Prisma.PurchaseOrderOmit
+  purchaseOrderItem?: Prisma.PurchaseOrderItemOmit
   supplier?: Prisma.SupplierOmit
   goodsReceipt?: Prisma.GoodsReceiptOmit
   goodsReceiptLine?: Prisma.GoodsReceiptLineOmit

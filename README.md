@@ -21,7 +21,7 @@ Panduan jenis testing, cakupan skenario, contoh kode, alasan pemilihan, dan peri
 
 **Chosen Prisma version:** Prisma 7 is pinned intentionally. Prisma 8 is currently a release candidate and its query API / feature set is still evolving. Revisit the upgrade after Prisma 8 is generally available and the missing POS-critical features have been evaluated.
 
-The application folders are deliberately separate: `apps/mobile` is the Flutter app, while `apps/api` is the NestJS API. PostgreSQL is the server source of truth; SQLite on the client is an outlet-scoped outbox/cache. Mobile order IDs are idempotency keys, and the API persists immutable order snapshots with outlet-scoped reads and fulfillment updates. Bootstrap the first Owner using `BOOTSTRAP_SECRET`; after setup, trusted operators register additional outlets and their first Owner locally with `npm run outlet:create --workspace @hallo-kafein/api`, which writes directly to PostgreSQL. Owners sign in through the existing app, and each session is scoped to one outlet. Provisioning is CLI-only: no outlet-provisioning secret or route is included in the Android client. The implemented backend tables, routes, invariants, operational setup, and v1 limitations are documented in [apps/api/docs/database-design.md](apps/api/docs/database-design.md).
+The application folders are deliberately separate: `apps/mobile` is the Flutter app, while `apps/api` is the NestJS API. PostgreSQL is the server source of truth; SQLite on the client stores outlet-scoped cache/server copies and legacy recovery data. Server-backed checkout is sent directly to the API; if offline, no new accepted/pending order is created locally. Legacy unsent orders are retained for explicit recovery and never blindly replayed. Mobile order IDs are idempotency keys, and the API persists immutable order snapshots with outlet-scoped reads and fulfillment updates. Bootstrap the first Owner using `BOOTSTRAP_SECRET`; after setup, trusted operators register additional outlets and their first Owner locally with `npm run outlet:create --workspace @hallo-kafein/api`, which writes directly to PostgreSQL. Owners sign in through the existing app, and each session is scoped to one outlet. Provisioning is CLI-only: no outlet-provisioning secret or route is included in the Android client. The implemented backend tables, routes, invariants, operational setup, and v1 limitations are documented in [apps/api/docs/database-design.md](apps/api/docs/database-design.md).
 
 ## Versions in this workspace
 
@@ -53,7 +53,7 @@ flutter analyze
 flutter test
 ```
 
-The local order outbox uses Drift/SQLite. Do not store card data or raw payment credentials in that database.
+Drift/SQLite stores local cache and legacy order-recovery data. Server-backed checkout requires API connectivity; do not store card data or raw payment credentials in the local database.
 
 ### 3. Backend dependencies and local database
 
@@ -86,7 +86,7 @@ $env:POSTGRES_TEST_DATABASE_URL = "postgresql://pos_test:local_test_only@localho
 npm run test:integration:postgres
 ```
 
-The dedicated PostgreSQL command requires `POSTGRES_TEST_DATABASE_URL` and fails fast if it is missing; the PostgreSQL suite is skipped when running the broader `npm run test:api` command without that variable. The mobile offline recovery integration test uses a temporary on-disk SQLite database and a fake API transport to simulate app restart, outbox upload, and server-order reconciliation:
+The dedicated PostgreSQL command requires `POSTGRES_TEST_DATABASE_URL` and fails fast if it is missing; the PostgreSQL suite is skipped when running the broader `npm run test:api` command without that variable. The legacy-order recovery integration test uses a temporary on-disk SQLite database and a fake API transport to simulate restart, ensuring an unsent legacy order is retained and not blindly submitted, while server orders are reconciled:
 
 ```bash
 cd apps/mobile
@@ -95,12 +95,12 @@ flutter test test/offline_recovery_integration_test.dart
 
 The test PostgreSQL URL must refer to a disposable test database and a role allowed to create schemas. Never use a production URL: test teardown removes its generated schema.
 
-The tracked POS schema migration initializes outlets, users/sessions, menu item placeholders, orders and order lines. Seed/test data is not included.
+The tracked schema migrations initialize the POS, forecasting inputs, immutable recipe snapshots/versions, reason-tagged stock ledger and source-tagged non-overlapping menu availability intervals. Stock reconciliation reports theoretical usage against actual sale movements, with unknown legacy snapshots left explicitly unpriced; seed/test data is not included.
 
 ## Scope intentionally left for the next step
 
 - Implemented NestJS authentication/bootstrap/session restoration/logout, outlet-scoped POS order API, persistent PostgreSQL Prisma models/migration, idempotent order snapshots, validation, pagination, and fulfillment PATCH.
-- Implemented Flutter secure token session handling, outlet-keyed Drift databases, offline order outbox/retry, fulfillment update queue, server order cache and BI/CSV backed by outlet orders. Demo mode remains separate and local.
+- Implemented Flutter secure token session handling, outlet-keyed Drift databases, direct server-backed checkout, cache of server orders, legacy recovery protection, fulfillment update queue, and BI/CSV backed by outlet orders. Demo mode remains separate and local.
 - Prisma Client generation, API lint/build/unit tests, and PostgreSQL CLI provisioning/isolation integration tests pass. `flutter build windows --debug` requires Visual Studio C++ ATL (`atlstr.h` missing in the current machine); install the ATL component to build Windows. (Mobile tests are platform independent.)
 - Prisma schema/migrations and `.env.example` are ready. The owner-PIN migration and local PostgreSQL provisioning CLI are verified against a disposable test database. Configure your own `DATABASE_URL` and initial `BOOTSTRAP_SECRET`, apply migrations with `npm run db:deploy`, then use `npm run outlet:create --workspace @hallo-kafein/api` for each additional outlet; the ignored local `.env` is not production configuration.
 - Production database security and secrets are required; payment-provider integration, CI/CD and deployment remain out of scope. Outlet/first-Owner provisioning is available as a trusted local CLI; staff management remains API-only. The shared Flutter Inventory UI lets both authenticated outlet roles manage materials, stock receipts/adjustments, recipes, suppliers, packages, and costs/HPP. Recipe saves can link or create a menu item; price recommendation uses HPP and a default 60% target margin, while menu price/margin editing remains Owner-only. Order prices are calculated from the server catalog; QRIS is recorded manually, not provider-verified. See [operator CLI instructions](apps/api/docs/database-design.md#operator-cli-register-an-outlet-and-its-first-owner).
