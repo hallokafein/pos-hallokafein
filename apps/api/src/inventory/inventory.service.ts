@@ -1901,7 +1901,6 @@ export class InventoryService {
         source: 'RECIPE_EDIT',
         components: {
           create: components.map((component) => ({
-            outletId,
             inventoryItemId: component.inventoryItemId,
             ingredientCode: component.ingredientCode,
             ingredientName: component.ingredientName,

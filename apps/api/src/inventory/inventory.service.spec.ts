@@ -1590,6 +1590,16 @@ describe('InventoryService', () => {
     itemFindMany.mockResolvedValueOnce([
       { id: 'milk', baseUnit: 'MILLILITER', isActive: true },
     ]);
+    const versionCreate = jest
+      .fn<
+        (args: {
+          data: {
+            outletId: string;
+            components: { create: Array<Record<string, unknown>> };
+          };
+        }) => Promise<unknown>
+      >()
+      .mockResolvedValue({ id: 'version-1' });
     const tx = {
       inventoryRecipe: {
         create: jest
@@ -1629,9 +1639,7 @@ describe('InventoryService', () => {
       menuRecipeVersion: {
         findFirst: jest.fn<() => Promise<unknown>>().mockResolvedValue(null),
         count: jest.fn<() => Promise<unknown>>().mockResolvedValue(0),
-        create: jest
-          .fn<() => Promise<unknown>>()
-          .mockResolvedValue({ id: 'version-1' }),
+        create: versionCreate,
       },
       recipeLine: {
         createMany: jest
@@ -1667,6 +1675,14 @@ describe('InventoryService', () => {
         lines: [{ inventoryItemId: 'milk', quantity: 150 }],
       }),
     ).resolves.toMatchObject({ id: 'recipe-1' });
+    const versionCreateData = versionCreate.mock.calls[0][0].data;
+    expect(versionCreateData.outletId).toBe('outlet-1');
+    expect(versionCreateData.components.create.length).toBeGreaterThan(0);
+    expect(
+      versionCreateData.components.create.every(
+        (component) => !('outletId' in component),
+      ),
+    ).toBe(true);
     expect(tx.inventoryRecipe.create).toHaveBeenCalledWith({
       data: {
         outletId: 'outlet-1',
