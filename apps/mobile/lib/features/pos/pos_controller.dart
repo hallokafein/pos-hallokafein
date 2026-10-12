@@ -320,8 +320,11 @@ class PosController extends AsyncNotifier<PosState> {
         (!current.isOnline || !current.usesServerCatalog)) {
       throw StateError('Diskon hanya dapat digunakan saat online.');
     }
-    final bill =
-        PosBillBreakdown.fromSubtotal(subtotal, discount: discountAmount);
+    final bill = PosBillBreakdown.fromSubtotal(
+      subtotal,
+      discount: discountAmount,
+      serviceCharge: 0,
+    );
     if (discountPresetId != null && bill.discount != discountAmount) {
       throw StateError('Discount quote is invalid for the current subtotal.');
     }
@@ -368,6 +371,7 @@ class PosController extends AsyncNotifier<PosState> {
       discount: bill.discount,
       serviceCharge: 0,
       tax: bill.tax,
+      roundingAdjustment: bill.roundingAdjustment,
       paymentMethod: method,
       fulfillmentStatus: FulfillmentStatus.processing,
       syncStatus: SyncStatus.pending,

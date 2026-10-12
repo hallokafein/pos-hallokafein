@@ -151,6 +151,7 @@ Map<String, Object?> _orderJson(String id) => {
       'discount': 0,
       'serviceCharge': 0,
       'tax': 0,
+      'roundingAdjustment': 0,
       'total': 100,
       'amountReceived': null,
       'change': null,

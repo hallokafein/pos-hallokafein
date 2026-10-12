@@ -62,9 +62,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final discountReady = _discountPresetId == null ||
         (quoteMatchesCart && !_quoteLoading && pos.isOnline);
     final bill = _discountPresetId != null && quoteMatchesCart
-        ? PosBillBreakdown.fromSubtotal(
-            pos.subtotal,
+        ? PosBillBreakdown.fromQuote(
+            subtotal: quote['subtotal'] as int,
             discount: quote['discount'] as int,
+            serviceCharge: quote['serviceCharge'] as int,
+            tax: quote['tax'] as int,
+            roundingAdjustment: quote['roundingAdjustment'] as int,
+            total: quote['total'] as int,
           )
         : pos.bill;
     final total = bill.total;
@@ -541,6 +545,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           _BillRow(
               label: 'Pajak (${PosBillBreakdown.taxPercent}%)',
               value: formatRupiah(bill.tax)),
+          if (bill.roundingAdjustment != 0) ...[
+            const SizedBox(height: 6),
+            _BillRow(
+              label: 'Pembulatan',
+              value: formatRupiah(bill.roundingAdjustment),
+            ),
+          ],
           const Divider(height: 17),
           Row(children: [
             const Expanded(
@@ -906,6 +917,13 @@ class CompletedOrderReceiptDialog extends StatelessWidget {
                 _BillRow(label: 'Diskon', value: formatRupiah(-order.discount)),
                 const SizedBox(height: 6),
                 _BillRow(label: 'Pajak', value: formatRupiah(order.tax)),
+                if (order.roundingAdjustment != 0) ...[
+                  const SizedBox(height: 6),
+                  _BillRow(
+                    label: 'Pembulatan',
+                    value: formatRupiah(order.roundingAdjustment),
+                  ),
+                ],
                 const Divider(height: 20),
                 _BillRow(label: 'Total', value: formatRupiah(order.total)),
                 const SizedBox(height: 7),

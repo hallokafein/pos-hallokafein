@@ -21,7 +21,8 @@ import {
   type ReportDateRange,
 } from './stock-usage-report.service.js';
 
-const FORMAT_VERSION = 'hallo-kafein-outlet-v6';
+const FORMAT_VERSION = 'hallo-kafein-outlet-v7';
+const PRE_ROUNDING_FORMAT_VERSION = 'hallo-kafein-outlet-v6';
 const LEGACY_FORMAT_VERSION = 'hallo-kafein-outlet-v4';
 const PREVIOUS_FORMAT_VERSION = 'hallo-kafein-outlet-v3';
 const OLDEST_FORMAT_VERSION = 'hallo-kafein-outlet-v2';
@@ -34,6 +35,7 @@ const INTEGER_COLUMNS = new Set([
   'discountAmount',
   'serviceCharge',
   'taxAmount',
+  'roundingAdjustment',
   'totalAmount',
   'amountReceived',
   'changeAmount',
@@ -125,6 +127,7 @@ const SCHEMAS: Record<string, string[]> = {
     'discountAmount',
     'serviceCharge',
     'taxAmount',
+    'roundingAdjustment',
     'totalAmount',
     'amountReceived',
     'changeAmount',
@@ -200,8 +203,17 @@ const SCHEMAS_WITH_PRESETS = {
   StockMovements: SCHEMAS.StockMovements,
 };
 const SHEET_NAMES = [...Object.keys(SCHEMAS_WITH_PRESETS), '_meta'];
+const SCHEMAS_V6 = Object.fromEntries(
+  Object.entries(SCHEMAS_WITH_PRESETS).map(([name, columns]) => [
+    name,
+    name === 'Orders'
+      ? columns.filter((column) => column !== 'roundingAdjustment')
+      : columns,
+  ]),
+);
+const SHEET_NAMES_V6 = [...Object.keys(SCHEMAS_V6), '_meta'];
 const SCHEMAS_V2: Record<string, string[]> = Object.fromEntries(
-  Object.entries(SCHEMAS_WITH_PRESETS)
+  Object.entries(SCHEMAS_V6)
     .filter(
       ([name]) => name !== 'DiscountPresets' && name !== 'RecipeComponents',
     )
@@ -214,13 +226,13 @@ const SCHEMAS_V2: Record<string, string[]> = Object.fromEntries(
 );
 const SHEET_NAMES_V2 = [...Object.keys(SCHEMAS_V2), '_meta'];
 const SCHEMAS_V3 = Object.fromEntries(
-  Object.entries(SCHEMAS_WITH_PRESETS).filter(
+  Object.entries(SCHEMAS_V6).filter(
     ([name]) => name !== 'DiscountPresets' && name !== 'RecipeComponents',
   ),
 );
 const SHEET_NAMES_V3 = [...Object.keys(SCHEMAS_V3), '_meta'];
 const SCHEMAS_V4 = Object.fromEntries(
-  Object.entries(SCHEMAS_WITH_PRESETS).filter(
+  Object.entries(SCHEMAS_V6).filter(
     ([name]) => name !== 'RecipeComponents',
   ),
 );
@@ -527,6 +539,12 @@ const NULLABLE_COLUMNS = new Set([
 function formatSchema(version: string) {
   if (version === FORMAT_VERSION)
     return { schemas: SCHEMAS_WITH_PRESETS, sheets: SHEET_NAMES, native: true };
+  if (version === PRE_ROUNDING_FORMAT_VERSION)
+    return {
+      schemas: SCHEMAS_V6,
+      sheets: SHEET_NAMES_V6,
+      native: true,
+    };
   if (version === NO_RECIPE_COMPONENTS_VERSION)
     return { schemas: SCHEMAS_V4, sheets: SHEET_NAMES_V4, native: true };
   if (version === LEGACY_FORMAT_VERSION)
@@ -846,6 +864,7 @@ export class WorkbookService {
         discountAmount: row.discountAmount,
         serviceCharge: row.serviceCharge,
         taxAmount: row.taxAmount,
+        roundingAdjustment: row.roundingAdjustment ?? 0,
         totalAmount: row.totalAmount,
         amountReceived: row.amountReceived,
         changeAmount: row.changeAmount,
@@ -1214,6 +1233,7 @@ export class WorkbookService {
               discountAmount: Number(order.row.discountAmount),
               serviceCharge: Number(order.row.serviceCharge),
               taxAmount: Number(order.row.taxAmount),
+              roundingAdjustment: Number(order.row.roundingAdjustment ?? 0),
               totalAmount: Number(order.row.totalAmount),
               amountReceived:
                 order.row.amountReceived === null ||
@@ -2568,6 +2588,9 @@ export class WorkbookService {
         'discountAmount',
         'serviceCharge',
         'taxAmount',
+        ...(Object.hasOwn(row, 'roundingAdjustment')
+          ? ['roundingAdjustment']
+          : []),
         'totalAmount',
       ])
         integer(key);

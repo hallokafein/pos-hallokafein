@@ -57,6 +57,7 @@ interface ServerOrderAmounts {
   discount: number;
   serviceCharge: number;
   tax: number;
+  roundingAdjustment: number;
   total: number;
 }
 
@@ -129,7 +130,92 @@ const assertSnapshotMatchesServerAmount = (
 const roundedPercent = (amount: number, percent: number): number =>
   Math.floor((amount * percent + 50) / 100);
 
+export const roundPayableTotal = (
+  amount: number,
+): { total: number; adjustment: number } => {
+  if (!Number.isSafeInteger(amount) || amount < 0) {
+    throw new ConflictException('Order total before rounding is invalid');
+  }
+  const total = Math.floor((amount + 500) / 1000) * 1000;
+  const adjustment = total - amount;
+  if (!Number.isSafeInteger(adjustment) || Math.abs(adjustment) > 500) {
+    throw new ConflictException('Order rounding adjustment is invalid');
+  }
+  return { total, adjustment };
+};
+
+const orderLevelRoundingRefund = (
+  allocations: Prisma.JsonValue,
+): number => {
+  if (!Array.isArray(allocations)) return 0;
+  let total = 0;
+  for (const row of allocations) {
+    if (!row || typeof row !== 'object' || Array.isArray(row)) continue;
+    const adjustment = (row as Prisma.JsonObject).roundingAdjustment;
+    if (typeof adjustment === 'number') total += adjustment;
+  }
+  return total;
+};
+
+const orderRoundingRefundAllocation = (adjustment: number) => ({
+  orderLineId: null,
+  quantity: null,
+  roundingAdjustment: adjustment,
+  amount: adjustment,
+});
+
+const remainingRoundingAdjustment = (
+  events: Array<{ type: string; allocations: Prisma.JsonValue }>,
+): number =>
+  events
+    .filter((event) => event.type === 'REFUND')
+    .reduce(
+      (total, event) => total + orderLevelRoundingRefund(event.allocations),
+      0,
+    );
+
+const isCompleteQuantityRefund = (
+  order: { lines: Array<{ id: string; quantity: number }> },
+  selected: Map<string, number>,
+  priorEvents: Array<{ type: string; allocations: Prisma.JsonValue }>,
+): boolean => {
+  const refundedByLine = new Map<string, number>();
+  for (const event of priorEvents) {
+    if (event.type !== 'REFUND' || !Array.isArray(event.allocations)) continue;
+    for (const row of event.allocations) {
+      if (!row || typeof row !== 'object' || Array.isArray(row)) continue;
+      const allocation = row as Prisma.JsonObject;
+      if (
+        typeof allocation.orderLineId === 'string' &&
+        typeof allocation.quantity === 'number' &&
+        allocation.quantity > 0
+      ) {
+        refundedByLine.set(
+          allocation.orderLineId,
+          (refundedByLine.get(allocation.orderLineId) ?? 0) +
+            allocation.quantity,
+        );
+      }
+    }
+  }
+  return (
+    order.lines.length > 0 &&
+    order.lines.every(
+      (line) =>
+        (refundedByLine.get(line.id) ?? 0) + (selected.get(line.id) ?? 0) >=
+        line.quantity,
+    )
+  );
+};
+
+const proportionalRoundingShare = (
+  adjustment: number,
+  amount: number,
+  total: number,
+): number => (total > 0 ? Math.trunc((adjustment * amount) / total) : 0);
+
 const calculateOrderAmounts = (subtotal: number): ServerOrderAmounts => {
+  ensureOrderAmount(subtotal, 'Order subtotal');
   const discount = roundedPercent(
     subtotal,
     ORDER_PRICING_POLICY.discountPercent,
@@ -139,12 +225,22 @@ const calculateOrderAmounts = (subtotal: number): ServerOrderAmounts => {
     subtotal - discount,
     ORDER_PRICING_POLICY.taxPercent,
   );
-  const total = subtotal - discount + tax;
-  ensureOrderAmount(subtotal, 'Order subtotal');
+  const rawTotal = ensureOrderAmount(
+    subtotal - discount + serviceCharge + tax,
+    'Order total before rounding',
+  );
+  const rounded = roundPayableTotal(rawTotal);
+  const total = ensureOrderAmount(rounded.total, 'Order total');
   ensureOrderAmount(discount, 'Order discount');
   ensureOrderAmount(tax, 'Order tax');
-  ensureOrderAmount(total, 'Order total');
-  return { subtotal, discount, serviceCharge, tax, total };
+  return {
+    subtotal,
+    discount,
+    serviceCharge,
+    tax,
+    roundingAdjustment: rounded.adjustment,
+    total,
+  };
 };
 
 const stableJson = (value: unknown): string => {
@@ -401,6 +497,7 @@ export class OrdersService {
                 discountAmount: resolved.amounts.discount,
                 serviceCharge: resolved.amounts.serviceCharge,
                 taxAmount: resolved.amounts.tax,
+                roundingAdjustment: resolved.amounts.roundingAdjustment,
                 totalAmount: resolved.amounts.total,
                 amountReceived: resolved.amountReceived,
                 changeAmount: resolved.change,
@@ -888,8 +985,17 @@ export class OrdersService {
               .filter((event) => event.type === 'REFUND')
               .reduce((sum, event) => sum + event.amount, 0);
             let amount: number;
-            let allocations: Array<{ orderLineId: string; amount: number }> =
-              [];
+            let allocations: Array<{
+              orderLineId: string | null;
+              quantity?: number | null;
+              grossAmount?: number;
+              discountAmount?: number;
+              taxAmount?: number;
+              serviceCharge?: number;
+              netAmount?: number;
+              roundingAdjustment?: number;
+              amount: number;
+            }> = [];
 
             if (type === 'VOID') {
               if (
@@ -920,13 +1026,38 @@ export class OrdersService {
                   input.lines,
                   order.financialEvents,
                 );
+                if (
+                  (order.roundingAdjustment ?? 0) !==
+                    remainingRoundingAdjustment(order.financialEvents) &&
+                  isCompleteQuantityRefund(
+                    order,
+                    new Map(
+                      input.lines.map((line) => [
+                        line.orderLineId,
+                        line.quantity,
+                      ]),
+                    ),
+                    order.financialEvents,
+                  )
+                ) {
+                  allocations.push(
+                    orderRoundingRefundAllocation(
+                      (order.roundingAdjustment ?? 0) -
+                        remainingRoundingAdjustment(order.financialEvents),
+                    ),
+                  );
+                }
                 amount = allocations.reduce(
                   (sum, allocation) => sum + allocation.amount,
                   0,
                 );
               } else {
                 amount = input.amount ?? remaining;
-                allocations = this.allocateRefund(amount, order);
+                allocations = this.allocateRefund(
+                  amount,
+                  order,
+                  order.financialEvents,
+                );
               }
               if (
                 !Number.isSafeInteger(amount) ||
@@ -1158,6 +1289,7 @@ export class OrdersService {
   private selectedRefundAllocations(
     order: {
       subtotalAmount: number;
+      roundingAdjustment?: number;
       lines: Array<{
         id: string;
         total: number;
@@ -1172,13 +1304,14 @@ export class OrdersService {
     selectedLines: Array<{ orderLineId: string; quantity: number }>,
     priorEvents: Array<{ type: string; allocations: Prisma.JsonValue }>,
   ): Array<{
-    orderLineId: string;
-    quantity: number;
-    grossAmount: number;
-    discountAmount: number;
-    taxAmount: number;
-    serviceCharge: number;
-    netAmount: number;
+    orderLineId: string | null;
+    quantity: number | null;
+    grossAmount?: number;
+    discountAmount?: number;
+    taxAmount?: number;
+    serviceCharge?: number;
+    netAmount?: number;
+    roundingAdjustment?: number;
     amount: number;
   }> {
     if (
@@ -1209,7 +1342,8 @@ export class OrdersService {
       this.financialLineValues(order);
     if (
       gross.reduce((sum, value) => sum + value, 0) !== order.subtotalAmount ||
-      net.reduce((sum, value) => sum + value, 0) !== order.totalAmount
+      net.reduce((sum, value) => sum + value, 0) !==
+        order.totalAmount - (order.roundingAdjustment ?? 0)
     ) {
       throw new ConflictException(
         'Order line totals cannot support refund allocation',
@@ -1272,7 +1406,7 @@ export class OrdersService {
       }
     }
 
-    return order.lines.map((line, index) => {
+    const lineAllocations = order.lines.map((line, index) => {
       const quantity = selectedById.get(line.id) ?? 0;
       const prior = priorByLine.get(line.id) ?? {
         quantity: 0,
@@ -1323,6 +1457,7 @@ export class OrdersService {
         amount: netAmount,
       };
     });
+    return lineAllocations;
   }
 
   private allocateRefund(
@@ -1332,17 +1467,24 @@ export class OrdersService {
       discountAmount: number;
       taxAmount: number;
       serviceCharge: number;
+      roundingAdjustment?: number;
       totalAmount: number;
       lines: Array<{ id: string; total: number; quantity: number }>;
     },
+    priorEvents: Array<{
+      type: string;
+      amount: number;
+      allocations: Prisma.JsonValue;
+    }>,
   ): Array<{
-    orderLineId: string;
+    orderLineId: string | null;
     quantity: null;
-    grossAmount: number;
-    discountAmount: number;
-    taxAmount: number;
-    serviceCharge: number;
-    netAmount: number;
+    grossAmount?: number;
+    discountAmount?: number;
+    taxAmount?: number;
+    serviceCharge?: number;
+    netAmount?: number;
+    roundingAdjustment?: number;
     amount: number;
   }> {
     const { gross, net } = this.financialLineValues(order);
@@ -1350,23 +1492,56 @@ export class OrdersService {
       amount < 1 ||
       amount > MAX_ORDER_AMOUNT ||
       gross.reduce((sum, value) => sum + value, 0) !== order.subtotalAmount ||
-      net.reduce((sum, value) => sum + value, 0) !== order.totalAmount
+      net.reduce((sum, value) => sum + value, 0) !==
+        order.totalAmount - (order.roundingAdjustment ?? 0)
     ) {
       throw new ConflictException(
         'Order line totals cannot support refund allocation',
       );
     }
+    const roundingAdjustment = order.roundingAdjustment ?? 0;
+    const priorRoundingRefund = remainingRoundingAdjustment(priorEvents);
+    const remainingAdjustment = roundingAdjustment - priorRoundingRefund;
+    if (Math.abs(remainingAdjustment) > 500) {
+      throw new ConflictException('Order rounding refund allocation is invalid');
+    }
+    const remainingBalance =
+      order.totalAmount -
+      priorEvents
+        .filter((event) => event.type === 'REFUND')
+        .reduce((sum, event) => sum + event.amount, 0);
+    const adjustmentRefund =
+      amount === remainingBalance
+        ? remainingAdjustment
+        : Math.max(
+            Math.min(
+              proportionalRoundingShare(
+                roundingAdjustment,
+                amount,
+                order.totalAmount,
+              ),
+              Math.max(remainingAdjustment, 0),
+            ),
+            Math.min(remainingAdjustment, 0),
+          );
+    const rawRefundAmount = amount - adjustmentRefund;
+    const rawOrderTotal = order.totalAmount - roundingAdjustment;
     let allocatedNet = 0;
     const refundValues = order.lines.map((line, index) => {
       const value =
         index === order.lines.length - 1
-          ? amount - allocatedNet
-          : Math.floor((amount * net[index]) / order.totalAmount);
+          ? rawRefundAmount - allocatedNet
+          : rawOrderTotal === 0
+            ? 0
+            : Math.floor((rawRefundAmount * net[index]) / rawOrderTotal);
       allocatedNet += value;
       return value;
     });
     const allocateComponent = (total: number): number[] => {
-      const target = Math.floor((total * amount) / order.totalAmount);
+      const target =
+        rawOrderTotal === 0
+          ? 0
+          : Math.floor((total * rawRefundAmount) / rawOrderTotal);
       const positive = refundValues
         .map((value, index) => (value > 0 ? index : -1))
         .filter((index) => index >= 0);
@@ -1376,7 +1551,7 @@ export class OrdersService {
         const finalPositive = index === positive[positive.length - 1];
         const share = finalPositive
           ? target - allocated
-          : Math.floor((target * value) / amount);
+          : Math.floor((target * value) / rawRefundAmount);
         allocated += share;
         return share;
       });
@@ -1384,7 +1559,17 @@ export class OrdersService {
     const discountAllocations = allocateComponent(order.discountAmount);
     const taxAllocations = allocateComponent(order.taxAmount);
     const serviceAllocations = allocateComponent(order.serviceCharge);
-    return order.lines.map((line, index) => {
+    const allocations: Array<{
+      orderLineId: string | null;
+      quantity: null;
+      grossAmount?: number;
+      discountAmount?: number;
+      taxAmount?: number;
+      serviceCharge?: number;
+      netAmount?: number;
+      roundingAdjustment?: number;
+      amount: number;
+    }> = order.lines.map((line, index) => {
       const netAmount = refundValues[index];
       const discountAmount = discountAllocations[index];
       const taxAmount = taxAllocations[index];
@@ -1400,6 +1585,10 @@ export class OrdersService {
         amount: netAmount,
       };
     });
+    if (adjustmentRefund !== 0) {
+      allocations.push(orderRoundingRefundAllocation(adjustmentRefund));
+    }
+    return allocations;
   }
 
   async calculateDiscount(outletId: string, input: QuoteDiscountDto) {
@@ -2283,7 +2472,15 @@ export class OrdersService {
             : null
       ) as Prisma.InputJsonValue | null;
     });
-    const total = ensureOrderAmount(subtotal - discount + tax, 'Order total');
+    ensureOrderAmount(subtotal, 'Order subtotal');
+    ensureOrderAmount(discount, 'Order discount');
+    ensureOrderAmount(tax, 'Order tax');
+    const rawTotal = ensureOrderAmount(
+      subtotal - discount + baseAmounts.serviceCharge + tax,
+      'Order total before rounding',
+    );
+    const rounded = roundPayableTotal(rawTotal);
+    const total = ensureOrderAmount(rounded.total, 'Order total');
     ensureOrderAmount(discount, 'Order discount');
     ensureOrderAmount(tax, 'Order tax');
     const amounts = {
@@ -2291,6 +2488,7 @@ export class OrdersService {
       discount,
       serviceCharge: baseAmounts.serviceCharge,
       tax,
+      roundingAdjustment: rounded.adjustment,
       total,
     };
     const amountReceived =
@@ -2458,6 +2656,7 @@ export class OrdersService {
     discountAmount: number;
     serviceCharge: number;
     taxAmount: number;
+    roundingAdjustment?: number;
     totalAmount: number;
     amountReceived: number | null;
     changeAmount: number | null;
@@ -2510,6 +2709,7 @@ export class OrdersService {
       discount: row.discountAmount,
       serviceCharge: row.serviceCharge,
       tax: row.taxAmount,
+      roundingAdjustment: row.roundingAdjustment ?? 0,
       total: row.totalAmount,
       amountReceived: row.amountReceived,
       change: row.changeAmount,

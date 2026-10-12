@@ -176,7 +176,10 @@ describe('WorkbookService', () => {
     expect(exportedInventory.getCell(8).value).toBe(980);
     expect(exportedInventory.getCell(8).type).toBe(ExcelJS.ValueType.Number);
     expect(workbook.getWorksheet('_meta')!.getCell('B1').text).toBe(
-      'hallo-kafein-outlet-v6',
+      'hallo-kafein-outlet-v7',
+    );
+    expect(workbook.getWorksheet('Orders')!.getRow(1).values).toContain(
+      'roundingAdjustment',
     );
     expect(
       workbook.getWorksheet('StockMovements')!.getRow(2).getCell(12).value,

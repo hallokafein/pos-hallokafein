@@ -291,6 +291,7 @@ model Order {
   discountAmount    Int                   @default(0) @map("discount_amount")
   serviceCharge     Int                   @default(0) @map("service_charge")
   taxAmount         Int                   @default(0) @map("tax_amount")
+  roundingAdjustment Int                  @default(0) @map("rounding_adjustment")
   totalAmount       Int                   @map("total_amount")
   amountReceived    Int?                  @map("amount_received")
   changeAmount      Int?                  @map("change_amount")

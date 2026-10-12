@@ -348,7 +348,10 @@ class PosBillBreakdown {
   const PosBillBreakdown({
     required this.subtotal,
     required this.discount,
+    required this.serviceCharge,
     required this.tax,
+    required this.rawTotal,
+    required this.roundingAdjustment,
     required this.total,
   });
 
@@ -357,18 +360,56 @@ class PosBillBreakdown {
 
   final int subtotal;
   final int discount;
+  final int serviceCharge;
   final int tax;
+  final int rawTotal;
+  final int roundingAdjustment;
   final int total;
 
-  factory PosBillBreakdown.fromSubtotal(int subtotal, {int discount = 0}) {
+  factory PosBillBreakdown.fromSubtotal(
+    int subtotal, {
+    int discount = 0,
+    int serviceCharge = 0,
+  }) {
+    if (subtotal < 0 || serviceCharge < 0) {
+      throw ArgumentError('Order amounts must not be negative');
+    }
     final safeDiscount = discount.clamp(0, subtotal);
     final tax = _roundedPercent(subtotal - safeDiscount, taxPercent);
+    final rawTotal = subtotal - safeDiscount + serviceCharge + tax;
+    final total = ((rawTotal + 500) ~/ 1000) * 1000;
     return PosBillBreakdown(
       subtotal: subtotal,
       discount: safeDiscount,
+      serviceCharge: serviceCharge,
       tax: tax,
-      total: subtotal - safeDiscount + tax,
+      rawTotal: rawTotal,
+      roundingAdjustment: total - rawTotal,
+      total: total,
     );
+  }
+
+  factory PosBillBreakdown.fromQuote({
+    required int subtotal,
+    required int discount,
+    required int serviceCharge,
+    required int tax,
+    required int roundingAdjustment,
+    required int total,
+  }) {
+    final calculated = PosBillBreakdown.fromSubtotal(
+      subtotal,
+      discount: discount,
+      serviceCharge: serviceCharge,
+    );
+    if (calculated.tax != tax ||
+        calculated.roundingAdjustment != roundingAdjustment ||
+        calculated.total != total) {
+      throw const FormatException(
+        'Discount quote amounts do not reconcile with the order policy',
+      );
+    }
+    return calculated;
   }
 }
 
@@ -438,6 +479,7 @@ class PosOrder {
     this.discount = 0,
     this.serviceCharge = 0,
     this.tax = 0,
+    this.roundingAdjustment = 0,
     required this.paymentMethod,
     required this.fulfillmentStatus,
     required this.syncStatus,
@@ -458,6 +500,7 @@ class PosOrder {
   final int discount;
   final int serviceCharge;
   final int tax;
+  final int roundingAdjustment;
   final PaymentMethod paymentMethod;
 
   int get subtotalAmount =>
@@ -501,6 +544,7 @@ class PosOrder {
         discount: discount,
         serviceCharge: serviceCharge,
         tax: tax,
+        roundingAdjustment: roundingAdjustment,
         paymentMethod: paymentMethod,
         fulfillmentStatus: fulfillmentStatus ?? this.fulfillmentStatus,
         syncStatus: syncStatus ?? this.syncStatus,
@@ -521,6 +565,7 @@ class PosOrder {
         'discount': discount,
         'serviceCharge': serviceCharge,
         'tax': tax,
+        'roundingAdjustment': roundingAdjustment,
         'total': total,
         'paymentMethod': paymentMethod.name,
         'fulfillmentStatus': fulfillmentStatus.name,
@@ -557,6 +602,7 @@ class PosOrder {
         discount: json['discount'] as int? ?? 0,
         serviceCharge: json['serviceCharge'] as int? ?? 0,
         tax: json['tax'] as int? ?? 0,
+        roundingAdjustment: json['roundingAdjustment'] as int? ?? 0,
         paymentMethod:
             PaymentMethod.values.byName(json['paymentMethod'] as String),
         fulfillmentStatus: FulfillmentStatus.values

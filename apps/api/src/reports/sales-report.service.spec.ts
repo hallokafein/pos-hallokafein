@@ -35,7 +35,8 @@ describe('SalesReportService', () => {
         paymentMethod: 'CASH',
         subtotalAmount: 1000,
         discountAmount: 0,
-        totalAmount: 1110,
+        roundingAdjustment: -110,
+        totalAmount: 1000,
         financialEvents: [],
         lines: [
           {
@@ -58,7 +59,8 @@ describe('SalesReportService', () => {
         paymentMethod: 'QRIS',
         subtotalAmount: 500,
         discountAmount: 0,
-        totalAmount: 555,
+        roundingAdjustment: 45,
+        totalAmount: 600,
         financialEvents: [],
         lines: [
           {
@@ -81,7 +83,8 @@ describe('SalesReportService', () => {
         paymentMethod: 'CASH',
         subtotalAmount: 800,
         discountAmount: 0,
-        totalAmount: 888,
+        roundingAdjustment: -88,
+        totalAmount: 1000,
         financialEvents: [
           {
             type: 'VOID',
@@ -100,12 +103,13 @@ describe('SalesReportService', () => {
       false,
     );
     expect(result.summary.transactions).toBe(2);
+    expect(result.summary.roundingAdjustment).toBe(-65);
     expect(result.summary.payments).toEqual({
-      total: 1665,
-      cash: { count: 1, amount: 1110 },
+      total: 1600,
+      cash: { count: 1, amount: 1000 },
       qris: {
         count: 1,
-        amount: 555,
+        amount: 600,
         label: 'QRIS dicatat manual — belum terverifikasi',
       },
     });
@@ -162,7 +166,8 @@ describe('SalesReportService', () => {
           paymentMethod: 'CASH',
           subtotalAmount: 1000,
           discountAmount: 0,
-          totalAmount: 1110,
+          roundingAdjustment: 0,
+          totalAmount: 1000,
           financialEvents: [],
           lines: [
             {
@@ -199,13 +204,14 @@ describe('SalesReportService', () => {
       }
     ).owner;
     expect(owner.revenue).toEqual({
-      gross: 1110,
+      gross: 1000,
+      roundingAdjustment: 0,
       refunds: 0,
-      net: 1110,
+      net: 1000,
       voided: 0,
     });
-    expect(owner.averageOrderValue).toBe(1110);
-    expect(owner.growth.percent).toBeCloseTo(11);
+    expect(owner.averageOrderValue).toBe(1000);
+    expect(owner.growth.percent).toBe(0);
     expect(orderFindMany.mock.calls[0]?.[0]).toMatchObject({
       where: {
         outletId: 'outlet-1',

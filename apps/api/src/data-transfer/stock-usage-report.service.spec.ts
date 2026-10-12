@@ -78,7 +78,8 @@ describe('StockUsageReportService', () => {
       discountAmount: 0,
       serviceCharge: 0,
       taxAmount: 6160,
-      totalAmount: 62160,
+      roundingAdjustment: -160,
+      totalAmount: 62000,
       amountReceived: null,
       changeAmount: null,
       lines: [
@@ -259,7 +260,8 @@ describe('StockUsageReportService', () => {
     expect(sales.getRow(2).getCell(7).value).toBe(1);
     expect(sales.getRow(2).getCell(9).value).toBe('2026-10-06T02:00:00.000Z');
     expect(sales.getRow(2).getCell(11).value).toBe('QRIS · dicatat');
-    expect(sales.getRow(2).getCell(17).value).toBe(62160);
+    expect(sales.getRow(2).getCell(17).value).toBe(-160);
+    expect(sales.getRow(2).getCell(18).value).toBe(62000);
 
     const saleLines = workbook.getWorksheet('Rincian Penjualan')!;
     expect(saleLines.getRow(2).getCell(4).value).toBe('Latte saat transaksi');

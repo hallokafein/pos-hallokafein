@@ -32,6 +32,7 @@ export type OrderAvgAggregateOutputType = {
   discountAmount: number | null
   serviceCharge: number | null
   taxAmount: number | null
+  roundingAdjustment: number | null
   totalAmount: number | null
   amountReceived: number | null
   changeAmount: number | null
@@ -43,6 +44,7 @@ export type OrderSumAggregateOutputType = {
   discountAmount: number | null
   serviceCharge: number | null
   taxAmount: number | null
+  roundingAdjustment: number | null
   totalAmount: number | null
   amountReceived: number | null
   changeAmount: number | null
@@ -64,6 +66,7 @@ export type OrderMinAggregateOutputType = {
   discountAmount: number | null
   serviceCharge: number | null
   taxAmount: number | null
+  roundingAdjustment: number | null
   totalAmount: number | null
   amountReceived: number | null
   changeAmount: number | null
@@ -90,6 +93,7 @@ export type OrderMaxAggregateOutputType = {
   discountAmount: number | null
   serviceCharge: number | null
   taxAmount: number | null
+  roundingAdjustment: number | null
   totalAmount: number | null
   amountReceived: number | null
   changeAmount: number | null
@@ -116,6 +120,7 @@ export type OrderCountAggregateOutputType = {
   discountAmount: number
   serviceCharge: number
   taxAmount: number
+  roundingAdjustment: number
   totalAmount: number
   amountReceived: number
   changeAmount: number
@@ -135,6 +140,7 @@ export type OrderAvgAggregateInputType = {
   discountAmount?: true
   serviceCharge?: true
   taxAmount?: true
+  roundingAdjustment?: true
   totalAmount?: true
   amountReceived?: true
   changeAmount?: true
@@ -146,6 +152,7 @@ export type OrderSumAggregateInputType = {
   discountAmount?: true
   serviceCharge?: true
   taxAmount?: true
+  roundingAdjustment?: true
   totalAmount?: true
   amountReceived?: true
   changeAmount?: true
@@ -167,6 +174,7 @@ export type OrderMinAggregateInputType = {
   discountAmount?: true
   serviceCharge?: true
   taxAmount?: true
+  roundingAdjustment?: true
   totalAmount?: true
   amountReceived?: true
   changeAmount?: true
@@ -193,6 +201,7 @@ export type OrderMaxAggregateInputType = {
   discountAmount?: true
   serviceCharge?: true
   taxAmount?: true
+  roundingAdjustment?: true
   totalAmount?: true
   amountReceived?: true
   changeAmount?: true
@@ -219,6 +228,7 @@ export type OrderCountAggregateInputType = {
   discountAmount?: true
   serviceCharge?: true
   taxAmount?: true
+  roundingAdjustment?: true
   totalAmount?: true
   amountReceived?: true
   changeAmount?: true
@@ -333,6 +343,7 @@ export type OrderGroupByOutputType = {
   discountAmount: number
   serviceCharge: number
   taxAmount: number
+  roundingAdjustment: number
   totalAmount: number
   amountReceived: number | null
   changeAmount: number | null
@@ -383,6 +394,7 @@ export type OrderWhereInput = {
   discountAmount?: Prisma.IntFilter<"Order"> | number
   serviceCharge?: Prisma.IntFilter<"Order"> | number
   taxAmount?: Prisma.IntFilter<"Order"> | number
+  roundingAdjustment?: Prisma.IntFilter<"Order"> | number
   totalAmount?: Prisma.IntFilter<"Order"> | number
   amountReceived?: Prisma.IntNullableFilter<"Order"> | number | null
   changeAmount?: Prisma.IntNullableFilter<"Order"> | number | null
@@ -416,6 +428,7 @@ export type OrderOrderByWithRelationInput = {
   discountAmount?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
+  roundingAdjustment?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   amountReceived?: Prisma.SortOrderInput | Prisma.SortOrder
   changeAmount?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -454,6 +467,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   discountAmount?: Prisma.IntFilter<"Order"> | number
   serviceCharge?: Prisma.IntFilter<"Order"> | number
   taxAmount?: Prisma.IntFilter<"Order"> | number
+  roundingAdjustment?: Prisma.IntFilter<"Order"> | number
   totalAmount?: Prisma.IntFilter<"Order"> | number
   amountReceived?: Prisma.IntNullableFilter<"Order"> | number | null
   changeAmount?: Prisma.IntNullableFilter<"Order"> | number | null
@@ -487,6 +501,7 @@ export type OrderOrderByWithAggregationInput = {
   discountAmount?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
+  roundingAdjustment?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   amountReceived?: Prisma.SortOrderInput | Prisma.SortOrder
   changeAmount?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -522,6 +537,7 @@ export type OrderScalarWhereWithAggregatesInput = {
   discountAmount?: Prisma.IntWithAggregatesFilter<"Order"> | number
   serviceCharge?: Prisma.IntWithAggregatesFilter<"Order"> | number
   taxAmount?: Prisma.IntWithAggregatesFilter<"Order"> | number
+  roundingAdjustment?: Prisma.IntWithAggregatesFilter<"Order"> | number
   totalAmount?: Prisma.IntWithAggregatesFilter<"Order"> | number
   amountReceived?: Prisma.IntNullableWithAggregatesFilter<"Order"> | number | null
   changeAmount?: Prisma.IntNullableWithAggregatesFilter<"Order"> | number | null
@@ -548,6 +564,7 @@ export type OrderCreateInput = {
   discountAmount?: number
   serviceCharge?: number
   taxAmount?: number
+  roundingAdjustment?: number
   totalAmount: number
   amountReceived?: number | null
   changeAmount?: number | null
@@ -579,6 +596,7 @@ export type OrderUncheckedCreateInput = {
   discountAmount?: number
   serviceCharge?: number
   taxAmount?: number
+  roundingAdjustment?: number
   totalAmount: number
   amountReceived?: number | null
   changeAmount?: number | null
@@ -608,6 +626,7 @@ export type OrderUpdateInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -639,6 +658,7 @@ export type OrderUncheckedUpdateInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -669,6 +689,7 @@ export type OrderCreateManyInput = {
   discountAmount?: number
   serviceCharge?: number
   taxAmount?: number
+  roundingAdjustment?: number
   totalAmount: number
   amountReceived?: number | null
   changeAmount?: number | null
@@ -695,6 +716,7 @@ export type OrderUpdateManyMutationInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -720,6 +742,7 @@ export type OrderUncheckedUpdateManyInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -767,6 +790,7 @@ export type OrderCountOrderByAggregateInput = {
   discountAmount?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
+  roundingAdjustment?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   amountReceived?: Prisma.SortOrder
   changeAmount?: Prisma.SortOrder
@@ -784,6 +808,7 @@ export type OrderAvgOrderByAggregateInput = {
   discountAmount?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
+  roundingAdjustment?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   amountReceived?: Prisma.SortOrder
   changeAmount?: Prisma.SortOrder
@@ -805,6 +830,7 @@ export type OrderMaxOrderByAggregateInput = {
   discountAmount?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
+  roundingAdjustment?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   amountReceived?: Prisma.SortOrder
   changeAmount?: Prisma.SortOrder
@@ -831,6 +857,7 @@ export type OrderMinOrderByAggregateInput = {
   discountAmount?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
+  roundingAdjustment?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   amountReceived?: Prisma.SortOrder
   changeAmount?: Prisma.SortOrder
@@ -847,6 +874,7 @@ export type OrderSumOrderByAggregateInput = {
   discountAmount?: Prisma.SortOrder
   serviceCharge?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
+  roundingAdjustment?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
   amountReceived?: Prisma.SortOrder
   changeAmount?: Prisma.SortOrder
@@ -1060,6 +1088,7 @@ export type OrderCreateWithoutOutletInput = {
   discountAmount?: number
   serviceCharge?: number
   taxAmount?: number
+  roundingAdjustment?: number
   totalAmount: number
   amountReceived?: number | null
   changeAmount?: number | null
@@ -1089,6 +1118,7 @@ export type OrderUncheckedCreateWithoutOutletInput = {
   discountAmount?: number
   serviceCharge?: number
   taxAmount?: number
+  roundingAdjustment?: number
   totalAmount: number
   amountReceived?: number | null
   changeAmount?: number | null
@@ -1148,6 +1178,7 @@ export type OrderScalarWhereInput = {
   discountAmount?: Prisma.IntFilter<"Order"> | number
   serviceCharge?: Prisma.IntFilter<"Order"> | number
   taxAmount?: Prisma.IntFilter<"Order"> | number
+  roundingAdjustment?: Prisma.IntFilter<"Order"> | number
   totalAmount?: Prisma.IntFilter<"Order"> | number
   amountReceived?: Prisma.IntNullableFilter<"Order"> | number | null
   changeAmount?: Prisma.IntNullableFilter<"Order"> | number | null
@@ -1174,6 +1205,7 @@ export type OrderCreateWithoutCreatedByInput = {
   discountAmount?: number
   serviceCharge?: number
   taxAmount?: number
+  roundingAdjustment?: number
   totalAmount: number
   amountReceived?: number | null
   changeAmount?: number | null
@@ -1203,6 +1235,7 @@ export type OrderUncheckedCreateWithoutCreatedByInput = {
   discountAmount?: number
   serviceCharge?: number
   taxAmount?: number
+  roundingAdjustment?: number
   totalAmount: number
   amountReceived?: number | null
   changeAmount?: number | null
@@ -1257,6 +1290,7 @@ export type OrderCreateWithoutDiscountPresetInput = {
   discountAmount?: number
   serviceCharge?: number
   taxAmount?: number
+  roundingAdjustment?: number
   totalAmount: number
   amountReceived?: number | null
   changeAmount?: number | null
@@ -1286,6 +1320,7 @@ export type OrderUncheckedCreateWithoutDiscountPresetInput = {
   discountAmount?: number
   serviceCharge?: number
   taxAmount?: number
+  roundingAdjustment?: number
   totalAmount: number
   amountReceived?: number | null
   changeAmount?: number | null
@@ -1340,6 +1375,7 @@ export type OrderCreateWithoutFinancialEventsInput = {
   discountAmount?: number
   serviceCharge?: number
   taxAmount?: number
+  roundingAdjustment?: number
   totalAmount: number
   amountReceived?: number | null
   changeAmount?: number | null
@@ -1370,6 +1406,7 @@ export type OrderUncheckedCreateWithoutFinancialEventsInput = {
   discountAmount?: number
   serviceCharge?: number
   taxAmount?: number
+  roundingAdjustment?: number
   totalAmount: number
   amountReceived?: number | null
   changeAmount?: number | null
@@ -1414,6 +1451,7 @@ export type OrderUpdateWithoutFinancialEventsInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1444,6 +1482,7 @@ export type OrderUncheckedUpdateWithoutFinancialEventsInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1472,6 +1511,7 @@ export type OrderCreateWithoutLinesInput = {
   discountAmount?: number
   serviceCharge?: number
   taxAmount?: number
+  roundingAdjustment?: number
   totalAmount: number
   amountReceived?: number | null
   changeAmount?: number | null
@@ -1502,6 +1542,7 @@ export type OrderUncheckedCreateWithoutLinesInput = {
   discountAmount?: number
   serviceCharge?: number
   taxAmount?: number
+  roundingAdjustment?: number
   totalAmount: number
   amountReceived?: number | null
   changeAmount?: number | null
@@ -1546,6 +1587,7 @@ export type OrderUpdateWithoutLinesInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1576,6 +1618,7 @@ export type OrderUncheckedUpdateWithoutLinesInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1604,6 +1647,7 @@ export type OrderCreateWithoutStatusEventsInput = {
   discountAmount?: number
   serviceCharge?: number
   taxAmount?: number
+  roundingAdjustment?: number
   totalAmount: number
   amountReceived?: number | null
   changeAmount?: number | null
@@ -1634,6 +1678,7 @@ export type OrderUncheckedCreateWithoutStatusEventsInput = {
   discountAmount?: number
   serviceCharge?: number
   taxAmount?: number
+  roundingAdjustment?: number
   totalAmount: number
   amountReceived?: number | null
   changeAmount?: number | null
@@ -1678,6 +1723,7 @@ export type OrderUpdateWithoutStatusEventsInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1708,6 +1754,7 @@ export type OrderUncheckedUpdateWithoutStatusEventsInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1736,6 +1783,7 @@ export type OrderCreateManyOutletInput = {
   discountAmount?: number
   serviceCharge?: number
   taxAmount?: number
+  roundingAdjustment?: number
   totalAmount: number
   amountReceived?: number | null
   changeAmount?: number | null
@@ -1762,6 +1810,7 @@ export type OrderUpdateWithoutOutletInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1791,6 +1840,7 @@ export type OrderUncheckedUpdateWithoutOutletInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1820,6 +1870,7 @@ export type OrderUncheckedUpdateManyWithoutOutletInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1846,6 +1897,7 @@ export type OrderCreateManyCreatedByInput = {
   discountAmount?: number
   serviceCharge?: number
   taxAmount?: number
+  roundingAdjustment?: number
   totalAmount: number
   amountReceived?: number | null
   changeAmount?: number | null
@@ -1871,6 +1923,7 @@ export type OrderUpdateWithoutCreatedByInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1900,6 +1953,7 @@ export type OrderUncheckedUpdateWithoutCreatedByInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1928,6 +1982,7 @@ export type OrderUncheckedUpdateManyWithoutCreatedByInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1953,6 +2008,7 @@ export type OrderCreateManyDiscountPresetInput = {
   discountAmount?: number
   serviceCharge?: number
   taxAmount?: number
+  roundingAdjustment?: number
   totalAmount: number
   amountReceived?: number | null
   changeAmount?: number | null
@@ -1978,6 +2034,7 @@ export type OrderUpdateWithoutDiscountPresetInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2007,6 +2064,7 @@ export type OrderUncheckedUpdateWithoutDiscountPresetInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2035,6 +2093,7 @@ export type OrderUncheckedUpdateManyWithoutDiscountPresetInput = {
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   serviceCharge?: Prisma.IntFieldUpdateOperationsInput | number
   taxAmount?: Prisma.IntFieldUpdateOperationsInput | number
+  roundingAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   totalAmount?: Prisma.IntFieldUpdateOperationsInput | number
   amountReceived?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   changeAmount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2110,6 +2169,7 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   discountAmount?: boolean
   serviceCharge?: boolean
   taxAmount?: boolean
+  roundingAdjustment?: boolean
   totalAmount?: boolean
   amountReceived?: boolean
   changeAmount?: boolean
@@ -2144,6 +2204,7 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   discountAmount?: boolean
   serviceCharge?: boolean
   taxAmount?: boolean
+  roundingAdjustment?: boolean
   totalAmount?: boolean
   amountReceived?: boolean
   changeAmount?: boolean
@@ -2174,6 +2235,7 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   discountAmount?: boolean
   serviceCharge?: boolean
   taxAmount?: boolean
+  roundingAdjustment?: boolean
   totalAmount?: boolean
   amountReceived?: boolean
   changeAmount?: boolean
@@ -2204,6 +2266,7 @@ export type OrderSelectScalar = {
   discountAmount?: boolean
   serviceCharge?: boolean
   taxAmount?: boolean
+  roundingAdjustment?: boolean
   totalAmount?: boolean
   amountReceived?: boolean
   changeAmount?: boolean
@@ -2215,7 +2278,7 @@ export type OrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "idempotencyKey" | "idempotencyHash" | "fulfillmentStatus" | "paymentMethod" | "channel" | "currency" | "timezoneSnapshot" | "localDay" | "localHour" | "subtotalAmount" | "discountAmount" | "serviceCharge" | "taxAmount" | "totalAmount" | "amountReceived" | "changeAmount" | "discountPresetId" | "discountSnapshot" | "serverReceivedAt" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "idempotencyKey" | "idempotencyHash" | "fulfillmentStatus" | "paymentMethod" | "channel" | "currency" | "timezoneSnapshot" | "localDay" | "localHour" | "subtotalAmount" | "discountAmount" | "serviceCharge" | "taxAmount" | "roundingAdjustment" | "totalAmount" | "amountReceived" | "changeAmount" | "discountPresetId" | "discountSnapshot" | "serverReceivedAt" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   discountPreset?: boolean | Prisma.Order$discountPresetArgs<ExtArgs>
@@ -2262,6 +2325,7 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     discountAmount: number
     serviceCharge: number
     taxAmount: number
+    roundingAdjustment: number
     totalAmount: number
     amountReceived: number | null
     changeAmount: number | null
@@ -2715,6 +2779,7 @@ export interface OrderFieldRefs {
   readonly discountAmount: Prisma.FieldRef<"Order", 'Int'>
   readonly serviceCharge: Prisma.FieldRef<"Order", 'Int'>
   readonly taxAmount: Prisma.FieldRef<"Order", 'Int'>
+  readonly roundingAdjustment: Prisma.FieldRef<"Order", 'Int'>
   readonly totalAmount: Prisma.FieldRef<"Order", 'Int'>
   readonly amountReceived: Prisma.FieldRef<"Order", 'Int'>
   readonly changeAmount: Prisma.FieldRef<"Order", 'Int'>

@@ -128,15 +128,16 @@ void main() {
     expect(order.discount, 0);
     expect(order.serviceCharge, 0);
     expect(order.tax, 3080);
-    expect(order.total, 31080);
+    expect(order.roundingAdjustment, -80);
+    expect(order.total, 31000);
     expect(order.amountReceived, 50000);
-    expect(order.change, 18920);
+    expect(order.change, 19000);
     expect(container.read(posControllerProvider).requireValue.cart, isEmpty);
     await controller.markCompleted(order);
 
     final stored = await repository.watchOrders().first;
     expect(stored.single.fulfillmentStatus, FulfillmentStatus.completed);
-    expect(stored.single.change, 18920);
+    expect(stored.single.change, 19000);
   });
 
   test('queues durable fulfillment updates for server-backed orders', () async {

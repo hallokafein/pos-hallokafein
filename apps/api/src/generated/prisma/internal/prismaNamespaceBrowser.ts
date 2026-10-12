@@ -237,6 +237,7 @@ export const OrderScalarFieldEnum = {
   discountAmount: 'discountAmount',
   serviceCharge: 'serviceCharge',
   taxAmount: 'taxAmount',
+  roundingAdjustment: 'roundingAdjustment',
   totalAmount: 'totalAmount',
   amountReceived: 'amountReceived',
   changeAmount: 'changeAmount',

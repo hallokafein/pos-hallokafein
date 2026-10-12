@@ -78,7 +78,7 @@ describe('OrdersService', () => {
     category: 'Kopi',
     description: '',
     accent: 0xffb8865a,
-    price: new Prisma.Decimal(100),
+    price: new Prisma.Decimal(10000),
     status: 'ACTIVE',
     inventoryTracked: true,
     inventoryRecipes: [
@@ -97,7 +97,7 @@ describe('OrdersService', () => {
         maxSelections: 1,
         options: [
           { id: 'fresh', name: 'Susu segar', priceAdjustment: 0 },
-          { id: 'oat', name: 'Oat milk', priceAdjustment: 80 },
+          { id: 'oat', name: 'Oat milk', priceAdjustment: 8000 },
         ],
       },
     ],
@@ -108,11 +108,11 @@ describe('OrdersService', () => {
     createdAt: '2026-10-02T10:00:00.000Z',
     paymentMethod: 'QRIS' as CreateOrderDto['paymentMethod'],
     fulfillmentStatus: 'COMPLETED' as CreateOrderDto['fulfillmentStatus'],
-    subtotal: 360,
+    subtotal: 36000,
     discount: 0,
     serviceCharge: 0,
-    tax: 40,
-    total: 400,
+    tax: 3960,
+    total: 40000,
     amountReceived: undefined,
     change: undefined,
     lines: [
@@ -120,8 +120,8 @@ describe('OrdersService', () => {
         productId: 'espresso',
         name: 'Nama hasil manipulasi',
         quantity: 2,
-        unitPrice: 180,
-        total: 360,
+        unitPrice: 18000,
+        total: 36000,
         modifierIds: ['oat'],
         options: ['Oat milk'],
       },
@@ -233,11 +233,12 @@ describe('OrdersService', () => {
       createdAt: new Date(input.createdAt),
       paymentMethod: 'QRIS',
       fulfillmentStatus: 'PROCESSING',
-      subtotalAmount: 360,
+      subtotalAmount: 36000,
       discountAmount: 0,
       serviceCharge: 0,
-      taxAmount: 40,
-      totalAmount: 400,
+      taxAmount: 3960,
+      roundingAdjustment: 40,
+      totalAmount: 40000,
       amountReceived: null,
       changeAmount: null,
       lines: [
@@ -246,8 +247,8 @@ describe('OrdersService', () => {
           productId: 'espresso',
           name: product.name,
           quantity: 2,
-          unitPrice: 180,
-          total: 360,
+          unitPrice: 18000,
+          total: 36000,
           options: ['Oat milk'],
           modifierIds: ['oat'],
         },
@@ -325,6 +326,7 @@ describe('OrdersService', () => {
         discountAmount: number;
         serviceCharge: number;
         taxAmount: number;
+        roundingAdjustment: number;
         totalAmount: number;
         amountReceived: number | null;
         changeAmount: number | null;
@@ -338,11 +340,12 @@ describe('OrdersService', () => {
       localDay: '2026-10-02',
       localHour: 17,
       fulfillmentStatus: 'PROCESSING',
-      subtotalAmount: 360,
+      subtotalAmount: 36000,
       discountAmount: 0,
       serviceCharge: 0,
-      taxAmount: 40,
-      totalAmount: 400,
+      taxAmount: 3960,
+      roundingAdjustment: 40,
+      totalAmount: 40000,
       amountReceived: null,
       changeAmount: null,
     });
@@ -356,8 +359,8 @@ describe('OrdersService', () => {
         productId: 'espresso',
         name: product.name,
         quantity: 2,
-        unitPrice: 180,
-        total: 360,
+        unitPrice: 18000,
+        total: 36000,
         discountAmount: 0,
         options: ['Oat milk'],
         modifierIds: ['oat'],
@@ -385,14 +388,95 @@ describe('OrdersService', () => {
         modifierIdsSnapshot: ['oat'],
         discountSnapshot: Prisma.JsonNull,
         promoCodeSnapshot: null,
-        taxSnapshot: 40,
-        menuPriceSnapshot: 100,
-        modifierPriceSnapshot: 80,
+        taxSnapshot: 3960,
+        menuPriceSnapshot: 10000,
+        modifierPriceSnapshot: 8000,
         modifierSnapshot: [
-          { id: 'oat', name: 'Oat milk', priceAdjustment: 80 },
+          { id: 'oat', name: 'Oat milk', priceAdjustment: 8000 },
         ],
       }),
     ]);
+  });
+
+  it.each([
+    [18378, 20400, -400, 20000],
+    [18469, 20501, 499, 21000],
+    [18470, 20502, 498, 21000],
+    [18604, 20650, 350, 21000],
+    [18018, 20000, 0, 20000],
+  ])(
+    'rounds payable total for subtotal %i while preserving raw components',
+    async (subtotal, rawTotal, adjustment, total) => {
+      menuFindMany.mockResolvedValueOnce([
+        {
+          ...product,
+          price: new Prisma.Decimal(subtotal),
+          modifierGroups: [],
+        },
+      ]);
+      create.mockResolvedValueOnce({
+        id: 'rounded-order-id',
+        idempotencyKey: input.idempotencyKey,
+        createdAt: new Date(input.createdAt),
+        paymentMethod: 'QRIS',
+        fulfillmentStatus: 'PROCESSING',
+        subtotalAmount: subtotal,
+        discountAmount: 0,
+        serviceCharge: 0,
+        taxAmount: rawTotal - subtotal,
+        roundingAdjustment: adjustment,
+        totalAmount: total,
+        amountReceived: null,
+        changeAmount: null,
+        lines: [{ id: 'rounded-line-id' }],
+      });
+
+      const result = await service.create('outlet-id', {
+        ...input,
+        subtotal: undefined,
+        discount: undefined,
+        serviceCharge: undefined,
+        tax: undefined,
+        total: undefined,
+        change: undefined,
+        lines: [{ productId: 'espresso', quantity: 1, modifierIds: [], options: [] }],
+      });
+
+      const args = create.mock.calls[0][0] as unknown as {
+        data: Record<string, number>;
+      };
+      expect(args.data).toMatchObject({
+        subtotalAmount: subtotal,
+        taxAmount: rawTotal - subtotal,
+        roundingAdjustment: adjustment,
+        totalAmount: total,
+      });
+      expect(result).toMatchObject({
+        subtotal,
+        tax: rawTotal - subtotal,
+        roundingAdjustment: adjustment,
+        total,
+      });
+    },
+  );
+
+  it('returns rounded amounts from discount quotes', async () => {
+    menuFindMany.mockResolvedValueOnce([
+      { ...product, price: new Prisma.Decimal(18604), modifierGroups: [] },
+    ]);
+
+    const quote = await service.calculateDiscount('outlet-id', {
+      lines: [{ productId: 'espresso', quantity: 1, modifierIds: [], options: [] }],
+    });
+
+    expect(quote).toMatchObject({
+      subtotal: 18604,
+      discount: 0,
+      serviceCharge: 0,
+      tax: 2046,
+      roundingAdjustment: 350,
+      total: 21000,
+    });
   });
 
   it('persists cash tender and the exact server-calculated change with recipe snapshots', async () => {
@@ -432,9 +516,10 @@ describe('OrdersService', () => {
       discountAmount: 0,
       serviceCharge: 0,
       taxAmount: 2267,
-      totalAmount: 22872,
+      roundingAdjustment: 128,
+      totalAmount: 23000,
       amountReceived: 50000,
-      changeAmount: 27128,
+      changeAmount: 27000,
       lines: [{ id: 'cash-line-id' }],
     });
 
@@ -444,6 +529,7 @@ describe('OrdersService', () => {
       data: {
         subtotalAmount: number;
         taxAmount: number;
+        roundingAdjustment: number;
         totalAmount: number;
         amountReceived: number;
         changeAmount: number;
@@ -452,9 +538,10 @@ describe('OrdersService', () => {
     expect(orderArgs.data).toMatchObject({
       subtotalAmount: 20605,
       taxAmount: 2267,
-      totalAmount: 22872,
+      roundingAdjustment: 128,
+      totalAmount: 23000,
       amountReceived: 50000,
-      changeAmount: 27128,
+      changeAmount: 27000,
     });
 
     const versionArgs = versionCreate.mock.calls[0][0] as unknown as {
@@ -499,11 +586,12 @@ describe('OrdersService', () => {
       createdAt: new Date(input.createdAt),
       paymentMethod: 'QRIS',
       fulfillmentStatus: 'PROCESSING',
-      subtotalAmount: 360,
+      subtotalAmount: 36000,
       discountAmount: 0,
       serviceCharge: 0,
-      taxAmount: 40,
-      totalAmount: 400,
+      taxAmount: 3960,
+      roundingAdjustment: 40,
+      totalAmount: 40000,
       amountReceived: null,
       changeAmount: null,
       lines: [{ id: 'line-id' }],
@@ -554,14 +642,15 @@ describe('OrdersService', () => {
       createdAt: new Date(input.createdAt),
       paymentMethod: 'QRIS',
       fulfillmentStatus: 'PROCESSING',
-      subtotalAmount: 360,
+      subtotalAmount: 36000,
       discountAmount: 0,
       serviceCharge: 0,
-      taxAmount: 40,
-      totalAmount: 400,
+      taxAmount: 3960,
+      roundingAdjustment: 40,
+      totalAmount: 40000,
       amountReceived: null,
       changeAmount: null,
-      lines: [{ id: 'reserved-line' }],
+      lines: [{ id: 'rounded-line-id' }],
     });
 
     await service.create('outlet-id', input);
@@ -571,7 +660,7 @@ describe('OrdersService', () => {
     expect(reservationCreate).toHaveBeenCalledWith({
       data: {
         outletId: 'outlet-id',
-        orderLineId: 'reserved-line',
+        orderLineId: 'rounded-line-id',
         inventoryItemId: 'beans-id',
         quantity: new Prisma.Decimal(36),
       },
@@ -584,11 +673,12 @@ describe('OrdersService', () => {
       createdAt: new Date(input.createdAt),
       paymentMethod: 'QRIS',
       fulfillmentStatus: 'PROCESSING',
-      subtotalAmount: 360,
+      subtotalAmount: 36000,
       discountAmount: 0,
       serviceCharge: 0,
-      taxAmount: 40,
-      totalAmount: 400,
+      taxAmount: 3960,
+      roundingAdjustment: 40,
+      totalAmount: 40000,
       amountReceived: null,
       changeAmount: null,
       discountPresetId: null,
@@ -710,11 +800,12 @@ describe('OrdersService', () => {
       createdAt: new Date(input.createdAt),
       paymentMethod: 'QRIS',
       fulfillmentStatus: 'PROCESSING',
-      subtotalAmount: 360,
+      subtotalAmount: 36000,
       discountAmount: 0,
       serviceCharge: 0,
-      taxAmount: 40,
-      totalAmount: 400,
+      taxAmount: 3960,
+      roundingAdjustment: 40,
+      totalAmount: 40000,
       amountReceived: null,
       changeAmount: null,
       lines: [
@@ -722,8 +813,8 @@ describe('OrdersService', () => {
           productId: 'espresso',
           name: product.name,
           quantity: 2,
-          unitPrice: 180,
-          total: 360,
+          unitPrice: 18000,
+          total: 36000,
           options: ['Oat milk'],
           modifierIds: ['oat'],
         },
@@ -732,7 +823,7 @@ describe('OrdersService', () => {
 
     const result = await service.create('outlet-id', input);
 
-    expect(result.total).toBe(400);
+    expect(result.total).toBe(40000);
     expect(menuFindMany).not.toHaveBeenCalled();
     expect(create).not.toHaveBeenCalled();
   });
@@ -744,11 +835,12 @@ describe('OrdersService', () => {
         createdAt: new Date(input.createdAt),
         paymentMethod: 'QRIS',
         fulfillmentStatus: 'PROCESSING',
-        subtotalAmount: 200,
+        subtotalAmount: 20000,
         discountAmount: 0,
         serviceCharge: 0,
-        taxAmount: 22,
-        totalAmount: 222,
+        taxAmount: 2200,
+        roundingAdjustment: -200,
+        totalAmount: 22000,
         amountReceived: null,
         changeAmount: null,
         lines: [],

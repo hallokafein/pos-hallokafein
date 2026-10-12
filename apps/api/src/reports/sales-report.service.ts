@@ -100,6 +100,7 @@ type ReportOrder = {
   paymentMethod: 'CASH' | 'QRIS';
   subtotalAmount: number;
   discountAmount: number;
+  roundingAdjustment?: number;
   totalAmount: number;
   financialEvents: Array<{
     type: 'VOID' | 'REFUND';
@@ -259,6 +260,7 @@ export class SalesReportService {
     let validTransactionCount = 0;
     let gross = 0;
     let refunds = 0;
+    let roundingAdjustmentTotal = 0;
     let voidedAmount = 0;
     const paymentGroups = {
       CASH: { count: 0, amount: 0 },
@@ -323,6 +325,7 @@ export class SalesReportService {
         }
         validTransactionCount += 1;
         gross += order.totalAmount;
+        roundingAdjustmentTotal += order.roundingAdjustment ?? 0;
         const eventDate = partsInTimeZone(order.createdAt, timeZone);
         const orderRefunds = order.financialEvents
           .filter((event) => event.type === 'REFUND')
@@ -479,6 +482,7 @@ export class SalesReportService {
           paymentMethod: true,
           subtotalAmount: true,
           discountAmount: true,
+          roundingAdjustment: true,
           totalAmount: true,
           financialEvents: {
             where: { outletId },
@@ -535,6 +539,7 @@ export class SalesReportService {
       },
       summary: {
         transactions: validTransactionCount,
+        roundingAdjustment: roundingAdjustmentTotal,
         payments: {
           total: net,
           cash: { ...paymentGroups.CASH },
@@ -697,6 +702,7 @@ export class SalesReportService {
       owner: {
         revenue: {
           gross,
+          roundingAdjustment: roundingAdjustmentTotal,
           refunds,
           net,
           voided: voidedAmount,

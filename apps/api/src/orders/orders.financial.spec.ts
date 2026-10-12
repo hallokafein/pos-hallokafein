@@ -192,6 +192,79 @@ describe('OrdersService financial events', () => {
     });
   });
 
+  it('records positive rounding separately on the final quantity-based refund', async () => {
+    const roundedOrder = {
+      ...order,
+      subtotalAmount: 20605,
+      discountAmount: 0,
+      taxAmount: 2267,
+      roundingAdjustment: 128,
+      totalAmount: 23000,
+      lines: [{ id: 'line-a', total: 20605, quantity: 1 }],
+    };
+    tx.order.findFirst.mockResolvedValueOnce({
+      ...roundedOrder,
+      fulfillmentStatus: 'COMPLETED',
+      financialEvents: [],
+    });
+
+    const result = await service.refundOrder('outlet-a', 'order-1', 'user-a', {
+      ...input,
+      lines: [{ orderLineId: 'line-a', quantity: 1 }],
+    });
+
+    expect(result).toMatchObject({ amount: 23000, remainingRefundable: 0 });
+    expect(tx.orderFinancialEvent.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        amount: 23000,
+        allocations: expect.arrayContaining([
+          expect.objectContaining({ orderLineId: 'line-a', amount: 22872 }),
+          expect.objectContaining({
+            orderLineId: null,
+            quantity: null,
+            roundingAdjustment: 128,
+            amount: 128,
+          }),
+        ]),
+      }),
+    });
+  });
+
+  it('records negative rounding separately on the final amount-based refund', async () => {
+    const roundedOrder = {
+      ...order,
+      subtotalAmount: 20000,
+      discountAmount: 0,
+      taxAmount: 2200,
+      roundingAdjustment: -200,
+      totalAmount: 22000,
+      lines: [{ id: 'line-a', total: 20000, quantity: 1 }],
+    };
+    tx.order.findFirst.mockResolvedValueOnce({
+      ...roundedOrder,
+      fulfillmentStatus: 'COMPLETED',
+      financialEvents: [],
+    });
+
+    const result = await service.refundOrder('outlet-a', 'order-1', 'user-a', input);
+
+    expect(result).toMatchObject({ amount: 22000, remainingRefundable: 0 });
+    expect(tx.orderFinancialEvent.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        amount: 22000,
+        allocations: expect.arrayContaining([
+          expect.objectContaining({ orderLineId: 'line-a', amount: 22200 }),
+          expect.objectContaining({
+            orderLineId: null,
+            quantity: null,
+            roundingAdjustment: -200,
+            amount: -200,
+          }),
+        ]),
+      }),
+    });
+  });
+
   it('records deterministic discount and tax line allocations for selected quantities', async () => {
     tx.order.findFirst.mockResolvedValueOnce({
       ...order,

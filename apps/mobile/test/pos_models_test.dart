@@ -106,14 +106,61 @@ void main() {
     expect(bill.subtotal, 42000);
     expect(bill.discount, 0);
     expect(bill.tax, 4620);
-    expect(bill.total, 46620);
+    expect(bill.rawTotal, 46620);
+    expect(bill.roundingAdjustment, 380);
+    expect(bill.total, 47000);
+  });
+
+  test('rounds the final payable total half-up to the nearest thousand', () {
+    final belowHalf = PosBillBreakdown.fromSubtotal(18378);
+    final rawTie = PosBillBreakdown.fromSubtotal(18468, serviceCharge: 1);
+    final aboveHalf = PosBillBreakdown.fromSubtotal(18604);
+    final exactThousand = PosBillBreakdown.fromSubtotal(18018);
+
+    expect(belowHalf.rawTotal, 20400);
+    expect(belowHalf.roundingAdjustment, -400);
+    expect(belowHalf.total, 20000);
+    expect(rawTie.rawTotal, 20500);
+    expect(rawTie.roundingAdjustment, 500);
+    expect(rawTie.total, 21000);
+    expect(aboveHalf.rawTotal, 20650);
+    expect(aboveHalf.roundingAdjustment, 350);
+    expect(aboveHalf.total, 21000);
+    expect(exactThousand.rawTotal, 20000);
+    expect(exactThousand.roundingAdjustment, 0);
+    expect(exactThousand.total, 20000);
+  });
+
+  test('validates discount quotes against the same rounding policy', () {
+    final quote = PosBillBreakdown.fromQuote(
+      subtotal: 18604,
+      discount: 0,
+      serviceCharge: 0,
+      tax: 2046,
+      roundingAdjustment: 350,
+      total: 21000,
+    );
+    expect(quote.total, 21000);
+    expect(
+      () => PosBillBreakdown.fromQuote(
+        subtotal: 18604,
+        discount: 0,
+        serviceCharge: 0,
+        tax: 2046,
+        roundingAdjustment: 0,
+        total: 20650,
+      ),
+      throwsFormatException,
+    );
   });
 
   test('rounds tax to the nearest whole rupiah', () {
     final bill = PosBillBreakdown.fromSubtotal(101);
 
     expect(bill.tax, 11);
-    expect(bill.total, 112);
+    expect(bill.rawTotal, 112);
+    expect(bill.roundingAdjustment, -112);
+    expect(bill.total, 0);
   });
 
   test('formats rupiah input with dots and parses it back to whole rupiah', () {
@@ -137,16 +184,17 @@ void main() {
           options: ['Dingin', 'Oat milk'],
         ),
       ],
-      total: 41958,
+      total: 42000,
       subtotal: 36000,
       discount: 0,
       serviceCharge: 1800,
       tax: 4158,
+      roundingAdjustment: 42,
       paymentMethod: PaymentMethod.cash,
       fulfillmentStatus: FulfillmentStatus.processing,
       syncStatus: SyncStatus.pending,
       amountReceived: 50000,
-      change: 8042,
+      change: 8000,
     );
 
     final restored = PosOrder.decode(order.encode());
@@ -155,15 +203,23 @@ void main() {
     expect(restored.lines.single.options, ['Dingin', 'Oat milk']);
     expect(restored.paymentMethod, PaymentMethod.cash);
     expect(restored.amountReceived, 50000);
-    expect(restored.change, 8042);
+    expect(restored.change, 8000);
     expect(
         restored.total,
         restored.subtotalAmount -
             restored.discount +
             restored.serviceCharge +
-            restored.tax);
+            restored.tax +
+            restored.roundingAdjustment);
     expect(restored.subtotalAmount, 36000);
     expect(restored.serviceCharge, 1800);
     expect(restored.tax, 4158);
+    expect(restored.roundingAdjustment, 42);
+    expect(
+      PosOrder.fromJson({
+        ...order.toJson()..remove('roundingAdjustment'),
+      }).roundingAdjustment,
+      0,
+    );
   });
 }
