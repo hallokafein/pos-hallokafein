@@ -395,6 +395,83 @@ describe('OrdersService', () => {
     ]);
   });
 
+  it('persists cash tender and the exact server-calculated change with recipe snapshots', async () => {
+    const cashInput = {
+      ...input,
+      subtotal: undefined,
+      discount: undefined,
+      serviceCharge: undefined,
+      tax: undefined,
+      total: undefined,
+      change: undefined,
+      paymentMethod: 'CASH' as CreateOrderDto['paymentMethod'],
+      amountReceived: 50000,
+      lines: [
+        {
+          productId: 'espresso',
+          quantity: 1,
+          modifierIds: [],
+          options: [],
+        },
+      ],
+    };
+    menuFindMany.mockResolvedValueOnce([
+      {
+        ...product,
+        price: new Prisma.Decimal(20605),
+        modifierGroups: [],
+      },
+    ]);
+    create.mockResolvedValueOnce({
+      id: 'cash-order-id',
+      idempotencyKey: cashInput.idempotencyKey,
+      createdAt: new Date(cashInput.createdAt),
+      paymentMethod: 'CASH',
+      fulfillmentStatus: 'PROCESSING',
+      subtotalAmount: 20605,
+      discountAmount: 0,
+      serviceCharge: 0,
+      taxAmount: 2267,
+      totalAmount: 22872,
+      amountReceived: 50000,
+      changeAmount: 27128,
+      lines: [{ id: 'cash-line-id' }],
+    });
+
+    await service.create('outlet-id', cashInput);
+
+    const orderArgs = create.mock.calls[0][0] as unknown as {
+      data: {
+        subtotalAmount: number;
+        taxAmount: number;
+        totalAmount: number;
+        amountReceived: number;
+        changeAmount: number;
+      };
+    };
+    expect(orderArgs.data).toMatchObject({
+      subtotalAmount: 20605,
+      taxAmount: 2267,
+      totalAmount: 22872,
+      amountReceived: 50000,
+      changeAmount: 27128,
+    });
+
+    const versionArgs = versionCreate.mock.calls[0][0] as unknown as {
+      data: {
+        outletId: string;
+        components: { create: Array<Record<string, unknown>> };
+      };
+    };
+    expect(versionArgs.data.outletId).toBe('outlet-id');
+    expect(versionArgs.data.components.create.length).toBeGreaterThan(0);
+    expect(
+      versionArgs.data.components.create.every(
+        (component) => !('outletId' in component),
+      ),
+    ).toBe(true);
+  });
+
   it('expands one subrecipe into a flattened base-stock and HPP snapshot', async () => {
     menuFindMany.mockResolvedValueOnce([
       {

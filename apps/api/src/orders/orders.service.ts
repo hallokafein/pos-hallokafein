@@ -350,7 +350,6 @@ export class OrdersService {
                     source: 'ORDER_SNAPSHOT',
                     components: {
                       create: line.recipeSnapshot.map((component) => ({
-                        outletId,
                         inventoryItemId: component.inventoryItemId,
                         ingredientCode: component.code,
                         ingredientName: component.name,
