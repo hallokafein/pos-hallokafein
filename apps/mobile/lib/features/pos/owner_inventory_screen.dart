@@ -1026,19 +1026,35 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
         );
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: SingleChildScrollView(
-        key: const ValueKey('inventory-category-filter-scroll'),
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            filterButton('Semua', null),
-            for (final entry in categories.entries) ...[
-              const SizedBox(width: 8),
-              filterButton(entry.value, entry.key),
-            ],
-          ],
-        ),
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(bottom: 7),
+            child: Text(
+              'Filter kategori',
+              style: TextStyle(
+                color: AppPalette.inkSoft,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          SingleChildScrollView(
+            key: const ValueKey('inventory-category-filter-scroll'),
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                filterButton('Semua', null),
+                for (final entry in categories.entries) ...[
+                  const SizedBox(width: 8),
+                  filterButton(entry.value, entry.key),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1049,61 +1065,98 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
             _selectedInventoryCategory == null ||
             _normalizedInventoryCategory(item) == _selectedInventoryCategory)
         .toList(growable: false);
-    return _tabList(
-      screenWidth,
-      key: const PageStorageKey<String>('inventory-ingredients'),
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 17, bottom: 10),
-          child: Row(
-            children: [
-              const Expanded(
-                child: Text('Bahan baku',
-                    style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -.35)),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 780),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                screenWidth < 380 ? 16 : 22,
+                17,
+                screenWidth < 380 ? 16 : 22,
+                0,
               ),
-              Text('${_items.length} total',
-                  style: const TextStyle(
-                      color: AppPalette.inkFaint,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700)),
-            ],
-          ),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text('Bahan baku',
+                        style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -.35)),
+                  ),
+                  Text('${_items.length} total',
+                      style: const TextStyle(
+                          color: AppPalette.inkFaint,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700)),
+                ],
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                screenWidth < 380 ? 16 : 22,
+                0,
+                screenWidth < 380 ? 16 : 22,
+                0,
+              ),
+              child: _inventoryCategoryFilters(),
+            ),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: _refresh,
+                child: ListView(
+                  key: const PageStorageKey<String>('inventory-ingredients'),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    screenWidth < 380 ? 16 : 22,
+                    0,
+                    screenWidth < 380 ? 16 : 22,
+                    28,
+                  ),
+                  children: [
+                    for (final item in visibleItems) _ingredientCard(item),
+                    if (_items.isEmpty && !_busy)
+                      const _EmptyInventory(text: 'Belum ada bahan.'),
+                    if (_items.isNotEmpty && visibleItems.isEmpty && !_busy)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const _EmptyInventory(
+                            text: 'Tidak ada bahan pada kategori ini.',
+                          ),
+                          TextButton(
+                            key: const ValueKey(
+                                'inventory-category-empty-reset'),
+                            onPressed: () => setState(
+                                () => _selectedInventoryCategory = null),
+                            child: const Text('Tampilkan semua bahan'),
+                          ),
+                        ],
+                      ),
+                    if (_busy)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 14),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                    const SizedBox(height: 20),
+                    if (_canManageInventory) ...[
+                      const SizedBox(height: 12),
+                      _addActionTile(
+                        label: 'Tambah bahan',
+                        icon: Icons.add_rounded,
+                        onTap: _busy ? null : _addInventoryItem,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
-        _inventoryCategoryFilters(),
-        for (final item in visibleItems) _ingredientCard(item),
-        if (_items.isEmpty && !_busy)
-          const _EmptyInventory(text: 'Belum ada bahan.'),
-        if (_items.isNotEmpty && visibleItems.isEmpty && !_busy)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const _EmptyInventory(text: 'Tidak ada bahan pada kategori ini.'),
-              TextButton(
-                key: const ValueKey('inventory-category-empty-reset'),
-                onPressed: () =>
-                    setState(() => _selectedInventoryCategory = null),
-                child: const Text('Tampilkan semua bahan'),
-              ),
-            ],
-          ),
-        if (_busy)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 14),
-            child: Center(child: CircularProgressIndicator()),
-          ),
-        const SizedBox(height: 20),
-        if (_canManageInventory) ...[
-          const SizedBox(height: 12),
-          _addActionTile(
-            label: 'Tambah bahan',
-            icon: Icons.add_rounded,
-            onTap: _busy ? null : _addInventoryItem,
-          ),
-        ],
-      ],
+      ),
     );
   }
 

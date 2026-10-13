@@ -15,7 +15,7 @@ void main() {
   testWidgets('filters inventory by category and restores all items',
       (tester) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(420, 1200);
+    tester.view.physicalSize = const Size(420, 800);
     final adapter = _InventoryAdapter()
       ..items = [
         ..._InventoryAdapter().items,
@@ -79,6 +79,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('5 total'), findsOneWidget);
+    expect(find.text('Filter kategori'), findsOneWidget);
+    final filterRow = tester.getRect(
+      find.byKey(const ValueKey('inventory-category-filter-scroll')),
+    );
+    expect(filterRow.top, greaterThanOrEqualTo(0));
+    expect(filterRow.bottom, lessThan(tester.view.physicalSize.height));
     expect(
         find.byKey(const ValueKey('inventory-category-all')), findsOneWidget);
     expect(find.byKey(const ValueKey('inventory-category-kemasan')),
@@ -119,6 +125,70 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('Barista can see and use inventory category filters',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 740);
+    final adapter = _InventoryAdapter()
+      ..items = [
+        ..._InventoryAdapter().items,
+        {
+          'id': 'cup-small',
+          'name': 'Cup kecil',
+          'category': 'Kemasan',
+          'baseUnit': 'EACH',
+          'onHand': '20',
+          'reorderLevel': '0',
+          'averageUnitCost': '500',
+          'isActive': true,
+        },
+      ];
+    final client = _client(adapter);
+    final container = ProviderContainer(
+      overrides: [
+        posApiClientProvider.overrideWithValue(client),
+        posSessionProvider.overrideWith(_BaristaSessionNotifier.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(client.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: OwnerInventoryScreen()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Filter kategori'), findsOneWidget);
+    expect(find.text('Biji kopi'), findsOneWidget);
+    expect(find.text('Cup kecil'), findsOneWidget);
+    final filterRow = tester.getRect(
+      find.byKey(const ValueKey('inventory-category-filter-scroll')),
+    );
+    expect(filterRow.top, greaterThanOrEqualTo(0));
+    expect(filterRow.bottom, lessThan(tester.view.physicalSize.height));
+
+    await tester.tap(find.byKey(const ValueKey('inventory-category-kemasan')));
+    await tester.pumpAndSettle();
+    expect(find.text('Cup kecil'), findsOneWidget);
+    expect(find.text('Biji kopi'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('inventory-category-kopi')));
+    await tester.pumpAndSettle();
+    expect(find.text('Biji kopi'), findsOneWidget);
+    expect(find.text('Cup kecil'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('inventory-category-all')));
+    await tester.pumpAndSettle();
+    expect(find.text('Biji kopi'), findsOneWidget);
+    expect(find.text('Cup kecil'), findsOneWidget);
+    expect(tester.takeException(), isNull);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
