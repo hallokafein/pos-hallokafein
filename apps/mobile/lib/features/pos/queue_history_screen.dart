@@ -1580,7 +1580,9 @@ class _LedgerCountNote extends StatelessWidget {
                 color: AppPalette.roastDeep,
               )),
           const SizedBox(width: 4),
-          Text(label, style: _ledgerLabelStyle(fontSize: 9)),
+          Flexible(
+            child: Text(label, style: _ledgerLabelStyle(fontSize: 9)),
+          ),
         ],
       );
 }

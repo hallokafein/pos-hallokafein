@@ -684,6 +684,57 @@ export type EnumStockMovementKindWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumStockMovementKindFilter<$PrismaModel>
 }
 
+export type EnumStocktakeKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.StocktakeKind | Prisma.EnumStocktakeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.StocktakeKind[] | Prisma.ListEnumStocktakeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StocktakeKind[] | Prisma.ListEnumStocktakeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStocktakeKindFilter<$PrismaModel> | $Enums.StocktakeKind
+}
+
+export type EnumStocktakeStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.StocktakeStatus | Prisma.EnumStocktakeStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.StocktakeStatus[] | Prisma.ListEnumStocktakeStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StocktakeStatus[] | Prisma.ListEnumStocktakeStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStocktakeStatusFilter<$PrismaModel> | $Enums.StocktakeStatus
+}
+
+export type EnumStocktakeKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StocktakeKind | Prisma.EnumStocktakeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.StocktakeKind[] | Prisma.ListEnumStocktakeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StocktakeKind[] | Prisma.ListEnumStocktakeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStocktakeKindWithAggregatesFilter<$PrismaModel> | $Enums.StocktakeKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStocktakeKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStocktakeKindFilter<$PrismaModel>
+}
+
+export type EnumStocktakeStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StocktakeStatus | Prisma.EnumStocktakeStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.StocktakeStatus[] | Prisma.ListEnumStocktakeStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StocktakeStatus[] | Prisma.ListEnumStocktakeStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStocktakeStatusWithAggregatesFilter<$PrismaModel> | $Enums.StocktakeStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStocktakeStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStocktakeStatusFilter<$PrismaModel>
+}
+
+export type EnumStocktakeEventTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.StocktakeEventType | Prisma.EnumStocktakeEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.StocktakeEventType[] | Prisma.ListEnumStocktakeEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StocktakeEventType[] | Prisma.ListEnumStocktakeEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStocktakeEventTypeFilter<$PrismaModel> | $Enums.StocktakeEventType
+}
+
+export type EnumStocktakeEventTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StocktakeEventType | Prisma.EnumStocktakeEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.StocktakeEventType[] | Prisma.ListEnumStocktakeEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StocktakeEventType[] | Prisma.ListEnumStocktakeEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStocktakeEventTypeWithAggregatesFilter<$PrismaModel> | $Enums.StocktakeEventType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStocktakeEventTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStocktakeEventTypeFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1307,6 +1358,57 @@ export type NestedEnumStockMovementKindWithAggregatesFilter<$PrismaModel = never
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumStockMovementKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumStockMovementKindFilter<$PrismaModel>
+}
+
+export type NestedEnumStocktakeKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.StocktakeKind | Prisma.EnumStocktakeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.StocktakeKind[] | Prisma.ListEnumStocktakeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StocktakeKind[] | Prisma.ListEnumStocktakeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStocktakeKindFilter<$PrismaModel> | $Enums.StocktakeKind
+}
+
+export type NestedEnumStocktakeStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.StocktakeStatus | Prisma.EnumStocktakeStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.StocktakeStatus[] | Prisma.ListEnumStocktakeStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StocktakeStatus[] | Prisma.ListEnumStocktakeStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStocktakeStatusFilter<$PrismaModel> | $Enums.StocktakeStatus
+}
+
+export type NestedEnumStocktakeKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StocktakeKind | Prisma.EnumStocktakeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.StocktakeKind[] | Prisma.ListEnumStocktakeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StocktakeKind[] | Prisma.ListEnumStocktakeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStocktakeKindWithAggregatesFilter<$PrismaModel> | $Enums.StocktakeKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStocktakeKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStocktakeKindFilter<$PrismaModel>
+}
+
+export type NestedEnumStocktakeStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StocktakeStatus | Prisma.EnumStocktakeStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.StocktakeStatus[] | Prisma.ListEnumStocktakeStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StocktakeStatus[] | Prisma.ListEnumStocktakeStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStocktakeStatusWithAggregatesFilter<$PrismaModel> | $Enums.StocktakeStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStocktakeStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStocktakeStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumStocktakeEventTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.StocktakeEventType | Prisma.EnumStocktakeEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.StocktakeEventType[] | Prisma.ListEnumStocktakeEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StocktakeEventType[] | Prisma.ListEnumStocktakeEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStocktakeEventTypeFilter<$PrismaModel> | $Enums.StocktakeEventType
+}
+
+export type NestedEnumStocktakeEventTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StocktakeEventType | Prisma.EnumStocktakeEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.StocktakeEventType[] | Prisma.ListEnumStocktakeEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StocktakeEventType[] | Prisma.ListEnumStocktakeEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStocktakeEventTypeWithAggregatesFilter<$PrismaModel> | $Enums.StocktakeEventType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStocktakeEventTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStocktakeEventTypeFilter<$PrismaModel>
 }
 
 

@@ -3,6 +3,7 @@ import { BadRequestException } from '@nestjs/common';
 import { InventoryController } from './inventory.controller.js';
 import { InventoryService } from './inventory.service.js';
 import { AuthGuard } from '../auth/auth.guard.js';
+import { OwnerGuard } from '../auth/owner.guard.js';
 import type { AuthenticatedRequest } from '../auth/auth.guard.js';
 
 const requestFor = (role: string, outletId = 'outlet-1', userId = 'user-1') =>
@@ -30,6 +31,12 @@ describe('InventoryController', () => {
     updateRecipe: jest.fn(),
     deleteRecipe: jest.fn(),
     deleteItem: jest.fn(),
+    listMonthlyStocktakes: jest.fn(),
+    createMonthlyStocktake: jest.fn(),
+    updateMonthlyStocktakeCount: jest.fn(),
+    approveMonthlyStocktake: jest.fn(),
+    reopenMonthlyStocktake: jest.fn(),
+    getMonthlyCogsReport: jest.fn(),
   };
   const controller = new InventoryController(
     inventory as unknown as InventoryService,
@@ -248,6 +255,26 @@ describe('InventoryController', () => {
       ),
     ).toThrow(BadRequestException);
     expect(inventory.listMovements).not.toHaveBeenCalled();
+  });
+
+  it('scopes monthly stocktake routes to the authenticated outlet and guards approval/reopen', () => {
+    const count = { physicalQuantity: 0, note: 'counted zero' };
+    const reopen = { reason: 'Corrected physical count' };
+    controller.listStocktakes(requestFor('BARISTA'));
+    controller.createStocktake(requestFor('BARISTA'), { periodKey: '2026-09' } as never);
+    controller.updateStocktakeCount(requestFor('BARISTA'), 'take-1', 'item-1', count as never);
+    controller.approveStocktake(requestFor('OWNER'), 'take-1');
+    controller.reopenStocktake(requestFor('OWNER'), 'take-1', reopen as never);
+    controller.getStocktakeReport(requestFor('BARISTA'), '2026-09');
+
+    expect(inventory.listMonthlyStocktakes).toHaveBeenCalledWith('outlet-1');
+    expect(inventory.createMonthlyStocktake).toHaveBeenCalledWith('outlet-1', 'user-1', { periodKey: '2026-09' });
+    expect(inventory.updateMonthlyStocktakeCount).toHaveBeenCalledWith('outlet-1', 'user-1', 'take-1', 'item-1', count);
+    expect(inventory.approveMonthlyStocktake).toHaveBeenCalledWith('outlet-1', 'user-1', 'take-1');
+    expect(inventory.reopenMonthlyStocktake).toHaveBeenCalledWith('outlet-1', 'user-1', 'take-1', reopen);
+    expect(inventory.getMonthlyCogsReport).toHaveBeenCalledWith('outlet-1', '2026-09');
+    expect(Reflect.getMetadata('__guards__', InventoryController.prototype.approveStocktake)).toEqual([OwnerGuard]);
+    expect(Reflect.getMetadata('__guards__', InventoryController.prototype.reopenStocktake)).toEqual([OwnerGuard]);
   });
 
   it('returns matching movement and supplier details for both inventory roles', () => {

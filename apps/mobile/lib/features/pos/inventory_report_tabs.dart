@@ -19,9 +19,16 @@ class InventoryStockReportTab extends ConsumerStatefulWidget {
 mixin _InventoryReportState<T extends ConsumerStatefulWidget>
     on ConsumerState<T> {
   bool busy = false;
+  bool loading = true;
   String? error;
   List<Map<String, dynamic>> items = const [];
   List<Map<String, dynamic>> movements = const [];
+  List<Map<String, dynamic>> stocktakes = const [];
+  Map<String, dynamic>? cogsReport;
+  String selectedPeriod =
+      '${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}';
+  String? stocktakeError;
+  bool stocktakeBusy = false;
   String? selectedItemId;
   DateTime? from;
   DateTime? to;
@@ -77,6 +84,7 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
     }
     setState(() {
       busy = true;
+      loading = items.isEmpty;
       error = null;
     });
     try {
@@ -88,10 +96,22 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
               to: to,
             )
           : movements;
+      final loadedStocktakes = await api.fetchMonthlyStocktakes();
+      Map<String, dynamic>? loadedCogs;
+      if (loadedStocktakes.any((row) =>
+          row['periodKey'] == selectedPeriod && row['status'] == 'APPROVED')) {
+        try {
+          loadedCogs = await api.fetchMonthlyCogsReport(selectedPeriod);
+        } catch (_) {
+          loadedCogs = null;
+        }
+      }
       if (!mounted || revision != requestRevision) return;
       setState(() {
         items = loadedItems;
         movements = loadedMovements;
+        stocktakes = loadedStocktakes;
+        cogsReport = loadedCogs;
       });
     } catch (exception) {
       if (mounted && revision == requestRevision) {
@@ -101,9 +121,338 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
       }
     } finally {
       if (mounted && revision == requestRevision) {
-        setState(() => busy = false);
+        setState(() {
+          busy = false;
+          loading = false;
+        });
       }
     }
+  }
+
+  Future<void> refreshStocktake() async {
+    if (!mounted || !canManage) return;
+    setState(() {
+      stocktakeBusy = true;
+      stocktakeError = null;
+    });
+    try {
+      final api = ref.read(posApiClientProvider);
+      final loaded = await api.fetchMonthlyStocktakes();
+      final approved = loaded.any((row) =>
+          row['periodKey'] == selectedPeriod && row['status'] == 'APPROVED');
+      final report =
+          approved ? await api.fetchMonthlyCogsReport(selectedPeriod) : null;
+      if (!mounted) return;
+      setState(() {
+        stocktakes = loaded;
+        cogsReport = report;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() => stocktakeError = 'Gagal memuat opname dan COGS.');
+      }
+    } finally {
+      if (mounted) setState(() => stocktakeBusy = false);
+    }
+  }
+
+  Future<void> createStocktake() async {
+    setState(() {
+      stocktakeBusy = true;
+      stocktakeError = null;
+    });
+    try {
+      await ref
+          .read(posApiClientProvider)
+          .createMonthlyStocktake(periodKey: selectedPeriod);
+      await refreshStocktake();
+    } catch (exception) {
+      if (mounted) {
+        setState(() => stocktakeError = exception is DioException
+            ? exception.response?.data is Map
+                ? ((exception.response!.data as Map)['message']?.toString() ??
+                    'Gagal membuat draft opname.')
+                : 'Gagal membuat draft opname.'
+            : 'Gagal membuat draft opname.');
+      }
+    } finally {
+      if (mounted) setState(() => stocktakeBusy = false);
+    }
+  }
+
+  Future<void> updateCount(
+      String stocktakeId, Map<String, dynamic> line) async {
+    final controller =
+        TextEditingController(text: line['physicalQuantity']?.toString() ?? '');
+    final unit = unitLabel(line['baseUnitSnapshot']);
+    final value = await showDialog<double>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Hitung ${line['itemNameSnapshot']}'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration:
+              InputDecoration(labelText: 'Jumlah fisik', suffixText: unit),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Batal')),
+          FilledButton(
+              onPressed: () => Navigator.pop(
+                  context, double.tryParse(controller.text.trim())),
+              child: const Text('Simpan hitungan')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (value == null || !mounted) return;
+    setState(() {
+      stocktakeBusy = true;
+      stocktakeError = null;
+    });
+    try {
+      await ref.read(posApiClientProvider).updateMonthlyStocktakeCount(
+            stocktakeId: stocktakeId,
+            inventoryItemId: line['inventoryItemId'] as String,
+            physicalQuantity: value,
+          );
+      await refreshStocktake();
+    } catch (exception) {
+      if (mounted) {
+        setState(() => stocktakeError =
+            exception is DioException && exception.response?.data is Map
+                ? ((exception.response!.data as Map)['message']?.toString() ??
+                    'Gagal menyimpan hitungan.')
+                : 'Gagal menyimpan hitungan.');
+      }
+    } finally {
+      if (mounted) setState(() => stocktakeBusy = false);
+    }
+  }
+
+  Future<void> approveStocktake(String stocktakeId) async {
+    setState(() {
+      stocktakeBusy = true;
+      stocktakeError = null;
+    });
+    try {
+      await ref.read(posApiClientProvider).approveMonthlyStocktake(stocktakeId);
+      await refreshStocktake();
+    } catch (exception) {
+      if (mounted) {
+        setState(() => stocktakeError =
+            exception is DioException && exception.response?.data is Map
+                ? ((exception.response!.data as Map)['message']?.toString() ??
+                    'Gagal menyetujui opname.')
+                : 'Gagal menyetujui opname.');
+      }
+    } finally {
+      if (mounted) setState(() => stocktakeBusy = false);
+    }
+  }
+
+  Future<void> reopenStocktake(String stocktakeId) async {
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (context) {
+        final controller = TextEditingController();
+        return AlertDialog(
+          title: const Text('Buka ulang opname'),
+          content: TextField(
+              controller: controller,
+              maxLength: 500,
+              decoration: const InputDecoration(labelText: 'Alasan wajib')),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Batal')),
+            FilledButton(
+                onPressed: () => Navigator.pop(context, controller.text.trim()),
+                child: const Text('Buka ulang')),
+          ],
+        );
+      },
+    );
+    if (reason == null || reason.length < 3 || !mounted) return;
+    setState(() {
+      stocktakeBusy = true;
+      stocktakeError = null;
+    });
+    try {
+      await ref
+          .read(posApiClientProvider)
+          .reopenMonthlyStocktake(stocktakeId: stocktakeId, reason: reason);
+      await refreshStocktake();
+    } catch (exception) {
+      if (mounted) {
+        setState(() => stocktakeError =
+            exception is DioException && exception.response?.data is Map
+                ? ((exception.response!.data as Map)['message']?.toString() ??
+                    'Gagal membuka ulang opname.')
+                : 'Gagal membuka ulang opname.');
+      }
+    } finally {
+      if (mounted) setState(() => stocktakeBusy = false);
+    }
+  }
+
+  String rupiah(Object? value) => 'Rp ${quantity(value).replaceAll('.', '.')}';
+
+  Widget stocktakeSection() {
+    final session = ref.watch(posSessionProvider);
+    final ownerMode = session?.role == 'OWNER' &&
+        session?.ownerModeExpiresAt?.isAfter(DateTime.now()) == true;
+    final current = stocktakes
+        .where((row) =>
+            row['periodKey'] == selectedPeriod && row['status'] != 'SUPERSEDED')
+        .firstOrNull;
+    final lines = current?['lines'] is List
+        ? (current!['lines'] as List)
+            .whereType<Map>()
+            .map((row) => Map<String, dynamic>.from(row))
+            .toList()
+        : <Map<String, dynamic>>[];
+    final summary = current?['summary'] as Map?;
+    return Card(
+      elevation: 0,
+      color: Colors.white,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.zero,
+          side: BorderSide(color: AppPalette.line)),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Opname & COGS bulanan',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(
+                child: TextFormField(
+              key: const ValueKey('stocktake-period'),
+              initialValue: selectedPeriod,
+              decoration: const InputDecoration(labelText: 'Periode (YYYY-MM)'),
+              onFieldSubmitted: (value) {
+                if (!RegExp(r'^\d{4}-(0[1-9]|1[0-2])$').hasMatch(value)) return;
+
+                setState(() {
+                  selectedPeriod = value;
+                  stocktakes = const [];
+                  cogsReport = null;
+                });
+                refreshStocktake();
+              },
+            )),
+            const SizedBox(width: 8),
+            if (canManage && current == null)
+              OutlinedButton(
+                  onPressed: stocktakeBusy ? null : createStocktake,
+                  child: const Text('Buat draft')),
+          ]),
+          if (stocktakeError != null) ...[
+            const SizedBox(height: 6),
+            Text(stocktakeError!,
+                style: const TextStyle(color: AppPalette.danger, fontSize: 12)),
+            TextButton(
+                onPressed: stocktakeBusy ? null : refreshStocktake,
+                child: const Text('Coba lagi')),
+          ],
+          if (stocktakeBusy) const LinearProgressIndicator(minHeight: 2),
+          if (current == null && !stocktakeBusy)
+            const Padding(
+              padding: EdgeInsets.only(top: 10),
+              child: Text('Belum ada draft atau penutupan untuk periode ini.',
+                  style: TextStyle(fontSize: 12, color: AppPalette.inkFaint)),
+            ),
+          if (current != null) ...[
+            const SizedBox(height: 8),
+            Text(
+                '${current['status']} · Revisi ${current['revision']} · ${summary?['counted'] ?? 0}/${summary?['itemCount'] ?? lines.length} bahan dihitung'),
+            for (final line in lines)
+              _stocktakeLine(current['id'] as String, line,
+                  current['status'] == 'DRAFT' && canManage),
+            if (current['status'] == 'DRAFT' && ownerMode)
+              Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton(
+                    onPressed: stocktakeBusy ||
+                            ((summary?['uncounted'] as num?) ?? 0) > 0
+                        ? null
+                        : () => approveStocktake(current['id'] as String),
+                    child: const Text('Setujui & posting'),
+                  )),
+            if (current['status'] == 'APPROVED' && ownerMode)
+              Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: stocktakeBusy
+                        ? null
+                        : () => reopenStocktake(current['id'] as String),
+                    child: const Text('Buka ulang dengan alasan'),
+                  )),
+          ],
+          if (stocktakes.any((row) =>
+                  row['periodKey'] == selectedPeriod &&
+                  row['status'] == 'APPROVED') &&
+              cogsReport == null &&
+              !stocktakeBusy)
+            TextButton.icon(
+                onPressed: refreshStocktake,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Muat ulang laporan COGS')),
+          if (cogsReport != null) _cogsSummary(cogsReport!),
+        ]),
+      ),
+    );
+  }
+
+  Widget _stocktakeLine(
+      String stocktakeId, Map<String, dynamic> line, bool editable) {
+    final count = line['physicalQuantity'];
+    final book = number(line['bookQuantity']);
+    final variance = count == null ? null : number(count) - book;
+    return ListTile(
+      key: ValueKey('stocktake-line-${line['inventoryItemId']}'),
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      title: Text(line['itemNameSnapshot']?.toString() ?? 'Bahan'),
+      subtitle: Text(
+          'Buku ${quantity(book)} ${unitLabel(line['baseUnitSnapshot'])}${variance == null ? ' · Belum dihitung' : ' · Selisih ${variance > 0 ? '+' : ''}${quantity(variance)}'}'),
+      trailing: editable
+          ? TextButton(
+              onPressed:
+                  stocktakeBusy ? null : () => updateCount(stocktakeId, line),
+              child: Text(count == null ? 'Hitung' : quantity(count)),
+            )
+          : count == null
+              ? null
+              : Text(quantity(count)),
+    );
+  }
+
+  Widget _cogsSummary(Map<String, dynamic> report) {
+    final totals = report['totals'] as Map? ?? const {};
+    final coverage = report['coverage'] as Map? ?? const {};
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Divider(),
+        Text('COGS operasional ${report['periodKey'] ?? ''}',
+            style: const TextStyle(fontWeight: FontWeight.w800)),
+        Text(
+            'Stok awal ${totals['openingValue'] == null ? 'belum tersedia (baseline diperlukan)' : rupiah(totals['openingValue'])}'),
+        Text('Penerimaan ${rupiah(totals['receiptsValue'])}'),
+        Text('Stok akhir ${rupiah(totals['closingValue'])}'),
+        Text(
+            'COGS aktual ${totals['cogsActual'] == null ? 'belum final — cost/stock awal belum lengkap' : rupiah(totals['cogsActual'])}'),
+        Text(
+            'HPP teoritis ${rupiah(totals['theoreticalHpp'])} · coverage ${coverage['hppLines'] ?? 0}/${coverage['salesLines'] ?? 0} baris'),
+        Text(report['note']?.toString() ?? '',
+            style: const TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
+      ]),
+    );
   }
 
   Future<void> selectDateRange() async {
@@ -146,16 +495,32 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
       return _reportMessage(Icons.cloud_off_outlined,
           'Hubungkan akun server untuk melihat laporan stok.');
     }
-    if (error != null) {
-      return _reportMessage(Icons.cloud_off_outlined, error!);
+    if (error != null && items.isEmpty) {
+      return Column(children: [
+        _reportMessage(Icons.cloud_off_outlined, error!),
+        TextButton.icon(
+          onPressed: busy ? null : () => refresh(includeMovements: true),
+          icon: const Icon(Icons.refresh),
+          label: const Text('Coba lagi'),
+        ),
+      ]);
     }
-    if (busy && items.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(32),
-        child: Center(child: CircularProgressIndicator()),
+    if (loading && items.isEmpty) return const _InventoryReportSkeleton();
+    return LayoutBuilder(builder: (context, constraints) {
+      final status = <Widget>[
+        if (error != null) _reportMessage(Icons.cloud_off_outlined, error!),
+        if (busy) const LinearProgressIndicator(minHeight: 2),
+      ];
+      if (!constraints.hasBoundedHeight) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [...status, child],
+        );
+      }
+      return Column(
+        children: [...status, Expanded(child: child)],
       );
-    }
-    return child;
+    });
   }
 
   Widget _reportMessage(IconData icon, String message) => Container(
@@ -171,6 +536,49 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
           const SizedBox(width: 10),
           Expanded(child: Text(message, style: const TextStyle(fontSize: 12))),
         ]),
+      );
+}
+
+class _InventoryReportSkeleton extends StatelessWidget {
+  const _InventoryReportSkeleton();
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: 'Memuat data stok',
+        liveRegion: true,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 20, 18, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const _SkeletonBlock(width: 170, height: 20),
+                const SizedBox(height: 8),
+                const _SkeletonBlock(width: 235, height: 12),
+                const SizedBox(height: 18),
+                for (var index = 0; index < 4; index++) ...[
+                  const _SkeletonBlock(width: double.infinity, height: 104),
+                  const SizedBox(height: 10),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+class _SkeletonBlock extends StatelessWidget {
+  const _SkeletonBlock({required this.width, required this.height});
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: Container(
+          width: width,
+          height: height,
+          decoration: const BoxDecoration(color: AppPalette.surfaceSoft),
+        ),
       );
 }
 
@@ -211,6 +619,8 @@ class _InventoryStockReportTabState
                       'Belum ada bahan baku di outlet ini.'),
                 for (final item in items) _stockCard(item),
                 const SizedBox(height: 18),
+                stocktakeSection(),
+                const SizedBox(height: 16),
                 _buildStockHistory(),
                 const SizedBox(height: 8),
                 SizedBox(

@@ -206,6 +206,7 @@ export type OutletWhereInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventListRelationFilter
   holidays?: Prisma.HolidayCalendarListRelationFilter
   operatingExpenses?: Prisma.OperatingExpenseListRelationFilter
+  stocktakes?: Prisma.MonthlyStocktakeListRelationFilter
 }
 
 export type OutletOrderByWithRelationInput = {
@@ -238,6 +239,7 @@ export type OutletOrderByWithRelationInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventOrderByRelationAggregateInput
   holidays?: Prisma.HolidayCalendarOrderByRelationAggregateInput
   operatingExpenses?: Prisma.OperatingExpenseOrderByRelationAggregateInput
+  stocktakes?: Prisma.MonthlyStocktakeOrderByRelationAggregateInput
 }
 
 export type OutletWhereUniqueInput = Prisma.AtLeast<{
@@ -273,6 +275,7 @@ export type OutletWhereUniqueInput = Prisma.AtLeast<{
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventListRelationFilter
   holidays?: Prisma.HolidayCalendarListRelationFilter
   operatingExpenses?: Prisma.OperatingExpenseListRelationFilter
+  stocktakes?: Prisma.MonthlyStocktakeListRelationFilter
 }, "id">
 
 export type OutletOrderByWithAggregationInput = {
@@ -327,6 +330,7 @@ export type OutletCreateInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateInput = {
@@ -359,6 +363,7 @@ export type OutletUncheckedCreateInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUpdateInput = {
@@ -391,6 +396,7 @@ export type OutletUpdateInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateInput = {
@@ -423,6 +429,7 @@ export type OutletUncheckedUpdateInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateManyInput = {
@@ -822,6 +829,20 @@ export type OutletUpdateOneRequiredWithoutStockMovementsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OutletUpdateToOneWithWhereWithoutStockMovementsInput, Prisma.OutletUpdateWithoutStockMovementsInput>, Prisma.OutletUncheckedUpdateWithoutStockMovementsInput>
 }
 
+export type OutletCreateNestedOneWithoutStocktakesInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutStocktakesInput, Prisma.OutletUncheckedCreateWithoutStocktakesInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutStocktakesInput
+  connect?: Prisma.OutletWhereUniqueInput
+}
+
+export type OutletUpdateOneRequiredWithoutStocktakesNestedInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutStocktakesInput, Prisma.OutletUncheckedCreateWithoutStocktakesInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutStocktakesInput
+  upsert?: Prisma.OutletUpsertWithoutStocktakesInput
+  connect?: Prisma.OutletWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OutletUpdateToOneWithWhereWithoutStocktakesInput, Prisma.OutletUpdateWithoutStocktakesInput>, Prisma.OutletUncheckedUpdateWithoutStocktakesInput>
+}
+
 export type OutletCreateWithoutUsersInput = {
   id?: string
   name: string
@@ -851,6 +872,7 @@ export type OutletCreateWithoutUsersInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutUsersInput = {
@@ -882,6 +904,7 @@ export type OutletUncheckedCreateWithoutUsersInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutUsersInput = {
@@ -929,6 +952,7 @@ export type OutletUpdateWithoutUsersInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutUsersInput = {
@@ -960,6 +984,7 @@ export type OutletUncheckedUpdateWithoutUsersInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutMenuItemsInput = {
@@ -991,6 +1016,7 @@ export type OutletCreateWithoutMenuItemsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutMenuItemsInput = {
@@ -1022,6 +1048,7 @@ export type OutletUncheckedCreateWithoutMenuItemsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutMenuItemsInput = {
@@ -1069,6 +1096,7 @@ export type OutletUpdateWithoutMenuItemsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutMenuItemsInput = {
@@ -1100,6 +1128,7 @@ export type OutletUncheckedUpdateWithoutMenuItemsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutModifierGroupsInput = {
@@ -1131,6 +1160,7 @@ export type OutletCreateWithoutModifierGroupsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutModifierGroupsInput = {
@@ -1162,6 +1192,7 @@ export type OutletUncheckedCreateWithoutModifierGroupsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutModifierGroupsInput = {
@@ -1209,6 +1240,7 @@ export type OutletUpdateWithoutModifierGroupsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutModifierGroupsInput = {
@@ -1240,6 +1272,7 @@ export type OutletUncheckedUpdateWithoutModifierGroupsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutModifierOptionsInput = {
@@ -1271,6 +1304,7 @@ export type OutletCreateWithoutModifierOptionsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutModifierOptionsInput = {
@@ -1302,6 +1336,7 @@ export type OutletUncheckedCreateWithoutModifierOptionsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutModifierOptionsInput = {
@@ -1349,6 +1384,7 @@ export type OutletUpdateWithoutModifierOptionsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutModifierOptionsInput = {
@@ -1380,6 +1416,7 @@ export type OutletUncheckedUpdateWithoutModifierOptionsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutModifierMenuMappingsInput = {
@@ -1411,6 +1448,7 @@ export type OutletCreateWithoutModifierMenuMappingsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutModifierMenuMappingsInput = {
@@ -1442,6 +1480,7 @@ export type OutletUncheckedCreateWithoutModifierMenuMappingsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutModifierMenuMappingsInput = {
@@ -1489,6 +1528,7 @@ export type OutletUpdateWithoutModifierMenuMappingsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutModifierMenuMappingsInput = {
@@ -1520,6 +1560,7 @@ export type OutletUncheckedUpdateWithoutModifierMenuMappingsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutOrdersInput = {
@@ -1551,6 +1592,7 @@ export type OutletCreateWithoutOrdersInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutOrdersInput = {
@@ -1582,6 +1624,7 @@ export type OutletUncheckedCreateWithoutOrdersInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutOrdersInput = {
@@ -1629,6 +1672,7 @@ export type OutletUpdateWithoutOrdersInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutOrdersInput = {
@@ -1660,6 +1704,7 @@ export type OutletUncheckedUpdateWithoutOrdersInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutDiscountPresetsInput = {
@@ -1691,6 +1736,7 @@ export type OutletCreateWithoutDiscountPresetsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutDiscountPresetsInput = {
@@ -1722,6 +1768,7 @@ export type OutletUncheckedCreateWithoutDiscountPresetsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutDiscountPresetsInput = {
@@ -1769,6 +1816,7 @@ export type OutletUpdateWithoutDiscountPresetsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutDiscountPresetsInput = {
@@ -1800,6 +1848,7 @@ export type OutletUncheckedUpdateWithoutDiscountPresetsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutOrderFinancialEventsInput = {
@@ -1831,6 +1880,7 @@ export type OutletCreateWithoutOrderFinancialEventsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutOrderFinancialEventsInput = {
@@ -1862,6 +1912,7 @@ export type OutletUncheckedCreateWithoutOrderFinancialEventsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutOrderFinancialEventsInput = {
@@ -1909,6 +1960,7 @@ export type OutletUpdateWithoutOrderFinancialEventsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutOrderFinancialEventsInput = {
@@ -1940,6 +1992,7 @@ export type OutletUncheckedUpdateWithoutOrderFinancialEventsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutOrderStatusEventsInput = {
@@ -1971,6 +2024,7 @@ export type OutletCreateWithoutOrderStatusEventsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutOrderStatusEventsInput = {
@@ -2002,6 +2056,7 @@ export type OutletUncheckedCreateWithoutOrderStatusEventsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutOrderStatusEventsInput = {
@@ -2049,6 +2104,7 @@ export type OutletUpdateWithoutOrderStatusEventsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutOrderStatusEventsInput = {
@@ -2080,6 +2136,7 @@ export type OutletUncheckedUpdateWithoutOrderStatusEventsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutInventoryItemsInput = {
@@ -2111,6 +2168,7 @@ export type OutletCreateWithoutInventoryItemsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutInventoryItemsInput = {
@@ -2142,6 +2200,7 @@ export type OutletUncheckedCreateWithoutInventoryItemsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutInventoryItemsInput = {
@@ -2189,6 +2248,7 @@ export type OutletUpdateWithoutInventoryItemsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutInventoryItemsInput = {
@@ -2220,6 +2280,7 @@ export type OutletUncheckedUpdateWithoutInventoryItemsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutInventoryPackageLotsInput = {
@@ -2251,6 +2312,7 @@ export type OutletCreateWithoutInventoryPackageLotsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutInventoryPackageLotsInput = {
@@ -2282,6 +2344,7 @@ export type OutletUncheckedCreateWithoutInventoryPackageLotsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutInventoryPackageLotsInput = {
@@ -2329,6 +2392,7 @@ export type OutletUpdateWithoutInventoryPackageLotsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutInventoryPackageLotsInput = {
@@ -2360,6 +2424,7 @@ export type OutletUncheckedUpdateWithoutInventoryPackageLotsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutOpenedInventoryPackagesInput = {
@@ -2391,6 +2456,7 @@ export type OutletCreateWithoutOpenedInventoryPackagesInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutOpenedInventoryPackagesInput = {
@@ -2422,6 +2488,7 @@ export type OutletUncheckedCreateWithoutOpenedInventoryPackagesInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutOpenedInventoryPackagesInput = {
@@ -2469,6 +2536,7 @@ export type OutletUpdateWithoutOpenedInventoryPackagesInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutOpenedInventoryPackagesInput = {
@@ -2500,6 +2568,7 @@ export type OutletUncheckedUpdateWithoutOpenedInventoryPackagesInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutInventoryRecipesInput = {
@@ -2531,6 +2600,7 @@ export type OutletCreateWithoutInventoryRecipesInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutInventoryRecipesInput = {
@@ -2562,6 +2632,7 @@ export type OutletUncheckedCreateWithoutInventoryRecipesInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutInventoryRecipesInput = {
@@ -2609,6 +2680,7 @@ export type OutletUpdateWithoutInventoryRecipesInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutInventoryRecipesInput = {
@@ -2640,6 +2712,7 @@ export type OutletUncheckedUpdateWithoutInventoryRecipesInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutMenuPriceHistoryInput = {
@@ -2671,6 +2744,7 @@ export type OutletCreateWithoutMenuPriceHistoryInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutMenuPriceHistoryInput = {
@@ -2702,6 +2776,7 @@ export type OutletUncheckedCreateWithoutMenuPriceHistoryInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutMenuPriceHistoryInput = {
@@ -2749,6 +2824,7 @@ export type OutletUpdateWithoutMenuPriceHistoryInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutMenuPriceHistoryInput = {
@@ -2780,6 +2856,7 @@ export type OutletUncheckedUpdateWithoutMenuPriceHistoryInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutMenuRecipeVersionsInput = {
@@ -2811,6 +2888,7 @@ export type OutletCreateWithoutMenuRecipeVersionsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutMenuRecipeVersionsInput = {
@@ -2842,6 +2920,7 @@ export type OutletUncheckedCreateWithoutMenuRecipeVersionsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutMenuRecipeVersionsInput = {
@@ -2889,6 +2968,7 @@ export type OutletUpdateWithoutMenuRecipeVersionsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutMenuRecipeVersionsInput = {
@@ -2920,6 +3000,7 @@ export type OutletUncheckedUpdateWithoutMenuRecipeVersionsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutTransactionComponentsInput = {
@@ -2951,6 +3032,7 @@ export type OutletCreateWithoutTransactionComponentsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutTransactionComponentsInput = {
@@ -2982,6 +3064,7 @@ export type OutletUncheckedCreateWithoutTransactionComponentsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutTransactionComponentsInput = {
@@ -3029,6 +3112,7 @@ export type OutletUpdateWithoutTransactionComponentsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutTransactionComponentsInput = {
@@ -3060,6 +3144,7 @@ export type OutletUncheckedUpdateWithoutTransactionComponentsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutMenuAvailabilityEventsInput = {
@@ -3091,6 +3176,7 @@ export type OutletCreateWithoutMenuAvailabilityEventsInput = {
   menuRecipeVersions?: Prisma.MenuRecipeVersionCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutMenuAvailabilityEventsInput = {
@@ -3122,6 +3208,7 @@ export type OutletUncheckedCreateWithoutMenuAvailabilityEventsInput = {
   menuRecipeVersions?: Prisma.MenuRecipeVersionUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutMenuAvailabilityEventsInput = {
@@ -3169,6 +3256,7 @@ export type OutletUpdateWithoutMenuAvailabilityEventsInput = {
   menuRecipeVersions?: Prisma.MenuRecipeVersionUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutMenuAvailabilityEventsInput = {
@@ -3200,6 +3288,7 @@ export type OutletUncheckedUpdateWithoutMenuAvailabilityEventsInput = {
   menuRecipeVersions?: Prisma.MenuRecipeVersionUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutHolidaysInput = {
@@ -3231,6 +3320,7 @@ export type OutletCreateWithoutHolidaysInput = {
   menuRecipeVersions?: Prisma.MenuRecipeVersionCreateNestedManyWithoutOutletInput
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutHolidaysInput = {
@@ -3262,6 +3352,7 @@ export type OutletUncheckedCreateWithoutHolidaysInput = {
   menuRecipeVersions?: Prisma.MenuRecipeVersionUncheckedCreateNestedManyWithoutOutletInput
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutHolidaysInput = {
@@ -3309,6 +3400,7 @@ export type OutletUpdateWithoutHolidaysInput = {
   menuRecipeVersions?: Prisma.MenuRecipeVersionUpdateManyWithoutOutletNestedInput
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutHolidaysInput = {
@@ -3340,6 +3432,7 @@ export type OutletUncheckedUpdateWithoutHolidaysInput = {
   menuRecipeVersions?: Prisma.MenuRecipeVersionUncheckedUpdateManyWithoutOutletNestedInput
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutOperatingExpensesInput = {
@@ -3371,6 +3464,7 @@ export type OutletCreateWithoutOperatingExpensesInput = {
   menuRecipeVersions?: Prisma.MenuRecipeVersionCreateNestedManyWithoutOutletInput
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutOperatingExpensesInput = {
@@ -3402,6 +3496,7 @@ export type OutletUncheckedCreateWithoutOperatingExpensesInput = {
   menuRecipeVersions?: Prisma.MenuRecipeVersionUncheckedCreateNestedManyWithoutOutletInput
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutOperatingExpensesInput = {
@@ -3449,6 +3544,7 @@ export type OutletUpdateWithoutOperatingExpensesInput = {
   menuRecipeVersions?: Prisma.MenuRecipeVersionUpdateManyWithoutOutletNestedInput
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutOperatingExpensesInput = {
@@ -3480,6 +3576,7 @@ export type OutletUncheckedUpdateWithoutOperatingExpensesInput = {
   menuRecipeVersions?: Prisma.MenuRecipeVersionUncheckedUpdateManyWithoutOutletNestedInput
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutPurchaseOrdersInput = {
@@ -3511,6 +3608,7 @@ export type OutletCreateWithoutPurchaseOrdersInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutPurchaseOrdersInput = {
@@ -3542,6 +3640,7 @@ export type OutletUncheckedCreateWithoutPurchaseOrdersInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutPurchaseOrdersInput = {
@@ -3589,6 +3688,7 @@ export type OutletUpdateWithoutPurchaseOrdersInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutPurchaseOrdersInput = {
@@ -3620,6 +3720,7 @@ export type OutletUncheckedUpdateWithoutPurchaseOrdersInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutSuppliersInput = {
@@ -3651,6 +3752,7 @@ export type OutletCreateWithoutSuppliersInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutSuppliersInput = {
@@ -3682,6 +3784,7 @@ export type OutletUncheckedCreateWithoutSuppliersInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutSuppliersInput = {
@@ -3729,6 +3832,7 @@ export type OutletUpdateWithoutSuppliersInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutSuppliersInput = {
@@ -3760,6 +3864,7 @@ export type OutletUncheckedUpdateWithoutSuppliersInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutGoodsReceiptsInput = {
@@ -3791,6 +3896,7 @@ export type OutletCreateWithoutGoodsReceiptsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutGoodsReceiptsInput = {
@@ -3822,6 +3928,7 @@ export type OutletUncheckedCreateWithoutGoodsReceiptsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutGoodsReceiptsInput = {
@@ -3869,6 +3976,7 @@ export type OutletUpdateWithoutGoodsReceiptsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutGoodsReceiptsInput = {
@@ -3900,6 +4008,7 @@ export type OutletUncheckedUpdateWithoutGoodsReceiptsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutInventoryReservationsInput = {
@@ -3931,6 +4040,7 @@ export type OutletCreateWithoutInventoryReservationsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutInventoryReservationsInput = {
@@ -3962,6 +4072,7 @@ export type OutletUncheckedCreateWithoutInventoryReservationsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutInventoryReservationsInput = {
@@ -4009,6 +4120,7 @@ export type OutletUpdateWithoutInventoryReservationsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutInventoryReservationsInput = {
@@ -4040,6 +4152,7 @@ export type OutletUncheckedUpdateWithoutInventoryReservationsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutStockMovementsInput = {
@@ -4071,6 +4184,7 @@ export type OutletCreateWithoutStockMovementsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutStockMovementsInput = {
@@ -4102,6 +4216,7 @@ export type OutletUncheckedCreateWithoutStockMovementsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
   holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
   operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutStockMovementsInput = {
@@ -4149,6 +4264,7 @@ export type OutletUpdateWithoutStockMovementsInput = {
   menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
   holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
   operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutStockMovementsInput = {
@@ -4167,6 +4283,151 @@ export type OutletUncheckedUpdateWithoutStockMovementsInput = {
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutOutletNestedInput
   goodsReceipts?: Prisma.GoodsReceiptUncheckedUpdateManyWithoutOutletNestedInput
+  inventoryPackageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutOutletNestedInput
+  openedInventoryPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOutletNestedInput
+  orderStatusEvents?: Prisma.OrderStatusEventUncheckedUpdateManyWithoutOutletNestedInput
+  discountPresets?: Prisma.DiscountPresetUncheckedUpdateManyWithoutOutletNestedInput
+  orderFinancialEvents?: Prisma.OrderFinancialEventUncheckedUpdateManyWithoutOutletNestedInput
+  inventoryReservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
+  menuPriceHistory?: Prisma.MenuPriceHistoryUncheckedUpdateManyWithoutOutletNestedInput
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutOutletNestedInput
+  menuRecipeVersions?: Prisma.MenuRecipeVersionUncheckedUpdateManyWithoutOutletNestedInput
+  menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutOutletNestedInput
+  holidays?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutOutletNestedInput
+  operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutOutletNestedInput
+  stocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletCreateWithoutStocktakesInput = {
+  id?: string
+  name: string
+  timezone?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutOutletInput
+  menuItems?: Prisma.MenuItemCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutOutletInput
+  orders?: Prisma.OrderCreateNestedManyWithoutOutletInput
+  inventoryItems?: Prisma.InventoryItemCreateNestedManyWithoutOutletInput
+  inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutOutletInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutOutletInput
+  goodsReceipts?: Prisma.GoodsReceiptCreateNestedManyWithoutOutletInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOutletInput
+  inventoryPackageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutOutletInput
+  openedInventoryPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOutletInput
+  orderStatusEvents?: Prisma.OrderStatusEventCreateNestedManyWithoutOutletInput
+  discountPresets?: Prisma.DiscountPresetCreateNestedManyWithoutOutletInput
+  orderFinancialEvents?: Prisma.OrderFinancialEventCreateNestedManyWithoutOutletInput
+  inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
+  menuPriceHistory?: Prisma.MenuPriceHistoryCreateNestedManyWithoutOutletInput
+  transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutOutletInput
+  menuRecipeVersions?: Prisma.MenuRecipeVersionCreateNestedManyWithoutOutletInput
+  menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutOutletInput
+  holidays?: Prisma.HolidayCalendarCreateNestedManyWithoutOutletInput
+  operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutOutletInput
+}
+
+export type OutletUncheckedCreateWithoutStocktakesInput = {
+  id?: string
+  name: string
+  timezone?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOutletInput
+  menuItems?: Prisma.MenuItemUncheckedCreateNestedManyWithoutOutletInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedCreateNestedManyWithoutOutletInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutOutletInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutOutletInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutOutletInput
+  inventoryItems?: Prisma.InventoryItemUncheckedCreateNestedManyWithoutOutletInput
+  inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutOutletInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutOutletInput
+  goodsReceipts?: Prisma.GoodsReceiptUncheckedCreateNestedManyWithoutOutletInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOutletInput
+  inventoryPackageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutOutletInput
+  openedInventoryPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOutletInput
+  orderStatusEvents?: Prisma.OrderStatusEventUncheckedCreateNestedManyWithoutOutletInput
+  discountPresets?: Prisma.DiscountPresetUncheckedCreateNestedManyWithoutOutletInput
+  orderFinancialEvents?: Prisma.OrderFinancialEventUncheckedCreateNestedManyWithoutOutletInput
+  inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
+  menuPriceHistory?: Prisma.MenuPriceHistoryUncheckedCreateNestedManyWithoutOutletInput
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutOutletInput
+  menuRecipeVersions?: Prisma.MenuRecipeVersionUncheckedCreateNestedManyWithoutOutletInput
+  menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutOutletInput
+  holidays?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutOutletInput
+  operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutOutletInput
+}
+
+export type OutletCreateOrConnectWithoutStocktakesInput = {
+  where: Prisma.OutletWhereUniqueInput
+  create: Prisma.XOR<Prisma.OutletCreateWithoutStocktakesInput, Prisma.OutletUncheckedCreateWithoutStocktakesInput>
+}
+
+export type OutletUpsertWithoutStocktakesInput = {
+  update: Prisma.XOR<Prisma.OutletUpdateWithoutStocktakesInput, Prisma.OutletUncheckedUpdateWithoutStocktakesInput>
+  create: Prisma.XOR<Prisma.OutletCreateWithoutStocktakesInput, Prisma.OutletUncheckedCreateWithoutStocktakesInput>
+  where?: Prisma.OutletWhereInput
+}
+
+export type OutletUpdateToOneWithWhereWithoutStocktakesInput = {
+  where?: Prisma.OutletWhereInput
+  data: Prisma.XOR<Prisma.OutletUpdateWithoutStocktakesInput, Prisma.OutletUncheckedUpdateWithoutStocktakesInput>
+}
+
+export type OutletUpdateWithoutStocktakesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutOutletNestedInput
+  menuItems?: Prisma.MenuItemUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUpdateManyWithoutOutletNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutOutletNestedInput
+  inventoryItems?: Prisma.InventoryItemUpdateManyWithoutOutletNestedInput
+  inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutOutletNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutOutletNestedInput
+  goodsReceipts?: Prisma.GoodsReceiptUpdateManyWithoutOutletNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutOutletNestedInput
+  inventoryPackageLots?: Prisma.InventoryPackageLotUpdateManyWithoutOutletNestedInput
+  openedInventoryPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOutletNestedInput
+  orderStatusEvents?: Prisma.OrderStatusEventUpdateManyWithoutOutletNestedInput
+  discountPresets?: Prisma.DiscountPresetUpdateManyWithoutOutletNestedInput
+  orderFinancialEvents?: Prisma.OrderFinancialEventUpdateManyWithoutOutletNestedInput
+  inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
+  menuPriceHistory?: Prisma.MenuPriceHistoryUpdateManyWithoutOutletNestedInput
+  transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutOutletNestedInput
+  menuRecipeVersions?: Prisma.MenuRecipeVersionUpdateManyWithoutOutletNestedInput
+  menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutOutletNestedInput
+  holidays?: Prisma.HolidayCalendarUpdateManyWithoutOutletNestedInput
+  operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletUncheckedUpdateWithoutStocktakesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOutletNestedInput
+  menuItems?: Prisma.MenuItemUncheckedUpdateManyWithoutOutletNestedInput
+  modifierGroups?: Prisma.ModifierGroupUncheckedUpdateManyWithoutOutletNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutOutletNestedInput
+  modifierMenuMappings?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutOutletNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutOutletNestedInput
+  inventoryItems?: Prisma.InventoryItemUncheckedUpdateManyWithoutOutletNestedInput
+  inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutOutletNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutOutletNestedInput
+  goodsReceipts?: Prisma.GoodsReceiptUncheckedUpdateManyWithoutOutletNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOutletNestedInput
   inventoryPackageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutOutletNestedInput
   openedInventoryPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOutletNestedInput
   orderStatusEvents?: Prisma.OrderStatusEventUncheckedUpdateManyWithoutOutletNestedInput
@@ -4212,6 +4473,7 @@ export type OutletCountOutputType = {
   menuAvailabilityEvents: number
   holidays: number
   operatingExpenses: number
+  stocktakes: number
 }
 
 export type OutletCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4239,6 +4501,7 @@ export type OutletCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   menuAvailabilityEvents?: boolean | OutletCountOutputTypeCountMenuAvailabilityEventsArgs
   holidays?: boolean | OutletCountOutputTypeCountHolidaysArgs
   operatingExpenses?: boolean | OutletCountOutputTypeCountOperatingExpensesArgs
+  stocktakes?: boolean | OutletCountOutputTypeCountStocktakesArgs
 }
 
 /**
@@ -4419,6 +4682,13 @@ export type OutletCountOutputTypeCountOperatingExpensesArgs<ExtArgs extends runt
   where?: Prisma.OperatingExpenseWhereInput
 }
 
+/**
+ * OutletCountOutputType without action
+ */
+export type OutletCountOutputTypeCountStocktakesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MonthlyStocktakeWhereInput
+}
+
 
 export type OutletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -4450,6 +4720,7 @@ export type OutletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   menuAvailabilityEvents?: boolean | Prisma.Outlet$menuAvailabilityEventsArgs<ExtArgs>
   holidays?: boolean | Prisma.Outlet$holidaysArgs<ExtArgs>
   operatingExpenses?: boolean | Prisma.Outlet$operatingExpensesArgs<ExtArgs>
+  stocktakes?: boolean | Prisma.Outlet$stocktakesArgs<ExtArgs>
   _count?: boolean | Prisma.OutletCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["outlet"]>
 
@@ -4503,6 +4774,7 @@ export type OutletInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   menuAvailabilityEvents?: boolean | Prisma.Outlet$menuAvailabilityEventsArgs<ExtArgs>
   holidays?: boolean | Prisma.Outlet$holidaysArgs<ExtArgs>
   operatingExpenses?: boolean | Prisma.Outlet$operatingExpensesArgs<ExtArgs>
+  stocktakes?: boolean | Prisma.Outlet$stocktakesArgs<ExtArgs>
   _count?: boolean | Prisma.OutletCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OutletIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -4535,6 +4807,7 @@ export type $OutletPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     menuAvailabilityEvents: Prisma.$MenuAvailabilityEventPayload<ExtArgs>[]
     holidays: Prisma.$HolidayCalendarPayload<ExtArgs>[]
     operatingExpenses: Prisma.$OperatingExpensePayload<ExtArgs>[]
+    stocktakes: Prisma.$MonthlyStocktakePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4960,6 +5233,7 @@ export interface Prisma__OutletClient<T, Null = never, ExtArgs extends runtime.T
   menuAvailabilityEvents<T extends Prisma.Outlet$menuAvailabilityEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$menuAvailabilityEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MenuAvailabilityEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   holidays<T extends Prisma.Outlet$holidaysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$holidaysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HolidayCalendarPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   operatingExpenses<T extends Prisma.Outlet$operatingExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$operatingExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OperatingExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  stocktakes<T extends Prisma.Outlet$stocktakesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$stocktakesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MonthlyStocktakePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5960,6 +6234,30 @@ export type Outlet$operatingExpensesArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.OperatingExpenseScalarFieldEnum | Prisma.OperatingExpenseScalarFieldEnum[]
+}
+
+/**
+ * Outlet.stocktakes
+ */
+export type Outlet$stocktakesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MonthlyStocktake
+   */
+  select?: Prisma.MonthlyStocktakeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MonthlyStocktake
+   */
+  omit?: Prisma.MonthlyStocktakeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MonthlyStocktakeInclude<ExtArgs> | null
+  where?: Prisma.MonthlyStocktakeWhereInput
+  orderBy?: Prisma.MonthlyStocktakeOrderByWithRelationInput | Prisma.MonthlyStocktakeOrderByWithRelationInput[]
+  cursor?: Prisma.MonthlyStocktakeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MonthlyStocktakeScalarFieldEnum | Prisma.MonthlyStocktakeScalarFieldEnum[]
 }
 
 /**

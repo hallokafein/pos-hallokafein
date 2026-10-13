@@ -28,6 +28,9 @@ import {
   StockAdjustmentDto,
   UpdateInventoryItemDto,
   SaveDiscountPresetDto,
+  CreateMonthlyStocktakeDto,
+  ReopenMonthlyStocktakeDto,
+  UpdateMonthlyStocktakeCountDto,
 } from './inventory.dto.js';
 import { InventoryService } from './inventory.service.js';
 
@@ -146,6 +149,75 @@ export class InventoryController {
   @Post('inventory/items/:id/archive')
   archiveItem(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
     return this.inventory.deactivateItem(request.identity.outletId, id);
+  }
+
+  @Get('inventory/stocktakes')
+  listStocktakes(@Req() request: AuthenticatedRequest) {
+    return this.inventory.listMonthlyStocktakes(request.identity.outletId);
+  }
+
+  @Post('inventory/stocktakes')
+  createStocktake(
+    @Req() request: AuthenticatedRequest,
+    @Body() input: CreateMonthlyStocktakeDto,
+  ) {
+    return this.inventory.createMonthlyStocktake(
+      request.identity.outletId,
+      request.identity.userId,
+      input,
+    );
+  }
+
+  @Patch('inventory/stocktakes/:id/items/:inventoryItemId')
+  updateStocktakeCount(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Param('inventoryItemId') inventoryItemId: string,
+    @Body() input: UpdateMonthlyStocktakeCountDto,
+  ) {
+    return this.inventory.updateMonthlyStocktakeCount(
+      request.identity.outletId,
+      request.identity.userId,
+      id,
+      inventoryItemId,
+      input,
+    );
+  }
+
+  @Post('inventory/stocktakes/:id/approve')
+  @UseGuards(OwnerGuard)
+  approveStocktake(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
+    return this.inventory.approveMonthlyStocktake(
+      request.identity.outletId,
+      request.identity.userId,
+      id,
+    );
+  }
+
+  @Post('inventory/stocktakes/:id/reopen')
+  @UseGuards(OwnerGuard)
+  reopenStocktake(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() input: ReopenMonthlyStocktakeDto,
+  ) {
+    return this.inventory.reopenMonthlyStocktake(
+      request.identity.outletId,
+      request.identity.userId,
+      id,
+      input,
+    );
+  }
+
+  @Get('inventory/stocktakes/:periodKey/report')
+  getStocktakeReport(
+    @Req() request: AuthenticatedRequest,
+    @Param('periodKey') periodKey: string,
+  ) {
+    return this.inventory.getMonthlyCogsReport(
+      request.identity.outletId,
+      periodKey,
+    );
   }
 
   @Get('inventory/movements')

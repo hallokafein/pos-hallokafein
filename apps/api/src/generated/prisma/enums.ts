@@ -123,3 +123,31 @@ export const InventoryReservationStatus = {
 } as const
 
 export type InventoryReservationStatus = (typeof InventoryReservationStatus)[keyof typeof InventoryReservationStatus]
+
+
+export const StocktakeStatus = {
+  DRAFT: 'DRAFT',
+  APPROVED: 'APPROVED',
+  SUPERSEDED: 'SUPERSEDED'
+} as const
+
+export type StocktakeStatus = (typeof StocktakeStatus)[keyof typeof StocktakeStatus]
+
+
+export const StocktakeKind = {
+  BASELINE: 'BASELINE',
+  MONTHLY: 'MONTHLY'
+} as const
+
+export type StocktakeKind = (typeof StocktakeKind)[keyof typeof StocktakeKind]
+
+
+export const StocktakeEventType = {
+  CREATED: 'CREATED',
+  COUNT_UPDATED: 'COUNT_UPDATED',
+  APPROVED: 'APPROVED',
+  REOPENED: 'REOPENED',
+  SUPERSEDED: 'SUPERSEDED'
+} as const
+
+export type StocktakeEventType = (typeof StocktakeEventType)[keyof typeof StocktakeEventType]

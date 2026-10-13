@@ -21,6 +21,11 @@ import {
   DiscountPresetType,
   InventoryUnit,
 } from '../generated/prisma/enums.js';
+export {
+  CreateMonthlyStocktakeDto,
+  ReopenMonthlyStocktakeDto,
+  UpdateMonthlyStocktakeCountDto,
+} from './monthly-stocktake.dto.js';
 
 export class ItemNutritionDto {
   @IsOptional()

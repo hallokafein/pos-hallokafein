@@ -84,7 +84,10 @@ export const ModelName = {
   GoodsReceipt: 'GoodsReceipt',
   GoodsReceiptLine: 'GoodsReceiptLine',
   InventoryReservation: 'InventoryReservation',
-  StockMovement: 'StockMovement'
+  StockMovement: 'StockMovement',
+  MonthlyStocktake: 'MonthlyStocktake',
+  MonthlyStocktakeLine: 'MonthlyStocktakeLine',
+  MonthlyStocktakeEvent: 'MonthlyStocktakeEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -665,6 +668,64 @@ export const StockMovementScalarFieldEnum = {
 } as const
 
 export type StockMovementScalarFieldEnum = (typeof StockMovementScalarFieldEnum)[keyof typeof StockMovementScalarFieldEnum]
+
+
+export const MonthlyStocktakeScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  periodKey: 'periodKey',
+  kind: 'kind',
+  revision: 'revision',
+  status: 'status',
+  timezoneSnapshot: 'timezoneSnapshot',
+  cutoffAt: 'cutoffAt',
+  previousStocktakeId: 'previousStocktakeId',
+  createdById: 'createdById',
+  approvedById: 'approvedById',
+  approvedAt: 'approvedAt',
+  reopenedReason: 'reopenedReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MonthlyStocktakeScalarFieldEnum = (typeof MonthlyStocktakeScalarFieldEnum)[keyof typeof MonthlyStocktakeScalarFieldEnum]
+
+
+export const MonthlyStocktakeLineScalarFieldEnum = {
+  outletId: 'outletId',
+  stocktakeId: 'stocktakeId',
+  inventoryItemId: 'inventoryItemId',
+  itemCodeSnapshot: 'itemCodeSnapshot',
+  itemNameSnapshot: 'itemNameSnapshot',
+  categorySnapshot: 'categorySnapshot',
+  baseUnitSnapshot: 'baseUnitSnapshot',
+  bookQuantity: 'bookQuantity',
+  unitCostSnapshot: 'unitCostSnapshot',
+  bookValue: 'bookValue',
+  costKnownSnapshot: 'costKnownSnapshot',
+  physicalQuantity: 'physicalQuantity',
+  countedAt: 'countedAt',
+  countedById: 'countedById',
+  note: 'note',
+  countAtCutoff: 'countAtCutoff',
+  closingValue: 'closingValue'
+} as const
+
+export type MonthlyStocktakeLineScalarFieldEnum = (typeof MonthlyStocktakeLineScalarFieldEnum)[keyof typeof MonthlyStocktakeLineScalarFieldEnum]
+
+
+export const MonthlyStocktakeEventScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  stocktakeId: 'stocktakeId',
+  actorId: 'actorId',
+  type: 'type',
+  reason: 'reason',
+  details: 'details',
+  occurredAt: 'occurredAt'
+} as const
+
+export type MonthlyStocktakeEventScalarFieldEnum = (typeof MonthlyStocktakeEventScalarFieldEnum)[keyof typeof MonthlyStocktakeEventScalarFieldEnum]
 
 
 export const SortOrder = {

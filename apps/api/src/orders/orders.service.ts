@@ -539,7 +539,7 @@ export class OrdersService {
                     modifierIdsSnapshot:
                       line.modifierIdsSnapshot as Prisma.InputJsonValue,
                     discountSnapshot: line.discountSnapshot ?? Prisma.JsonNull,
-8                    taxSnapshot: line.taxSnapshot,
+                    taxSnapshot: line.taxSnapshot,
                     promoCodeSnapshot: resolved.discountPreset?.id ?? null,
                     modifierPriceSnapshot: line.modifierPriceSnapshot,
                     modifierSnapshot:

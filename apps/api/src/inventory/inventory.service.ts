@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { syncStockoutAvailability } from '../menu/menu-availability.js';
+import { MonthlyStocktakeService } from './monthly-stocktake.service.js';
 import {
   CreateGoodsReceiptDto,
   CreateInventoryItemDto,
@@ -29,7 +30,35 @@ import {
 
 @Injectable()
 export class InventoryService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly monthlyStocktakes: MonthlyStocktakeService;
+
+  constructor(private readonly prisma: PrismaService) {
+    this.monthlyStocktakes = new MonthlyStocktakeService(prisma);
+  }
+
+  listMonthlyStocktakes(outletId: string) {
+    return this.monthlyStocktakes.list(outletId);
+  }
+
+  createMonthlyStocktake(outletId: string, actorId: string, input: import('./monthly-stocktake.dto.js').CreateMonthlyStocktakeDto) {
+    return this.monthlyStocktakes.create(outletId, actorId, input);
+  }
+
+  updateMonthlyStocktakeCount(outletId: string, actorId: string, id: string, inventoryItemId: string, input: import('./monthly-stocktake.dto.js').UpdateMonthlyStocktakeCountDto) {
+    return this.monthlyStocktakes.updateCount(outletId, actorId, id, inventoryItemId, input);
+  }
+
+  approveMonthlyStocktake(outletId: string, actorId: string, id: string) {
+    return this.monthlyStocktakes.approve(outletId, actorId, id);
+  }
+
+  reopenMonthlyStocktake(outletId: string, actorId: string, id: string, input: import('./monthly-stocktake.dto.js').ReopenMonthlyStocktakeDto) {
+    return this.monthlyStocktakes.reopen(outletId, actorId, id, input);
+  }
+
+  getMonthlyCogsReport(outletId: string, periodKey: string) {
+    return this.monthlyStocktakes.report(outletId, periodKey);
+  }
 
   async listDiscountPresets(outletId: string) {
     const presets = await this.prisma.discountPreset.findMany({

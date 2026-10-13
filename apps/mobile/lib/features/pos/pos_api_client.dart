@@ -334,6 +334,74 @@ class PosApiClient {
     return Product.fromServerJson(response.data!);
   }
 
+  Future<List<Map<String, dynamic>>> fetchMonthlyStocktakes() async {
+    final response = await _dio.get<List<dynamic>>(
+      '/api/v1/inventory/stocktakes',
+      options: _authOptions(),
+    );
+    return (response.data ?? const [])
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList(growable: false);
+  }
+
+  Future<Map<String, dynamic>> createMonthlyStocktake({
+    required String periodKey,
+    String? kind,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/inventory/stocktakes',
+      data: {'periodKey': periodKey, if (kind != null) 'kind': kind},
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
+  Future<Map<String, dynamic>> updateMonthlyStocktakeCount({
+    required String stocktakeId,
+    required String inventoryItemId,
+    required double physicalQuantity,
+    String? note,
+  }) async {
+    final response = await _dio.patch<Map<String, dynamic>>(
+      '/api/v1/inventory/stocktakes/${Uri.encodeComponent(stocktakeId)}/items/${Uri.encodeComponent(inventoryItemId)}',
+      data: {
+        'physicalQuantity': physicalQuantity,
+        if (note != null && note.trim().isNotEmpty) 'note': note.trim()
+      },
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
+  Future<Map<String, dynamic>> approveMonthlyStocktake(
+      String stocktakeId) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/inventory/stocktakes/${Uri.encodeComponent(stocktakeId)}/approve',
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
+  Future<Map<String, dynamic>> reopenMonthlyStocktake({
+    required String stocktakeId,
+    required String reason,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/inventory/stocktakes/${Uri.encodeComponent(stocktakeId)}/reopen',
+      data: {'reason': reason},
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
+  Future<Map<String, dynamic>> fetchMonthlyCogsReport(String periodKey) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/inventory/stocktakes/${Uri.encodeComponent(periodKey)}/report',
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
   Future<List<Map<String, dynamic>>> fetchInventoryItems() async {
     final response = await _dio.get<List<dynamic>>(
       '/api/v1/inventory/items',
