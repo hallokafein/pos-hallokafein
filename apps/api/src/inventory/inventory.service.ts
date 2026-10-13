@@ -66,7 +66,7 @@ export class InventoryService {
         ...(menuIds.length
           ? {
               menuItems: {
-                create: menuIds.map((menuItemId) => ({ outletId, menuItemId })),
+                create: menuIds.map((menuItemId) => ({ menuItemId })),
               },
             }
           : {}),

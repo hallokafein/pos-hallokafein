@@ -376,7 +376,6 @@ describe('OrdersService', () => {
         ],
         categorySnapshot: 'Kopi',
         hppSnapshot: 54,
-        recipeVersionId: 'recipe-version-id',
         recipeVersion: {
           connect: {
             id_outletId: {
@@ -396,6 +395,7 @@ describe('OrdersService', () => {
         ],
       }),
     ]);
+    expect(createArgs.data.lines.create[0]).not.toHaveProperty('recipeVersionId');
   });
 
   it.each([

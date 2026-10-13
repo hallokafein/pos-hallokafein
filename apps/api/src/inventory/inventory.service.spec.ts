@@ -202,6 +202,37 @@ describe('InventoryService', () => {
       ).rejects.toBeInstanceOf(ConflictException);
     });
 
+    it('creates menu-scoped presets without passing the parent outlet ID to nested rows', async () => {
+      menuFindMany.mockResolvedValueOnce([
+        { id: 'menu-item-1', code: 'latte' },
+      ]);
+      discountPreset.create.mockResolvedValueOnce({
+        id: 'preset-1',
+        menuItems: [],
+      });
+
+      await service.createDiscountPreset('outlet-1', {
+        ...presetInput,
+        menuCodes: ['latte'],
+      });
+
+      expect(menuFindMany).toHaveBeenCalledWith({
+        where: {
+          outletId: 'outlet-1',
+          code: { in: ['latte'] },
+          status: 'ACTIVE',
+        },
+        select: { id: true, code: true },
+      });
+      expect(discountPreset.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          outletId: 'outlet-1',
+          menuItems: { create: [{ menuItemId: 'menu-item-1' }] },
+        }),
+        include: { menuItems: { include: { menuItem: true } } },
+      });
+    });
+
     it('prevents changes to preset terms after any order has referenced it', async () => {
       discountPreset.findFirst.mockResolvedValueOnce({
         id: 'preset-1',

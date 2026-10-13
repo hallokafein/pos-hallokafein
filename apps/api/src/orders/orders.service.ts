@@ -539,9 +539,7 @@ export class OrdersService {
                     modifierIdsSnapshot:
                       line.modifierIdsSnapshot as Prisma.InputJsonValue,
                     discountSnapshot: line.discountSnapshot ?? Prisma.JsonNull,
-                    recipeVersionId:
-                      recipeVersionIds[resolved.lines.indexOf(line)] ?? null,
-                    taxSnapshot: line.taxSnapshot,
+8                    taxSnapshot: line.taxSnapshot,
                     promoCodeSnapshot: resolved.discountPreset?.id ?? null,
                     modifierPriceSnapshot: line.modifierPriceSnapshot,
                     modifierSnapshot:
