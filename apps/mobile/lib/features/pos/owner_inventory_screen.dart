@@ -29,6 +29,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
   List<Map<String, dynamic>> _items = const [];
   String? _selectedInventoryCategory;
   List<Map<String, dynamic>> _recipes = const [];
+  String? _selectedRecipeCategory;
   List<Product> _menuItems = const [];
   List<Map<String, dynamic>> _discountPresets = const [];
   List<Map<String, dynamic>> _modifierGroups = const [];
@@ -185,6 +186,31 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
     return Map.fromEntries(entries);
   }
 
+  String _normalizedRecipeCategory(Map<String, dynamic> recipe) =>
+      (_categoryOf(recipe) ?? 'Lainnya')
+          .split(RegExp(r'\s+'))
+          .where((part) => part.isNotEmpty)
+          .join(' ')
+          .toLowerCase();
+
+  Map<String, String> _recipeCategoryLabels() {
+    final categories = <String, String>{};
+    for (final recipe in _recipes) {
+      final label = _categoryOf(recipe);
+      final display = label == null
+          ? 'Lainnya'
+          : label
+              .split(RegExp(r'\s+'))
+              .where((part) => part.isNotEmpty)
+              .join(' ');
+      categories.putIfAbsent(_normalizedRecipeCategory(recipe), () => display);
+    }
+    final entries = categories.entries.toList()
+      ..sort((left, right) =>
+          left.value.toLowerCase().compareTo(right.value.toLowerCase()));
+    return Map.fromEntries(entries);
+  }
+
   String? _nutritionSummary(Object? value) {
     if (value is! Map) return null;
     final parts = <String>[];
@@ -248,6 +274,11 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
           _selectedInventoryCategory = null;
         }
         _recipes = values[1] as List<Map<String, dynamic>>;
+        final recipeCategoryKeys = _recipeCategoryLabels().keys.toSet();
+        if (_selectedRecipeCategory != null &&
+            !recipeCategoryKeys.contains(_selectedRecipeCategory)) {
+          _selectedRecipeCategory = null;
+        }
         _menuItems = values[2] as List<Product>;
         _discountPresets = values[3] as List<Map<String, dynamic>>;
         _modifierGroups = values[4] as List<Map<String, dynamic>>;
@@ -1160,48 +1191,167 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
     );
   }
 
-  Widget _buildRecipesTab(BuildContext context, double screenWidth) {
-    return _tabList(
-      screenWidth,
-      key: const PageStorageKey<String>('inventory-recipes'),
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 17, bottom: 10),
-          child: Row(
-            children: [
-              const Expanded(
-                child: Text('Resep',
-                    style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -.35)),
-              ),
-              Text('${_recipes.length} resep',
-                  style: const TextStyle(
-                      color: AppPalette.inkFaint,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700)),
-            ],
+  Widget _recipeCategoryFilters() {
+    final categories = _recipeCategoryLabels();
+    Widget filterButton(String label, String? categoryKey) => OutlinedButton(
+          key: ValueKey('recipe-category-${categoryKey ?? 'all'}'),
+          onPressed: () =>
+              setState(() => _selectedRecipeCategory = categoryKey),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 40),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            foregroundColor: _selectedRecipeCategory == categoryKey
+                ? AppPalette.roast
+                : AppPalette.inkSoft,
+            backgroundColor: _selectedRecipeCategory == categoryKey
+                ? AppPalette.crema
+                : AppPalette.surface,
+            side: BorderSide(
+              color: _selectedRecipeCategory == categoryKey
+                  ? AppPalette.roast
+                  : AppPalette.line,
+            ),
+            shape:
+                const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
           ),
-        ),
-        for (final recipe in _recipes) _recipeCard(recipe),
-        if (_recipes.isEmpty && !_busy)
-          const _EmptyInventory(text: 'Belum ada resep.'),
-        if (_busy)
+          child: Text(label,
+              style:
+                  const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+        );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           const Padding(
-            padding: EdgeInsets.symmetric(vertical: 14),
-            child: Center(child: CircularProgressIndicator()),
+            padding: EdgeInsets.only(bottom: 7),
+            child: Text(
+              'Filter kategori',
+              style: TextStyle(
+                color: AppPalette.inkSoft,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
-        if (_canManageInventory) ...[
-          const SizedBox(height: 12),
-          _addActionTile(
-            label: 'Tambah resep',
-            icon: Icons.add_rounded,
-            onTap: _busy ? null : _chooseRecipe,
+          SingleChildScrollView(
+            key: const ValueKey('recipe-category-filter-scroll'),
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                filterButton('Semua', null),
+                for (final entry in categories.entries) ...[
+                  const SizedBox(width: 8),
+                  filterButton(entry.value, entry.key),
+                ],
+              ],
+            ),
           ),
         ],
-        const SizedBox(height: 24),
-      ],
+      ),
+    );
+  }
+
+  Widget _buildRecipesTab(BuildContext context, double screenWidth) {
+    final visibleRecipes = _recipes
+        .where((recipe) =>
+            _selectedRecipeCategory == null ||
+            _normalizedRecipeCategory(recipe) == _selectedRecipeCategory)
+        .toList(growable: false);
+    final horizontalPadding = screenWidth < 380 ? 16.0 : 22.0;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 780),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                horizontalPadding,
+                17,
+                horizontalPadding,
+                0,
+              ),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text('Resep',
+                        style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -.35)),
+                  ),
+                  Text('${_recipes.length} resep',
+                      style: const TextStyle(
+                          color: AppPalette.inkFaint,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700)),
+                ],
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                horizontalPadding,
+                0,
+                horizontalPadding,
+                0,
+              ),
+              child: _recipeCategoryFilters(),
+            ),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: _refresh,
+                child: ListView(
+                  key: const PageStorageKey<String>('inventory-recipes'),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    horizontalPadding,
+                    0,
+                    horizontalPadding,
+                    28,
+                  ),
+                  children: [
+                    for (final recipe in visibleRecipes) _recipeCard(recipe),
+                    if (_recipes.isEmpty && !_busy)
+                      const _EmptyInventory(text: 'Belum ada resep.'),
+                    if (_recipes.isNotEmpty && visibleRecipes.isEmpty && !_busy)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const _EmptyInventory(
+                            text: 'Tidak ada resep pada kategori ini.',
+                          ),
+                          TextButton(
+                            key: const ValueKey('recipe-category-empty-reset'),
+                            onPressed: () =>
+                                setState(() => _selectedRecipeCategory = null),
+                            child: const Text('Tampilkan semua resep'),
+                          ),
+                        ],
+                      ),
+                    if (_busy)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 14),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                    const SizedBox(height: 20),
+                    if (_canManageInventory) ...[
+                      const SizedBox(height: 12),
+                      _addActionTile(
+                        label: 'Tambah resep',
+                        icon: Icons.add_rounded,
+                        onTap: _busy ? null : _chooseRecipe,
+                      ),
+                    ],
+                    const SizedBox(height: 24),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

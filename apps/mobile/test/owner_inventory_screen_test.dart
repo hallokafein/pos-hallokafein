@@ -193,6 +193,109 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
+  testWidgets('Barista can filter recipes by their menu category',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(420, 800);
+    final adapter = _InventoryAdapter()
+      ..recipes = [
+        {
+          'id': 'recipe-coffee',
+          'code': 'coffee-menu',
+          'name': 'Latte kategori',
+          'category': 'Coffee',
+          'menuCode': null,
+          'menuName': null,
+          'inventoryTracked': true,
+          'targetMarginPercent': 0,
+          'lines': <Map<String, dynamic>>[],
+          'components': <Map<String, dynamic>>[],
+        },
+        {
+          'id': 'recipe-tea',
+          'code': 'tea-menu',
+          'name': 'Teh kategori',
+          'category': 'Teh',
+          'menuCode': null,
+          'menuName': null,
+          'inventoryTracked': true,
+          'targetMarginPercent': 0,
+          'lines': <Map<String, dynamic>>[],
+          'components': <Map<String, dynamic>>[],
+        },
+        {
+          'id': 'recipe-no-category',
+          'code': 'uncategorized-menu',
+          'name': 'Menu tanpa kategori',
+          'category': ' ',
+          'menuCode': null,
+          'menuName': null,
+          'inventoryTracked': true,
+          'targetMarginPercent': 0,
+          'lines': <Map<String, dynamic>>[],
+          'components': <Map<String, dynamic>>[],
+        },
+      ];
+    final client = _client(adapter);
+    final container = ProviderContainer(
+      overrides: [
+        posApiClientProvider.overrideWithValue(client),
+        posSessionProvider.overrideWith(_BaristaSessionNotifier.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(client.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: OwnerInventoryScreen()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Resep & Menu'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('3 resep'), findsOneWidget);
+    expect(find.text('Filter kategori'), findsOneWidget);
+    expect(find.text('Latte kategori'), findsOneWidget);
+    expect(find.text('Teh kategori'), findsOneWidget);
+    expect(find.text('Menu tanpa kategori'), findsOneWidget);
+    final filterRow = tester.getRect(
+      find.byKey(const ValueKey('recipe-category-filter-scroll')),
+    );
+    expect(filterRow.top, greaterThanOrEqualTo(0));
+    expect(filterRow.bottom, lessThan(tester.view.physicalSize.height));
+    expect(find.byKey(const ValueKey('recipe-category-all')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('recipe-category-coffee')), findsOneWidget);
+    expect(find.byKey(const ValueKey('recipe-category-teh')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('recipe-category-lainnya')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('recipe-category-teh')));
+    await tester.pumpAndSettle();
+    expect(find.text('Teh kategori'), findsOneWidget);
+    expect(find.text('Latte kategori'), findsNothing);
+    expect(find.text('Menu tanpa kategori'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('recipe-category-lainnya')));
+    await tester.pumpAndSettle();
+    expect(find.text('Menu tanpa kategori'), findsOneWidget);
+    expect(find.text('Teh kategori'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('recipe-category-all')));
+    await tester.pumpAndSettle();
+    expect(find.text('Latte kategori'), findsOneWidget);
+    expect(find.text('Teh kategori'), findsOneWidget);
+    expect(find.text('Menu tanpa kategori'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
   testWidgets('shows local inclusive discount dates and scope', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(420, 2000);
