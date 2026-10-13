@@ -90,12 +90,14 @@ export class CreateOrderDto {
   @IsEnum(OrderChannelDto)
   channel?: OrderChannelDto;
 
+  // Deprecated compatibility field; automatic discount selection ignores it.
   @IsOptional()
   @IsString()
   @MaxLength(80)
   discountPresetId?: string;
 
   // Legacy client amounts/status are accepted for queued orders but never trusted.
+
   @IsOptional()
   @IsEnum(FulfillmentStatusDto)
   fulfillmentStatus?: FulfillmentStatusDto;
@@ -182,6 +184,7 @@ export class QuoteDiscountDto {
   @Type(() => QuoteDiscountLineDto)
   lines!: QuoteDiscountLineDto[];
 
+  // Deprecated compatibility field; automatic discount selection ignores it.
   @IsOptional()
   @IsString()
   @MaxLength(80)

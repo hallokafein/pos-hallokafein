@@ -316,18 +316,15 @@ class PosController extends AsyncNotifier<PosState> {
       return null;
     }
     final subtotal = current.subtotal;
-    if (discountPresetId != null &&
-        (!current.isOnline || !current.usesServerCatalog)) {
-      throw StateError('Diskon hanya dapat digunakan saat online.');
+    if (current.usesServerCatalog &&
+        (!current.isOnline || discountPresetId == null)) {
+      throw StateError('Diskon otomatis perlu dihitung saat online.');
     }
     final bill = PosBillBreakdown.fromSubtotal(
       subtotal,
       discount: discountAmount,
       serviceCharge: 0,
     );
-    if (discountPresetId != null && bill.discount != discountAmount) {
-      throw StateError('Discount quote is invalid for the current subtotal.');
-    }
     final total = bill.total;
     if (method == PaymentMethod.cash &&
         (amountReceived == null || amountReceived < total)) {

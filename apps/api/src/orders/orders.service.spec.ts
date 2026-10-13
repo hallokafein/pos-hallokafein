@@ -10,6 +10,8 @@ describe('OrdersService', () => {
   const create = jest.fn<(...args: never[]) => Promise<unknown>>();
   const findMany = jest.fn<(...args: never[]) => Promise<unknown>>();
   const menuFindMany = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const discountPresetFindMany =
+    jest.fn<(...args: never[]) => Promise<unknown>>();
   const inventoryFindMany = jest.fn<(...args: never[]) => Promise<unknown>>();
   const inventoryUpdateMany = jest.fn<(...args: never[]) => Promise<unknown>>();
   const reservationFindMany = jest.fn<(...args: never[]) => Promise<unknown>>();
@@ -24,6 +26,7 @@ describe('OrdersService', () => {
   const prisma = {
     order: { findUnique, create, findMany },
     menuItem: { findMany: menuFindMany },
+    discountPreset: { findMany: discountPresetFindMany },
     inventoryItem: { findMany: inventoryFindMany },
     $transaction: transaction,
   };
@@ -163,6 +166,7 @@ describe('OrdersService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     menuFindMany.mockResolvedValue([product]);
+    discountPresetFindMany.mockResolvedValue([]);
     rawExecute.mockResolvedValue(1);
     inventoryUpdateMany.mockResolvedValue({ count: 1 });
     reservationFindMany.mockResolvedValue([]);
@@ -395,7 +399,9 @@ describe('OrdersService', () => {
         ],
       }),
     ]);
-    expect(createArgs.data.lines.create[0]).not.toHaveProperty('recipeVersionId');
+    expect(createArgs.data.lines.create[0]).not.toHaveProperty(
+      'recipeVersionId',
+    );
   });
 
   it.each([
@@ -439,7 +445,9 @@ describe('OrdersService', () => {
         tax: undefined,
         total: undefined,
         change: undefined,
-        lines: [{ productId: 'espresso', quantity: 1, modifierIds: [], options: [] }],
+        lines: [
+          { productId: 'espresso', quantity: 1, modifierIds: [], options: [] },
+        ],
       });
 
       const args = create.mock.calls[0][0] as unknown as {
@@ -466,7 +474,9 @@ describe('OrdersService', () => {
     ]);
 
     const quote = await service.calculateDiscount('outlet-id', {
-      lines: [{ productId: 'espresso', quantity: 1, modifierIds: [], options: [] }],
+      lines: [
+        { productId: 'espresso', quantity: 1, modifierIds: [], options: [] },
+      ],
     });
 
     expect(quote).toMatchObject({
@@ -477,6 +487,77 @@ describe('OrdersService', () => {
       roundingAdjustment: 350,
       total: 21000,
     });
+  });
+
+  it('applies an automatic discount only to its selected menu items', async () => {
+    const espresso = {
+      ...product,
+      price: new Prisma.Decimal(10000),
+      modifierGroups: [],
+    };
+    const latte = {
+      ...product,
+      id: 'latte-id',
+      code: 'latte',
+      name: 'Latte',
+      price: new Prisma.Decimal(20000),
+      modifierGroups: [],
+      inventoryTracked: false,
+      inventoryRecipes: [],
+      recipeLines: [],
+    };
+    menuFindMany.mockResolvedValueOnce([espresso, latte]);
+    discountPresetFindMany.mockResolvedValueOnce([
+      {
+        id: 'espresso-promo',
+        name: 'Diskon Espresso',
+        type: 'PERCENT',
+        value: 15,
+        startsAt: new Date(Date.now() - 60_000),
+        endsAt: new Date(Date.now() + 60_000),
+        menuItems: [{ menuItem: { code: 'espresso' } }],
+      },
+    ]);
+
+    const quote = await service.calculateDiscount('outlet-id', {
+      lines: [
+        { productId: 'espresso', quantity: 2, modifierIds: [], options: [] },
+        { productId: 'latte', quantity: 1, modifierIds: [], options: [] },
+      ],
+    });
+
+    expect(quote).toMatchObject({
+      subtotal: 40000,
+      discount: 3000,
+      appliedPresets: [
+        {
+          id: 'espresso-promo',
+          name: 'Diskon Espresso',
+          menuCodes: ['espresso'],
+          amount: 3000,
+        },
+      ],
+      lines: [
+        {
+          productId: 'espresso',
+          quantity: 2,
+          total: 20000,
+          discountAmount: 3000,
+        },
+        { productId: 'latte', quantity: 1, total: 20000, discountAmount: 0 },
+      ],
+    });
+    expect(discountPresetFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          outletId: 'outlet-id',
+          isActive: true,
+        }),
+        include: {
+          menuItems: { include: { menuItem: { select: { code: true } } } },
+        },
+      }),
+    );
   });
 
   it('persists cash tender and the exact server-calculated change with recipe snapshots', async () => {

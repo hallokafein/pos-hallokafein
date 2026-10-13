@@ -21,13 +21,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   PaymentMethod _method = PaymentMethod.cash;
   bool _saving = false;
   String? _error;
-  String? _discountPresetId;
   Map<String, dynamic>? _discountQuote;
   int? _quotedSubtotal;
   String? _quotedCartFingerprint;
   int _quoteRevision = 0;
   bool _quoteLoading = false;
-  Future<List<Map<String, dynamic>>>? _discountPresetsFuture;
+  String? _scheduledQuoteFingerprint;
+  String? _failedQuoteFingerprint;
 
   @override
   void dispose() {
@@ -39,29 +39,28 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Widget build(BuildContext context) {
     ref.listen<AsyncValue<PosState>>(posControllerProvider, (previous, next) {
       final nextPos = next.value;
+      if (nextPos?.isOnline == true && previous?.value?.isOnline != true) {
+        _failedQuoteFingerprint = null;
+      }
       final fingerprint = nextPos == null ? null : _cartFingerprint(nextPos);
-      if (_discountPresetId != null &&
-          nextPos != null &&
+      if (nextPos != null &&
+          nextPos.usesServerCatalog &&
           fingerprint != _quotedCartFingerprint &&
           !_quoteLoading) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && _discountPresetId != null) {
-            _requestDiscountQuote(nextPos, _discountPresetId!);
-          }
-        });
+        _scheduleDiscountQuote(nextPos);
       }
     });
     final pos = ref.watch(posControllerProvider).value ?? const PosState();
+    _scheduleDiscountQuote(pos);
     final amountReceived = parseRupiahInput(_amountController.text) ?? 0;
     final quote = _discountQuote;
     final quoteMatchesCart = quote != null &&
         _quotedCartFingerprint == _cartFingerprint(pos) &&
         quote['subtotal'] == pos.subtotal &&
-        quote['discountPreset'] is Map &&
-        (quote['discountPreset'] as Map)['id'] == _discountPresetId;
-    final discountReady = _discountPresetId == null ||
+        quote['appliedPresets'] is List;
+    final discountReady = !pos.usesServerCatalog ||
         (quoteMatchesCart && !_quoteLoading && pos.isOnline);
-    final bill = _discountPresetId != null && quoteMatchesCart
+    final bill = pos.usesServerCatalog && quoteMatchesCart
         ? PosBillBreakdown.fromQuote(
             subtotal: quote['subtotal'] as int,
             discount: quote['discount'] as int,
@@ -143,7 +142,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                             quoteMatchesCart: quoteMatchesCart,
                           ),
                           const SizedBox(height: 10),
-                          _discountPicker(
+                          _automaticDiscountSummary(
                             pos,
                             quoteMatchesCart: quoteMatchesCart,
                           ),
@@ -354,77 +353,49 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     });
   }
 
-  Widget _discountPicker(
+  Widget _automaticDiscountSummary(
     PosState pos, {
     required bool quoteMatchesCart,
   }) {
-    final api = ref.read(posApiClientProvider);
-    if (api.isOfflineSession || !pos.isOnline) {
-      return const Text('Diskon hanya dapat digunakan saat online.',
+    if (!pos.usesServerCatalog) return const SizedBox.shrink();
+    if (!pos.isOnline) {
+      return const Text('Diskon otomatis perlu koneksi ke server.',
           key: ValueKey('discount-online-required'),
           style: TextStyle(fontSize: 11, color: AppPalette.inkFaint));
     }
-    _discountPresetsFuture ??= api.fetchDiscountPresets();
-    return FutureBuilder<List<Map<String, dynamic>>>(
-      future: _discountPresetsFuture,
-      builder: (context, snapshot) {
-        final presets = (snapshot.data ?? const [])
-            .where((preset) => preset['isActive'] == true)
-            .toList();
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('DISKON',
-              style: TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.1,
-                  color: AppPalette.inkFaint)),
-          const SizedBox(height: 7),
-          DropdownButtonFormField<String?>(
-            key: const ValueKey('checkout-discount-preset'),
-            initialValue: _discountPresetId,
-            decoration:
-                const InputDecoration(labelText: 'Pilih diskon (opsional)'),
-            items: [
-              const DropdownMenuItem<String?>(
-                  value: null, child: Text('Tanpa diskon')),
-              for (final preset in presets)
-                DropdownMenuItem<String?>(
-                    value: preset['id'] as String,
-                    child: Text(
-                        '${preset['name']} · ${preset['type'] == 'PERCENT' ? '${preset['value']}%' : formatRupiah(preset['value'] as int)}')),
-            ],
-            onChanged: snapshot.connectionState == ConnectionState.waiting
-                ? null
-                : (id) async {
-                    setState(() {
-                      _discountPresetId = id;
-                      _discountQuote = null;
-                      _quotedSubtotal = null;
-                      _quotedCartFingerprint = null;
-                      _quoteLoading = false;
-                      _error = null;
-                    });
-                    _quoteRevision++;
-                    if (id != null) {
-                      _requestDiscountQuote(pos, id);
-                    }
-                  },
+    if (_quoteLoading) {
+      return const LinearProgressIndicator(
+          key: ValueKey('automatic-discount-loading'));
+    }
+    if (!quoteMatchesCart || _discountQuote == null) {
+      return const Text('Menghitung diskon produk…',
+          key: ValueKey('automatic-discount-pending'),
+          style: TextStyle(fontSize: 11, color: AppPalette.inkFaint));
+    }
+    final presets = (_discountQuote!['appliedPresets'] as List<dynamic>)
+        .cast<Map<String, dynamic>>();
+    if (presets.isEmpty) {
+      return const Text('Tidak ada diskon aktif untuk produk di keranjang.',
+          key: ValueKey('automatic-discount-none'),
+          style: TextStyle(fontSize: 11, color: AppPalette.inkFaint));
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('DISKON OTOMATIS',
+            style: TextStyle(
+                fontSize: 9,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.1,
+                color: AppPalette.inkFaint)),
+        const SizedBox(height: 5),
+        for (final preset in presets)
+          Text(
+            '${preset['name']} · potongan ${formatRupiah(preset['amount'] as int)}',
+            key: ValueKey('automatic-discount-${preset['id']}'),
+            style: const TextStyle(fontSize: 11, color: AppPalette.success),
           ),
-          if (_discountPresetId != null && _quoteLoading)
-            const Padding(
-              padding: EdgeInsets.only(top: 6),
-              child: LinearProgressIndicator(),
-            ),
-          if (_discountPresetId != null &&
-              _discountQuote != null &&
-              quoteMatchesCart)
-            Text(
-                'Potongan ${formatRupiah(_discountQuote!['discount'] as int)} · total ${formatRupiah(_discountQuote!['total'] as int)}',
-                key: const ValueKey('checkout-discount-quote'),
-                style:
-                    const TextStyle(fontSize: 11, color: AppPalette.success)),
-        ]);
-      },
+      ],
     );
   }
 
@@ -537,9 +508,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           _BillRow(label: 'Subtotal', value: formatRupiah(bill.subtotal)),
           const SizedBox(height: 6),
           _BillRow(
-              label: _discountPresetId == null || !quoteMatchesCart
-                  ? 'Diskon (${PosBillBreakdown.discountPercent}%)'
-                  : 'Diskon (${(_discountQuote!['discountPreset'] as Map)['name']})',
+              label: pos.usesServerCatalog
+                  ? 'Diskon otomatis'
+                  : 'Diskon (${PosBillBreakdown.discountPercent}%)',
               value: formatRupiah(-bill.discount)),
           const SizedBox(height: 6),
           _BillRow(
@@ -657,20 +628,20 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     try {
       final latestPos =
           ref.read(posControllerProvider).value ?? const PosState();
-      if (_discountPresetId != null &&
+      if (latestPos.usesServerCatalog &&
           (ref.read(posApiClientProvider).isOfflineSession ||
               !latestPos.isOnline ||
               _quotedSubtotal != latestPos.subtotal ||
               _quotedCartFingerprint != _cartFingerprint(latestPos) ||
               _discountQuote == null)) {
         throw StateError(
-            'Diskon hanya dapat digunakan saat online dan perlu dihitung ulang.');
+            'Diskon otomatis perlu koneksi dan hitung ulang sebelum checkout.');
       }
       final order = await completeOrder(
         ref: ref,
         method: _method,
         amountReceived: _method == PaymentMethod.cash ? amount : null,
-        discountPresetId: _discountPresetId,
+        discountPresetId: latestPos.usesServerCatalog ? 'automatic' : null,
         discountAmount: _discountQuote?['discount'] as int? ?? 0,
       );
       if (!mounted || order == null) return;
@@ -707,7 +678,42 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           '${line.product.id}:${line.quantity}:${(line.options.map((option) => option.id).toList()..sort()).join(',')}')
       .join('|');
 
-  Future<void> _requestDiscountQuote(PosState pos, String presetId) async {
+  void _scheduleDiscountQuote(PosState pos) {
+    if (!pos.usesServerCatalog || !pos.isOnline || _quoteLoading) {
+      return;
+    }
+    final fingerprint = _cartFingerprint(pos);
+    if (_failedQuoteFingerprint != null &&
+        _failedQuoteFingerprint != fingerprint) {
+      _failedQuoteFingerprint = null;
+    }
+    if (fingerprint == _quotedCartFingerprint ||
+        fingerprint == _scheduledQuoteFingerprint ||
+        fingerprint == _failedQuoteFingerprint) {
+      return;
+    }
+    _scheduledQuoteFingerprint = fingerprint;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_scheduledQuoteFingerprint == fingerprint) {
+        _scheduledQuoteFingerprint = null;
+      }
+      final currentPos = ref.read(posControllerProvider).value;
+      if (currentPos == null) return;
+      if (_cartFingerprint(currentPos) != fingerprint) {
+        _scheduleDiscountQuote(currentPos);
+        return;
+      }
+      if (currentPos.usesServerCatalog &&
+          currentPos.isOnline &&
+          !_quoteLoading &&
+          _quotedCartFingerprint != fingerprint) {
+        _requestDiscountQuote(currentPos);
+      }
+    });
+  }
+
+  Future<void> _requestDiscountQuote(PosState pos) async {
     final subtotal = pos.subtotal;
     final fingerprint = _cartFingerprint(pos);
     final lines = pos.cart
@@ -718,6 +724,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             })
         .toList(growable: false);
     final revision = ++_quoteRevision;
+    _scheduledQuoteFingerprint = null;
     setState(() {
       _quoteLoading = true;
       _discountQuote = null;
@@ -725,16 +732,17 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       _quotedCartFingerprint = null;
     });
     try {
-      final quote =
-          await ref.read(posApiClientProvider).quoteDiscount(lines, presetId);
+      final quote = await ref.read(posApiClientProvider).quoteDiscount(lines);
       if (!mounted || revision != _quoteRevision) return;
       final currentPos = ref.read(posControllerProvider).value;
-      if (currentPos == null ||
-          _cartFingerprint(currentPos) != fingerprint ||
-          _discountPresetId != presetId) {
-        if (mounted) setState(() => _quoteLoading = false);
+      if (currentPos == null || _cartFingerprint(currentPos) != fingerprint) {
+        if (mounted) {
+          setState(() => _quoteLoading = false);
+          if (currentPos != null) _scheduleDiscountQuote(currentPos);
+        }
         return;
       }
+      _failedQuoteFingerprint = null;
       setState(() {
         _discountQuote = quote;
         _quotedSubtotal = subtotal;
@@ -743,13 +751,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       });
     } catch (error) {
       if (!mounted || revision != _quoteRevision) return;
+      _failedQuoteFingerprint = fingerprint;
       setState(() {
-        _discountPresetId = null;
         _discountQuote = null;
         _quotedSubtotal = null;
         _quotedCartFingerprint = null;
         _quoteLoading = false;
-        _error = 'Diskon tidak tersedia; total belum berubah. $error';
+        _error =
+            'Diskon otomatis tidak tersedia; pesanan belum dikirim. $error';
       });
     }
   }

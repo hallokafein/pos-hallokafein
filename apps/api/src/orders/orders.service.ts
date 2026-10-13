@@ -34,6 +34,7 @@ interface ServerOrderLine {
   unitPrice: number;
   total: number;
   discountAmount: number;
+  discountPresetIds: string[];
   taxAmount: number;
   modifierIds: string[];
   options: string[];
@@ -73,6 +74,14 @@ interface ResolvedOrder {
     value: number;
     menuCodes: string[];
   } | null;
+  discountPresets: Array<{
+    id: string;
+    name: string;
+    type: 'PERCENT' | 'FIXED_AMOUNT';
+    value: number;
+    menuCodes: string[];
+    amount: number;
+  }>;
   serverReceivedAt: Date;
 }
 
@@ -476,16 +485,15 @@ export class OrdersService {
                 localDay: `${localPart('year')}-${localPart('month')}-${localPart('day')}`,
                 localHour: Number(localPart('hour')) % 24,
                 serverReceivedAt: resolved.serverReceivedAt,
-                ...(resolved.discountPreset
+                ...(resolved.discountPresets.length > 0
                   ? {
-                      discountPresetId: resolved.discountPreset.id,
+                      ...(resolved.discountPreset
+                        ? { discountPresetId: resolved.discountPreset.id }
+                        : {}),
                       discountSnapshot: {
-                        presetId: resolved.discountPreset.id,
-                        name: resolved.discountPreset.name,
-                        type: resolved.discountPreset.type,
-                        value: resolved.discountPreset.value,
+                        type: 'AUTOMATIC_PRODUCT_DISCOUNT',
                         amount: resolved.amounts.discount,
-                        menuCodes: resolved.discountPreset.menuCodes,
+                        presets: resolved.discountPresets,
                         acceptedAt: resolved.serverReceivedAt.toISOString(),
                       } as Prisma.InputJsonValue,
                     }
@@ -540,7 +548,10 @@ export class OrdersService {
                       line.modifierIdsSnapshot as Prisma.InputJsonValue,
                     discountSnapshot: line.discountSnapshot ?? Prisma.JsonNull,
                     taxSnapshot: line.taxSnapshot,
-                    promoCodeSnapshot: resolved.discountPreset?.id ?? null,
+                    promoCodeSnapshot:
+                      line.discountPresetIds.length === 1
+                        ? line.discountPresetIds[0]
+                        : null,
                     modifierPriceSnapshot: line.modifierPriceSnapshot,
                     modifierSnapshot:
                       line.modifierSnapshot as unknown as Prisma.InputJsonValue,
@@ -1595,13 +1606,11 @@ export class OrdersService {
       createdAt: new Date().toISOString(),
       paymentMethod: 'QRIS' as CreateOrderDto['paymentMethod'],
       lines: input.lines,
-      ...(input.discountPresetId
-        ? { discountPresetId: input.discountPresetId }
-        : {}),
     });
     return {
       ...resolved.amounts,
       discountPreset: resolved.discountPreset,
+      appliedPresets: resolved.discountPresets,
       lines: resolved.lines.map((line) => ({
         productId: line.productId,
         quantity: line.quantity,
@@ -1932,7 +1941,6 @@ export class OrdersService {
       row.paymentMethod !== input.paymentMethod ||
       (input.paymentMethod === 'CASH' &&
         row.amountReceived !== input.amountReceived) ||
-      (row.discountPresetId ?? null) !== (input.discountPresetId ?? null) ||
       row.lines.length !== input.lines.length
     ) {
       return false;
@@ -1978,7 +1986,6 @@ export class OrdersService {
   private hashOrderRequest(input: CreateOrderDto): string {
     const request = {
       idempotencyKey: input.idempotencyKey,
-      discountPresetId: input.discountPresetId ?? null,
       createdAt: input.createdAt,
       paymentMethod: input.paymentMethod,
       amountReceived:
@@ -2347,6 +2354,7 @@ export class OrdersService {
         unitPrice,
         total,
         discountAmount: 0,
+        discountPresetIds: [],
         taxAmount: 0,
         modifierIds,
         options,
@@ -2363,82 +2371,106 @@ export class OrdersService {
     });
 
     const subtotal = lines.reduce((sum, line) => sum + line.total, 0);
-    lines.forEach((line) => {
-      line.discountAmount = 0;
-    });
     const baseAmounts = calculateOrderAmounts(subtotal);
     const serverReceivedAt = new Date();
-    let discountPreset: ResolvedOrder['discountPreset'] = null;
+    const activePresets = await this.prisma.discountPreset.findMany({
+      where: {
+        outletId,
+        isActive: true,
+        startsAt: { lte: serverReceivedAt },
+        endsAt: { gt: serverReceivedAt },
+      },
+      include: {
+        menuItems: { include: { menuItem: { select: { code: true } } } },
+      },
+      orderBy: [{ startsAt: 'desc' }, { id: 'asc' }],
+    });
+    const appliedPresetsById = new Map<
+      string,
+      {
+        id: string;
+        name: string;
+        type: 'PERCENT' | 'FIXED_AMOUNT';
+        value: number;
+        menuCodes: string[];
+        amount: number;
+      }
+    >();
     let discount = 0;
-    if (input.discountPresetId) {
-      const acceptedAt = serverReceivedAt;
-      const eventTime = new Date(input.createdAt).getTime();
-      if (
-        !Number.isFinite(eventTime) ||
-        eventTime > acceptedAt.getTime() + 60_000
-      ) {
-        throw new ConflictException(
-          'Order time is too far in the future for discount validation',
-        );
-      }
-      const preset = await this.prisma.discountPreset.findFirst({
-        where: { id: input.discountPresetId, outletId, isActive: true },
-        include: { menuItems: { include: { menuItem: true } } },
-      });
-      if (
-        !preset ||
-        preset.startsAt > acceptedAt ||
-        preset.endsAt <= acceptedAt
-      ) {
-        throw new ConflictException(
-          'Discount preset is not active or has expired',
-        );
-      }
-      const menuCodes = preset.menuItems
-        .map(({ menuItem }) => menuItem.code)
-        .sort();
-      const eligibleSubtotal = lines.reduce(
-        (sum, line) =>
-          sum +
-          (menuCodes.length === 0 || menuCodes.includes(line.productId)
-            ? line.total
-            : 0),
-        0,
-      );
-      discount =
-        preset.type === 'PERCENT'
-          ? roundedPercent(eligibleSubtotal, preset.value)
-          : Math.min(eligibleSubtotal, preset.value);
-      let allocatedDiscount = 0;
-      const eligibleIndexes = lines
-        .map((line, index) =>
-          menuCodes.length === 0 || menuCodes.includes(line.productId)
-            ? index
-            : -1,
-        )
-        .filter((index) => index >= 0);
-      lines.forEach((line, index) => {
-        if (!eligibleIndexes.includes(index)) {
-          line.discountAmount = 0;
-          return;
-        }
-        const last = index === eligibleIndexes[eligibleIndexes.length - 1];
-        const share = last
-          ? discount - allocatedDiscount
-          : eligibleSubtotal === 0
+    for (const line of lines) {
+      const candidates = activePresets
+        .map((preset) => {
+          const menuCodes = preset.menuItems
+            .map(({ menuItem }) => menuItem.code)
+            .sort();
+          const eligible =
+            menuCodes.length === 0 || menuCodes.includes(line.productId);
+          const unitAmount = !eligible
             ? 0
-            : Math.floor((discount * line.total) / eligibleSubtotal);
-        line.discountAmount = share;
-        allocatedDiscount += share;
-      });
-      discountPreset = {
-        id: preset.id,
-        name: preset.name,
-        type: preset.type,
-        value: preset.value,
-        menuCodes,
+            : preset.type === 'PERCENT'
+              ? roundedPercent(line.menuPriceSnapshot, preset.value)
+              : Math.min(line.menuPriceSnapshot, preset.value);
+          return { preset, menuCodes, unitAmount };
+        })
+        .filter((candidate) => candidate.unitAmount > 0)
+        .sort(
+          (left, right) =>
+            right.unitAmount - left.unitAmount ||
+            right.preset.startsAt.getTime() - left.preset.startsAt.getTime() ||
+            left.preset.id.localeCompare(right.preset.id),
+        );
+      const selected = candidates[0];
+      if (!selected) {
+        line.discountAmount = 0;
+        continue;
+      }
+      const allocatedAmount = ensureOrderAmount(
+        selected.unitAmount * line.quantity,
+        'Order line discount',
+      );
+      line.discountAmount = allocatedAmount;
+      line.discountPresetIds = [selected.preset.id];
+      discount += allocatedAmount;
+      const aggregate = appliedPresetsById.get(selected.preset.id) ?? {
+        id: selected.preset.id,
+        name: selected.preset.name,
+        type: selected.preset.type,
+        value: selected.preset.value,
+        menuCodes: selected.menuCodes,
+        amount: 0,
       };
+      aggregate.amount += allocatedAmount;
+      appliedPresetsById.set(selected.preset.id, aggregate);
+      line.discountSnapshot = {
+        type: 'AUTOMATIC_PRODUCT_DISCOUNT',
+        allocatedAmount,
+        presets: [
+          {
+            presetId: selected.preset.id,
+            name: selected.preset.name,
+            type: selected.preset.type,
+            value: selected.preset.value,
+            unitAmount: selected.unitAmount,
+            quantity: line.quantity,
+            allocatedAmount,
+            menuCodes: selected.menuCodes,
+          },
+        ],
+      } as Prisma.InputJsonValue;
     }
+    const discountPresets = [...appliedPresetsById.values()].sort((a, b) =>
+      a.id.localeCompare(b.id),
+    );
+    const discountPreset: ResolvedOrder['discountPreset'] =
+      discountPresets.length === 1
+        ? {
+            id: discountPresets[0].id,
+            name: discountPresets[0].name,
+            type: discountPresets[0].type,
+            value: discountPresets[0].value,
+            menuCodes: discountPresets[0].menuCodes,
+          }
+        : null;
     const tax = roundedPercent(
       subtotal - discount,
       ORDER_PRICING_POLICY.taxPercent,
@@ -2455,20 +2487,8 @@ export class OrdersService {
             : Math.floor((tax * taxWeights[index]) / taxDenominator);
       allocatedTax += line.taxAmount;
       line.taxSnapshot = line.taxAmount;
-      line.discountSnapshot = (
-        discountPreset
-          ? {
-              presetId: discountPreset.id,
-              name: discountPreset.name,
-              type: discountPreset.type,
-              value: discountPreset.value,
-              allocatedAmount: line.discountAmount,
-              menuCodes: discountPreset.menuCodes,
-            }
-          : line.discountAmount > 0
-            ? { type: 'MANUAL_OR_LEGACY', allocatedAmount: line.discountAmount }
-            : null
-      ) as Prisma.InputJsonValue | null;
+      line.discountSnapshot =
+        line.discountAmount > 0 ? line.discountSnapshot : null;
     });
     ensureOrderAmount(subtotal, 'Order subtotal');
     ensureOrderAmount(discount, 'Order discount');
@@ -2534,6 +2554,7 @@ export class OrdersService {
       amountReceived,
       change,
       discountPreset,
+      discountPresets,
       serverReceivedAt,
     };
   }

@@ -816,13 +816,10 @@ class PosApiClient {
   }
 
   Future<Map<String, dynamic>> quoteDiscount(
-      List<Map<String, Object?>> lines, String? presetId) async {
+      List<Map<String, Object?>> lines) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/orders/discount-quote',
-      data: {
-        'lines': lines,
-        if (presetId != null) 'discountPresetId': presetId,
-      },
+      data: {'lines': lines},
       options: _authOptions(),
     );
     return response.data!;
@@ -973,8 +970,6 @@ class PosApiClient {
         'idempotencyKey': order.id,
         'createdAt': order.createdAt.toUtc().toIso8601String(),
         'paymentMethod': order.paymentMethod.name.toUpperCase(),
-        if (order.discountPresetId != null)
-          'discountPresetId': order.discountPresetId,
         if (order.paymentMethod == PaymentMethod.cash)
           'amountReceived': order.amountReceived,
         'lines': order.lines

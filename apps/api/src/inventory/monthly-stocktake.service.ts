@@ -415,7 +415,6 @@ export class MonthlyStocktakeService {
     validatePeriod(periodKey);
     const timezone = await this.timezone(outletId);
     const start = zonedMidnightUtc(`${periodKey}-01`, timezone);
-    const end = zonedMidnightUtc(`${nextPeriod(periodKey)}-01`, timezone);
     const stocktake = await this.prisma.monthlyStocktake.findFirst({
       where: { outletId, periodKey, status: 'APPROVED' },
       include: {
