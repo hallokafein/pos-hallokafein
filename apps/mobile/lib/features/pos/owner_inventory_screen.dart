@@ -27,6 +27,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
   String? _error;
   int _requestRevision = 0;
   List<Map<String, dynamic>> _items = const [];
+  String? _selectedInventoryCategory;
   List<Map<String, dynamic>> _recipes = const [];
   List<Product> _menuItems = const [];
   List<Map<String, dynamic>> _discountPresets = const [];
@@ -156,6 +157,34 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
     return category.trim();
   }
 
+  String _normalizedInventoryCategory(Map<String, dynamic> item) =>
+      (_categoryOf(item) ?? 'Lainnya')
+          .split(RegExp(r'\s+'))
+          .where((part) => part.isNotEmpty)
+          .join(' ')
+          .toLowerCase();
+
+  Map<String, String> _inventoryCategoryLabels() {
+    final categories = <String, String>{};
+    for (final item in _items) {
+      final label = _categoryOf(item);
+      final display = label == null
+          ? 'Lainnya'
+          : label
+              .split(RegExp(r'\s+'))
+              .where((part) => part.isNotEmpty)
+              .join(' ');
+      categories.putIfAbsent(
+        _normalizedInventoryCategory(item),
+        () => display,
+      );
+    }
+    final entries = categories.entries.toList()
+      ..sort((left, right) =>
+          left.value.toLowerCase().compareTo(right.value.toLowerCase()));
+    return Map.fromEntries(entries);
+  }
+
   String? _nutritionSummary(Object? value) {
     if (value is! Map) return null;
     final parts = <String>[];
@@ -213,6 +242,11 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
       if (!mounted || revision != _requestRevision) return;
       setState(() {
         _items = values[0] as List<Map<String, dynamic>>;
+        final categoryKeys = _inventoryCategoryLabels().keys.toSet();
+        if (_selectedInventoryCategory != null &&
+            !categoryKeys.contains(_selectedInventoryCategory)) {
+          _selectedInventoryCategory = null;
+        }
         _recipes = values[1] as List<Map<String, dynamic>>;
         _menuItems = values[2] as List<Product>;
         _discountPresets = values[3] as List<Map<String, dynamic>>;
@@ -963,7 +997,58 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
     );
   }
 
+  Widget _inventoryCategoryFilters() {
+    final categories = _inventoryCategoryLabels();
+    Widget filterButton(String label, String? categoryKey) => OutlinedButton(
+          key: ValueKey('inventory-category-${categoryKey ?? 'all'}'),
+          onPressed: () =>
+              setState(() => _selectedInventoryCategory = categoryKey),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 40),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            foregroundColor: _selectedInventoryCategory == categoryKey
+                ? AppPalette.roast
+                : AppPalette.inkSoft,
+            backgroundColor: _selectedInventoryCategory == categoryKey
+                ? AppPalette.crema
+                : AppPalette.surface,
+            side: BorderSide(
+              color: _selectedInventoryCategory == categoryKey
+                  ? AppPalette.roast
+                  : AppPalette.line,
+            ),
+            shape:
+                const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+          ),
+          child: Text(label,
+              style:
+                  const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+        );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: SingleChildScrollView(
+        key: const ValueKey('inventory-category-filter-scroll'),
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            filterButton('Semua', null),
+            for (final entry in categories.entries) ...[
+              const SizedBox(width: 8),
+              filterButton(entry.value, entry.key),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildItemsTab(BuildContext context, double screenWidth) {
+    final visibleItems = _items
+        .where((item) =>
+            _selectedInventoryCategory == null ||
+            _normalizedInventoryCategory(item) == _selectedInventoryCategory)
+        .toList(growable: false);
     return _tabList(
       screenWidth,
       key: const PageStorageKey<String>('inventory-ingredients'),
@@ -987,9 +1072,23 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
             ],
           ),
         ),
-        for (final item in _items) _ingredientCard(item),
+        _inventoryCategoryFilters(),
+        for (final item in visibleItems) _ingredientCard(item),
         if (_items.isEmpty && !_busy)
           const _EmptyInventory(text: 'Belum ada bahan.'),
+        if (_items.isNotEmpty && visibleItems.isEmpty && !_busy)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const _EmptyInventory(text: 'Tidak ada bahan pada kategori ini.'),
+              TextButton(
+                key: const ValueKey('inventory-category-empty-reset'),
+                onPressed: () =>
+                    setState(() => _selectedInventoryCategory = null),
+                child: const Text('Tampilkan semua bahan'),
+              ),
+            ],
+          ),
         if (_busy)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 14),

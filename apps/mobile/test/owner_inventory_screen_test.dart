@@ -12,6 +12,117 @@ import 'package:hallo_kafein_pos/features/pos/pos_session.dart';
 import 'package:hallo_kafein_pos/shared/app_theme.dart';
 
 void main() {
+  testWidgets('filters inventory by category and restores all items',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(420, 1200);
+    final adapter = _InventoryAdapter()
+      ..items = [
+        ..._InventoryAdapter().items,
+        {
+          'id': 'cup-small',
+          'name': 'Cup kecil',
+          'category': 'Kemasan',
+          'baseUnit': 'EACH',
+          'onHand': '20',
+          'reorderLevel': '0',
+          'averageUnitCost': '500',
+          'isActive': true,
+        },
+        {
+          'id': 'cup-lid',
+          'name': 'Tutup cup',
+          'category': 'Kemasan',
+          'baseUnit': 'EACH',
+          'onHand': '20',
+          'reorderLevel': '0',
+          'averageUnitCost': '100',
+          'isActive': true,
+        },
+        {
+          'id': 'milk-item',
+          'name': 'Susu full cream',
+          'category': '  susu  ',
+          'baseUnit': 'MILLILITER',
+          'onHand': '1000',
+          'reorderLevel': '0',
+          'averageUnitCost': '35',
+          'isActive': true,
+        },
+        {
+          'id': 'straw-item',
+          'name': 'Sedotan',
+          'category': '  ',
+          'baseUnit': 'EACH',
+          'onHand': '30',
+          'reorderLevel': '0',
+          'averageUnitCost': '50',
+          'isActive': true,
+        },
+      ];
+    final client = _client(adapter);
+    final container = ProviderContainer(
+      overrides: [
+        posApiClientProvider.overrideWithValue(client),
+        posSessionProvider.overrideWith(_OwnerSessionNotifier.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(client.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: OwnerInventoryScreen()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('5 total'), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('inventory-category-all')), findsOneWidget);
+    expect(find.byKey(const ValueKey('inventory-category-kemasan')),
+        findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('inventory-category-susu')), findsOneWidget,
+        reason: 'category labels normalize whitespace and case');
+    expect(find.byKey(const ValueKey('inventory-category-lainnya')),
+        findsOneWidget);
+    expect(find.text('Biji kopi'), findsOneWidget);
+    expect(find.text('Cup kecil'), findsOneWidget);
+    expect(find.text('Tutup cup'), findsOneWidget);
+    expect(find.text('Susu full cream'), findsOneWidget);
+    expect(find.text('Sedotan'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('inventory-category-kemasan')));
+    await tester.pumpAndSettle();
+    expect(find.text('5 total'), findsOneWidget,
+        reason: 'the header continues to count all inventory items');
+    expect(find.text('Cup kecil'), findsOneWidget);
+    expect(find.text('Tutup cup'), findsOneWidget);
+    expect(find.text('Biji kopi'), findsNothing);
+    expect(find.text('Susu full cream'), findsNothing);
+    expect(find.text('Sedotan'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('inventory-category-lainnya')));
+    await tester.pumpAndSettle();
+    expect(find.text('Sedotan'), findsOneWidget,
+        reason: 'items without a category appear under Lainnya');
+    expect(find.text('Cup kecil'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('inventory-category-all')));
+    await tester.pumpAndSettle();
+    expect(find.text('5 total'), findsOneWidget);
+    expect(find.text('Cup kecil'), findsOneWidget);
+    expect(find.text('Biji kopi'), findsOneWidget);
+    expect(find.text('Susu full cream'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
   testWidgets('shows local inclusive discount dates and scope', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(420, 2000);
