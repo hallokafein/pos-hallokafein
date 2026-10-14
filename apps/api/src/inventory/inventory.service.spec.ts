@@ -480,6 +480,7 @@ describe('InventoryService', () => {
       menuItem: { findMany: jest.fn(async () => []) },
       menuAvailabilityEvent: { findFirst: jest.fn(async () => null) },
       recipeComponent: { count: recipeComponentCount },
+      recipeSizeVariant: { count: jest.fn(async () => 0) },
     };
     transaction.mockImplementation(async (...args: never[]) => {
       const [operation] = args as unknown as [
@@ -2045,7 +2046,8 @@ describe('InventoryService', () => {
     expect(pricing.data.targetMarginPercent).toBe(60);
   });
 
-  it('recalculates and persists menu pricing when an Owner edits recipe quantities', async () => {      recipeFindFirst.mockResolvedValueOnce({
+  it('recalculates and persists menu pricing when an Owner edits recipe quantities', async () => {
+    recipeFindFirst.mockResolvedValueOnce({
       id: 'recipe-1',
       menuItemId: 'menu-id',
       menuItem: { id: 'menu-id' },
@@ -2072,13 +2074,10 @@ describe('InventoryService', () => {
       .fn<() => Promise<unknown>>()
       .mockResolvedValue({ id: 'recipe-1' });
     const menuUpdate = jest.fn<() => Promise<unknown>>().mockResolvedValue({});
-    const tx = {      recipeSizeVariant: {
-        updateMany: jest.fn<() => Promise<unknown>>().mockResolvedValue({ count: 0 }),
-        create: jest.fn<() => Promise<unknown>>().mockResolvedValue({}),
-      },
+    const tx = {
       recipeLine: {
-        deleteMany: jest.fn
-<() => Promise<unknown>>()
+        deleteMany: jest
+          .fn<() => Promise<unknown>>()
           .mockResolvedValue({ count: 2 }),
         createMany: jest
           .fn<() => Promise<unknown>>()
@@ -2090,7 +2089,9 @@ describe('InventoryService', () => {
           .mockResolvedValue({ count: 0 }),
       },
       recipeSizeVariant: {
-        updateMany: jest.fn<() => Promise<unknown>>().mockResolvedValue({ count: 0 }),
+        updateMany: jest
+          .fn<() => Promise<unknown>>()
+          .mockResolvedValue({ count: 0 }),
         create: jest.fn<() => Promise<unknown>>().mockResolvedValue({}),
       },
       menuItem: {
@@ -2234,6 +2235,7 @@ describe('InventoryService', () => {
         create: baristaRecipeCreate,
         findUniqueOrThrow: baristaRecipeResult,
       },
+      recipeSizeVariant: { create: jest.fn(async () => ({})) },
       recipeLine: { createMany: baristaLineCreate },
     };
     itemFindMany.mockResolvedValueOnce([
@@ -2367,7 +2369,9 @@ describe('InventoryService', () => {
         createMany: recipeComponentCreateMany,
       },
       recipeSizeVariant: {
-        updateMany: jest.fn<() => Promise<unknown>>().mockResolvedValue({ count: 0 }),
+        updateMany: jest
+          .fn<() => Promise<unknown>>()
+          .mockResolvedValue({ count: 0 }),
         create: jest.fn<() => Promise<unknown>>().mockResolvedValue({}),
       },
       inventoryRecipe: { update: updateRecipeRecord },
@@ -2549,6 +2553,7 @@ describe('InventoryService', () => {
       menuItem: { findMany: jest.fn(async () => []) },
       menuAvailabilityEvent: { findFirst: jest.fn(async () => null) },
       recipeComponent: { count: recipeComponentCount },
+      recipeSizeVariant: { count: jest.fn(async () => 0) },
     };
     transaction.mockImplementation(async (...args: never[]) => {
       const [operation] = args as unknown as [

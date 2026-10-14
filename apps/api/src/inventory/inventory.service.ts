@@ -1488,7 +1488,9 @@ export class InventoryService {
       lines,
       modifierOptionIds,
     );
-    const sizeVariants = this.validateSizeVariantNames(input.sizeVariants ?? []);
+    const sizeVariants = this.validateSizeVariantNames(
+      input.sizeVariants ?? [],
+    );
     await this.validateSizeVariantLines(outletId, sizeVariants);
 
     const componentRecipes = await this.validateRecipeComponents(
@@ -1767,7 +1769,8 @@ export class InventoryService {
       throw new ConflictException(
         'A menu-linked recipe is required to set margin',
       );
-    }      const lines =
+    }
+    const lines =
       input.lines ??
       current.lines.map((line) => ({
         inventoryItemId: line.inventoryItemId,
@@ -1785,13 +1788,13 @@ export class InventoryService {
       }));
     const sizeVariants = this.validateSizeVariantNames(
       input.sizeVariants ??
-          (current.sizes ?? []).map((variant) => ({
-            name: variant.name,
-            lines: variant.lines.map((line) => ({
-              inventoryItemId: line.inventoryItemId,
-              quantity: Number(line.quantity),
-            })),
+        (current.sizes ?? []).map((variant) => ({
+          name: variant.name,
+          lines: variant.lines.map((line) => ({
+            inventoryItemId: line.inventoryItemId,
+            quantity: Number(line.quantity),
           })),
+        })),
     );
     if (input.sizeVariants !== undefined) {
       await this.validateSizeVariantLines(outletId, sizeVariants);
@@ -2760,9 +2763,11 @@ export class InventoryService {
     variants: RecipeSizeVariantDto[],
   ) {
     const ids = [
-      ...new Set(variants.flatMap((variant) =>
-        variant.lines.map((line) => line.inventoryItemId),
-      )),
+      ...new Set(
+        variants.flatMap((variant) =>
+          variant.lines.map((line) => line.inventoryItemId),
+        ),
+      ),
     ];
     const items = ids.length
       ? await this.prisma.inventoryItem.findMany({
