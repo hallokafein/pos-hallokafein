@@ -1365,8 +1365,11 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
   }
 
   Future<void> _createModifierGroup() async {
-    final draft = await showDialog<_ModifierGroupDraft>(
+    final draft = await showModalBottomSheet<_ModifierGroupDraft>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
       builder: (_) => _ModifierGroupDialog(items: _items),
     );
     if (draft == null || !mounted) return;
@@ -1612,6 +1615,17 @@ class _ModifierGroupDraft {
   final List<Map<String, Object?>> options;
 }
 
+class _ModifierOptionFields {
+  final name = TextEditingController();
+  final price = TextEditingController(text: '0');
+  Map<String, dynamic>? inventoryItem;
+
+  void dispose() {
+    name.dispose();
+    price.dispose();
+  }
+}
+
 class _ModifierGroupDialog extends StatefulWidget {
   const _ModifierGroupDialog({required this.items});
 
@@ -1624,24 +1638,34 @@ class _ModifierGroupDialog extends StatefulWidget {
 class _ModifierGroupDialogState extends State<_ModifierGroupDialog> {
   final _formKey = GlobalKey<FormState>();
   final _title = TextEditingController();
-  final _optionNames = [TextEditingController(), TextEditingController()];
-  final _prices = [
-    TextEditingController(text: '0'),
-    TextEditingController(text: '0')
-  ];
-  final _inventoryItems = <int, Map<String, dynamic>?>{};
-  final _manualOptions = <int, bool>{};
+  final _options = <_ModifierOptionFields>[];
+  String? _optionsError;
 
   @override
   void dispose() {
     _title.dispose();
-    for (final controller in [..._optionNames, ..._prices]) {
-      controller.dispose();
+    for (final option in _options) {
+      option.dispose();
     }
     super.dispose();
   }
 
-  Future<void> _chooseInventory(int index) async {
+  void _addOption() {
+    setState(() {
+      _options.add(_ModifierOptionFields());
+      _optionsError = null;
+    });
+  }
+
+  void _removeOption(_ModifierOptionFields option) {
+    setState(() {
+      _options.remove(option);
+      _optionsError = null;
+    });
+    option.dispose();
+  }
+
+  Future<void> _chooseInventory(_ModifierOptionFields option) async {
     final item = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
       isScrollControlled: true,
@@ -1650,129 +1674,367 @@ class _ModifierGroupDialogState extends State<_ModifierGroupDialog> {
         items: widget.items.where((item) => item['isActive'] == true).toList(),
       ),
     );
-    if (item == null || !mounted) return;
+    if (item == null || !mounted || !_options.contains(option)) return;
     setState(() {
-      _inventoryItems[index] = item;
-      _manualOptions[index] = false;
-      _optionNames[index].text = item['name']?.toString() ?? '';
+      option.inventoryItem = item;
+      option.name.text = item['name']?.toString() ?? '';
     });
   }
 
   void _save() {
     if (!_formKey.currentState!.validate()) return;
+    if (_options.isEmpty) {
+      setState(() => _optionsError = 'Tambahkan minimal satu opsi.');
+      return;
+    }
     final options = <Map<String, Object?>>[];
-    for (var index = 0; index < _optionNames.length; index++) {
-      final name = _optionNames[index].text.trim();
-      if (name.isEmpty) continue;
+    for (final fields in _options) {
+      final name = fields.name.text.trim();
       final price = int.tryParse(
-          _prices[index].text.replaceAll('.', '').replaceAll(',', ''));
-      if (price == null || price < 0) return;
-      final option = <String, Object?>{
+            fields.price.text.replaceAll('.', '').replaceAll(',', ''),
+          ) ??
+          0;
+      if (price < 0) return;
+      options.add({
         'name': name,
         'priceAdjustment': price,
-      };
-      final inventoryItem = _inventoryItems[index];
-      if (inventoryItem != null && _manualOptions[index] != true) {
-        option['inventoryItemId'] = inventoryItem['id'] as String;
-      }
-      options.add(option);
+        if (fields.inventoryItem != null)
+          'inventoryItemId': fields.inventoryItem!['id'] as String,
+      });
     }
-    if (options.isEmpty) return;
     Navigator.pop(context,
         _ModifierGroupDraft(title: _title.text.trim(), options: options));
   }
 
-  Widget _optionForm(int index) {
-    final selectedItem = _inventoryItems[index];
-    final isManual = _manualOptions[index] ?? selectedItem == null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(children: [
-          Expanded(
-            child: OutlinedButton.icon(
-              key: ValueKey('modifier-option-source-inventory-$index'),
-              onPressed: () => _chooseInventory(index),
-              icon: const Icon(Icons.inventory_2_outlined, size: 17),
-              label: Text(
-                  selectedItem == null
-                      ? 'Pilih bahan baku'
-                      : selectedItem['name'].toString(),
-                  overflow: TextOverflow.ellipsis),
+  Widget _optionForm(_ModifierOptionFields fields, int index) {
+    final selectedItem = fields.inventoryItem;
+    final isManual = selectedItem == null;
+    final unit = switch (selectedItem?['baseUnit']) {
+      'GRAM' => 'g',
+      'MILLILITER' => 'ml',
+      'EACH' => 'pcs',
+      final value? => value.toString(),
+      _ => null,
+    };
+
+    return Container(
+      key: ValueKey('modifier-option-card-$index'),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppPalette.surfaceSoft,
+        border: Border.all(color: AppPalette.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Expanded(
+              child: Text(
+                'Opsi ${index + 1}',
+                style: const TextStyle(
+                  color: AppPalette.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ),
+            IconButton(
+              key: ValueKey('modifier-option-remove-$index'),
+              tooltip: 'Hapus opsi ${index + 1}',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => _removeOption(fields),
+              icon: const Icon(Icons.delete_outline_rounded),
+            ),
+          ]),
+          const SizedBox(height: 6),
+          SegmentedButton<bool>(
+            key: ValueKey('modifier-option-mode-$index'),
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment<bool>(
+                value: true,
+                icon: Icon(Icons.inventory_2_outlined, size: 16),
+                label: Text('Bahan baku'),
+              ),
+              ButtonSegment<bool>(
+                value: false,
+                icon: Icon(Icons.edit_outlined, size: 16),
+                label: Text('Manual'),
+              ),
+            ],
+            selected: {selectedItem != null},
+            onSelectionChanged: (selection) {
+              if (selection.single) {
+                if (selectedItem == null) _chooseInventory(fields);
+              } else {
+                setState(() {
+                  fields.inventoryItem = null;
+                  fields.name.clear();
+                });
+              }
+            },
           ),
-          const SizedBox(width: 6),
-          TextButton(
-            key: ValueKey('modifier-option-source-manual-$index'),
-            onPressed: () => setState(() {
-              _manualOptions[index] = true;
-              _inventoryItems.remove(index);
-            }),
-            child: const Text('Manual'),
-          ),
-        ]),
-        if (isManual)
+          const SizedBox(height: 12),
+          if (isManual)
+            TextFormField(
+              key: ValueKey('modifier-option-name-$index'),
+              controller: fields.name,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Nama opsi',
+                hintText: 'Contoh: Panas',
+                prefixIcon: Icon(Icons.label_outline_rounded),
+              ),
+              validator: (value) =>
+                  value?.trim().isNotEmpty == true ? null : 'Isi nama opsi',
+            )
+          else
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppPalette.crema,
+                border: Border.all(color: AppPalette.cremaDark),
+              ),
+              child: Row(children: [
+                const Icon(Icons.inventory_2_outlined,
+                    size: 18, color: AppPalette.roast),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(selectedItem['name']?.toString() ?? 'Bahan',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      if (unit != null)
+                        Text(unit,
+                            style: const TextStyle(
+                                color: AppPalette.inkFaint, fontSize: 11)),
+                    ],
+                  ),
+                ),
+                TextButton(
+                  key: ValueKey('modifier-option-source-inventory-$index'),
+                  onPressed: () => _chooseInventory(fields),
+                  child: const Text('Ganti'),
+                ),
+              ]),
+            ),
+          if (isManual)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: ValueKey('modifier-option-source-inventory-$index'),
+                onPressed: () => _chooseInventory(fields),
+                icon: const Icon(Icons.inventory_2_outlined, size: 16),
+                label: const Text('Pilih bahan baku'),
+              ),
+            )
+          else
+            const Padding(
+              padding: EdgeInsets.only(top: 7),
+              child: Text(
+                'Takaran bahan diatur nanti pada resep menu.',
+                style: TextStyle(color: AppPalette.inkFaint, fontSize: 11),
+              ),
+            ),
+          const SizedBox(height: 4),
           TextFormField(
-            key: ValueKey('modifier-option-name-$index'),
-            controller: _optionNames[index],
-            decoration: InputDecoration(labelText: 'Nama opsi ${index + 1}'),
-            validator: (value) => value?.trim().isNotEmpty == true
-                ? null
-                : 'Nama opsi wajib diisi',
-          )
-        else
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(
-                'Item inventory menjadi bahan default opsi ini; takaran diatur per menu.',
-                style: Theme.of(context).textTheme.bodySmall),
-          ),
-        Row(children: [
-          Expanded(
-            child: TextFormField(
-              key: ValueKey('modifier-option-price-$index'),
-              controller: _prices[index],
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(labelText: 'Tambah harga (Rp)'),
+            key: ValueKey('modifier-option-price-$index'),
+            controller: fields.price,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: const InputDecoration(
+              labelText: 'Harga tambahan',
+              hintText: '0',
+              prefixText: 'Rp ',
+              prefixIcon: Icon(Icons.add_card_outlined),
             ),
           ),
-        ]),
-      ],
+        ],
+      ),
     );
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Buat grup modifier'),
-        content: SizedBox(
-          width: 420,
-          child: Form(
-            key: _formKey,
-            child: SingleChildScrollView(
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                TextFormField(
-                  controller: _title,
-                  decoration: const InputDecoration(labelText: 'Nama grup'),
-                  validator: (value) => value?.trim().isNotEmpty == true
-                      ? null
-                      : 'Nama grup wajib diisi',
-                ),
-                for (var index = 0; index < _optionNames.length; index++) ...[
-                  const SizedBox(height: 14),
-                  _optionForm(index),
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final availableHeight =
+        (media.size.height - media.viewInsets.bottom).clamp(0.0, 720.0);
+    final sheetHeight = availableHeight.toDouble();
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: SizedBox(
+            width: double.infinity,
+            height: sheetHeight,
+            child: Material(
+              color: AppPalette.surface,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 12, 10),
+                    child: Row(children: [
+                      Container(
+                        width: 34,
+                        height: 4,
+                        color: AppPalette.lineStrong,
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Text(
+                          'Buat grup modifier',
+                          style: TextStyle(
+                            color: AppPalette.ink,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -.4,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        key: const ValueKey('modifier-form-close'),
+                        tooltip: 'Tutup',
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ]),
+                  ),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: Form(
+                      key: _formKey,
+                      child: ListView(
+                        key: const ValueKey('modifier-options-scroll'),
+                        padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+                        children: [
+                          TextFormField(
+                            key: const ValueKey('modifier-group-title'),
+                            controller: _title,
+                            textCapitalization: TextCapitalization.words,
+                            decoration: const InputDecoration(
+                              labelText: 'Nama grup',
+                              hintText: 'Contoh: Pilihan susu',
+                              prefixIcon: Icon(Icons.tune_rounded),
+                            ),
+                            validator: (value) =>
+                                value?.trim().isNotEmpty == true
+                                    ? null
+                                    : 'Isi nama grup',
+                          ),
+                          const SizedBox(height: 22),
+                          Row(children: [
+                            const Expanded(
+                              child: Text(
+                                'PILIHAN YANG BISA DITAMBAHKAN',
+                                style: TextStyle(
+                                  color: AppPalette.inkFaint,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: .8,
+                                ),
+                              ),
+                            ),
+                            Text('${_options.length} opsi',
+                                key: const ValueKey('modifier-option-count'),
+                                style: const TextStyle(
+                                    color: AppPalette.inkSoft,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700)),
+                          ]),
+                          const SizedBox(height: 10),
+                          if (_options.isEmpty)
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: AppPalette.surfaceSoft,
+                                border: Border.all(color: AppPalette.line),
+                              ),
+                              child: const Row(children: [
+                                Icon(Icons.playlist_add_outlined,
+                                    color: AppPalette.roast),
+                                SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    'Tambahkan pilihan seperti ukuran, susu, atau suhu minuman.',
+                                    style: TextStyle(
+                                        color: AppPalette.inkSoft,
+                                        fontSize: 12,
+                                        height: 1.4),
+                                  ),
+                                ),
+                              ]),
+                            ),
+                          for (var index = 0; index < _options.length; index++)
+                            _optionForm(_options[index], index),
+                          if (_optionsError != null) ...[
+                            const SizedBox(height: 6),
+                            Text(_optionsError!,
+                                key: const ValueKey('modifier-options-error'),
+                                style: const TextStyle(
+                                    color: AppPalette.danger, fontSize: 12)),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        OutlinedButton.icon(
+                          key: const ValueKey('modifier-add-option'),
+                          onPressed: _options.length < 30 ? _addOption : null,
+                          icon: const Icon(Icons.add_rounded),
+                          label: Text(_options.length < 30
+                              ? 'Tambah opsi'
+                              : 'Maksimal 30 opsi'),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(44),
+                            foregroundColor: AppPalette.roast,
+                            side: const BorderSide(color: AppPalette.roast),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              key: const ValueKey('modifier-form-cancel'),
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text('Batal'),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            flex: 2,
+                            child: FilledButton.icon(
+                              key: const ValueKey('modifier-form-save'),
+                              onPressed: _save,
+                              icon: const Icon(Icons.check_rounded, size: 18),
+                              label: const Text('Simpan grup'),
+                            ),
+                          ),
+                        ]),
+                      ]),
+                    ),
+                  ),
                 ],
-              ]),
+              ),
             ),
           ),
         ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Batal')),
-          FilledButton(onPressed: _save, child: const Text('Simpan')),
-        ],
-      );
+      ),
+    );
+  }
 }
 
 class _ModifierInventoryPicker extends StatefulWidget {

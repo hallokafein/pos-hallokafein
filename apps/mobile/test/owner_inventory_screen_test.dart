@@ -153,20 +153,48 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Buat grup modifier'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).first, 'Pilihan susu');
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('modifier-option-name-0')), findsNothing,
+        reason: 'options are only created after an explicit tap');
+    expect(find.byKey(const ValueKey('modifier-add-option')), findsOneWidget);
     await tester.enterText(
-        find.byKey(const ValueKey('modifier-option-name-0')), 'Susu extra');
-    await tester
-        .tap(find.byKey(const ValueKey('modifier-option-source-inventory-0')));
+        find.byKey(const ValueKey('modifier-group-title')), 'Pilihan susu');
+    final addOption = find.byKey(const ValueKey('modifier-add-option'));
+    for (var index = 0; index < 3; index++) {
+      await tester.ensureVisible(addOption);
+      await tester.tap(addOption);
+      await tester.pumpAndSettle();
+    }
+    expect(find.byKey(const ValueKey('modifier-option-count')), findsOneWidget);
+    final optionsScroll = find.byKey(const ValueKey('modifier-options-scroll'));
+    await tester.drag(optionsScroll, const Offset(0, -1500));
+    await tester.pumpAndSettle();
+    expect(
+        find.byKey(const ValueKey('modifier-option-card-2')), findsOneWidget);
+    await tester.drag(optionsScroll, const Offset(0, 1500));
+    await tester.pumpAndSettle();
+
+    final inventorySource =
+        find.byKey(const ValueKey('modifier-option-source-inventory-0'));
+    await tester.ensureVisible(inventorySource);
+    await tester.tap(inventorySource);
     await tester.pumpAndSettle();
     await tester
         .tap(find.byKey(const ValueKey('modifier-inventory-item-milk-1')));
     await tester.pumpAndSettle();
-    await tester.enterText(
-        find.byKey(const ValueKey('modifier-option-price-0')), '5000');
-    await tester.enterText(
-        find.byKey(const ValueKey('modifier-option-name-1')), 'Panas');
-    await tester.tap(find.widgetWithText(FilledButton, 'Simpan'));
+    final inventoryPrice =
+        find.byKey(const ValueKey('modifier-option-price-0'));
+    await tester.ensureVisible(inventoryPrice);
+    await tester.enterText(inventoryPrice, '5000');
+
+    final manualName1 = find.byKey(const ValueKey('modifier-option-name-1'));
+    await tester.ensureVisible(manualName1);
+    await tester.enterText(manualName1, 'Panas');
+    final manualName2 = find.byKey(const ValueKey('modifier-option-name-2'));
+    await tester.ensureVisible(manualName2);
+    await tester.enterText(manualName2, 'Dingin');
+    final saveGroup = find.byKey(const ValueKey('modifier-form-save'));
+    await tester.tap(saveGroup);
     await tester.pumpAndSettle();
 
     final request = adapter.requests.lastWhere((request) =>
@@ -180,6 +208,7 @@ void main() {
         'inventoryItemId': 'milk-1'
       },
       {'name': 'Panas', 'priceAdjustment': 0},
+      {'name': 'Dingin', 'priceAdjustment': 0},
     ]);
 
     await tester.tap(find.text('Resep & Menu'));
