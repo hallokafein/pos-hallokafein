@@ -80,6 +80,7 @@ describe('InventoryService', () => {
     inventoryPackageLot: {
       findUnique: packageLotFindUnique,
       findFirst: packageLotFindFirst,
+      findMany: packageLotFindMany,
       count: packageLotCount,
     },
     openedInventoryPackage: {
@@ -1412,6 +1413,7 @@ describe('InventoryService', () => {
         id: 'espresso-recipe',
         name: 'Espresso',
         menuItemId: null,
+        sizes: [],
         components: [],
         menuItem: null,
         lines: [
@@ -1433,6 +1435,7 @@ describe('InventoryService', () => {
         id: 'latte-recipe',
         name: 'Latte',
         menuItemId: 'latte-menu',
+        sizes: [],
         usedIn: [],
         components: [
           {
@@ -1522,6 +1525,7 @@ describe('InventoryService', () => {
         id: 'recipe-1',
         name: 'Latte',
         menuItemId: 'menu-1',
+        sizes: [],
         components: [],
         usedIn: [],
         menuItem: {
@@ -1566,6 +1570,7 @@ describe('InventoryService', () => {
         availableSubrecipes: [],
         hpp: 432,
         variantCosts: [],
+        sizeVariants: [],
         components: [],
         lines: [
           {
@@ -1607,6 +1612,11 @@ describe('InventoryService', () => {
         lines: {
           include: { inventoryItem: true, replacesInventoryItem: true },
           orderBy: [{ modifierId: 'asc' }, { inventoryItemId: 'asc' }],
+        },
+        sizes: {
+          where: { isActive: true },
+          orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+          include: { lines: { include: { inventoryItem: true } } },
         },
         components: {
           include: {
@@ -2032,11 +2042,11 @@ describe('InventoryService', () => {
     expect(pricing.data.targetMarginPercent).toBe(60);
   });
 
-  it('recalculates and persists menu pricing when an Owner edits recipe quantities', async () => {
-    recipeFindFirst.mockResolvedValueOnce({
+  it('recalculates and persists menu pricing when an Owner edits recipe quantities', async () => {      recipeFindFirst.mockResolvedValueOnce({
       id: 'recipe-1',
       menuItemId: 'menu-id',
       menuItem: { id: 'menu-id' },
+      sizes: [],
       components: [],
       lines: [],
     });
@@ -2059,10 +2069,13 @@ describe('InventoryService', () => {
       .fn<() => Promise<unknown>>()
       .mockResolvedValue({ id: 'recipe-1' });
     const menuUpdate = jest.fn<() => Promise<unknown>>().mockResolvedValue({});
-    const tx = {
+    const tx = {      recipeSizeVariant: {
+        updateMany: jest.fn<() => Promise<unknown>>().mockResolvedValue({ count: 0 }),
+        create: jest.fn<() => Promise<unknown>>().mockResolvedValue({}),
+      },
       recipeLine: {
-        deleteMany: jest
-          .fn<() => Promise<unknown>>()
+        deleteMany: jest.fn
+<() => Promise<unknown>>()
           .mockResolvedValue({ count: 2 }),
         createMany: jest
           .fn<() => Promise<unknown>>()
@@ -2352,6 +2365,7 @@ describe('InventoryService', () => {
       id: 'recipe-existing',
       menuItemId: null,
       menuItem: null,
+      sizes: [],
       components: [],
       lines: [],
     });
@@ -2502,6 +2516,7 @@ describe('InventoryService', () => {
     const movementRecordCreate =
       jest.fn<(...args: never[]) => Promise<unknown>>();
     const tx = {
+      inventoryPackageLot: { findMany: packageLotFindMany },
       inventoryItem: {
         findMany: jest
           .fn<(...args: never[]) => Promise<unknown>>()

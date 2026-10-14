@@ -1369,7 +1369,7 @@ export class InventoryService {
           }, 0),
       ),
       variantCosts: this.recipeVariantCosts(recipe.lines, recipe.components),
-      sizeVariants: recipe.sizes.map((variant) => ({
+      sizeVariants: (recipe.sizes ?? []).map((variant) => ({
         id: variant.id,
         name: variant.name,
         sortOrder: variant.sortOrder,
@@ -1785,7 +1785,7 @@ export class InventoryService {
       }));
     const sizeVariants = this.validateSizeVariantNames(
       input.sizeVariants ??
-          current.sizes.map((variant) => ({
+          (current.sizes ?? []).map((variant) => ({
             name: variant.name,
             lines: variant.lines.map((line) => ({
               inventoryItemId: line.inventoryItemId,

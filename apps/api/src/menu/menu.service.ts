@@ -51,7 +51,7 @@ export class MenuService {
       this.toClientItem(
         item,
         this.resolveMappedModifierGroups(item),
-        item.recipeSizeVariants.map((variant) => ({
+        (item.recipeSizeVariants ?? []).map((variant) => ({
           id: variant.id,
           name: variant.name,
           sortOrder: variant.sortOrder,
@@ -487,7 +487,7 @@ export class MenuService {
     return this.toClientItem(
       item,
       this.resolveMappedModifierGroups(item),
-      item.recipeSizeVariants.map((variant) => ({
+      (item.recipeSizeVariants ?? []).map((variant) => ({
         id: variant.id,
         name: variant.name,
         sortOrder: variant.sortOrder,
