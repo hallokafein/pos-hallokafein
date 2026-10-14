@@ -48,6 +48,10 @@ describe('InventoryService', () => {
   const movementFindMany = jest.fn<(...args: never[]) => Promise<unknown>>();
   const recipeFindMany = jest.fn<(...args: never[]) => Promise<unknown>>();
   const recipeFindFirst = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const sizeVariantCreate = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const sizeVariantUpdateMany =
+    jest.fn<(...args: never[]) => Promise<unknown>>();
+  const sizeVariantCount = jest.fn<(...args: never[]) => Promise<unknown>>();
   const recipeComponentCount =
     jest.fn<(...args: never[]) => Promise<unknown>>();
   const recipeComponentCreateMany =
@@ -111,6 +115,11 @@ describe('InventoryService', () => {
       deleteMany: recipeComponentDeleteMany,
     },
     recipeLine: { count: recipeLineCount },
+    recipeSizeVariant: {
+      create: sizeVariantCreate,
+      updateMany: sizeVariantUpdateMany,
+      count: sizeVariantCount,
+    },
     modifierOption: { count: jest.fn(async () => 0) },
   } as never);
 
@@ -2088,10 +2097,8 @@ describe('InventoryService', () => {
           .mockResolvedValue({ count: 0 }),
       },
       recipeSizeVariant: {
-        updateMany: jest
-          .fn<() => Promise<unknown>>()
-          .mockResolvedValue({ count: 0 }),
-        create: jest.fn<() => Promise<unknown>>().mockResolvedValue({}),
+        updateMany: sizeVariantUpdateMany.mockResolvedValue({ count: 0 }),
+        create: sizeVariantCreate.mockResolvedValue({}),
       },
       menuItem: {
         update: menuUpdate,
@@ -2530,7 +2537,6 @@ describe('InventoryService', () => {
     const movementRecordCreate =
       jest.fn<(...args: never[]) => Promise<unknown>>();
     const tx = {
-      inventoryPackageLot: { findMany: packageLotFindMany },
       inventoryItem: {
         findMany: jest
           .fn<(...args: never[]) => Promise<unknown>>()
