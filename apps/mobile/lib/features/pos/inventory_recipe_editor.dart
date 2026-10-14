@@ -99,6 +99,17 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
               line['replacesInventoryItemId'] as String,
     };
     _selectedIngredients = _quantities.keys.toSet();
+    for (final group in widget.modifierGroups) {
+      for (final rawOption in group['options'] as List<dynamic>? ?? const []) {
+        if (rawOption is! Map || rawOption['isActive'] != true) continue;
+        final modifierId = rawOption['id'] as String?;
+        final inventoryItemId = rawOption['inventoryItemId'] as String?;
+        if (modifierId == null || inventoryItemId == null) continue;
+        final key = _key(inventoryItemId, modifierId);
+        _selectedIngredients.add(key);
+        _quantities.putIfAbsent(key, () => 0);
+      }
+    }
     final linkedModifiers =
         linkedMenu?.modifierGroups ?? const <ModifierGroup>[];
     _selectedGroupIds = linkedModifiers.map((group) => group.id).toSet();
@@ -106,6 +117,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
       for (final group in linkedModifiers)
         ...group.options.map((option) => option.id),
     };
+    _addDefaultModifierIngredients(_selectedOptionIds);
     _priceOverrides = {
       for (final group in linkedModifiers)
         for (final option in group.options)
@@ -319,6 +331,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                   if (selected == true) {
                     _selectedGroupIds.add(groupId);
                     _selectedOptionIds.addAll(optionIds);
+                    _addDefaultModifierIngredients(optionIds);
                     _maxSelections.putIfAbsent(groupId, () => 1);
                     final currentOptions =
                         (group['options'] as List<dynamic>? ?? const [])
@@ -358,6 +371,8 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                     onChanged: (selected) => setState(() {
                       if (selected == true) {
                         _selectedOptionIds.add(option['id'] as String);
+                        _addDefaultModifierIngredients(
+                            [option['id'] as String]);
                       } else {
                         _priceOverrides.remove(option['id']);
                         _selectedOptionIds.remove(option['id']);
@@ -423,6 +438,22 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
   String _ingredientCategory(Map<String, dynamic> item) {
     final value = item['category']?.toString().trim() ?? '';
     return value.isEmpty ? 'Lainnya' : value;
+  }
+
+  void _addDefaultModifierIngredients(Iterable<String> modifierIds) {
+    for (final group in widget.modifierGroups) {
+      for (final rawOption in group['options'] as List<dynamic>? ?? const []) {
+        if (rawOption is! Map || !modifierIds.contains(rawOption['id'])) {
+          continue;
+        }
+        final inventoryItemId = rawOption['inventoryItemId'] as String?;
+        final modifierId = rawOption['id'] as String?;
+        if (inventoryItemId == null || modifierId == null) continue;
+        final key = _key(inventoryItemId, modifierId);
+        _selectedIngredients.add(key);
+        _quantities.putIfAbsent(key, () => 0);
+      }
+    }
   }
 
   Future<void> _addIngredient(String modifierId) async {
@@ -789,6 +820,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                         ..clear()
                         ..addAll(linkedGroups.expand((group) =>
                             group.options.map((option) => option.id)));
+                      _addDefaultModifierIngredients(_selectedOptionIds);
                       final modifierKeys = _selectedIngredients
                           .where((key) => key
                               .substring(key.lastIndexOf(':') + 1)

@@ -40,19 +40,40 @@ export class InventoryService {
     return this.monthlyStocktakes.list(outletId);
   }
 
-  createMonthlyStocktake(outletId: string, actorId: string, input: import('./monthly-stocktake.dto.js').CreateMonthlyStocktakeDto) {
+  createMonthlyStocktake(
+    outletId: string,
+    actorId: string,
+    input: import('./monthly-stocktake.dto.js').CreateMonthlyStocktakeDto,
+  ) {
     return this.monthlyStocktakes.create(outletId, actorId, input);
   }
 
-  updateMonthlyStocktakeCount(outletId: string, actorId: string, id: string, inventoryItemId: string, input: import('./monthly-stocktake.dto.js').UpdateMonthlyStocktakeCountDto) {
-    return this.monthlyStocktakes.updateCount(outletId, actorId, id, inventoryItemId, input);
+  updateMonthlyStocktakeCount(
+    outletId: string,
+    actorId: string,
+    id: string,
+    inventoryItemId: string,
+    input: import('./monthly-stocktake.dto.js').UpdateMonthlyStocktakeCountDto,
+  ) {
+    return this.monthlyStocktakes.updateCount(
+      outletId,
+      actorId,
+      id,
+      inventoryItemId,
+      input,
+    );
   }
 
   approveMonthlyStocktake(outletId: string, actorId: string, id: string) {
     return this.monthlyStocktakes.approve(outletId, actorId, id);
   }
 
-  reopenMonthlyStocktake(outletId: string, actorId: string, id: string, input: import('./monthly-stocktake.dto.js').ReopenMonthlyStocktakeDto) {
+  reopenMonthlyStocktake(
+    outletId: string,
+    actorId: string,
+    id: string,
+    input: import('./monthly-stocktake.dto.js').ReopenMonthlyStocktakeDto,
+  ) {
     return this.monthlyStocktakes.reopen(outletId, actorId, id, input);
   }
 
@@ -517,8 +538,7 @@ export class InventoryService {
     if (
       input.type === 'PACKAGING' &&
       current.type !== 'PACKAGING' &&
-      (current.openedShelfLifeDays != null ||
-        input.openedShelfLifeDays != null)
+      (current.openedShelfLifeDays != null || input.openedShelfLifeDays != null)
     ) {
       throw new ConflictException(
         'Resolve existing shelf-life tracking explicitly before classifying this item as packaging',
@@ -1172,12 +1192,15 @@ export class InventoryService {
           });
           if (!item) throw new NotFoundException('Inventory item not found');
 
-          const recipeUsage = await tx.recipeLine.count({
-            where: { outletId, inventoryItemId: id },
-          });
-          if (recipeUsage > 0) {
+          const [recipeUsage, modifierOptionUsage] = await Promise.all([
+            tx.recipeLine.count({ where: { outletId, inventoryItemId: id } }),
+            tx.modifierOption.count({
+              where: { outletId, inventoryItemId: id },
+            }),
+          ]);
+          if (recipeUsage > 0 || modifierOptionUsage > 0) {
             throw new ConflictException(
-              'Bahan belum dapat dihapus: masih dipakai di resep. Lepaskan dari semua resep terlebih dahulu.',
+              'Bahan belum dapat dihapus: masih dipakai di resep atau modifier. Lepaskan dari semua resep dan modifier terlebih dahulu.',
             );
           }
           if (!item.onHand.isZero()) {
@@ -1275,7 +1298,11 @@ export class InventoryService {
                 group: true,
                 options: {
                   where: { isActive: true },
-                  include: { modifier: true },
+                  include: {
+                    modifier: {
+                      include: { inventoryItem: true },
+                    },
+                  },
                 },
               },
             },
@@ -1350,6 +1377,7 @@ export class InventoryService {
                 priceAdjustment:
                   row.priceAdjustmentOverride ?? row.modifier.priceAdjustment,
                 priceAdjustmentOverride: row.priceAdjustmentOverride,
+                inventoryItemId: row.modifier.inventoryItemId,
               })),
             }))
           : (recipe.menuItem?.modifierGroups ?? []),
@@ -2206,7 +2234,10 @@ export class InventoryService {
         select: { modifierId: true, priceAdjustmentOverride: true },
       });
       const existingOverrideById = new Map(
-        existingOptions.map((row) => [row.modifierId, row.priceAdjustmentOverride]),
+        existingOptions.map((row) => [
+          row.modifierId,
+          row.priceAdjustmentOverride,
+        ]),
       );
       const explicitOverrides = new Map(
         (group.priceOverrides ?? []).map((override) => [
@@ -2505,9 +2536,9 @@ export class InventoryService {
     );
     const baseLines = lines.filter((line) => line.modifierId === '');
     const baseHpp = this.recipeLineHpp(lines) + componentHpp;
-    const modifierIds = [...new Set(lines.map((line) => line.modifierId))].filter(
-      (modifierId) => modifierId !== '',
-    );
+    const modifierIds = [
+      ...new Set(lines.map((line) => line.modifierId)),
+    ].filter((modifierId) => modifierId !== '');
     return modifierIds.map((modifierId) => {
       const options = lines.filter((line) => line.modifierId === modifierId);
       const replacedIds = new Set(
@@ -2520,8 +2551,7 @@ export class InventoryService {
         .reduce(
           (sum, line) =>
             sum +
-            Number(line.quantity) *
-              Number(line.inventoryItem.averageUnitCost),
+            Number(line.quantity) * Number(line.inventoryItem.averageUnitCost),
           componentHpp,
         );
       const variantHpp =
@@ -2529,8 +2559,7 @@ export class InventoryService {
         options.reduce(
           (sum, line) =>
             sum +
-            Number(line.quantity) *
-              Number(line.inventoryItem.averageUnitCost),
+            Number(line.quantity) * Number(line.inventoryItem.averageUnitCost),
           0,
         );
       return {

@@ -40,6 +40,7 @@ export type ModifierOptionMinAggregateOutputType = {
   code: string | null
   groupId: string | null
   name: string | null
+  inventoryItemId: string | null
   priceAdjustment: number | null
   isActive: boolean | null
   createdAt: Date | null
@@ -52,6 +53,7 @@ export type ModifierOptionMaxAggregateOutputType = {
   code: string | null
   groupId: string | null
   name: string | null
+  inventoryItemId: string | null
   priceAdjustment: number | null
   isActive: boolean | null
   createdAt: Date | null
@@ -64,6 +66,7 @@ export type ModifierOptionCountAggregateOutputType = {
   code: number
   groupId: number
   name: number
+  inventoryItemId: number
   priceAdjustment: number
   isActive: number
   createdAt: number
@@ -86,6 +89,7 @@ export type ModifierOptionMinAggregateInputType = {
   code?: true
   groupId?: true
   name?: true
+  inventoryItemId?: true
   priceAdjustment?: true
   isActive?: true
   createdAt?: true
@@ -98,6 +102,7 @@ export type ModifierOptionMaxAggregateInputType = {
   code?: true
   groupId?: true
   name?: true
+  inventoryItemId?: true
   priceAdjustment?: true
   isActive?: true
   createdAt?: true
@@ -110,6 +115,7 @@ export type ModifierOptionCountAggregateInputType = {
   code?: true
   groupId?: true
   name?: true
+  inventoryItemId?: true
   priceAdjustment?: true
   isActive?: true
   createdAt?: true
@@ -209,6 +215,7 @@ export type ModifierOptionGroupByOutputType = {
   code: string
   groupId: string
   name: string
+  inventoryItemId: string | null
   priceAdjustment: number
   isActive: boolean
   createdAt: Date
@@ -244,6 +251,7 @@ export type ModifierOptionWhereInput = {
   code?: Prisma.StringFilter<"ModifierOption"> | string
   groupId?: Prisma.StringFilter<"ModifierOption"> | string
   name?: Prisma.StringFilter<"ModifierOption"> | string
+  inventoryItemId?: Prisma.UuidNullableFilter<"ModifierOption"> | string | null
   priceAdjustment?: Prisma.IntFilter<"ModifierOption"> | number
   isActive?: Prisma.BoolFilter<"ModifierOption"> | boolean
   createdAt?: Prisma.DateTimeFilter<"ModifierOption"> | Date | string
@@ -251,6 +259,7 @@ export type ModifierOptionWhereInput = {
   outlet?: Prisma.XOR<Prisma.OutletScalarRelationFilter, Prisma.OutletWhereInput>
   group?: Prisma.XOR<Prisma.ModifierGroupScalarRelationFilter, Prisma.ModifierGroupWhereInput>
   menus?: Prisma.MenuModifierGroupOptionListRelationFilter
+  inventoryItem?: Prisma.XOR<Prisma.InventoryItemNullableScalarRelationFilter, Prisma.InventoryItemWhereInput> | null
 }
 
 export type ModifierOptionOrderByWithRelationInput = {
@@ -259,6 +268,7 @@ export type ModifierOptionOrderByWithRelationInput = {
   code?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  inventoryItemId?: Prisma.SortOrderInput | Prisma.SortOrder
   priceAdjustment?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -266,6 +276,7 @@ export type ModifierOptionOrderByWithRelationInput = {
   outlet?: Prisma.OutletOrderByWithRelationInput
   group?: Prisma.ModifierGroupOrderByWithRelationInput
   menus?: Prisma.MenuModifierGroupOptionOrderByRelationAggregateInput
+  inventoryItem?: Prisma.InventoryItemOrderByWithRelationInput
 }
 
 export type ModifierOptionWhereUniqueInput = Prisma.AtLeast<{
@@ -281,6 +292,7 @@ export type ModifierOptionWhereUniqueInput = Prisma.AtLeast<{
   code?: Prisma.StringFilter<"ModifierOption"> | string
   groupId?: Prisma.StringFilter<"ModifierOption"> | string
   name?: Prisma.StringFilter<"ModifierOption"> | string
+  inventoryItemId?: Prisma.UuidNullableFilter<"ModifierOption"> | string | null
   priceAdjustment?: Prisma.IntFilter<"ModifierOption"> | number
   isActive?: Prisma.BoolFilter<"ModifierOption"> | boolean
   createdAt?: Prisma.DateTimeFilter<"ModifierOption"> | Date | string
@@ -288,6 +300,7 @@ export type ModifierOptionWhereUniqueInput = Prisma.AtLeast<{
   outlet?: Prisma.XOR<Prisma.OutletScalarRelationFilter, Prisma.OutletWhereInput>
   group?: Prisma.XOR<Prisma.ModifierGroupScalarRelationFilter, Prisma.ModifierGroupWhereInput>
   menus?: Prisma.MenuModifierGroupOptionListRelationFilter
+  inventoryItem?: Prisma.XOR<Prisma.InventoryItemNullableScalarRelationFilter, Prisma.InventoryItemWhereInput> | null
 }, "id_outletId" | "id_outletId_groupId" | "outletId_groupId_code" | "outletId_groupId_name">
 
 export type ModifierOptionOrderByWithAggregationInput = {
@@ -296,6 +309,7 @@ export type ModifierOptionOrderByWithAggregationInput = {
   code?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  inventoryItemId?: Prisma.SortOrderInput | Prisma.SortOrder
   priceAdjustment?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -316,6 +330,7 @@ export type ModifierOptionScalarWhereWithAggregatesInput = {
   code?: Prisma.StringWithAggregatesFilter<"ModifierOption"> | string
   groupId?: Prisma.StringWithAggregatesFilter<"ModifierOption"> | string
   name?: Prisma.StringWithAggregatesFilter<"ModifierOption"> | string
+  inventoryItemId?: Prisma.UuidNullableWithAggregatesFilter<"ModifierOption"> | string | null
   priceAdjustment?: Prisma.IntWithAggregatesFilter<"ModifierOption"> | number
   isActive?: Prisma.BoolWithAggregatesFilter<"ModifierOption"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ModifierOption"> | Date | string
@@ -333,6 +348,7 @@ export type ModifierOptionCreateInput = {
   outlet: Prisma.OutletCreateNestedOneWithoutModifierOptionsInput
   group: Prisma.ModifierGroupCreateNestedOneWithoutOptionsInput
   menus?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutModifierInput
+  inventoryItem?: Prisma.InventoryItemCreateNestedOneWithoutModifierOptionsInput
 }
 
 export type ModifierOptionUncheckedCreateInput = {
@@ -341,6 +357,7 @@ export type ModifierOptionUncheckedCreateInput = {
   code: string
   groupId: string
   name: string
+  inventoryItemId?: string | null
   priceAdjustment?: number
   isActive?: boolean
   createdAt?: Date | string
@@ -359,6 +376,7 @@ export type ModifierOptionUpdateInput = {
   outlet?: Prisma.OutletUpdateOneRequiredWithoutModifierOptionsNestedInput
   group?: Prisma.ModifierGroupUpdateOneRequiredWithoutOptionsNestedInput
   menus?: Prisma.MenuModifierGroupOptionUpdateManyWithoutModifierNestedInput
+  inventoryItem?: Prisma.InventoryItemUpdateOneWithoutModifierOptionsNestedInput
 }
 
 export type ModifierOptionUncheckedUpdateInput = {
@@ -367,6 +385,7 @@ export type ModifierOptionUncheckedUpdateInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  inventoryItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -380,6 +399,7 @@ export type ModifierOptionCreateManyInput = {
   code: string
   groupId: string
   name: string
+  inventoryItemId?: string | null
   priceAdjustment?: number
   isActive?: boolean
   createdAt?: Date | string
@@ -402,6 +422,7 @@ export type ModifierOptionUncheckedUpdateManyInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  inventoryItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -447,6 +468,7 @@ export type ModifierOptionCountOrderByAggregateInput = {
   code?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  inventoryItemId?: Prisma.SortOrder
   priceAdjustment?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -463,6 +485,7 @@ export type ModifierOptionMaxOrderByAggregateInput = {
   code?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  inventoryItemId?: Prisma.SortOrder
   priceAdjustment?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -475,6 +498,7 @@ export type ModifierOptionMinOrderByAggregateInput = {
   code?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  inventoryItemId?: Prisma.SortOrder
   priceAdjustment?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -588,6 +612,48 @@ export type ModifierOptionUpdateOneRequiredWithoutMenusNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ModifierOptionUpdateToOneWithWhereWithoutMenusInput, Prisma.ModifierOptionUpdateWithoutMenusInput>, Prisma.ModifierOptionUncheckedUpdateWithoutMenusInput>
 }
 
+export type ModifierOptionCreateNestedManyWithoutInventoryItemInput = {
+  create?: Prisma.XOR<Prisma.ModifierOptionCreateWithoutInventoryItemInput, Prisma.ModifierOptionUncheckedCreateWithoutInventoryItemInput> | Prisma.ModifierOptionCreateWithoutInventoryItemInput[] | Prisma.ModifierOptionUncheckedCreateWithoutInventoryItemInput[]
+  connectOrCreate?: Prisma.ModifierOptionCreateOrConnectWithoutInventoryItemInput | Prisma.ModifierOptionCreateOrConnectWithoutInventoryItemInput[]
+  createMany?: Prisma.ModifierOptionCreateManyInventoryItemInputEnvelope
+  connect?: Prisma.ModifierOptionWhereUniqueInput | Prisma.ModifierOptionWhereUniqueInput[]
+}
+
+export type ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput = {
+  create?: Prisma.XOR<Prisma.ModifierOptionCreateWithoutInventoryItemInput, Prisma.ModifierOptionUncheckedCreateWithoutInventoryItemInput> | Prisma.ModifierOptionCreateWithoutInventoryItemInput[] | Prisma.ModifierOptionUncheckedCreateWithoutInventoryItemInput[]
+  connectOrCreate?: Prisma.ModifierOptionCreateOrConnectWithoutInventoryItemInput | Prisma.ModifierOptionCreateOrConnectWithoutInventoryItemInput[]
+  createMany?: Prisma.ModifierOptionCreateManyInventoryItemInputEnvelope
+  connect?: Prisma.ModifierOptionWhereUniqueInput | Prisma.ModifierOptionWhereUniqueInput[]
+}
+
+export type ModifierOptionUpdateManyWithoutInventoryItemNestedInput = {
+  create?: Prisma.XOR<Prisma.ModifierOptionCreateWithoutInventoryItemInput, Prisma.ModifierOptionUncheckedCreateWithoutInventoryItemInput> | Prisma.ModifierOptionCreateWithoutInventoryItemInput[] | Prisma.ModifierOptionUncheckedCreateWithoutInventoryItemInput[]
+  connectOrCreate?: Prisma.ModifierOptionCreateOrConnectWithoutInventoryItemInput | Prisma.ModifierOptionCreateOrConnectWithoutInventoryItemInput[]
+  upsert?: Prisma.ModifierOptionUpsertWithWhereUniqueWithoutInventoryItemInput | Prisma.ModifierOptionUpsertWithWhereUniqueWithoutInventoryItemInput[]
+  createMany?: Prisma.ModifierOptionCreateManyInventoryItemInputEnvelope
+  set?: Prisma.ModifierOptionWhereUniqueInput | Prisma.ModifierOptionWhereUniqueInput[]
+  disconnect?: Prisma.ModifierOptionWhereUniqueInput | Prisma.ModifierOptionWhereUniqueInput[]
+  delete?: Prisma.ModifierOptionWhereUniqueInput | Prisma.ModifierOptionWhereUniqueInput[]
+  connect?: Prisma.ModifierOptionWhereUniqueInput | Prisma.ModifierOptionWhereUniqueInput[]
+  update?: Prisma.ModifierOptionUpdateWithWhereUniqueWithoutInventoryItemInput | Prisma.ModifierOptionUpdateWithWhereUniqueWithoutInventoryItemInput[]
+  updateMany?: Prisma.ModifierOptionUpdateManyWithWhereWithoutInventoryItemInput | Prisma.ModifierOptionUpdateManyWithWhereWithoutInventoryItemInput[]
+  deleteMany?: Prisma.ModifierOptionScalarWhereInput | Prisma.ModifierOptionScalarWhereInput[]
+}
+
+export type ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput = {
+  create?: Prisma.XOR<Prisma.ModifierOptionCreateWithoutInventoryItemInput, Prisma.ModifierOptionUncheckedCreateWithoutInventoryItemInput> | Prisma.ModifierOptionCreateWithoutInventoryItemInput[] | Prisma.ModifierOptionUncheckedCreateWithoutInventoryItemInput[]
+  connectOrCreate?: Prisma.ModifierOptionCreateOrConnectWithoutInventoryItemInput | Prisma.ModifierOptionCreateOrConnectWithoutInventoryItemInput[]
+  upsert?: Prisma.ModifierOptionUpsertWithWhereUniqueWithoutInventoryItemInput | Prisma.ModifierOptionUpsertWithWhereUniqueWithoutInventoryItemInput[]
+  createMany?: Prisma.ModifierOptionCreateManyInventoryItemInputEnvelope
+  set?: Prisma.ModifierOptionWhereUniqueInput | Prisma.ModifierOptionWhereUniqueInput[]
+  disconnect?: Prisma.ModifierOptionWhereUniqueInput | Prisma.ModifierOptionWhereUniqueInput[]
+  delete?: Prisma.ModifierOptionWhereUniqueInput | Prisma.ModifierOptionWhereUniqueInput[]
+  connect?: Prisma.ModifierOptionWhereUniqueInput | Prisma.ModifierOptionWhereUniqueInput[]
+  update?: Prisma.ModifierOptionUpdateWithWhereUniqueWithoutInventoryItemInput | Prisma.ModifierOptionUpdateWithWhereUniqueWithoutInventoryItemInput[]
+  updateMany?: Prisma.ModifierOptionUpdateManyWithWhereWithoutInventoryItemInput | Prisma.ModifierOptionUpdateManyWithWhereWithoutInventoryItemInput[]
+  deleteMany?: Prisma.ModifierOptionScalarWhereInput | Prisma.ModifierOptionScalarWhereInput[]
+}
+
 export type ModifierOptionCreateWithoutOutletInput = {
   id?: string
   code: string
@@ -598,6 +664,7 @@ export type ModifierOptionCreateWithoutOutletInput = {
   updatedAt?: Date | string
   group: Prisma.ModifierGroupCreateNestedOneWithoutOptionsInput
   menus?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutModifierInput
+  inventoryItem?: Prisma.InventoryItemCreateNestedOneWithoutModifierOptionsInput
 }
 
 export type ModifierOptionUncheckedCreateWithoutOutletInput = {
@@ -605,6 +672,7 @@ export type ModifierOptionUncheckedCreateWithoutOutletInput = {
   code: string
   groupId: string
   name: string
+  inventoryItemId?: string | null
   priceAdjustment?: number
   isActive?: boolean
   createdAt?: Date | string
@@ -647,6 +715,7 @@ export type ModifierOptionScalarWhereInput = {
   code?: Prisma.StringFilter<"ModifierOption"> | string
   groupId?: Prisma.StringFilter<"ModifierOption"> | string
   name?: Prisma.StringFilter<"ModifierOption"> | string
+  inventoryItemId?: Prisma.UuidNullableFilter<"ModifierOption"> | string | null
   priceAdjustment?: Prisma.IntFilter<"ModifierOption"> | number
   isActive?: Prisma.BoolFilter<"ModifierOption"> | boolean
   createdAt?: Prisma.DateTimeFilter<"ModifierOption"> | Date | string
@@ -663,12 +732,14 @@ export type ModifierOptionCreateWithoutGroupInput = {
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutModifierOptionsInput
   menus?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutModifierInput
+  inventoryItem?: Prisma.InventoryItemCreateNestedOneWithoutModifierOptionsInput
 }
 
 export type ModifierOptionUncheckedCreateWithoutGroupInput = {
   id?: string
   code: string
   name: string
+  inventoryItemId?: string | null
   priceAdjustment?: number
   isActive?: boolean
   createdAt?: Date | string
@@ -712,6 +783,7 @@ export type ModifierOptionCreateWithoutMenusInput = {
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutModifierOptionsInput
   group: Prisma.ModifierGroupCreateNestedOneWithoutOptionsInput
+  inventoryItem?: Prisma.InventoryItemCreateNestedOneWithoutModifierOptionsInput
 }
 
 export type ModifierOptionUncheckedCreateWithoutMenusInput = {
@@ -720,6 +792,7 @@ export type ModifierOptionUncheckedCreateWithoutMenusInput = {
   code: string
   groupId: string
   name: string
+  inventoryItemId?: string | null
   priceAdjustment?: number
   isActive?: boolean
   createdAt?: Date | string
@@ -752,6 +825,7 @@ export type ModifierOptionUpdateWithoutMenusInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutModifierOptionsNestedInput
   group?: Prisma.ModifierGroupUpdateOneRequiredWithoutOptionsNestedInput
+  inventoryItem?: Prisma.InventoryItemUpdateOneWithoutModifierOptionsNestedInput
 }
 
 export type ModifierOptionUncheckedUpdateWithoutMenusInput = {
@@ -760,10 +834,62 @@ export type ModifierOptionUncheckedUpdateWithoutMenusInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  inventoryItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ModifierOptionCreateWithoutInventoryItemInput = {
+  id?: string
+  code: string
+  name: string
+  priceAdjustment?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  outlet: Prisma.OutletCreateNestedOneWithoutModifierOptionsInput
+  group: Prisma.ModifierGroupCreateNestedOneWithoutOptionsInput
+  menus?: Prisma.MenuModifierGroupOptionCreateNestedManyWithoutModifierInput
+}
+
+export type ModifierOptionUncheckedCreateWithoutInventoryItemInput = {
+  id?: string
+  code: string
+  groupId: string
+  name: string
+  priceAdjustment?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  menus?: Prisma.MenuModifierGroupOptionUncheckedCreateNestedManyWithoutModifierInput
+}
+
+export type ModifierOptionCreateOrConnectWithoutInventoryItemInput = {
+  where: Prisma.ModifierOptionWhereUniqueInput
+  create: Prisma.XOR<Prisma.ModifierOptionCreateWithoutInventoryItemInput, Prisma.ModifierOptionUncheckedCreateWithoutInventoryItemInput>
+}
+
+export type ModifierOptionCreateManyInventoryItemInputEnvelope = {
+  data: Prisma.ModifierOptionCreateManyInventoryItemInput | Prisma.ModifierOptionCreateManyInventoryItemInput[]
+  skipDuplicates?: boolean
+}
+
+export type ModifierOptionUpsertWithWhereUniqueWithoutInventoryItemInput = {
+  where: Prisma.ModifierOptionWhereUniqueInput
+  update: Prisma.XOR<Prisma.ModifierOptionUpdateWithoutInventoryItemInput, Prisma.ModifierOptionUncheckedUpdateWithoutInventoryItemInput>
+  create: Prisma.XOR<Prisma.ModifierOptionCreateWithoutInventoryItemInput, Prisma.ModifierOptionUncheckedCreateWithoutInventoryItemInput>
+}
+
+export type ModifierOptionUpdateWithWhereUniqueWithoutInventoryItemInput = {
+  where: Prisma.ModifierOptionWhereUniqueInput
+  data: Prisma.XOR<Prisma.ModifierOptionUpdateWithoutInventoryItemInput, Prisma.ModifierOptionUncheckedUpdateWithoutInventoryItemInput>
+}
+
+export type ModifierOptionUpdateManyWithWhereWithoutInventoryItemInput = {
+  where: Prisma.ModifierOptionScalarWhereInput
+  data: Prisma.XOR<Prisma.ModifierOptionUpdateManyMutationInput, Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemInput>
 }
 
 export type ModifierOptionCreateManyOutletInput = {
@@ -771,6 +897,7 @@ export type ModifierOptionCreateManyOutletInput = {
   code: string
   groupId: string
   name: string
+  inventoryItemId?: string | null
   priceAdjustment?: number
   isActive?: boolean
   createdAt?: Date | string
@@ -787,6 +914,7 @@ export type ModifierOptionUpdateWithoutOutletInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   group?: Prisma.ModifierGroupUpdateOneRequiredWithoutOptionsNestedInput
   menus?: Prisma.MenuModifierGroupOptionUpdateManyWithoutModifierNestedInput
+  inventoryItem?: Prisma.InventoryItemUpdateOneWithoutModifierOptionsNestedInput
 }
 
 export type ModifierOptionUncheckedUpdateWithoutOutletInput = {
@@ -794,6 +922,7 @@ export type ModifierOptionUncheckedUpdateWithoutOutletInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  inventoryItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -806,6 +935,7 @@ export type ModifierOptionUncheckedUpdateManyWithoutOutletInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  inventoryItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -816,6 +946,7 @@ export type ModifierOptionCreateManyGroupInput = {
   id?: string
   code: string
   name: string
+  inventoryItemId?: string | null
   priceAdjustment?: number
   isActive?: boolean
   createdAt?: Date | string
@@ -832,12 +963,14 @@ export type ModifierOptionUpdateWithoutGroupInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutModifierOptionsNestedInput
   menus?: Prisma.MenuModifierGroupOptionUpdateManyWithoutModifierNestedInput
+  inventoryItem?: Prisma.InventoryItemUpdateOneWithoutModifierOptionsNestedInput
 }
 
 export type ModifierOptionUncheckedUpdateWithoutGroupInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  inventoryItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -848,6 +981,54 @@ export type ModifierOptionUncheckedUpdateWithoutGroupInput = {
 export type ModifierOptionUncheckedUpdateManyWithoutGroupInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  inventoryItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  priceAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ModifierOptionCreateManyInventoryItemInput = {
+  id?: string
+  code: string
+  groupId: string
+  name: string
+  priceAdjustment?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ModifierOptionUpdateWithoutInventoryItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  priceAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  outlet?: Prisma.OutletUpdateOneRequiredWithoutModifierOptionsNestedInput
+  group?: Prisma.ModifierGroupUpdateOneRequiredWithoutOptionsNestedInput
+  menus?: Prisma.MenuModifierGroupOptionUpdateManyWithoutModifierNestedInput
+}
+
+export type ModifierOptionUncheckedUpdateWithoutInventoryItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  groupId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  priceAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  menus?: Prisma.MenuModifierGroupOptionUncheckedUpdateManyWithoutModifierNestedInput
+}
+
+export type ModifierOptionUncheckedUpdateManyWithoutInventoryItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  groupId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   priceAdjustment?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -892,6 +1073,7 @@ export type ModifierOptionSelect<ExtArgs extends runtime.Types.Extensions.Intern
   code?: boolean
   groupId?: boolean
   name?: boolean
+  inventoryItemId?: boolean
   priceAdjustment?: boolean
   isActive?: boolean
   createdAt?: boolean
@@ -899,6 +1081,7 @@ export type ModifierOptionSelect<ExtArgs extends runtime.Types.Extensions.Intern
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   group?: boolean | Prisma.ModifierGroupDefaultArgs<ExtArgs>
   menus?: boolean | Prisma.ModifierOption$menusArgs<ExtArgs>
+  inventoryItem?: boolean | Prisma.ModifierOption$inventoryItemArgs<ExtArgs>
   _count?: boolean | Prisma.ModifierOptionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["modifierOption"]>
 
@@ -908,12 +1091,14 @@ export type ModifierOptionSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   code?: boolean
   groupId?: boolean
   name?: boolean
+  inventoryItemId?: boolean
   priceAdjustment?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   group?: boolean | Prisma.ModifierGroupDefaultArgs<ExtArgs>
+  inventoryItem?: boolean | Prisma.ModifierOption$inventoryItemArgs<ExtArgs>
 }, ExtArgs["result"]["modifierOption"]>
 
 export type ModifierOptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -922,12 +1107,14 @@ export type ModifierOptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   code?: boolean
   groupId?: boolean
   name?: boolean
+  inventoryItemId?: boolean
   priceAdjustment?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   group?: boolean | Prisma.ModifierGroupDefaultArgs<ExtArgs>
+  inventoryItem?: boolean | Prisma.ModifierOption$inventoryItemArgs<ExtArgs>
 }, ExtArgs["result"]["modifierOption"]>
 
 export type ModifierOptionSelectScalar = {
@@ -936,26 +1123,30 @@ export type ModifierOptionSelectScalar = {
   code?: boolean
   groupId?: boolean
   name?: boolean
+  inventoryItemId?: boolean
   priceAdjustment?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ModifierOptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "code" | "groupId" | "name" | "priceAdjustment" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["modifierOption"]>
+export type ModifierOptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "code" | "groupId" | "name" | "inventoryItemId" | "priceAdjustment" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["modifierOption"]>
 export type ModifierOptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   group?: boolean | Prisma.ModifierGroupDefaultArgs<ExtArgs>
   menus?: boolean | Prisma.ModifierOption$menusArgs<ExtArgs>
+  inventoryItem?: boolean | Prisma.ModifierOption$inventoryItemArgs<ExtArgs>
   _count?: boolean | Prisma.ModifierOptionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ModifierOptionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   group?: boolean | Prisma.ModifierGroupDefaultArgs<ExtArgs>
+  inventoryItem?: boolean | Prisma.ModifierOption$inventoryItemArgs<ExtArgs>
 }
 export type ModifierOptionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   group?: boolean | Prisma.ModifierGroupDefaultArgs<ExtArgs>
+  inventoryItem?: boolean | Prisma.ModifierOption$inventoryItemArgs<ExtArgs>
 }
 
 export type $ModifierOptionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -964,6 +1155,7 @@ export type $ModifierOptionPayload<ExtArgs extends runtime.Types.Extensions.Inte
     outlet: Prisma.$OutletPayload<ExtArgs>
     group: Prisma.$ModifierGroupPayload<ExtArgs>
     menus: Prisma.$MenuModifierGroupOptionPayload<ExtArgs>[]
+    inventoryItem: Prisma.$InventoryItemPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -971,6 +1163,7 @@ export type $ModifierOptionPayload<ExtArgs extends runtime.Types.Extensions.Inte
     code: string
     groupId: string
     name: string
+    inventoryItemId: string | null
     priceAdjustment: number
     isActive: boolean
     createdAt: Date
@@ -1372,6 +1565,7 @@ export interface Prisma__ModifierOptionClient<T, Null = never, ExtArgs extends r
   outlet<T extends Prisma.OutletDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OutletDefaultArgs<ExtArgs>>): Prisma.Prisma__OutletClient<runtime.Types.Result.GetResult<Prisma.$OutletPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   group<T extends Prisma.ModifierGroupDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ModifierGroupDefaultArgs<ExtArgs>>): Prisma.Prisma__ModifierGroupClient<runtime.Types.Result.GetResult<Prisma.$ModifierGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   menus<T extends Prisma.ModifierOption$menusArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ModifierOption$menusArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MenuModifierGroupOptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  inventoryItem<T extends Prisma.ModifierOption$inventoryItemArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ModifierOption$inventoryItemArgs<ExtArgs>>): Prisma.Prisma__InventoryItemClient<runtime.Types.Result.GetResult<Prisma.$InventoryItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1406,6 +1600,7 @@ export interface ModifierOptionFieldRefs {
   readonly code: Prisma.FieldRef<"ModifierOption", 'String'>
   readonly groupId: Prisma.FieldRef<"ModifierOption", 'String'>
   readonly name: Prisma.FieldRef<"ModifierOption", 'String'>
+  readonly inventoryItemId: Prisma.FieldRef<"ModifierOption", 'String'>
   readonly priceAdjustment: Prisma.FieldRef<"ModifierOption", 'Int'>
   readonly isActive: Prisma.FieldRef<"ModifierOption", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"ModifierOption", 'DateTime'>
@@ -1832,6 +2027,25 @@ export type ModifierOption$menusArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.MenuModifierGroupOptionScalarFieldEnum | Prisma.MenuModifierGroupOptionScalarFieldEnum[]
+}
+
+/**
+ * ModifierOption.inventoryItem
+ */
+export type ModifierOption$inventoryItemArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryItem
+   */
+  select?: Prisma.InventoryItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InventoryItem
+   */
+  omit?: Prisma.InventoryItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InventoryItemInclude<ExtArgs> | null
+  where?: Prisma.InventoryItemWhereInput
 }
 
 /**

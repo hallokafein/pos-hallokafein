@@ -129,6 +129,99 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
+  testWidgets('modifier form supports inventory-backed and manual options',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(420, 900);
+    final adapter = _InventoryAdapter(includeMilk: true);
+    final client = _client(adapter);
+    final container = ProviderContainer(
+      overrides: [
+        posApiClientProvider.overrideWithValue(client),
+        posSessionProvider.overrideWith(_OwnerSessionNotifier.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(client.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(home: Scaffold(body: OwnerInventoryScreen())),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Modifier'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buat grup modifier'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Pilihan susu');
+    await tester.enterText(
+        find.byKey(const ValueKey('modifier-option-name-0')), 'Susu extra');
+    await tester
+        .tap(find.byKey(const ValueKey('modifier-option-source-inventory-0')));
+    await tester.pumpAndSettle();
+    await tester
+        .tap(find.byKey(const ValueKey('modifier-inventory-item-milk-1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const ValueKey('modifier-option-price-0')), '5000');
+    await tester.enterText(
+        find.byKey(const ValueKey('modifier-option-name-1')), 'Panas');
+    await tester.tap(find.widgetWithText(FilledButton, 'Simpan'));
+    await tester.pumpAndSettle();
+
+    final request = adapter.requests.lastWhere((request) =>
+        request.method == 'POST' &&
+        request.path.endsWith('/menu/modifier-groups'));
+    final payload = Map<String, dynamic>.from(request.data as Map);
+    expect(payload['options'], [
+      {
+        'name': 'Susu full cream',
+        'priceAdjustment': 5000,
+        'inventoryItemId': 'milk-1'
+      },
+      {'name': 'Panas', 'priceAdjustment': 0},
+    ]);
+
+    await tester.tap(find.text('Resep & Menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Latte'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+        find.byKey(const ValueKey('recipe-modifier-group-modifier-group-1')));
+    await tester.tap(
+        find.byKey(const ValueKey('recipe-modifier-group-modifier-group-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Susu full cream'), findsWidgets);
+    final quantity = find.byKey(const ValueKey('milk-1:modifier-option-1'));
+    expect(quantity, findsOneWidget);
+    await tester.enterText(quantity, '30');
+    await tester
+        .ensureVisible(find.widgetWithText(FilledButton, 'Simpan resep'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Simpan resep'));
+    await tester.pumpAndSettle();
+    final recipeSave = adapter.requests.lastWhere((request) =>
+        request.method == 'PATCH' &&
+        request.path.endsWith('/inventory/recipes/recipe-id'));
+    final lines = (recipeSave.data as Map<String, dynamic>)['lines'] as List;
+    expect(
+      lines.any((line) =>
+          line['inventoryItemId'] == 'inventory-1' &&
+          line['modifierId'] == 'oat' &&
+          line['quantity'] == 10.0),
+      isTrue,
+    );
+    expect(
+      lines.any((line) =>
+          line['inventoryItemId'] == 'milk-1' &&
+          line['modifierId'] == 'modifier-option-1' &&
+          line['quantity'] == 30.0),
+      isTrue,
+    );
+    expect(tester.takeException(), isNull);
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
   testWidgets('Barista can see and use inventory category filters',
       (tester) async {
     tester.view.devicePixelRatio = 1;
@@ -2227,6 +2320,7 @@ class _InventoryAdapter implements HttpClientAdapter {
   final List<RequestOptions> requests = [];
   List<Map<String, dynamic>> discountPresets = [];
   List<Map<String, dynamic>> modifierGroups = [];
+  List<Map<String, dynamic>> modifierOptions = [];
   List<Map<String, dynamic>> menuItems = [
     {
       'id': 'latte',
@@ -2326,15 +2420,61 @@ class _InventoryAdapter implements HttpClientAdapter {
     Object response;
     if (options.method == 'GET' &&
         options.path.endsWith('/menu/modifier-groups')) {
-      response = modifierGroups;
+      response = modifierGroups
+          .map((group) => {
+                ...group,
+                'options':
+                    (group['options'] as List<dynamic>? ?? const []).map((raw) {
+                  final option = Map<String, dynamic>.from(raw as Map);
+                  final itemId = option['inventoryItemId'];
+                  if (itemId is String) {
+                    final inventoryItem =
+                        items.where((item) => item['id'] == itemId).firstOrNull;
+                    if (inventoryItem != null) {
+                      option['inventoryItem'] = {
+                        'id': inventoryItem['id'],
+                        'name': inventoryItem['name'],
+                        'baseUnit': inventoryItem['baseUnit'],
+                      };
+                    }
+                  }
+                  return option;
+                }).toList(growable: false),
+              })
+          .toList(growable: false);
     } else if (options.method == 'GET' &&
         options.path.endsWith('/inventory/discount-presets')) {
       response = discountPresets;
     } else if (options.method == 'POST' &&
         options.path.endsWith('/menu/modifier-groups')) {
+      final data = Map<String, dynamic>.from(options.data as Map);
+      final groupId = 'modifier-group-${modifierGroups.length + 1}';
+      final groupOptions =
+          (data['options'] as List<dynamic>).asMap().entries.map((entry) {
+        final option = Map<String, dynamic>.from(entry.value as Map);
+        final saved = {
+          'id': 'modifier-option-${modifierOptions.length + 1}',
+          'code': 'option-${entry.key}',
+          'groupId': groupId,
+          ...option,
+          if (option['inventoryItemId'] case final String inventoryItemId)
+            'inventoryItem': items
+                .where((item) => item['id'] == inventoryItemId)
+                .map((item) => {
+                      'id': item['id'],
+                      'name': item['name'],
+                      'baseUnit': item['baseUnit'],
+                    })
+                .firstOrNull,
+          'isActive': true,
+        };
+        modifierOptions = [...modifierOptions, saved];
+        return saved;
+      }).toList(growable: false);
       final group = {
-        'id': 'modifier-group-${modifierGroups.length + 1}',
-        ...Map<String, dynamic>.from(options.data as Map),
+        'id': groupId,
+        ...data,
+        'options': groupOptions,
         'isActive': true,
       };
       modifierGroups = [...modifierGroups, group];

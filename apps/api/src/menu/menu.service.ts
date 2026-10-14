@@ -49,7 +49,12 @@ export class MenuService {
     const groups = await this.prisma.modifierGroup.findMany({
       where: { outletId },
       include: {
-        options: { orderBy: { createdAt: 'asc' } },
+        options: {
+          orderBy: { createdAt: 'asc' },
+          include: {
+            inventoryItem: { select: { id: true, name: true, baseUnit: true } },
+          },
+        },
         menus: {
           where: { isActive: true },
           select: { menuItem: { select: { code: true, name: true } } },
@@ -68,6 +73,8 @@ export class MenuService {
         id: option.id,
         name: option.name,
         priceAdjustment: option.priceAdjustment,
+        inventoryItemId: option.inventoryItemId,
+        inventoryItem: option.inventoryItem,
         isActive: option.isActive,
       })),
     }));
@@ -87,6 +94,18 @@ export class MenuService {
         'Modifier titles and option names must be unique and non-empty',
       );
     }
+    const inventoryItemIds = input.options
+      .map((option) => option.inventoryItemId)
+      .filter((id): id is string => id !== undefined);
+    const inventoryItems = inventoryItemIds.length
+      ? await this.prisma.inventoryItem.findMany({
+          where: { outletId, isActive: true, id: { in: inventoryItemIds } },
+          select: { id: true },
+        })
+      : [];
+    if (inventoryItems.length !== inventoryItemIds.length) {
+      throw new NotFoundException('Active inventory item not found');
+    }
     const id = randomUUID();
     const group = await this.prisma.modifierGroup.create({
       data: {
@@ -100,6 +119,9 @@ export class MenuService {
             code: `option-${index}-${randomUUID()}`,
             name: option.name.trim(),
             priceAdjustment: option.priceAdjustment,
+            ...(option.inventoryItemId
+              ? { inventoryItemId: option.inventoryItemId }
+              : {}),
           })),
         },
       },
@@ -202,7 +224,10 @@ export class MenuService {
         select: { modifierId: true, priceAdjustmentOverride: true },
       });
       const existingOverrideById = new Map(
-        existingOptions.map((row) => [row.modifierId, row.priceAdjustmentOverride]),
+        existingOptions.map((row) => [
+          row.modifierId,
+          row.priceAdjustmentOverride,
+        ]),
       );
       const explicitOverrides = new Map(
         (input.priceOverrides ?? []).map((row) => [
@@ -210,7 +235,9 @@ export class MenuService {
           row.priceAdjustmentOverride,
         ]),
       );
-      if ([...explicitOverrides.keys()].some((id) => !modifierIds.includes(id))) {
+      if (
+        [...explicitOverrides.keys()].some((id) => !modifierIds.includes(id))
+      ) {
         throw new ConflictException(
           'Price overrides must reference selected options in this modifier group',
         );
@@ -262,7 +289,12 @@ export class MenuService {
       options: Array<{
         sortOrder: number;
         priceAdjustmentOverride: number | null;
-        modifier: { id: string; name: string; priceAdjustment: number };
+        modifier: {
+          id: string;
+          name: string;
+          priceAdjustment: number;
+          inventoryItemId: string | null;
+        };
       }>;
     }>;
   }) {
@@ -281,6 +313,7 @@ export class MenuService {
           priceAdjustment:
             row.priceAdjustmentOverride ?? row.modifier.priceAdjustment,
           priceAdjustmentOverride: row.priceAdjustmentOverride,
+          inventoryItemId: row.modifier.inventoryItemId,
         })),
     }));
   }
@@ -410,7 +443,9 @@ export class MenuService {
           select: { isAvailable: true, source: true },
         });
         if (!active && latest?.source === 'STOCK_OUT') {
-          throw new ConflictException('Menu is already unavailable due to stockout');
+          throw new ConflictException(
+            'Menu is already unavailable due to stockout',
+          );
         }
         await transitionMenuAvailability(tx, {
           outletId,

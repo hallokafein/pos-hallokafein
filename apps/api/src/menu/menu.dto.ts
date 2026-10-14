@@ -68,6 +68,12 @@ export class CreateModifierOptionDto {
   @MaxLength(120)
   name!: string;
 
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(80)
+  inventoryItemId?: string;
+
   @IsInt()
   @Min(0)
   @Max(2147483647)

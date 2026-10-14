@@ -240,6 +240,8 @@ model ModifierOption {
   group           ModifierGroup             @relation(fields: [groupId, outletId], references: [id, outletId], onDelete: Restrict)
   menus           MenuModifierGroupOption[]
   name            String
+  inventoryItemId String?                   @map("inventory_item_id") @db.Uuid
+  inventoryItem   InventoryItem?            @relation("ModifierOptionInventoryItem", fields: [inventoryItemId, outletId], references: [id, outletId], onDelete: Restrict)
   priceAdjustment Int                       @default(0) @map("price_adjustment")
   isActive        Boolean                   @default(true) @map("is_active")
   createdAt       DateTime                  @default(now()) @map("created_at")
@@ -277,17 +279,17 @@ model MenuModifierGroup {
 }
 
 model MenuModifierGroupOption {
-  outletId    String            @map("outlet_id") @db.Uuid
-  menuGroupId String            @map("menu_group_id") @db.Uuid
-  modifierId            String            @map("modifier_id")
-  groupId               String            @map("group_id")
-  priceAdjustmentOverride Int?            @map("price_adjustment_override")
-  isActive              Boolean           @default(true) @map("is_active")
-  sortOrder   Int               @default(0) @map("sort_order")
-  createdAt   DateTime          @default(now()) @map("created_at")
-  menuGroup   MenuModifierGroup @relation(fields: [menuGroupId, outletId, groupId], references: [id, outletId, groupId], onDelete: Cascade)
-  modifier    ModifierOption    @relation(fields: [modifierId, outletId, groupId], references: [id, outletId, groupId], onDelete: Restrict)
-  outlet      Outlet            @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  outletId                String            @map("outlet_id") @db.Uuid
+  menuGroupId             String            @map("menu_group_id") @db.Uuid
+  modifierId              String            @map("modifier_id")
+  groupId                 String            @map("group_id")
+  priceAdjustmentOverride Int?              @map("price_adjustment_override")
+  isActive                Boolean           @default(true) @map("is_active")
+  sortOrder               Int               @default(0) @map("sort_order")
+  createdAt               DateTime          @default(now()) @map("created_at")
+  menuGroup               MenuModifierGroup @relation(fields: [menuGroupId, outletId, groupId], references: [id, outletId, groupId], onDelete: Cascade)
+  modifier                ModifierOption    @relation(fields: [modifierId, outletId, groupId], references: [id, outletId, groupId], onDelete: Restrict)
+  outlet                  Outlet            @relation(fields: [outletId], references: [id], onDelete: Restrict)
 
   @@id([outletId, menuGroupId, modifierId])
   @@map("menu_modifier_group_options")
@@ -485,6 +487,7 @@ model InventoryItem {
   packageLots             InventoryPackageLot[]
   openedPackages          OpenedInventoryPackage[]
   reservations            InventoryReservation[]
+  modifierOptions         ModifierOption[]             @relation("ModifierOptionInventoryItem")
   monthlyStocktakeLines   MonthlyStocktakeLine[]
   createdAt               DateTime                     @default(now()) @map("created_at")
   updatedAt               DateTime                     @updatedAt @map("updated_at")

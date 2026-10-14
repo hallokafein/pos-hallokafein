@@ -12,6 +12,8 @@ describe('MenuService', () => {
     jest.fn<(...args: never[]) => Promise<unknown>>();
   const menuItemFindFirst = jest.fn<(...args: never[]) => Promise<unknown>>();
   const menuItemTxFindFirst = jest.fn<(...args: never[]) => Promise<unknown>>();
+  const inventoryItemFindMany =
+    jest.fn<(...args: never[]) => Promise<unknown>>();
   const modifierOptionFindMany =
     jest.fn<(...args: never[]) => Promise<unknown>>();
   const modifierOptionCreate =
@@ -56,6 +58,9 @@ describe('MenuService', () => {
     },
     menuModifierGroupOption: { count: jest.fn(async () => 0) },
     menuAvailabilityEvent: { create: jest.fn(async () => ({})) },
+    inventoryItem: {
+      findMany: inventoryItemFindMany,
+    },
     menuItem: {
       findMany,
       findFirstOrThrow,
@@ -224,6 +229,64 @@ describe('MenuService', () => {
     expect(result).toMatchObject({ title: 'Milk' });
   });
 
+  it('stores an outlet-scoped inventory default on modifier options', async () => {
+    inventoryItemFindMany.mockResolvedValueOnce([{ id: 'milk-1' }]);
+    modifierOptionCreate.mockResolvedValueOnce({
+      id: 'group-2',
+      code: 'group-2',
+      title: 'Milk',
+      isActive: true,
+      options: [
+        {
+          id: 'oat-option',
+          name: 'Oat',
+          priceAdjustment: 500,
+          inventoryItemId: 'milk-1',
+        },
+      ],
+    });
+
+    await service.createModifierGroup('outlet-1', {
+      title: 'Milk',
+      options: [
+        { name: 'Oat', priceAdjustment: 500, inventoryItemId: 'milk-1' },
+      ],
+    });
+
+    expect(inventoryItemFindMany).toHaveBeenCalledWith({
+      where: { outletId: 'outlet-1', isActive: true, id: { in: ['milk-1'] } },
+      select: { id: true },
+    });
+    expect(modifierOptionCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          options: {
+            create: [
+              expect.objectContaining({
+                name: 'Oat',
+                inventoryItemId: 'milk-1',
+              }),
+            ],
+          },
+        }),
+      }),
+    );
+  });
+
+  it('rejects an inventory default from another outlet', async () => {
+    inventoryItemFindMany.mockResolvedValueOnce([]);
+
+    await expect(
+      service.createModifierGroup('outlet-1', {
+        title: 'Milk',
+        options: [
+          { name: 'Oat', priceAdjustment: 0, inventoryItemId: 'foreign-milk' },
+        ],
+      }),
+    ).rejects.toMatchObject({ status: 404 });
+    expect(modifierOptionCreate).not.toHaveBeenCalled();
+  });
+
   it('lists menu modifier configuration using stable outlet option IDs', async () => {
     findMany.mockResolvedValueOnce([
       {
@@ -240,6 +303,7 @@ describe('MenuService', () => {
                   id: 'oat',
                   name: 'Oat',
                   priceAdjustment: 5000,
+                  inventoryItemId: 'milk-1',
                 },
               },
             ],
@@ -256,7 +320,14 @@ describe('MenuService', () => {
             id: 'milk',
             title: 'Milk',
             minSelections: 0,
-            options: [{ id: 'oat', name: 'Oat', priceAdjustment: 5000 }],
+            options: [
+              {
+                id: 'oat',
+                name: 'Oat',
+                priceAdjustment: 5000,
+                inventoryItemId: 'milk-1',
+              },
+            ],
           },
         ],
       },

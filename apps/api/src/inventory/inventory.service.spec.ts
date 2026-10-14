@@ -102,7 +102,6 @@ describe('InventoryService', () => {
     inventoryRecipe: {
       findMany: recipeFindMany,
       findFirst: recipeFindFirst,
-
       delete: inventoryRecipeDelete,
     },
     recipeComponent: {
@@ -111,6 +110,7 @@ describe('InventoryService', () => {
       deleteMany: recipeComponentDeleteMany,
     },
     recipeLine: { count: recipeLineCount },
+    modifierOption: { count: jest.fn(async () => 0) },
   } as never);
 
   beforeEach(() => jest.clearAllMocks());
@@ -943,6 +943,7 @@ describe('InventoryService', () => {
   it('archives inventory only when its stock and recipe/package history are clear', async () => {
     const tx = {
       recipeLine: { count: recipeLineCount },
+      modifierOption: { count: jest.fn(async () => 0) },
       openedInventoryPackage: { count: openedPackageCount },
       inventoryPackageLot: { findMany: packageLotFindMany },
       inventoryItem: {
@@ -1005,6 +1006,7 @@ describe('InventoryService', () => {
   it('does not archive stock, recipe-linked, open-package, or sealed-package inventory', async () => {
     const tx = {
       recipeLine: { count: recipeLineCount },
+      modifierOption: { count: jest.fn(async () => 0) },
       openedInventoryPackage: { count: openedPackageCount },
       inventoryPackageLot: { findMany: packageLotFindMany },
       inventoryItem: {
@@ -1127,6 +1129,7 @@ describe('InventoryService', () => {
         updateMany: itemUpdateMany,
       },
       recipeLine: { count: recipeLineCount },
+      modifierOption: { count: jest.fn(async () => 0) },
       goodsReceiptLine: { count: receiptLineCount },
       stockMovement: { count: movementCount },
       inventoryPackageLot: {
@@ -1173,6 +1176,7 @@ describe('InventoryService', () => {
         updateMany: itemUpdateMany,
         deleteMany: inventoryItemDeleteMany,
       },
+      modifierOption: { count: jest.fn(async () => 0) },
       $executeRaw: jest
         .fn<(...args: never[]) => Promise<unknown>>()
         .mockResolvedValue(1),
@@ -1590,7 +1594,11 @@ describe('InventoryService', () => {
                 group: true,
                 options: {
                   where: { isActive: true },
-                  include: { modifier: true },
+                  include: {
+                    modifier: {
+                      include: { inventoryItem: true },
+                    },
+                  },
                 },
               },
             },

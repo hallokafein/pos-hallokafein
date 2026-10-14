@@ -1367,7 +1367,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
   Future<void> _createModifierGroup() async {
     final draft = await showDialog<_ModifierGroupDraft>(
       context: context,
-      builder: (_) => const _ModifierGroupDialog(),
+      builder: (_) => _ModifierGroupDialog(items: _items),
     );
     if (draft == null || !mounted) return;
     await _run(() async {
@@ -1408,7 +1408,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
         const Padding(
           padding: EdgeInsets.only(bottom: 10),
           child: Text(
-            'Buat grup reusable per outlet. Pilih grup dan opsi pada Step 3 ketika mengedit resep/menu.',
+            'Opsi bisa ditautkan ke bahan baku agar otomatis muncul di resep menu, atau dibuat manual untuk pilihan seperti Panas/Dingin.',
             style: TextStyle(fontSize: 11, color: AppPalette.inkFaint),
           ),
         ),
@@ -1418,9 +1418,13 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
             child: ListTile(
               title: Text(group['title']?.toString() ?? 'Modifier'),
               subtitle: Text(
-                (group['options'] as List<dynamic>? ?? const [])
-                        .map((option) => (option as Map)['name'].toString())
-                        .join(' · ') +
+                (group['options'] as List<dynamic>? ?? const []).map((option) {
+                      final item = (option as Map)['inventoryItem'] as Map?;
+                      final name = option['name'].toString();
+                      return item == null
+                          ? '$name · Manual'
+                          : '$name · Bahan baku';
+                    }).join(' · ') +
                     ((group['menuNames'] as List<dynamic>? ?? const []).isEmpty
                         ? ''
                         : '\nDipakai: ${(group['menuNames'] as List<dynamic>).join(', ')}'),
@@ -1609,7 +1613,9 @@ class _ModifierGroupDraft {
 }
 
 class _ModifierGroupDialog extends StatefulWidget {
-  const _ModifierGroupDialog();
+  const _ModifierGroupDialog({required this.items});
+
+  final List<Map<String, dynamic>> items;
 
   @override
   State<_ModifierGroupDialog> createState() => _ModifierGroupDialogState();
@@ -1623,6 +1629,8 @@ class _ModifierGroupDialogState extends State<_ModifierGroupDialog> {
     TextEditingController(text: '0'),
     TextEditingController(text: '0')
   ];
+  final _inventoryItems = <int, Map<String, dynamic>?>{};
+  final _manualOptions = <int, bool>{};
 
   @override
   void dispose() {
@@ -1631,6 +1639,23 @@ class _ModifierGroupDialogState extends State<_ModifierGroupDialog> {
       controller.dispose();
     }
     super.dispose();
+  }
+
+  Future<void> _chooseInventory(int index) async {
+    final item = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _ModifierInventoryPicker(
+        items: widget.items.where((item) => item['isActive'] == true).toList(),
+      ),
+    );
+    if (item == null || !mounted) return;
+    setState(() {
+      _inventoryItems[index] = item;
+      _manualOptions[index] = false;
+      _optionNames[index].text = item['name']?.toString() ?? '';
+    });
   }
 
   void _save() {
@@ -1642,15 +1667,79 @@ class _ModifierGroupDialogState extends State<_ModifierGroupDialog> {
       final price = int.tryParse(
           _prices[index].text.replaceAll('.', '').replaceAll(',', ''));
       if (price == null || price < 0) return;
-      options.add({'name': name, 'priceAdjustment': price});
+      final option = <String, Object?>{
+        'name': name,
+        'priceAdjustment': price,
+      };
+      final inventoryItem = _inventoryItems[index];
+      if (inventoryItem != null && _manualOptions[index] != true) {
+        option['inventoryItemId'] = inventoryItem['id'] as String;
+      }
+      options.add(option);
     }
     if (options.isEmpty) return;
-    Navigator.pop(
-        context,
-        _ModifierGroupDraft(
-          title: _title.text.trim(),
-          options: options,
-        ));
+    Navigator.pop(context,
+        _ModifierGroupDraft(title: _title.text.trim(), options: options));
+  }
+
+  Widget _optionForm(int index) {
+    final selectedItem = _inventoryItems[index];
+    final isManual = _manualOptions[index] ?? selectedItem == null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              key: ValueKey('modifier-option-source-inventory-$index'),
+              onPressed: () => _chooseInventory(index),
+              icon: const Icon(Icons.inventory_2_outlined, size: 17),
+              label: Text(
+                  selectedItem == null
+                      ? 'Pilih bahan baku'
+                      : selectedItem['name'].toString(),
+                  overflow: TextOverflow.ellipsis),
+            ),
+          ),
+          const SizedBox(width: 6),
+          TextButton(
+            key: ValueKey('modifier-option-source-manual-$index'),
+            onPressed: () => setState(() {
+              _manualOptions[index] = true;
+              _inventoryItems.remove(index);
+            }),
+            child: const Text('Manual'),
+          ),
+        ]),
+        if (isManual)
+          TextFormField(
+            key: ValueKey('modifier-option-name-$index'),
+            controller: _optionNames[index],
+            decoration: InputDecoration(labelText: 'Nama opsi ${index + 1}'),
+            validator: (value) => value?.trim().isNotEmpty == true
+                ? null
+                : 'Nama opsi wajib diisi',
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+                'Item inventory menjadi bahan default opsi ini; takaran diatur per menu.',
+                style: Theme.of(context).textTheme.bodySmall),
+          ),
+        Row(children: [
+          Expanded(
+            child: TextFormField(
+              key: ValueKey('modifier-option-price-$index'),
+              controller: _prices[index],
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: const InputDecoration(labelText: 'Tambah harga (Rp)'),
+            ),
+          ),
+        ]),
+      ],
+    );
   }
 
   @override
@@ -1669,29 +1758,10 @@ class _ModifierGroupDialogState extends State<_ModifierGroupDialog> {
                       ? null
                       : 'Nama grup wajib diisi',
                 ),
-                for (var index = 0; index < _optionNames.length; index++)
-                  Row(children: [
-                    Expanded(
-                      child: TextFormField(
-                        controller: _optionNames[index],
-                        decoration:
-                            InputDecoration(labelText: 'Opsi ${index + 1}'),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    SizedBox(
-                      width: 125,
-                      child: TextFormField(
-                        controller: _prices[index],
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly
-                        ],
-                        decoration:
-                            const InputDecoration(labelText: 'Tambah harga'),
-                      ),
-                    ),
-                  ]),
+                for (var index = 0; index < _optionNames.length; index++) ...[
+                  const SizedBox(height: 14),
+                  _optionForm(index),
+                ],
               ]),
             ),
           ),
@@ -1703,6 +1773,73 @@ class _ModifierGroupDialogState extends State<_ModifierGroupDialog> {
           FilledButton(onPressed: _save, child: const Text('Simpan')),
         ],
       );
+}
+
+class _ModifierInventoryPicker extends StatefulWidget {
+  const _ModifierInventoryPicker({required this.items});
+
+  final List<Map<String, dynamic>> items;
+
+  @override
+  State<_ModifierInventoryPicker> createState() =>
+      _ModifierInventoryPickerState();
+}
+
+class _ModifierInventoryPickerState extends State<_ModifierInventoryPicker> {
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final query = _search.text.trim().toLowerCase();
+    final items = widget.items
+        .where((item) => item['name'].toString().toLowerCase().contains(query))
+        .toList();
+    return SafeArea(
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * .72,
+        child: Column(children: [
+          const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('Pilih bahan baku',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: TextField(
+              key: const ValueKey('modifier-inventory-search'),
+              controller: _search,
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.search), hintText: 'Cari bahan'),
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              children: [
+                for (final item in items)
+                  ListTile(
+                    key: ValueKey('modifier-inventory-item-${item['id']}'),
+                    title: Text(item['name'].toString()),
+                    subtitle: Text(
+                        '${item['category'] ?? 'Lainnya'} · ${item['baseUnit']}'),
+                    onTap: () => Navigator.pop(context, item),
+                  ),
+                if (items.isEmpty)
+                  const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text('Tidak ada bahan aktif.')),
+              ],
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
 }
 
 class _ShelfLifeDialog extends StatefulWidget {
