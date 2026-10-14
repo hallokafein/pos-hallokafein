@@ -1437,7 +1437,6 @@ describe('InventoryService', () => {
         id: 'latte-recipe',
         name: 'Latte',
         menuItemId: 'latte-menu',
-        sizes: [],
         usedIn: [],
         components: [
           {
