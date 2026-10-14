@@ -21,6 +21,7 @@ import {
   RecipeLineDto,
   RecipeComponentDto,
   RecipeModifierGroupDto,
+  RecipeSizeVariantDto,
   SaveInventoryRecipeDto,
   ReplaceRecipeDto,
   StockAdjustmentDto,
@@ -1312,6 +1313,11 @@ export class InventoryService {
           include: { inventoryItem: true, replacesInventoryItem: true },
           orderBy: [{ modifierId: 'asc' }, { inventoryItemId: 'asc' }],
         },
+        sizes: {
+          where: { isActive: true },
+          orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+          include: { lines: { include: { inventoryItem: true } } },
+        },
         components: {
           include: {
             componentRecipe: {
@@ -1363,6 +1369,24 @@ export class InventoryService {
           }, 0),
       ),
       variantCosts: this.recipeVariantCosts(recipe.lines, recipe.components),
+      sizeVariants: recipe.sizes.map((variant) => ({
+        id: variant.id,
+        name: variant.name,
+        sortOrder: variant.sortOrder,
+        lines: variant.lines,
+        hpp: Math.round(
+          variant.lines.reduce(
+            (sum, line) =>
+              sum +
+              Number(line.quantity) *
+                Number(line.inventoryItem.averageUnitCost),
+            0,
+          ),
+        ),
+        hasCompleteCost: variant.lines.every(
+          (line) => Number(line.inventoryItem.averageUnitCost) > 0,
+        ),
+      })),
       modifierGroups:
         recipe.menuItem?.modifierMappings !== undefined
           ? recipe.menuItem.modifierMappings.map((mapping) => ({
@@ -1464,6 +1488,9 @@ export class InventoryService {
       lines,
       modifierOptionIds,
     );
+    const sizeVariants = this.validateSizeVariantNames(input.sizeVariants ?? []);
+    await this.validateSizeVariantLines(outletId, sizeVariants);
+
     const componentRecipes = await this.validateRecipeComponents(
       outletId,
       null,
@@ -1517,6 +1544,15 @@ export class InventoryService {
           lines,
           components,
         );
+        if (linkedMenuItem && sizeVariants.length > 0) {
+          await this.persistSizeVariants(
+            tx,
+            outletId,
+            recipe.id,
+            linkedMenuItem.id,
+            sizeVariants,
+          );
+        }
         if (linkedMenuItem && !shouldCreateMenu) {
           const hpp = this.expandedRecipeCost(
             lines,
@@ -1571,6 +1607,10 @@ export class InventoryService {
           include: {
             menuItem: true,
             lines: { include: { inventoryItem: true } },
+            sizes: {
+              orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+              include: { lines: { include: { inventoryItem: true } } },
+            },
             components: {
               include: {
                 componentRecipe: {
@@ -1676,6 +1716,11 @@ export class InventoryService {
       where: { id: recipeId, outletId },
       include: {
         menuItem: true,
+        sizes: {
+          where: { isActive: true },
+          orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+          include: { lines: true },
+        },
         lines: true,
         components: { select: { componentRecipeId: true, quantity: true } },
         usedIn: { select: { recipeId: true } },
@@ -1722,8 +1767,7 @@ export class InventoryService {
       throw new ConflictException(
         'A menu-linked recipe is required to set margin',
       );
-    }
-    const lines =
+    }      const lines =
       input.lines ??
       current.lines.map((line) => ({
         inventoryItemId: line.inventoryItemId,
@@ -1739,6 +1783,19 @@ export class InventoryService {
         recipeId: component.componentRecipeId,
         quantity: Number(component.quantity),
       }));
+    const sizeVariants = this.validateSizeVariantNames(
+      input.sizeVariants ??
+          current.sizes.map((variant) => ({
+            name: variant.name,
+            lines: variant.lines.map((line) => ({
+              inventoryItemId: line.inventoryItemId,
+              quantity: Number(line.quantity),
+            })),
+          })),
+    );
+    if (input.sizeVariants !== undefined) {
+      await this.validateSizeVariantLines(outletId, sizeVariants);
+    }
     if (
       current.usedIn?.length &&
       (components.length > 0 || lines.some((line) => line.modifierId))
@@ -1812,6 +1869,19 @@ export class InventoryService {
           lines,
           components,
         );
+        if (linkedMenuItem && input.sizeVariants !== undefined) {
+          await tx.recipeSizeVariant.updateMany({
+            where: { outletId, recipeId, isActive: true },
+            data: { isActive: false },
+          });
+          await this.persistSizeVariants(
+            tx,
+            outletId,
+            recipeId,
+            linkedMenuItem.id,
+            sizeVariants,
+          );
+        }
         if (current.menuItemId && current.menuItemId !== linkedMenuItem?.id) {
           await tx.menuItem.update({
             where: { id: current.menuItemId },
@@ -1851,6 +1921,10 @@ export class InventoryService {
           include: {
             menuItem: true,
             lines: { include: { inventoryItem: true } },
+            sizes: {
+              orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+              include: { lines: { include: { inventoryItem: true } } },
+            },
             components: {
               include: {
                 componentRecipe: {
@@ -2641,6 +2715,103 @@ export class InventoryService {
       0,
     );
     return Math.round(direct + subrecipes);
+  }
+
+  private validateSizeVariantNames(
+    variants: RecipeSizeVariantDto[],
+  ): RecipeSizeVariantDto[] {
+    if (variants.length > 20) {
+      throw new ConflictException('A menu can have at most 20 sizes');
+    }
+    const names = variants.map((variant) => variant.name.trim());
+    if (
+      names.some((name) => !name) ||
+      new Set(names.map((name) => name.toLocaleLowerCase())).size !==
+        names.length
+    ) {
+      throw new ConflictException('Size names must be unique and non-empty');
+    }
+    for (const variant of variants) {
+      if (
+        variant.lines.length === 0 ||
+        variant.lines.length > 100 ||
+        variant.lines.some(
+          (line) =>
+            !Number.isFinite(line.quantity) ||
+            line.quantity <= 0 ||
+            line.quantity > 1000000,
+        ) ||
+        new Set(variant.lines.map((line) => line.inventoryItemId)).size !==
+          variant.lines.length
+      ) {
+        throw new ConflictException(
+          `Size ${variant.name} needs unique, positive inventory quantities`,
+        );
+      }
+    }
+    return variants.map((variant) => ({
+      ...variant,
+      name: variant.name.trim(),
+    }));
+  }
+
+  private async validateSizeVariantLines(
+    outletId: string,
+    variants: RecipeSizeVariantDto[],
+  ) {
+    const ids = [
+      ...new Set(variants.flatMap((variant) =>
+        variant.lines.map((line) => line.inventoryItemId),
+      )),
+    ];
+    const items = ids.length
+      ? await this.prisma.inventoryItem.findMany({
+          where: { outletId, id: { in: ids }, isActive: true },
+          select: { id: true, baseUnit: true },
+        })
+      : [];
+    const byId = new Map(items.map((item) => [item.id, item]));
+    if (byId.size !== ids.length) {
+      throw new NotFoundException('Active size ingredient not found');
+    }
+    for (const variant of variants) {
+      for (const line of variant.lines) {
+        const item = byId.get(line.inventoryItemId)!;
+        if (item.baseUnit === 'EACH' && !Number.isInteger(line.quantity)) {
+          throw new ConflictException(
+            'Countable size ingredient quantity must be an integer',
+          );
+        }
+      }
+    }
+    return byId;
+  }
+
+  private async persistSizeVariants(
+    tx: Prisma.TransactionClient,
+    outletId: string,
+    recipeId: string,
+    menuItemId: string,
+    variants: RecipeSizeVariantDto[],
+  ) {
+    for (const [sortOrder, variant] of variants.entries()) {
+      await tx.recipeSizeVariant.create({
+        data: {
+          outletId,
+          recipeId,
+          menuItemId,
+          name: variant.name,
+          sortOrder,
+          lines: {
+            create: variant.lines.map((line) => ({
+              outletId,
+              inventoryItemId: line.inventoryItemId,
+              quantity: new Prisma.Decimal(line.quantity),
+            })),
+          },
+        },
+      });
+    }
   }
 
   private async persistRecipeContents(

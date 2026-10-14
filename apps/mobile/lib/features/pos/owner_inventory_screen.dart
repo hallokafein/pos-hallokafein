@@ -786,6 +786,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
           lines: draft.lines,
           components: draft.components,
           modifierGroups: draft.modifierAttachments,
+          sizeVariants: draft.sizeVariants,
         );
       } else {
         await api.updateInventoryRecipe(
@@ -800,6 +801,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
           lines: draft.lines,
           components: draft.components,
           modifierGroups: draft.modifierAttachments,
+          sizeVariants: draft.sizeVariants,
         );
       }
     }, refreshMenu: true);

@@ -325,6 +325,14 @@ void main() {
     final components = <Map<String, Object?>>[
       {'recipeId': 'espresso-recipe', 'quantity': 1},
     ];
+    final sizeVariants = <Map<String, Object?>>[
+      {
+        'name': 'Large',
+        'lines': [
+          {'inventoryItemId': 'cup-id', 'quantity': 1},
+        ],
+      },
+    ];
 
     await client.createInventoryRecipe(
       name: 'Latte',
@@ -332,6 +340,7 @@ void main() {
       menuCode: 'latte',
       lines: lines,
       components: components,
+      sizeVariants: sizeVariants,
     );
     expect(adapter.lastRequest?.method, 'POST');
     expect(adapter.lastRequest?.path, '/api/v1/inventory/recipes');
@@ -342,6 +351,7 @@ void main() {
       'createMenu': false,
       'lines': lines,
       'components': components,
+      'sizeVariants': sizeVariants,
     });
     expect(
         adapter.lastRequest?.headers['Authorization'], 'Bearer recipe-token');
@@ -353,6 +363,7 @@ void main() {
       menuCode: 'latte',
       lines: lines,
       components: components,
+      sizeVariants: sizeVariants,
       modifierGroups: [
         {
           'groupId': 'milk',
@@ -367,6 +378,8 @@ void main() {
     expect(adapter.lastRequest?.path, '/api/v1/inventory/recipes/latte-recipe');
     expect(adapter.lastRequest?.data, containsPair('components', components));
     expect(adapter.lastRequest?.data, containsPair('lines', lines));
+    expect(
+        adapter.lastRequest?.data, containsPair('sizeVariants', sizeVariants));
     expect(
         adapter.lastRequest?.data,
         containsPair('modifierGroups', [

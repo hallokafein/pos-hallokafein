@@ -524,6 +524,33 @@ export class RecipeModifierGroupDto {
   priceOverrides?: RecipeModifierPriceOverrideDto[];
 }
 
+export class RecipeSizeVariantLineDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(80)
+  inventoryItemId!: string;
+
+  @IsNumber({ maxDecimalPlaces: 3 })
+  @Min(0.001)
+  @Max(1000000)
+  quantity!: number;
+}
+
+export class RecipeSizeVariantDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(80)
+  @Matches(/\S/)
+  name!: string;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(100)
+  @ValidateNested({ each: true })
+  @Type(() => RecipeSizeVariantLineDto)
+  lines!: RecipeSizeVariantLineDto[];
+}
+
 export class SaveInventoryRecipeDto {
   @IsOptional()
   @IsArray()
@@ -531,6 +558,13 @@ export class SaveInventoryRecipeDto {
   @ValidateNested({ each: true })
   @Type(() => RecipeModifierGroupDto)
   modifierGroups?: RecipeModifierGroupDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @ValidateNested({ each: true })
+  @Type(() => RecipeSizeVariantDto)
+  sizeVariants?: RecipeSizeVariantDto[];
 
   @IsString()
   @MinLength(1)

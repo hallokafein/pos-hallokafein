@@ -59,6 +59,25 @@ class ModifierGroup {
       );
 }
 
+class MenuSizeVariant {
+  const MenuSizeVariant({
+    required this.id,
+    required this.name,
+    required this.hpp,
+  });
+
+  final String id;
+  final String name;
+  final int hpp;
+
+  factory MenuSizeVariant.fromJson(Map<String, dynamic> json) =>
+      MenuSizeVariant(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        hpp: (json['hpp'] as num?)?.round() ?? 0,
+      );
+}
+
 class Product {
   const Product({
     required this.id,
@@ -73,6 +92,7 @@ class Product {
     this.featured = false,
     this.hpp,
     this.targetMarginPercent = 60,
+    this.sizeVariants = const [],
   });
 
   final String id;
@@ -87,6 +107,7 @@ class Product {
   final bool featured;
   final int? hpp;
   final int targetMarginPercent;
+  final List<MenuSizeVariant> sizeVariants;
 
   factory Product.fromCatalogJson(Map<String, dynamic> json) => Product(
         id: json['id'] as String,
@@ -100,6 +121,10 @@ class Product {
         modifierGroups: (json['modifierGroups'] as List<dynamic>? ?? const [])
             .map((group) =>
                 ModifierGroup.fromJson(group as Map<String, dynamic>))
+            .toList(growable: false),
+        sizeVariants: (json['sizeVariants'] as List<dynamic>? ?? const [])
+            .map((variant) =>
+                MenuSizeVariant.fromJson(variant as Map<String, dynamic>))
             .toList(growable: false),
       );
 
@@ -117,6 +142,13 @@ class Product {
         'price': price,
         'accent': accent,
         'targetMarginPercent': targetMarginPercent,
+        'sizeVariants': sizeVariants
+            .map((variant) => {
+                  'id': variant.id,
+                  'name': variant.name,
+                  'hpp': variant.hpp,
+                })
+            .toList(growable: false),
         'modifierGroups': modifierGroups
             .map((group) => {
                   'id': group.id,
@@ -150,6 +182,10 @@ class Product {
             .map((group) =>
                 ModifierGroup.fromJson(group as Map<String, dynamic>))
             .toList(growable: false),
+        sizeVariants: (json['sizeVariants'] as List<dynamic>? ?? const [])
+            .map((variant) =>
+                MenuSizeVariant.fromJson(variant as Map<String, dynamic>))
+            .toList(growable: false),
       );
 
   Product copyWith({
@@ -161,6 +197,7 @@ class Product {
     String? description,
     bool? available,
     List<ModifierGroup>? modifierGroups,
+    List<MenuSizeVariant>? sizeVariants,
   }) =>
       Product(
         id: id,
@@ -175,6 +212,7 @@ class Product {
         featured: featured,
         hpp: hpp ?? this.hpp,
         targetMarginPercent: targetMarginPercent ?? this.targetMarginPercent,
+        sizeVariants: sizeVariants ?? this.sizeVariants,
       );
 }
 
@@ -325,15 +363,18 @@ class CartLine {
     required this.product,
     required this.options,
     required this.quantity,
+    this.sizeVariant,
   });
 
   final String id;
   final Product product;
   final List<ModifierOption> options;
   final int quantity;
+  final MenuSizeVariant? sizeVariant;
 
   int get unitPrice =>
       product.price +
+      (sizeVariant?.hpp ?? 0) +
       options.fold(0, (total, option) => total + option.priceAdjustment);
   int get lineTotal => unitPrice * quantity;
 
@@ -341,12 +382,14 @@ class CartLine {
     Product? product,
     int? quantity,
     List<ModifierOption>? options,
+    MenuSizeVariant? sizeVariant,
   }) =>
       CartLine(
         id: id,
         product: product ?? this.product,
         options: options ?? this.options,
         quantity: quantity ?? this.quantity,
+        sizeVariant: sizeVariant ?? this.sizeVariant,
       );
 }
 
@@ -431,6 +474,7 @@ class OrderLineSnapshot {
     required this.total,
     required this.options,
     this.modifierIds = const [],
+    this.sizeVariantId,
     this.categorySnapshot,
     this.hppSnapshot,
   });
@@ -443,6 +487,7 @@ class OrderLineSnapshot {
   final int total;
   final List<String> options;
   final List<String> modifierIds;
+  final String? sizeVariantId;
   final String? categorySnapshot;
   final int? hppSnapshot;
 
@@ -455,6 +500,7 @@ class OrderLineSnapshot {
         'total': total,
         'options': options,
         'modifierIds': modifierIds,
+        if (sizeVariantId != null) 'sizeVariantId': sizeVariantId,
         if (categorySnapshot != null) 'categorySnapshot': categorySnapshot,
         if (hppSnapshot != null) 'hppSnapshot': hppSnapshot,
       };
@@ -470,6 +516,7 @@ class OrderLineSnapshot {
         options: (json['options'] as List<dynamic>).cast<String>(),
         modifierIds:
             (json['modifierIds'] as List<dynamic>? ?? const []).cast<String>(),
+        sizeVariantId: json['sizeVariantId'] as String?,
         categorySnapshot: json['categorySnapshot'] as String?,
         hppSnapshot: json['hppSnapshot'] as int?,
       );

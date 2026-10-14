@@ -70,6 +70,8 @@ export const ModelName = {
   OpenedInventoryPackage: 'OpenedInventoryPackage',
   InventoryRecipe: 'InventoryRecipe',
   RecipeLine: 'RecipeLine',
+  RecipeSizeVariant: 'RecipeSizeVariant',
+  RecipeSizeVariantLine: 'RecipeSizeVariantLine',
   RecipeComponent: 'RecipeComponent',
   MenuPriceHistory: 'MenuPriceHistory',
   MenuRecipeVersion: 'MenuRecipeVersion',
@@ -313,6 +315,7 @@ export const OrderLineScalarFieldEnum = {
   total: 'total',
   discountAmount: 'discountAmount',
   options: 'options',
+  sizeVariantId: 'sizeVariantId',
   modifierIds: 'modifierIds',
   recipeSnapshot: 'recipeSnapshot',
   categorySnapshot: 'categorySnapshot',
@@ -429,6 +432,33 @@ export const RecipeLineScalarFieldEnum = {
 } as const
 
 export type RecipeLineScalarFieldEnum = (typeof RecipeLineScalarFieldEnum)[keyof typeof RecipeLineScalarFieldEnum]
+
+
+export const RecipeSizeVariantScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  recipeId: 'recipeId',
+  menuItemId: 'menuItemId',
+  name: 'name',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RecipeSizeVariantScalarFieldEnum = (typeof RecipeSizeVariantScalarFieldEnum)[keyof typeof RecipeSizeVariantScalarFieldEnum]
+
+
+export const RecipeSizeVariantLineScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  variantId: 'variantId',
+  inventoryItemId: 'inventoryItemId',
+  quantity: 'quantity',
+  createdAt: 'createdAt'
+} as const
+
+export type RecipeSizeVariantLineScalarFieldEnum = (typeof RecipeSizeVariantLineScalarFieldEnum)[keyof typeof RecipeSizeVariantLineScalarFieldEnum]
 
 
 export const RecipeComponentScalarFieldEnum = {

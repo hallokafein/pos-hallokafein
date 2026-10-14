@@ -675,7 +675,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   String _cartFingerprint(PosState pos) => pos.cart
       .map((line) =>
-          '${line.product.id}:${line.quantity}:${(line.options.map((option) => option.id).toList()..sort()).join(',')}')
+          '${line.product.id}:${line.sizeVariant?.id ?? ''}:${line.quantity}:${(line.options.map((option) => option.id).toList()..sort()).join(',')}')
       .join('|');
 
   void _scheduleDiscountQuote(PosState pos) {
@@ -721,6 +721,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               'productId': line.product.id,
               'quantity': line.quantity,
               'modifierIds': line.options.map((option) => option.id).toList(),
+              if (line.sizeVariant != null)
+                'sizeVariantId': line.sizeVariant!.id,
             })
         .toList(growable: false);
     final revision = ++_quoteRevision;

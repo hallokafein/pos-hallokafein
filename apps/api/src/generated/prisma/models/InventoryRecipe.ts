@@ -194,6 +194,7 @@ export type InventoryRecipeWhereInput = {
   menuItem?: Prisma.XOR<Prisma.MenuItemNullableScalarRelationFilter, Prisma.MenuItemWhereInput> | null
   lines?: Prisma.RecipeLineListRelationFilter
   components?: Prisma.RecipeComponentListRelationFilter
+  sizes?: Prisma.RecipeSizeVariantListRelationFilter
   usedIn?: Prisma.RecipeComponentListRelationFilter
 }
 
@@ -208,6 +209,7 @@ export type InventoryRecipeOrderByWithRelationInput = {
   menuItem?: Prisma.MenuItemOrderByWithRelationInput
   lines?: Prisma.RecipeLineOrderByRelationAggregateInput
   components?: Prisma.RecipeComponentOrderByRelationAggregateInput
+  sizes?: Prisma.RecipeSizeVariantOrderByRelationAggregateInput
   usedIn?: Prisma.RecipeComponentOrderByRelationAggregateInput
 }
 
@@ -227,6 +229,7 @@ export type InventoryRecipeWhereUniqueInput = Prisma.AtLeast<{
   menuItem?: Prisma.XOR<Prisma.MenuItemNullableScalarRelationFilter, Prisma.MenuItemWhereInput> | null
   lines?: Prisma.RecipeLineListRelationFilter
   components?: Prisma.RecipeComponentListRelationFilter
+  sizes?: Prisma.RecipeSizeVariantListRelationFilter
   usedIn?: Prisma.RecipeComponentListRelationFilter
 }, "id" | "id_outletId" | "outletId_menuItemId">
 
@@ -263,6 +266,7 @@ export type InventoryRecipeCreateInput = {
   menuItem?: Prisma.MenuItemCreateNestedOneWithoutInventoryRecipesInput
   lines?: Prisma.RecipeLineCreateNestedManyWithoutRecipeInput
   components?: Prisma.RecipeComponentCreateNestedManyWithoutRecipeInput
+  sizes?: Prisma.RecipeSizeVariantCreateNestedManyWithoutRecipeInput
   usedIn?: Prisma.RecipeComponentCreateNestedManyWithoutComponentRecipeInput
 }
 
@@ -275,6 +279,7 @@ export type InventoryRecipeUncheckedCreateInput = {
   updatedAt?: Date | string
   lines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutRecipeInput
   components?: Prisma.RecipeComponentUncheckedCreateNestedManyWithoutRecipeInput
+  sizes?: Prisma.RecipeSizeVariantUncheckedCreateNestedManyWithoutRecipeInput
   usedIn?: Prisma.RecipeComponentUncheckedCreateNestedManyWithoutComponentRecipeInput
 }
 
@@ -287,6 +292,7 @@ export type InventoryRecipeUpdateInput = {
   menuItem?: Prisma.MenuItemUpdateOneWithoutInventoryRecipesNestedInput
   lines?: Prisma.RecipeLineUpdateManyWithoutRecipeNestedInput
   components?: Prisma.RecipeComponentUpdateManyWithoutRecipeNestedInput
+  sizes?: Prisma.RecipeSizeVariantUpdateManyWithoutRecipeNestedInput
   usedIn?: Prisma.RecipeComponentUpdateManyWithoutComponentRecipeNestedInput
 }
 
@@ -299,6 +305,7 @@ export type InventoryRecipeUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.RecipeLineUncheckedUpdateManyWithoutRecipeNestedInput
   components?: Prisma.RecipeComponentUncheckedUpdateManyWithoutRecipeNestedInput
+  sizes?: Prisma.RecipeSizeVariantUncheckedUpdateManyWithoutRecipeNestedInput
   usedIn?: Prisma.RecipeComponentUncheckedUpdateManyWithoutComponentRecipeNestedInput
 }
 
@@ -477,6 +484,20 @@ export type InventoryRecipeUpdateOneRequiredWithoutLinesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryRecipeUpdateToOneWithWhereWithoutLinesInput, Prisma.InventoryRecipeUpdateWithoutLinesInput>, Prisma.InventoryRecipeUncheckedUpdateWithoutLinesInput>
 }
 
+export type InventoryRecipeCreateNestedOneWithoutSizesInput = {
+  create?: Prisma.XOR<Prisma.InventoryRecipeCreateWithoutSizesInput, Prisma.InventoryRecipeUncheckedCreateWithoutSizesInput>
+  connectOrCreate?: Prisma.InventoryRecipeCreateOrConnectWithoutSizesInput
+  connect?: Prisma.InventoryRecipeWhereUniqueInput
+}
+
+export type InventoryRecipeUpdateOneRequiredWithoutSizesNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryRecipeCreateWithoutSizesInput, Prisma.InventoryRecipeUncheckedCreateWithoutSizesInput>
+  connectOrCreate?: Prisma.InventoryRecipeCreateOrConnectWithoutSizesInput
+  upsert?: Prisma.InventoryRecipeUpsertWithoutSizesInput
+  connect?: Prisma.InventoryRecipeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryRecipeUpdateToOneWithWhereWithoutSizesInput, Prisma.InventoryRecipeUpdateWithoutSizesInput>, Prisma.InventoryRecipeUncheckedUpdateWithoutSizesInput>
+}
+
 export type InventoryRecipeCreateNestedOneWithoutComponentsInput = {
   create?: Prisma.XOR<Prisma.InventoryRecipeCreateWithoutComponentsInput, Prisma.InventoryRecipeUncheckedCreateWithoutComponentsInput>
   connectOrCreate?: Prisma.InventoryRecipeCreateOrConnectWithoutComponentsInput
@@ -513,6 +534,7 @@ export type InventoryRecipeCreateWithoutOutletInput = {
   menuItem?: Prisma.MenuItemCreateNestedOneWithoutInventoryRecipesInput
   lines?: Prisma.RecipeLineCreateNestedManyWithoutRecipeInput
   components?: Prisma.RecipeComponentCreateNestedManyWithoutRecipeInput
+  sizes?: Prisma.RecipeSizeVariantCreateNestedManyWithoutRecipeInput
   usedIn?: Prisma.RecipeComponentCreateNestedManyWithoutComponentRecipeInput
 }
 
@@ -524,6 +546,7 @@ export type InventoryRecipeUncheckedCreateWithoutOutletInput = {
   updatedAt?: Date | string
   lines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutRecipeInput
   components?: Prisma.RecipeComponentUncheckedCreateNestedManyWithoutRecipeInput
+  sizes?: Prisma.RecipeSizeVariantUncheckedCreateNestedManyWithoutRecipeInput
   usedIn?: Prisma.RecipeComponentUncheckedCreateNestedManyWithoutComponentRecipeInput
 }
 
@@ -573,6 +596,7 @@ export type InventoryRecipeCreateWithoutMenuItemInput = {
   outlet: Prisma.OutletCreateNestedOneWithoutInventoryRecipesInput
   lines?: Prisma.RecipeLineCreateNestedManyWithoutRecipeInput
   components?: Prisma.RecipeComponentCreateNestedManyWithoutRecipeInput
+  sizes?: Prisma.RecipeSizeVariantCreateNestedManyWithoutRecipeInput
   usedIn?: Prisma.RecipeComponentCreateNestedManyWithoutComponentRecipeInput
 }
 
@@ -583,6 +607,7 @@ export type InventoryRecipeUncheckedCreateWithoutMenuItemInput = {
   updatedAt?: Date | string
   lines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutRecipeInput
   components?: Prisma.RecipeComponentUncheckedCreateNestedManyWithoutRecipeInput
+  sizes?: Prisma.RecipeSizeVariantUncheckedCreateNestedManyWithoutRecipeInput
   usedIn?: Prisma.RecipeComponentUncheckedCreateNestedManyWithoutComponentRecipeInput
 }
 
@@ -620,6 +645,7 @@ export type InventoryRecipeCreateWithoutLinesInput = {
   outlet: Prisma.OutletCreateNestedOneWithoutInventoryRecipesInput
   menuItem?: Prisma.MenuItemCreateNestedOneWithoutInventoryRecipesInput
   components?: Prisma.RecipeComponentCreateNestedManyWithoutRecipeInput
+  sizes?: Prisma.RecipeSizeVariantCreateNestedManyWithoutRecipeInput
   usedIn?: Prisma.RecipeComponentCreateNestedManyWithoutComponentRecipeInput
 }
 
@@ -631,6 +657,7 @@ export type InventoryRecipeUncheckedCreateWithoutLinesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   components?: Prisma.RecipeComponentUncheckedCreateNestedManyWithoutRecipeInput
+  sizes?: Prisma.RecipeSizeVariantUncheckedCreateNestedManyWithoutRecipeInput
   usedIn?: Prisma.RecipeComponentUncheckedCreateNestedManyWithoutComponentRecipeInput
 }
 
@@ -658,6 +685,7 @@ export type InventoryRecipeUpdateWithoutLinesInput = {
   outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryRecipesNestedInput
   menuItem?: Prisma.MenuItemUpdateOneWithoutInventoryRecipesNestedInput
   components?: Prisma.RecipeComponentUpdateManyWithoutRecipeNestedInput
+  sizes?: Prisma.RecipeSizeVariantUpdateManyWithoutRecipeNestedInput
   usedIn?: Prisma.RecipeComponentUpdateManyWithoutComponentRecipeNestedInput
 }
 
@@ -668,6 +696,71 @@ export type InventoryRecipeUncheckedUpdateWithoutLinesInput = {
   menuItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  components?: Prisma.RecipeComponentUncheckedUpdateManyWithoutRecipeNestedInput
+  sizes?: Prisma.RecipeSizeVariantUncheckedUpdateManyWithoutRecipeNestedInput
+  usedIn?: Prisma.RecipeComponentUncheckedUpdateManyWithoutComponentRecipeNestedInput
+}
+
+export type InventoryRecipeCreateWithoutSizesInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  outlet: Prisma.OutletCreateNestedOneWithoutInventoryRecipesInput
+  menuItem?: Prisma.MenuItemCreateNestedOneWithoutInventoryRecipesInput
+  lines?: Prisma.RecipeLineCreateNestedManyWithoutRecipeInput
+  components?: Prisma.RecipeComponentCreateNestedManyWithoutRecipeInput
+  usedIn?: Prisma.RecipeComponentCreateNestedManyWithoutComponentRecipeInput
+}
+
+export type InventoryRecipeUncheckedCreateWithoutSizesInput = {
+  id?: string
+  outletId: string
+  name: string
+  menuItemId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutRecipeInput
+  components?: Prisma.RecipeComponentUncheckedCreateNestedManyWithoutRecipeInput
+  usedIn?: Prisma.RecipeComponentUncheckedCreateNestedManyWithoutComponentRecipeInput
+}
+
+export type InventoryRecipeCreateOrConnectWithoutSizesInput = {
+  where: Prisma.InventoryRecipeWhereUniqueInput
+  create: Prisma.XOR<Prisma.InventoryRecipeCreateWithoutSizesInput, Prisma.InventoryRecipeUncheckedCreateWithoutSizesInput>
+}
+
+export type InventoryRecipeUpsertWithoutSizesInput = {
+  update: Prisma.XOR<Prisma.InventoryRecipeUpdateWithoutSizesInput, Prisma.InventoryRecipeUncheckedUpdateWithoutSizesInput>
+  create: Prisma.XOR<Prisma.InventoryRecipeCreateWithoutSizesInput, Prisma.InventoryRecipeUncheckedCreateWithoutSizesInput>
+  where?: Prisma.InventoryRecipeWhereInput
+}
+
+export type InventoryRecipeUpdateToOneWithWhereWithoutSizesInput = {
+  where?: Prisma.InventoryRecipeWhereInput
+  data: Prisma.XOR<Prisma.InventoryRecipeUpdateWithoutSizesInput, Prisma.InventoryRecipeUncheckedUpdateWithoutSizesInput>
+}
+
+export type InventoryRecipeUpdateWithoutSizesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryRecipesNestedInput
+  menuItem?: Prisma.MenuItemUpdateOneWithoutInventoryRecipesNestedInput
+  lines?: Prisma.RecipeLineUpdateManyWithoutRecipeNestedInput
+  components?: Prisma.RecipeComponentUpdateManyWithoutRecipeNestedInput
+  usedIn?: Prisma.RecipeComponentUpdateManyWithoutComponentRecipeNestedInput
+}
+
+export type InventoryRecipeUncheckedUpdateWithoutSizesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  menuItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.RecipeLineUncheckedUpdateManyWithoutRecipeNestedInput
   components?: Prisma.RecipeComponentUncheckedUpdateManyWithoutRecipeNestedInput
   usedIn?: Prisma.RecipeComponentUncheckedUpdateManyWithoutComponentRecipeNestedInput
 }
@@ -680,6 +773,7 @@ export type InventoryRecipeCreateWithoutComponentsInput = {
   outlet: Prisma.OutletCreateNestedOneWithoutInventoryRecipesInput
   menuItem?: Prisma.MenuItemCreateNestedOneWithoutInventoryRecipesInput
   lines?: Prisma.RecipeLineCreateNestedManyWithoutRecipeInput
+  sizes?: Prisma.RecipeSizeVariantCreateNestedManyWithoutRecipeInput
   usedIn?: Prisma.RecipeComponentCreateNestedManyWithoutComponentRecipeInput
 }
 
@@ -691,6 +785,7 @@ export type InventoryRecipeUncheckedCreateWithoutComponentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutRecipeInput
+  sizes?: Prisma.RecipeSizeVariantUncheckedCreateNestedManyWithoutRecipeInput
   usedIn?: Prisma.RecipeComponentUncheckedCreateNestedManyWithoutComponentRecipeInput
 }
 
@@ -708,6 +803,7 @@ export type InventoryRecipeCreateWithoutUsedInInput = {
   menuItem?: Prisma.MenuItemCreateNestedOneWithoutInventoryRecipesInput
   lines?: Prisma.RecipeLineCreateNestedManyWithoutRecipeInput
   components?: Prisma.RecipeComponentCreateNestedManyWithoutRecipeInput
+  sizes?: Prisma.RecipeSizeVariantCreateNestedManyWithoutRecipeInput
 }
 
 export type InventoryRecipeUncheckedCreateWithoutUsedInInput = {
@@ -719,6 +815,7 @@ export type InventoryRecipeUncheckedCreateWithoutUsedInInput = {
   updatedAt?: Date | string
   lines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutRecipeInput
   components?: Prisma.RecipeComponentUncheckedCreateNestedManyWithoutRecipeInput
+  sizes?: Prisma.RecipeSizeVariantUncheckedCreateNestedManyWithoutRecipeInput
 }
 
 export type InventoryRecipeCreateOrConnectWithoutUsedInInput = {
@@ -745,6 +842,7 @@ export type InventoryRecipeUpdateWithoutComponentsInput = {
   outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryRecipesNestedInput
   menuItem?: Prisma.MenuItemUpdateOneWithoutInventoryRecipesNestedInput
   lines?: Prisma.RecipeLineUpdateManyWithoutRecipeNestedInput
+  sizes?: Prisma.RecipeSizeVariantUpdateManyWithoutRecipeNestedInput
   usedIn?: Prisma.RecipeComponentUpdateManyWithoutComponentRecipeNestedInput
 }
 
@@ -756,6 +854,7 @@ export type InventoryRecipeUncheckedUpdateWithoutComponentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.RecipeLineUncheckedUpdateManyWithoutRecipeNestedInput
+  sizes?: Prisma.RecipeSizeVariantUncheckedUpdateManyWithoutRecipeNestedInput
   usedIn?: Prisma.RecipeComponentUncheckedUpdateManyWithoutComponentRecipeNestedInput
 }
 
@@ -779,6 +878,7 @@ export type InventoryRecipeUpdateWithoutUsedInInput = {
   menuItem?: Prisma.MenuItemUpdateOneWithoutInventoryRecipesNestedInput
   lines?: Prisma.RecipeLineUpdateManyWithoutRecipeNestedInput
   components?: Prisma.RecipeComponentUpdateManyWithoutRecipeNestedInput
+  sizes?: Prisma.RecipeSizeVariantUpdateManyWithoutRecipeNestedInput
 }
 
 export type InventoryRecipeUncheckedUpdateWithoutUsedInInput = {
@@ -790,6 +890,7 @@ export type InventoryRecipeUncheckedUpdateWithoutUsedInInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.RecipeLineUncheckedUpdateManyWithoutRecipeNestedInput
   components?: Prisma.RecipeComponentUncheckedUpdateManyWithoutRecipeNestedInput
+  sizes?: Prisma.RecipeSizeVariantUncheckedUpdateManyWithoutRecipeNestedInput
 }
 
 export type InventoryRecipeCreateManyOutletInput = {
@@ -808,6 +909,7 @@ export type InventoryRecipeUpdateWithoutOutletInput = {
   menuItem?: Prisma.MenuItemUpdateOneWithoutInventoryRecipesNestedInput
   lines?: Prisma.RecipeLineUpdateManyWithoutRecipeNestedInput
   components?: Prisma.RecipeComponentUpdateManyWithoutRecipeNestedInput
+  sizes?: Prisma.RecipeSizeVariantUpdateManyWithoutRecipeNestedInput
   usedIn?: Prisma.RecipeComponentUpdateManyWithoutComponentRecipeNestedInput
 }
 
@@ -819,6 +921,7 @@ export type InventoryRecipeUncheckedUpdateWithoutOutletInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.RecipeLineUncheckedUpdateManyWithoutRecipeNestedInput
   components?: Prisma.RecipeComponentUncheckedUpdateManyWithoutRecipeNestedInput
+  sizes?: Prisma.RecipeSizeVariantUncheckedUpdateManyWithoutRecipeNestedInput
   usedIn?: Prisma.RecipeComponentUncheckedUpdateManyWithoutComponentRecipeNestedInput
 }
 
@@ -845,6 +948,7 @@ export type InventoryRecipeUpdateWithoutMenuItemInput = {
   outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryRecipesNestedInput
   lines?: Prisma.RecipeLineUpdateManyWithoutRecipeNestedInput
   components?: Prisma.RecipeComponentUpdateManyWithoutRecipeNestedInput
+  sizes?: Prisma.RecipeSizeVariantUpdateManyWithoutRecipeNestedInput
   usedIn?: Prisma.RecipeComponentUpdateManyWithoutComponentRecipeNestedInput
 }
 
@@ -855,6 +959,7 @@ export type InventoryRecipeUncheckedUpdateWithoutMenuItemInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.RecipeLineUncheckedUpdateManyWithoutRecipeNestedInput
   components?: Prisma.RecipeComponentUncheckedUpdateManyWithoutRecipeNestedInput
+  sizes?: Prisma.RecipeSizeVariantUncheckedUpdateManyWithoutRecipeNestedInput
   usedIn?: Prisma.RecipeComponentUncheckedUpdateManyWithoutComponentRecipeNestedInput
 }
 
@@ -873,12 +978,14 @@ export type InventoryRecipeUncheckedUpdateManyWithoutMenuItemInput = {
 export type InventoryRecipeCountOutputType = {
   lines: number
   components: number
+  sizes: number
   usedIn: number
 }
 
 export type InventoryRecipeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   lines?: boolean | InventoryRecipeCountOutputTypeCountLinesArgs
   components?: boolean | InventoryRecipeCountOutputTypeCountComponentsArgs
+  sizes?: boolean | InventoryRecipeCountOutputTypeCountSizesArgs
   usedIn?: boolean | InventoryRecipeCountOutputTypeCountUsedInArgs
 }
 
@@ -909,6 +1016,13 @@ export type InventoryRecipeCountOutputTypeCountComponentsArgs<ExtArgs extends ru
 /**
  * InventoryRecipeCountOutputType without action
  */
+export type InventoryRecipeCountOutputTypeCountSizesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RecipeSizeVariantWhereInput
+}
+
+/**
+ * InventoryRecipeCountOutputType without action
+ */
 export type InventoryRecipeCountOutputTypeCountUsedInArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.RecipeComponentWhereInput
 }
@@ -925,6 +1039,7 @@ export type InventoryRecipeSelect<ExtArgs extends runtime.Types.Extensions.Inter
   menuItem?: boolean | Prisma.InventoryRecipe$menuItemArgs<ExtArgs>
   lines?: boolean | Prisma.InventoryRecipe$linesArgs<ExtArgs>
   components?: boolean | Prisma.InventoryRecipe$componentsArgs<ExtArgs>
+  sizes?: boolean | Prisma.InventoryRecipe$sizesArgs<ExtArgs>
   usedIn?: boolean | Prisma.InventoryRecipe$usedInArgs<ExtArgs>
   _count?: boolean | Prisma.InventoryRecipeCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inventoryRecipe"]>
@@ -966,6 +1081,7 @@ export type InventoryRecipeInclude<ExtArgs extends runtime.Types.Extensions.Inte
   menuItem?: boolean | Prisma.InventoryRecipe$menuItemArgs<ExtArgs>
   lines?: boolean | Prisma.InventoryRecipe$linesArgs<ExtArgs>
   components?: boolean | Prisma.InventoryRecipe$componentsArgs<ExtArgs>
+  sizes?: boolean | Prisma.InventoryRecipe$sizesArgs<ExtArgs>
   usedIn?: boolean | Prisma.InventoryRecipe$usedInArgs<ExtArgs>
   _count?: boolean | Prisma.InventoryRecipeCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -985,6 +1101,7 @@ export type $InventoryRecipePayload<ExtArgs extends runtime.Types.Extensions.Int
     menuItem: Prisma.$MenuItemPayload<ExtArgs> | null
     lines: Prisma.$RecipeLinePayload<ExtArgs>[]
     components: Prisma.$RecipeComponentPayload<ExtArgs>[]
+    sizes: Prisma.$RecipeSizeVariantPayload<ExtArgs>[]
     usedIn: Prisma.$RecipeComponentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1392,6 +1509,7 @@ export interface Prisma__InventoryRecipeClient<T, Null = never, ExtArgs extends 
   menuItem<T extends Prisma.InventoryRecipe$menuItemArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryRecipe$menuItemArgs<ExtArgs>>): Prisma.Prisma__MenuItemClient<runtime.Types.Result.GetResult<Prisma.$MenuItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   lines<T extends Prisma.InventoryRecipe$linesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryRecipe$linesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecipeLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   components<T extends Prisma.InventoryRecipe$componentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryRecipe$componentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecipeComponentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sizes<T extends Prisma.InventoryRecipe$sizesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryRecipe$sizesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecipeSizeVariantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   usedIn<T extends Prisma.InventoryRecipe$usedInArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryRecipe$usedInArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecipeComponentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1893,6 +2011,30 @@ export type InventoryRecipe$componentsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.RecipeComponentScalarFieldEnum | Prisma.RecipeComponentScalarFieldEnum[]
+}
+
+/**
+ * InventoryRecipe.sizes
+ */
+export type InventoryRecipe$sizesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RecipeSizeVariant
+   */
+  select?: Prisma.RecipeSizeVariantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RecipeSizeVariant
+   */
+  omit?: Prisma.RecipeSizeVariantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecipeSizeVariantInclude<ExtArgs> | null
+  where?: Prisma.RecipeSizeVariantWhereInput
+  orderBy?: Prisma.RecipeSizeVariantOrderByWithRelationInput | Prisma.RecipeSizeVariantOrderByWithRelationInput[]
+  cursor?: Prisma.RecipeSizeVariantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RecipeSizeVariantScalarFieldEnum | Prisma.RecipeSizeVariantScalarFieldEnum[]
 }
 
 /**

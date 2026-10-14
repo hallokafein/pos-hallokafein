@@ -416,6 +416,8 @@ export const ModelName = {
   OpenedInventoryPackage: 'OpenedInventoryPackage',
   InventoryRecipe: 'InventoryRecipe',
   RecipeLine: 'RecipeLine',
+  RecipeSizeVariant: 'RecipeSizeVariant',
+  RecipeSizeVariantLine: 'RecipeSizeVariantLine',
   RecipeComponent: 'RecipeComponent',
   MenuPriceHistory: 'MenuPriceHistory',
   MenuRecipeVersion: 'MenuRecipeVersion',
@@ -449,7 +451,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "outlet" | "user" | "menuItem" | "modifierGroup" | "modifierOption" | "menuModifierGroup" | "menuModifierGroupOption" | "authSession" | "order" | "discountPreset" | "discountPresetMenu" | "orderFinancialEvent" | "orderLine" | "orderStatusEvent" | "inventoryItem" | "inventoryPackageLot" | "openedInventoryPackage" | "inventoryRecipe" | "recipeLine" | "recipeComponent" | "menuPriceHistory" | "menuRecipeVersion" | "menuRecipeVersionComponent" | "transactionItemComponent" | "menuAvailabilityEvent" | "holidayCalendar" | "operatingExpense" | "purchaseOrder" | "purchaseOrderItem" | "supplier" | "goodsReceipt" | "goodsReceiptLine" | "inventoryReservation" | "stockMovement" | "monthlyStocktake" | "monthlyStocktakeLine" | "monthlyStocktakeEvent"
+    modelProps: "outlet" | "user" | "menuItem" | "modifierGroup" | "modifierOption" | "menuModifierGroup" | "menuModifierGroupOption" | "authSession" | "order" | "discountPreset" | "discountPresetMenu" | "orderFinancialEvent" | "orderLine" | "orderStatusEvent" | "inventoryItem" | "inventoryPackageLot" | "openedInventoryPackage" | "inventoryRecipe" | "recipeLine" | "recipeSizeVariant" | "recipeSizeVariantLine" | "recipeComponent" | "menuPriceHistory" | "menuRecipeVersion" | "menuRecipeVersionComponent" | "transactionItemComponent" | "menuAvailabilityEvent" | "holidayCalendar" | "operatingExpense" | "purchaseOrder" | "purchaseOrderItem" | "supplier" | "goodsReceipt" | "goodsReceiptLine" | "inventoryReservation" | "stockMovement" | "monthlyStocktake" | "monthlyStocktakeLine" | "monthlyStocktakeEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1856,6 +1858,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.RecipeLineCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.RecipeLineCountAggregateOutputType> | number
+        }
+      }
+    }
+    RecipeSizeVariant: {
+      payload: Prisma.$RecipeSizeVariantPayload<ExtArgs>
+      fields: Prisma.RecipeSizeVariantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RecipeSizeVariantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RecipeSizeVariantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantPayload>
+        }
+        findFirst: {
+          args: Prisma.RecipeSizeVariantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RecipeSizeVariantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantPayload>
+        }
+        findMany: {
+          args: Prisma.RecipeSizeVariantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantPayload>[]
+        }
+        create: {
+          args: Prisma.RecipeSizeVariantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantPayload>
+        }
+        createMany: {
+          args: Prisma.RecipeSizeVariantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RecipeSizeVariantCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantPayload>[]
+        }
+        delete: {
+          args: Prisma.RecipeSizeVariantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantPayload>
+        }
+        update: {
+          args: Prisma.RecipeSizeVariantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantPayload>
+        }
+        deleteMany: {
+          args: Prisma.RecipeSizeVariantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RecipeSizeVariantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RecipeSizeVariantUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantPayload>[]
+        }
+        upsert: {
+          args: Prisma.RecipeSizeVariantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantPayload>
+        }
+        aggregate: {
+          args: Prisma.RecipeSizeVariantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRecipeSizeVariant>
+        }
+        groupBy: {
+          args: Prisma.RecipeSizeVariantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RecipeSizeVariantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RecipeSizeVariantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RecipeSizeVariantCountAggregateOutputType> | number
+        }
+      }
+    }
+    RecipeSizeVariantLine: {
+      payload: Prisma.$RecipeSizeVariantLinePayload<ExtArgs>
+      fields: Prisma.RecipeSizeVariantLineFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RecipeSizeVariantLineFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantLinePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RecipeSizeVariantLineFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantLinePayload>
+        }
+        findFirst: {
+          args: Prisma.RecipeSizeVariantLineFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantLinePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RecipeSizeVariantLineFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantLinePayload>
+        }
+        findMany: {
+          args: Prisma.RecipeSizeVariantLineFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantLinePayload>[]
+        }
+        create: {
+          args: Prisma.RecipeSizeVariantLineCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantLinePayload>
+        }
+        createMany: {
+          args: Prisma.RecipeSizeVariantLineCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RecipeSizeVariantLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantLinePayload>[]
+        }
+        delete: {
+          args: Prisma.RecipeSizeVariantLineDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantLinePayload>
+        }
+        update: {
+          args: Prisma.RecipeSizeVariantLineUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantLinePayload>
+        }
+        deleteMany: {
+          args: Prisma.RecipeSizeVariantLineDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RecipeSizeVariantLineUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RecipeSizeVariantLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantLinePayload>[]
+        }
+        upsert: {
+          args: Prisma.RecipeSizeVariantLineUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecipeSizeVariantLinePayload>
+        }
+        aggregate: {
+          args: Prisma.RecipeSizeVariantLineAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRecipeSizeVariantLine>
+        }
+        groupBy: {
+          args: Prisma.RecipeSizeVariantLineGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RecipeSizeVariantLineGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RecipeSizeVariantLineCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RecipeSizeVariantLineCountAggregateOutputType> | number
         }
       }
     }
@@ -3437,6 +3587,7 @@ export const OrderLineScalarFieldEnum = {
   total: 'total',
   discountAmount: 'discountAmount',
   options: 'options',
+  sizeVariantId: 'sizeVariantId',
   modifierIds: 'modifierIds',
   recipeSnapshot: 'recipeSnapshot',
   categorySnapshot: 'categorySnapshot',
@@ -3553,6 +3704,33 @@ export const RecipeLineScalarFieldEnum = {
 } as const
 
 export type RecipeLineScalarFieldEnum = (typeof RecipeLineScalarFieldEnum)[keyof typeof RecipeLineScalarFieldEnum]
+
+
+export const RecipeSizeVariantScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  recipeId: 'recipeId',
+  menuItemId: 'menuItemId',
+  name: 'name',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RecipeSizeVariantScalarFieldEnum = (typeof RecipeSizeVariantScalarFieldEnum)[keyof typeof RecipeSizeVariantScalarFieldEnum]
+
+
+export const RecipeSizeVariantLineScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  variantId: 'variantId',
+  inventoryItemId: 'inventoryItemId',
+  quantity: 'quantity',
+  createdAt: 'createdAt'
+} as const
+
+export type RecipeSizeVariantLineScalarFieldEnum = (typeof RecipeSizeVariantLineScalarFieldEnum)[keyof typeof RecipeSizeVariantLineScalarFieldEnum]
 
 
 export const RecipeComponentScalarFieldEnum = {
@@ -4407,6 +4585,8 @@ export type GlobalOmitConfig = {
   openedInventoryPackage?: Prisma.OpenedInventoryPackageOmit
   inventoryRecipe?: Prisma.InventoryRecipeOmit
   recipeLine?: Prisma.RecipeLineOmit
+  recipeSizeVariant?: Prisma.RecipeSizeVariantOmit
+  recipeSizeVariantLine?: Prisma.RecipeSizeVariantLineOmit
   recipeComponent?: Prisma.RecipeComponentOmit
   menuPriceHistory?: Prisma.MenuPriceHistoryOmit
   menuRecipeVersion?: Prisma.MenuRecipeVersionOmit

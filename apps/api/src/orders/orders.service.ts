@@ -27,6 +27,7 @@ interface RecipeSnapshotLine {
 interface ServerOrderLine {
   productId: string;
   menuItemId: string;
+  sizeVariantId: string | null;
   name: string;
   category: string;
   hpp: number | null;
@@ -538,6 +539,9 @@ export class OrdersService {
                     discountAmount: line.discountAmount,
                     options: line.options,
                     modifierIds: line.modifierIds,
+                    ...(line.sizeVariantId
+                      ? { sizeVariantId: line.sizeVariantId }
+                      : {}),
                     recipeSnapshot:
                       line.recipeSnapshot as unknown as Prisma.InputJsonValue,
                     categorySnapshot: line.category,
@@ -1605,7 +1609,7 @@ export class OrdersService {
       idempotencyKey: 'discount-quote',
       createdAt: new Date().toISOString(),
       paymentMethod: 'QRIS' as CreateOrderDto['paymentMethod'],
-      lines: input.lines,
+      lines: input.lines as CreateOrderDto['lines'],
     });
     return {
       ...resolved.amounts,
@@ -1932,6 +1936,7 @@ export class OrdersService {
         quantity: number;
         options: unknown;
         modifierIds: Prisma.JsonValue;
+        sizeVariantId?: string | null;
       }>;
     },
     input: CreateOrderDto,
@@ -1951,6 +1956,7 @@ export class OrdersService {
         quantity: number;
         options?: unknown;
         modifierIds?: unknown;
+        sizeVariantId?: string | null;
       }>,
     ) =>
       lines
@@ -1958,6 +1964,7 @@ export class OrdersService {
           stableJson({
             productId: line.productId,
             quantity: line.quantity,
+            sizeVariantId: line.sizeVariantId ?? null,
             options: Array.isArray(line.options)
               ? [...line.options].sort()
               : [],
@@ -1993,6 +2000,7 @@ export class OrdersService {
       lines: input.lines.map((line) => ({
         productId: line.productId,
         quantity: line.quantity,
+        sizeVariantId: line.sizeVariantId ?? null,
         modifierIds:
           line.modifierIds && line.modifierIds.length > 0
             ? [...line.modifierIds].sort()
@@ -2004,6 +2012,37 @@ export class OrdersService {
       })),
     };
     return createHash('sha256').update(stableJson(request)).digest('hex');
+  }
+
+  private sizeVariantHpp(
+    lines: Array<{
+      quantity: Prisma.Decimal | number;
+      inventoryItem: {
+        averageUnitCost: Prisma.Decimal | number;
+        isActive: boolean;
+      };
+    }>,
+  ): number {
+    if (
+      lines.some(
+        (line) =>
+          !line.inventoryItem.isActive ||
+          Number(line.inventoryItem.averageUnitCost) <= 0,
+      )
+    ) {
+      throw new ConflictException(
+        'Ukuran menggunakan bahan nonaktif atau tanpa biaya pembelian valid.',
+      );
+    }
+    const hpp = Math.round(
+      lines.reduce(
+        (sum, line) =>
+          sum +
+          Number(line.quantity) * Number(line.inventoryItem.averageUnitCost),
+        0,
+      ),
+    );
+    return ensureOrderAmount(hpp, 'Size HPP');
   }
 
   private async resolveOrder(
@@ -2028,6 +2067,10 @@ export class OrdersService {
         },
         inventoryRecipes: {
           include: {
+            sizes: {
+              orderBy: { sortOrder: 'asc' },
+              include: { lines: { include: { inventoryItem: true } } },
+            },
             lines: {
               include: { inventoryItem: true, replacesInventoryItem: true },
             },
@@ -2051,6 +2094,10 @@ export class OrdersService {
         recipeLines: {
           include: { inventoryItem: true, replacesInventoryItem: true },
         },
+        recipeSizeVariants: {
+          orderBy: { sortOrder: 'asc' },
+          include: { lines: { include: { inventoryItem: true } } },
+        },
       },
     });
     const productById = new Map(
@@ -2063,7 +2110,29 @@ export class OrdersService {
           `Menu item ${line.productId} is unavailable for this outlet`,
         );
       }
-      const basePrice = priceAsIntegerIdr(product.price);
+      const recipe = product.inventoryRecipes?.[0];
+      const sizeVariants = recipe?.sizes ?? product.recipeSizeVariants ?? [];
+      const selectedSize = line.sizeVariantId
+        ? sizeVariants.find((variant) => variant.id === line.sizeVariantId)
+        : undefined;
+      if (sizeVariants.length > 0 && !selectedSize) {
+        throw new ConflictException(
+          `Choose a valid size for ${product.code}`,
+        );
+      }
+      if (sizeVariants.length === 0 && line.sizeVariantId) {
+        throw new ConflictException(
+          `Menu ${product.code} does not have size variants`,
+        );
+      }
+      const sizeHpp = selectedSize
+        ? this.sizeVariantHpp(selectedSize.lines)
+        : 0;
+      const basePrice = ensureOrderAmount(
+        priceAsIntegerIdr(product.price) + sizeHpp,
+        'Order unit price',
+      );
+      const recipeLinesForPricing = recipe?.lines ?? product.recipeLines ?? [];
       const groups =
         product.modifierMappings !== undefined
           ? product.modifierMappings.map((mapping) => ({
@@ -2081,12 +2150,12 @@ export class OrdersService {
             }))
           : this.parseModifierGroups(product.modifierGroups);
       if (product.modifierMappings !== undefined) {
-        const configuredOptionIds = new Set(
-          product.modifierMappings.flatMap((mapping) =>
-            mapping.options.map((row) => row.modifier.id),
-          ),
-        );
-        const droppedModifierLines = (
+      const configuredOptionIds = new Set(
+        product.modifierMappings.flatMap((mapping) =>
+          mapping.options.map((row) => row.modifier.id),
+        ),
+      );
+      const droppedModifierLines = (
           product.inventoryRecipes?.[0]?.lines ??
           product.recipeLines ??
           []
@@ -2119,13 +2188,24 @@ export class OrdersService {
         const modifiersById = new Map(
           allModifiers.map((option) => [option.id, option]),
         );
-        const resolvedLabels = line.modifierIds.map(
+        const modifierOnlyIds = line.modifierIds.filter(
+          (modifierId) => !modifierId.startsWith('size:'),
+        );
+        const resolvedLabels = modifierOnlyIds.map(
           (modifierId) => modifiersById.get(modifierId)?.name,
         );
+        const requestedLabels = [...line.options].sort();
+        const resolvedOptionLabels = [...resolvedLabels]
+          .filter((name): name is string => name !== undefined)
+          .sort();
+        const optionsMatch =
+          stableJson(resolvedOptionLabels) === stableJson(requestedLabels) ||
+          (!!selectedSize &&
+            stableJson([...resolvedOptionLabels, selectedSize.name].sort()) ===
+              stableJson(requestedLabels));
         if (
           resolvedLabels.some((name) => name === undefined) ||
-          stableJson([...resolvedLabels].sort()) !==
-            stableJson([...line.options].sort())
+          !optionsMatch
         ) {
           throw new ConflictException(
             'Modifier identifiers do not match labels',
@@ -2134,8 +2214,17 @@ export class OrdersService {
       }
       const modifierIds =
         line.modifierIds && line.modifierIds.length > 0
-          ? line.modifierIds
-          : this.resolveLegacyModifierIds(line.options ?? [], groups);
+          ? line.modifierIds.filter((modifierId) =>
+              modifierId.startsWith('size:')
+                ? selectedSize?.id === modifierId.substring('size:'.length)
+                : true,
+            )
+          : this.resolveLegacyModifierIds(
+              (line.options ?? []).filter(
+                (option) => !selectedSize || option !== selectedSize.name,
+              ),
+              groups,
+            );
 
       if (new Set(modifierIds).size !== modifierIds.length) {
         throw new ConflictException('Duplicate menu modifier');
@@ -2147,7 +2236,55 @@ export class OrdersService {
         if (matches.length !== 1) {
           throw new ConflictException(`Unknown modifier ${modifierId}`);
         }
-        return matches[0];
+        const optionLines = recipeLinesForPricing.filter(
+          (recipeLine) => recipeLine.modifierId === modifierId,
+        );
+        if (optionLines.length === 0) return matches[0];
+        if (
+          optionLines.some(
+            (recipeLine) =>
+              !recipeLine.inventoryItem.isActive ||
+              Number(recipeLine.inventoryItem.averageUnitCost) <= 0,
+          )
+        ) {
+          throw new ConflictException(
+            `Modifier ${matches[0].name} uses an inactive ingredient or missing purchase cost`,
+          );
+        }
+        const replacedIds = new Set(
+          optionLines
+            .map((recipeLine) => recipeLine.replacesInventoryItemId)
+            .filter((id): id is string => id !== null),
+        );
+        const replacedHpp = recipeLinesForPricing
+          .filter((recipeLine) =>
+            replacedIds.has(recipeLine.inventoryItemId),
+          )
+          .reduce(
+            (sum, recipeLine) =>
+              sum +
+              Number(recipeLine.quantity) *
+                Number(recipeLine.inventoryItem.averageUnitCost),
+            0,
+          );
+        const optionHpp = optionLines.reduce(
+          (sum, recipeLine) =>
+            sum +
+            Number(recipeLine.quantity) *
+              Number(recipeLine.inventoryItem.averageUnitCost),
+          0,
+        );
+        const hppAdjustment = Math.max(
+          0,
+          Math.round(optionHpp - replacedHpp),
+        );
+        return {
+          ...matches[0],
+          priceAdjustment: ensureOrderAmount(
+            hppAdjustment,
+            'Modifier HPP price',
+          ),
+        };
       });
       for (const group of groups) {
         const selectedCount = selectedModifiers.filter((modifier) =>
@@ -2183,8 +2320,7 @@ export class OrdersService {
         `Line total for ${product.code}`,
       );
 
-      const recipe = product.inventoryRecipes?.[0];
-      const recipeLines = recipe?.lines ?? product.recipeLines ?? [];
+      const recipeLines = recipeLinesForPricing;
       const baseLines = recipeLines.filter(
         (recipeLine) => recipeLine.modifierId === '',
       );
@@ -2264,6 +2400,19 @@ export class OrdersService {
         inventoryItem: recipeLine.inventoryItem,
         quantity: new Prisma.Decimal(recipeLine.quantity),
       }));
+      if (selectedSize) {
+        for (const sizeLine of selectedSize.lines) {
+          if (!sizeLine.inventoryItem.isActive) {
+            throw new ConflictException(
+              `Size ${selectedSize.name} uses an inactive inventory item`,
+            );
+          }
+          expandedLines.push({
+            inventoryItem: sizeLine.inventoryItem,
+            quantity: new Prisma.Decimal(sizeLine.quantity),
+          });
+        }
+      }
       for (const component of components) {
         const child = component.componentRecipe;
         if (child.components.length > 0) {
@@ -2334,7 +2483,12 @@ export class OrdersService {
                 0,
               ),
             );
-      const options = selectedModifiers.map((modifier) => modifier.name);
+      const options = [
+        ...(selectedSize && !(line.options ?? []).includes(selectedSize.name)
+          ? [selectedSize.name]
+          : []),
+        ...selectedModifiers.map((modifier) => modifier.name),
+      ];
       const modifierSnapshot = selectedModifiers.map((modifier) => ({
         id: modifier.id,
         name: modifier.name,
@@ -2342,12 +2496,17 @@ export class OrdersService {
       }));
       const recipeVersionContentHash = createHash('sha256')
         .update(
-          stableJson({ recipe: recipeSnapshot, modifiers: modifierSnapshot }),
+          stableJson({
+            recipe: recipeSnapshot,
+            modifiers: modifierSnapshot,
+            sizeVariantId: selectedSize?.id ?? null,
+          }),
         )
         .digest('hex');
       return {
         productId: product.code,
         menuItemId: product.id,
+        sizeVariantId: selectedSize?.id ?? null,
         name: product.name,
         category: product.category ?? 'Menu',
         hpp,
@@ -2360,14 +2519,23 @@ export class OrdersService {
         modifierIds,
         options,
         recipeSnapshot,
-        menuPriceSnapshot: basePrice,
-        modifierIdsSnapshot: [...modifierIds],
+        menuPriceSnapshot: priceAsIntegerIdr(product.price),
+        modifierIdsSnapshot: modifierIds,
         discountSnapshot: null,
         taxSnapshot: 0,
         recipeVersionId: null,
         recipeVersionContentHash,
         modifierPriceSnapshot: Math.max(0, unitPrice - basePrice),
-        modifierSnapshot,
+        modifierSnapshot: [
+          ...(selectedSize
+            ? [{
+                id: `size:${selectedSize.id}`,
+                name: selectedSize.name,
+                priceAdjustment: sizeHpp,
+              }]
+            : []),
+          ...modifierSnapshot,
+        ],
       };
     });
 
@@ -2409,8 +2577,8 @@ export class OrdersService {
           const unitAmount = !eligible
             ? 0
             : preset.type === 'PERCENT'
-              ? roundedPercent(line.menuPriceSnapshot, preset.value)
-              : Math.min(line.menuPriceSnapshot, preset.value);
+              ? roundedPercent(line.unitPrice, preset.value)
+              : Math.min(line.unitPrice, preset.value);
           return { preset, menuCodes, unitAmount };
         })
         .filter((candidate) => candidate.unitAmount > 0)

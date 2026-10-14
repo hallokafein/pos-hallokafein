@@ -8,6 +8,13 @@ import 'pos_models.dart';
 import 'pos_repository.dart';
 import 'rupiah_input_formatter.dart';
 
+class _CashierSelection {
+  const _CashierSelection({required this.options, this.sizeVariant});
+
+  final List<ModifierOption> options;
+  final MenuSizeVariant? sizeVariant;
+}
+
 class CashierScreen extends ConsumerStatefulWidget {
   const CashierScreen({
     super.key,
@@ -297,7 +304,7 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
       );
 
   void _addProduct(Product product) {
-    if (product.modifierGroups.isEmpty) {
+    if (product.modifierGroups.isEmpty && product.sizeVariants.isEmpty) {
       ref.read(posControllerProvider.notifier).addToCart(product, const []);
     } else {
       _showModifiers(context, product);
@@ -311,11 +318,15 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
         ?.cart
         .where((line) => line.product.id == product.id)
         .toList(growable: false);
-    if (product.modifierGroups.isEmpty) {
+    if (product.modifierGroups.isEmpty && product.sizeVariants.isEmpty) {
       ref.read(posControllerProvider.notifier).addToCart(product, const []);
     } else if (matchingLines?.length == 1) {
       final line = matchingLines!.single;
-      ref.read(posControllerProvider.notifier).addToCart(product, line.options);
+      ref.read(posControllerProvider.notifier).addToCart(
+            product,
+            line.options,
+            sizeVariant: line.sizeVariant,
+          );
     } else {
       _showModifiers(context, product);
     }
@@ -758,9 +769,11 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
         selected[group.id] = [group.options.first];
       }
     }
+    MenuSizeVariant? selectedSize =
+        product.sizeVariants.length == 1 ? product.sizeVariants.single : null;
     final quantity = ValueNotifier<int>(1);
     var selectedQuantity = 1;
-    final addedOptions = await showModalBottomSheet<List<ModifierOption>>(
+    final addedSelection = await showModalBottomSheet<_CashierSelection>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -769,9 +782,13 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
         final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
         final allSelected = selected.values.expand((items) => items).toList();
         final price = product.price +
+            (selectedSize?.hpp ?? 0) +
             allSelected.fold<int>(0, (sum, item) => sum + item.priceAdjustment);
-        final canAdd = product.modifierGroups.every((group) =>
-            (selected[group.id] ?? []).length >= group.minimumSelections);
+        final canAdd =
+            (product.sizeVariants.isEmpty || selectedSize != null) &&
+                product.modifierGroups.every((group) =>
+                    (selected[group.id] ?? []).length >=
+                    group.minimumSelections);
         return Padding(
           padding: EdgeInsets.fromLTRB(10, 12, 10, 12 + bottomInset),
           child: Container(
@@ -835,6 +852,28 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
                       const SizedBox(height: 16),
                       MenuArtwork(product: product),
                       const SizedBox(height: 15),
+                      if (product.sizeVariants.isNotEmpty) ...[
+                        const Text('Pilih ukuran',
+                            style: TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 8),
+                        for (final size in product.sizeVariants)
+                          RadioListTile<String>(
+                            key: ValueKey('cashier-size-${size.id}'),
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(size.name),
+                            subtitle: Text(
+                                'Tambahan HPP ${formatRupiah(size.hpp)}'),
+                            value: size.id,
+                            groupValue: selectedSize?.id,
+                            onChanged: (id) => setSheetState(() {
+                              selectedSize = product.sizeVariants
+                                  .where((candidate) => candidate.id == id)
+                                  .firstOrNull;
+                            }),
+                          ),
+                        const SizedBox(height: 12),
+                      ],
                       for (final group in product.modifierGroups) ...[
                         Row(children: [
                           Expanded(
@@ -952,11 +991,15 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                           child: SizedBox(
-                              height: 48,
-                              child: FilledButton(
+                              height: 48,                                  child: FilledButton(
                                   onPressed: canAdd
                                       ? () => Navigator.pop(
-                                          sheetContext, allSelected)
+                                            sheetContext,
+                                            _CashierSelection(
+                                              options: allSelected,
+                                              sizeVariant: selectedSize,
+                                            ),
+                                          )
                                       : null,
                                   style: FilledButton.styleFrom(
                                       backgroundColor: AppPalette.roast,
@@ -996,11 +1039,13 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
       }),
     );
     quantity.dispose();
-    if (addedOptions != null && context.mounted) {
+    if (addedSelection != null && context.mounted) {
       for (var i = 0; i < selectedQuantity; i++) {
-        ref
-            .read(posControllerProvider.notifier)
-            .addToCart(product, addedOptions);
+        ref.read(posControllerProvider.notifier).addToCart(
+              product,
+              addedSelection.options,
+              sizeVariant: addedSelection.sizeVariant,
+            );
       }
     }
   }

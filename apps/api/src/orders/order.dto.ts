@@ -58,6 +58,12 @@ export class CreateOrderLineDto {
 
   @IsOptional()
   @IsString()
+  @MinLength(1)
+  @MaxLength(80)
+  sizeVariantId?: string;
+
+  @IsOptional()
+  @IsString()
   @MaxLength(200)
   name?: string;
 
@@ -162,6 +168,12 @@ export class QuoteDiscountLineDto {
   @Min(1)
   @Max(1000000)
   quantity!: number;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(80)
+  sizeVariantId?: string;
 
   @IsOptional()
   @IsArray()

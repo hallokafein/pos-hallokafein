@@ -581,6 +581,7 @@ class PosApiClient {
     required List<Map<String, Object?>> lines,
     List<Map<String, Object?>> components = const [],
     List<Map<String, Object?>> modifierGroups = const [],
+    List<Map<String, Object?>> sizeVariants = const [],
   }) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/inventory/recipes',
@@ -594,6 +595,7 @@ class PosApiClient {
         'lines': lines,
         'components': components,
         if (modifierGroups.isNotEmpty) 'modifierGroups': modifierGroups,
+        'sizeVariants': sizeVariants,
       },
       options: _authOptions(),
     );
@@ -618,6 +620,7 @@ class PosApiClient {
     required List<Map<String, Object?>> lines,
     List<Map<String, Object?>> components = const [],
     List<Map<String, Object?>> modifierGroups = const [],
+    List<Map<String, Object?>> sizeVariants = const [],
   }) async {
     final response = await _dio.patch<Map<String, dynamic>>(
       '/api/v1/inventory/recipes/${Uri.encodeComponent(id)}',
@@ -631,6 +634,7 @@ class PosApiClient {
         'lines': lines,
         'components': components,
         if (modifierGroups.isNotEmpty) 'modifierGroups': modifierGroups,
+        'sizeVariants': sizeVariants,
       },
       options: _authOptions(),
     );
@@ -982,6 +986,8 @@ class PosApiClient {
                   'quantity': line.quantity,
                   'modifierIds': line.modifierIds,
                   'options': line.options,
+                  if (line.sizeVariantId != null)
+                    'sizeVariantId': line.sizeVariantId,
                 })
             .toList(growable: false),
       };

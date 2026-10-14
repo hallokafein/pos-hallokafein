@@ -113,6 +113,16 @@ export type InventoryRecipe = Prisma.InventoryRecipeModel
  */
 export type RecipeLine = Prisma.RecipeLineModel
 /**
+ * Model RecipeSizeVariant
+ * 
+ */
+export type RecipeSizeVariant = Prisma.RecipeSizeVariantModel
+/**
+ * Model RecipeSizeVariantLine
+ * 
+ */
+export type RecipeSizeVariantLine = Prisma.RecipeSizeVariantLineModel
+/**
  * Model RecipeComponent
  * 
  */

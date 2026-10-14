@@ -37,11 +37,27 @@ export class MenuService {
   async list(outletId: string) {
     const items = await this.prisma.menuItem.findMany({
       where: { outletId },
-      include: { modifierMappings: this.modifierMappingInclude },
+      include: {
+        modifierMappings: this.modifierMappingInclude,
+        recipeSizeVariants: {
+          where: { isActive: true },
+          orderBy: { sortOrder: 'asc' },
+          include: { lines: { include: { inventoryItem: true } } },
+        },
+      },
       orderBy: [{ name: 'asc' }, { code: 'asc' }],
     });
     return items.map((item) =>
-      this.toClientItem(item, this.resolveMappedModifierGroups(item)),
+      this.toClientItem(
+        item,
+        this.resolveMappedModifierGroups(item),
+        item.recipeSizeVariants.map((variant) => ({
+          id: variant.id,
+          name: variant.name,
+          sortOrder: variant.sortOrder,
+          hpp: this.sizeVariantHpp(variant.lines),
+        })),
+      ),
     );
   }
 
@@ -458,10 +474,26 @@ export class MenuService {
       }
       return tx.menuItem.findFirstOrThrow({
         where: { code, outletId },
-        include: { modifierMappings: this.modifierMappingInclude },
+        include: {
+          modifierMappings: this.modifierMappingInclude,
+          recipeSizeVariants: {
+            where: { isActive: true },
+            orderBy: { sortOrder: 'asc' },
+            include: { lines: { include: { inventoryItem: true } } },
+          },
+        },
       });
     });
-    return this.toClientItem(item, this.resolveMappedModifierGroups(item));
+    return this.toClientItem(
+      item,
+      this.resolveMappedModifierGroups(item),
+      item.recipeSizeVariants.map((variant) => ({
+        id: variant.id,
+        name: variant.name,
+        sortOrder: variant.sortOrder,
+        hpp: this.sizeVariantHpp(variant.lines),
+      })),
+    );
   }
 
   private assertModifierGroups(
@@ -506,6 +538,25 @@ export class MenuService {
     }
   }
 
+  private sizeVariantHpp(
+    lines: Array<{
+      quantity: Prisma.Decimal;
+      inventoryItem: { averageUnitCost: Prisma.Decimal; isActive: boolean };
+    }>,
+  ): number {
+    return Math.round(
+      lines.reduce((sum, line) => {
+        const unitCost = line.inventoryItem.averageUnitCost.toNumber();
+        if (!line.inventoryItem.isActive || unitCost <= 0) {
+          throw new ConflictException(
+            'Size recipe uses an inactive ingredient or missing purchase cost',
+          );
+        }
+        return sum + line.quantity.toNumber() * unitCost;
+      }, 0),
+    );
+  }
+
   private toClientItem(
     item: {
       id: string;
@@ -520,6 +571,12 @@ export class MenuService {
       targetMarginPercent: number;
     },
     modifierGroups: unknown = item.modifierGroups,
+    sizeVariants: Array<{
+      id: string;
+      name: string;
+      sortOrder: number;
+      hpp: number;
+    }> = [],
   ) {
     const price = item.price.toNumber();
     if (!Number.isSafeInteger(price) || price < 0 || price > 2147483647) {
@@ -536,6 +593,7 @@ export class MenuService {
       description: item.description,
       accent: item.accent,
       modifierGroups,
+      sizeVariants,
     };
   }
 

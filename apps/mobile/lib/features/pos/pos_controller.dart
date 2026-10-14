@@ -165,9 +165,14 @@ class PosController extends AsyncNotifier<PosState> {
     await refreshMenu();
   }
 
-  void addToCart(Product product, List<ModifierOption> options) {
+  void addToCart(
+    Product product,
+    List<ModifierOption> options, {
+    MenuSizeVariant? sizeVariant,
+  }) {
     final optionKey = options.map((option) => option.id).toList()..sort();
-    final lineId = '${product.id}:${optionKey.join(',')}';
+    final lineId =
+        '${product.id}:${sizeVariant?.id ?? ''}:${optionKey.join(',')}';
     final lines = [...current.cart];
     final existingIndex = lines.indexWhere((line) => line.id == lineId);
     if (existingIndex >= 0) {
@@ -180,6 +185,7 @@ class PosController extends AsyncNotifier<PosState> {
         product: product,
         options: options,
         quantity: 1,
+        sizeVariant: sizeVariant,
       ));
     }
     state = AsyncData(current.copyWith(cart: lines));
@@ -358,8 +364,12 @@ class PosController extends AsyncNotifier<PosState> {
                 quantity: line.quantity,
                 unitPrice: line.unitPrice,
                 total: line.lineTotal,
-                options: line.options.map((option) => option.name).toList(),
+                options: [
+                  if (line.sizeVariant != null) line.sizeVariant!.name,
+                  ...line.options.map((option) => option.name),
+                ],
                 modifierIds: line.options.map((option) => option.id).toList(),
+                sizeVariantId: line.sizeVariant?.id,
                 categorySnapshot: line.product.category,
               ))
           .toList(),

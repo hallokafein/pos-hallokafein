@@ -721,6 +721,7 @@ void main() {
         {'inventoryItemId': 'inventory-1', 'quantity': 18.0},
         {'inventoryItemId': 'milk-1', 'quantity': 150.0},
       ],
+      'sizeVariants': <Map<String, Object?>>[],
     });
 
     await tester.tap(find.text('Bahan Baku'));
@@ -820,6 +821,7 @@ void main() {
       'lines': [
         {'inventoryItemId': 'inventory-1', 'quantity': 18.0},
       ],
+      'sizeVariants': <Map<String, Object?>>[],
     });
     expect(
       adapter.requests
@@ -1762,7 +1764,10 @@ void main() {
       'Coffee',
     );
     await tester.enterText(baristaCategory, 'Kopi barista');
-    await tester.tap(find.byKey(const ValueKey('recipe-add-ingredient-')));
+    final recipeAddIngredient =
+        find.byKey(const ValueKey('recipe-add-ingredient-'));
+    await tester.ensureVisible(recipeAddIngredient);
+    await tester.tap(recipeAddIngredient);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('recipe-pick-milk-1')));
     await tester.pumpAndSettle();
@@ -1790,6 +1795,7 @@ void main() {
       'lines': [
         {'inventoryItemId': 'milk-1', 'quantity': 100.0},
       ],
+      'sizeVariants': <Map<String, Object?>>[],
     });
     expect(tester.takeException(), isNull);
     tester.view.resetPhysicalSize();
@@ -2182,18 +2188,61 @@ void main() {
     expect(find.text('Menu terkait (opsional)'), findsOneWidget);
     expect(find.byKey(const ValueKey('recipe-target-margin')), findsOneWidget);
     expect(find.text('Ubah resep'), findsOneWidget);
-    await tester.tap(
-        find.byKey(const ValueKey('recipe-remove-ingredient-inventory-1:')));
+    final removeBaseIngredient =
+        find.byKey(const ValueKey('recipe-remove-ingredient-inventory-1:'));
+    await tester.ensureVisible(removeBaseIngredient);
+    await tester.ensureVisible(find.byKey(const ValueKey('recipe-add-size')));
+    await tester.tap(find.byKey(const ValueKey('recipe-add-size')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byWidgetPredicate((widget) =>
+          widget is TextFormField &&
+          widget.key is ValueKey<String> &&
+          (widget.key as ValueKey<String>)
+              .value
+              .startsWith('recipe-size-quantity-')),
+      findsNothing,
+      reason:
+          'size quantity fields appear only after an ingredient is selected',
+    );
+    final sizeNameField = find.byWidgetPredicate((widget) =>
+        widget is TextFormField &&
+        widget.key is ValueKey<String> &&
+        (widget.key as ValueKey<String>).value.startsWith('recipe-size-name-'));
+    final sizeNameKey =
+        (tester.widget<TextFormField>(sizeNameField).key as ValueKey<String>)
+            .value;
+    final sizeId = sizeNameKey.substring('recipe-size-name-'.length);
+    final addSizeIngredient =
+        find.byKey(ValueKey('recipe-size-add-ingredient-$sizeId'));
+    await tester.ensureVisible(addSizeIngredient);
+    await tester.tap(addSizeIngredient);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('recipe-pick-inventory-1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(sizeNameField, 'Large');
+    final sizeQuantity =
+        find.byKey(ValueKey('recipe-size-quantity-$sizeId-inventory-1'));
+    await tester.ensureVisible(sizeQuantity);
+    await tester.enterText(sizeQuantity, '2');
+
+    await tester.ensureVisible(removeBaseIngredient);
+    await tester.tap(removeBaseIngredient);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('inventory-1:')), findsNothing);
     expect(find.text('Belum ada bahan dipilih.'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('recipe-add-ingredient-')));
+    final addBaseIngredient =
+        find.byKey(const ValueKey('recipe-add-ingredient-'));
+    await tester.ensureVisible(addBaseIngredient);
+    await tester.tap(addBaseIngredient);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('recipe-pick-inventory-1')));
     await tester.pumpAndSettle();
     final baseQuantity = find.byKey(const ValueKey('inventory-1:'));
     await tester.enterText(baseQuantity, '20');
-    await tester.tap(find.widgetWithText(FilledButton, 'Simpan resep'));
+    final saveRecipe = find.widgetWithText(FilledButton, 'Simpan resep');
+    await tester.ensureVisible(saveRecipe);
+    await tester.tap(saveRecipe);
     await tester.pumpAndSettle();
     final update = adapter.requests.lastWhere((request) =>
         request.method == 'PATCH' &&
@@ -2212,6 +2261,14 @@ void main() {
           'quantity': 10.0,
         },
         {'inventoryItemId': 'inventory-1', 'quantity': 20.0},
+      ],
+      'sizeVariants': [
+        {
+          'name': 'Large',
+          'lines': [
+            {'inventoryItemId': 'inventory-1', 'quantity': 2.0},
+          ],
+        },
       ],
     });
     expect(tester.takeException(), isNull);
@@ -2277,6 +2334,7 @@ void main() {
       'lines': [
         {'inventoryItemId': 'inventory-1', 'quantity': 18.0},
       ],
+      'sizeVariants': <Map<String, Object?>>[],
     });
     final createdMenu = adapter.menuItems
         .singleWhere((menu) => menu['name'] == 'Resep mandiri');

@@ -121,6 +121,8 @@ model Outlet {
   orders                  Order[]
   inventoryItems          InventoryItem[]
   inventoryRecipes        InventoryRecipe[]
+  recipeSizeVariants      RecipeSizeVariant[]
+  recipeSizeVariantLines  RecipeSizeVariantLine[]
   suppliers               Supplier[]
   goodsReceipts           GoodsReceipt[]
   stockMovements          StockMovement[]
@@ -196,6 +198,7 @@ model MenuItem {
   targetMarginPercent Int                     @default(60) @map("target_margin_percent")
   inventoryTracked    Boolean                 @default(false) @map("inventory_tracked")
   inventoryRecipes    InventoryRecipe[]
+  recipeSizeVariants  RecipeSizeVariant[]
   recipeLines         RecipeLine[]
   orderLines          OrderLine[]
   discountPresets     DiscountPresetMenu[]
@@ -418,7 +421,8 @@ model OrderLine {
   total                 Int
   discountAmount        Int?      @map("discount_amount")
   options               Json
-  modifierIds           Json      @default("[]") @map("modifier_ids")
+  sizeVariantId         String?   @map("size_variant_id") @db.Uuid
+  modifierIds           Json                 @default("[]") @map("modifier_ids")
   recipeSnapshot        Json      @default("[]") @map("recipe_snapshot")
   categorySnapshot      String?   @map("category_snapshot")
   hppSnapshot           Int?      @map("hpp_snapshot")
@@ -478,6 +482,7 @@ model InventoryItem {
   averageUnitCost         Decimal                      @default(0) @map("average_unit_cost") @db.Decimal(14, 2)
   isActive                Boolean                      @default(true) @map("is_active")
   recipeLines             RecipeLine[]
+  sizeVariantLines        RecipeSizeVariantLine[]
   replacedRecipeLines     RecipeLine[]                 @relation("RecipeLineReplacement")
   receiptLines            GoodsReceiptLine[]
   movements               StockMovement[]
@@ -552,6 +557,7 @@ model InventoryRecipe {
   menuItem   MenuItem?         @relation(fields: [menuItemId, outletId], references: [id, outletId], onDelete: Restrict)
   lines      RecipeLine[]
   components RecipeComponent[]
+  sizes      RecipeSizeVariant[]
   usedIn     RecipeComponent[] @relation("RecipeComponentChild")
   createdAt  DateTime          @default(now()) @map("created_at")
   updatedAt  DateTime          @updatedAt @map("updated_at")
@@ -584,6 +590,43 @@ model RecipeLine {
   @@index([outletId, menuItemId])
   @@index([outletId, recipeId])
   @@map("recipe_lines")
+}
+
+model RecipeSizeVariant {
+  id         String                  @id @default(uuid()) @db.Uuid
+  outletId   String                  @map("outlet_id") @db.Uuid
+  outlet     Outlet                  @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  recipeId   String                  @map("recipe_id") @db.Uuid
+  recipe     InventoryRecipe         @relation(fields: [recipeId, outletId], references: [id, outletId], onDelete: Cascade)
+  menuItemId String                  @map("menu_item_id") @db.Uuid
+  menuItem   MenuItem                @relation(fields: [menuItemId, outletId], references: [id, outletId], onDelete: Cascade)
+  name       String                  @db.VarChar(80)
+  sortOrder  Int                     @default(0) @map("sort_order")
+  isActive   Boolean                 @default(true) @map("is_active")
+  lines      RecipeSizeVariantLine[]
+  createdAt  DateTime                @default(now()) @map("created_at")
+  updatedAt  DateTime                @updatedAt @map("updated_at")
+
+  @@unique([id, outletId])
+  @@unique([outletId, menuItemId, name])
+  @@index([outletId, recipeId, sortOrder])
+  @@map("recipe_size_variants")
+}
+
+model RecipeSizeVariantLine {
+  id                 String            @id @default(uuid()) @db.Uuid
+  outletId           String            @map("outlet_id") @db.Uuid
+  outlet             Outlet            @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  variantId          String            @map("variant_id") @db.Uuid
+  variant            RecipeSizeVariant @relation(fields: [variantId, outletId], references: [id, outletId], onDelete: Cascade)
+  inventoryItemId    String            @map("inventory_item_id") @db.Uuid
+  inventoryItem      InventoryItem     @relation(fields: [inventoryItemId, outletId], references: [id, outletId], onDelete: Restrict)
+  quantity           Decimal           @db.Decimal(14, 3)
+  createdAt          DateTime          @default(now()) @map("created_at")
+
+  @@unique([outletId, variantId, inventoryItemId])
+  @@index([outletId, inventoryItemId])
+  @@map("recipe_size_variant_lines")
 }
 
 model RecipeComponent {
