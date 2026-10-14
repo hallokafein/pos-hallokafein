@@ -2075,7 +2075,8 @@ export class OrdersService {
               options: mapping.options.map((row) => ({
                 id: row.modifier.id,
                 name: row.modifier.name,
-                priceAdjustment: row.modifier.priceAdjustment,
+                priceAdjustment:
+                  row.priceAdjustmentOverride ?? row.modifier.priceAdjustment,
               })),
             }))
           : this.parseModifierGroups(product.modifierGroups);

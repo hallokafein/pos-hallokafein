@@ -23,6 +23,7 @@ class InventoryIngredientCard extends StatelessWidget {
     required this.nutrition,
     required this.isLowStock,
     required this.isActive,
+    this.typeLabel,
     this.unitCostLabel,
     this.thumbnailUrl,
     this.compact = false,
@@ -44,6 +45,7 @@ class InventoryIngredientCard extends StatelessWidget {
   final VoidCallback? onTap;
   final bool isLowStock;
   final bool isActive;
+  final String? typeLabel;
   final VoidCallback? onReceipt;
   final VoidCallback? onAdjustment;
   final VoidCallback? onReorderLevel;
@@ -80,16 +82,29 @@ class InventoryIngredientCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 11),
                 Expanded(
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: _InventoryCardPalette.ink,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -.15,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: _InventoryCardPalette.ink,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -.15,
+                        ),
+                      ),
+                      if (typeLabel != null)
+                        Text(
+                          typeLabel!,
+                          style: const TextStyle(
+                            color: _InventoryCardPalette.secondary,
+                            fontSize: 10,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -147,6 +162,13 @@ class InventoryIngredientCard extends StatelessWidget {
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: -.25,
                               )),
+                          if (typeLabel != null)
+                            _StatusPill(
+                              label: typeLabel!.toUpperCase(),
+                              icon: Icons.category_outlined,
+                              color: AppPalette.roast,
+                              background: AppPalette.crema,
+                            ),
                           if (isLowStock)
                             _StatusPill(
                               label: 'STOK RENDAH',

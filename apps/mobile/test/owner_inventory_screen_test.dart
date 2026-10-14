@@ -1002,10 +1002,11 @@ void main() {
           .text,
       '36.000',
     );
-    await tester.ensureVisible(find.byType(DropdownButtonFormField<String>));
+    final unitDropdown = find.byKey(const ValueKey('inventory-unit-GRAM'));
+    await tester.ensureVisible(unitDropdown);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.tap(unitDropdown);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mililiter (ml)').last);
     await tester.pumpAndSettle();
@@ -1068,6 +1069,85 @@ void main() {
       isFalse,
       reason: 'the server records opening stock atomically with the item',
     );
+    expect(tester.takeException(), isNull);
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('creates a packaging unit with opening stock and unit cost',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 740);
+    final adapter = _InventoryAdapter();
+    final client = _client(adapter);
+    final container = ProviderContainer(
+      overrides: [
+        posApiClientProvider.overrideWithValue(client),
+        posSessionProvider.overrideWith(_OwnerSessionNotifier.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(client.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: OwnerInventoryScreen()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Tambah bahan'),
+      280,
+      scrollable: find
+          .descendant(
+            of: find.byKey(
+              const PageStorageKey<String>('inventory-ingredients'),
+            ),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(find.text('Tambah bahan'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Nama bahan'), 'Cup 12 oz');
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Kategori bahan'), 'Kemasan');
+    await tester
+        .tap(find.byKey(const ValueKey('inventory-type-UNCATEGORIZED')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kemasan').last);
+    await tester.pumpAndSettle();
+
+    expect(
+        find.byKey(const ValueKey('inventory-package-quantity')), findsNothing);
+    expect(find.byKey(const ValueKey('inventory-opened-shelf-life-days')),
+        findsNothing);
+    expect(find.byType(ExpansionTile), findsNothing);
+    await tester.enterText(
+        find.byKey(const ValueKey('inventory-package-label')), 'cup');
+    await tester.enterText(
+        find.byKey(const ValueKey('inventory-packaging-opening-count')), '50');
+    await tester.enterText(
+        find.byKey(const ValueKey('inventory-packaging-opening-cost')),
+        '25000');
+    await tester.tap(find.widgetWithText(FilledButton, 'Simpan bahan'));
+    await tester.pumpAndSettle();
+
+    final creation = adapter.requests.lastWhere((request) =>
+        request.method == 'POST' && request.path.endsWith('/inventory/items'));
+    expect(creation.data, {
+      'name': 'Cup 12 oz',
+      'baseUnit': 'EACH',
+      'type': 'PACKAGING',
+      'packageLabel': 'cup',
+      'packageQuantity': 1.0,
+      'reorderLevel': 0.0,
+      'initialPackageCost': 25000,
+      'initialPackageCount': 50,
+      'category': 'Kemasan',
+    });
     expect(tester.takeException(), isNull);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
@@ -1594,6 +1674,69 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
+  testWidgets('blocks packaging classification while shelf-life is tracked',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(420, 1000);
+    final adapter = _InventoryAdapter()
+      ..items = [
+        {
+          'id': 'tracked-food',
+          'name': 'Susu terlacak',
+          'category': 'Susu',
+          'baseUnit': 'MILLILITER',
+          'onHand': '500',
+          'reorderLevel': '0',
+          'averageUnitCost': '35',
+          'isActive': true,
+          'type': 'FOOD',
+          'packageLabel': 'box',
+          'packageQuantity': '1000',
+          'openedShelfLifeDays': 3,
+          'packageLots': [],
+          'openedPackages': [],
+        },
+      ];
+    final client = _client(adapter);
+    final container = ProviderContainer(
+      overrides: [
+        posApiClientProvider.overrideWithValue(client),
+        posSessionProvider.overrideWith(_OwnerSessionNotifier.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(client.close);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: OwnerInventoryScreen()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('inventory-item-tracked-food')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('inventory-edit')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('inventory-type-FOOD')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kemasan').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Simpan perubahan'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Selesaikan pelacakan masa simpan'),
+        findsOneWidget);
+    expect(
+      adapter.requests.any((request) =>
+          request.method == 'PATCH' &&
+          request.path.endsWith('/inventory/items/tracked-food')),
+      isFalse,
+    );
+    expect(tester.takeException(), isNull);
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
   testWidgets(
       'edits inventory details and archives it without deleting history',
       (tester) async {
@@ -1890,6 +2033,8 @@ void main() {
     addTearDown(container.dispose);
     addTearDown(client.close);
 
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(420, 800);
     await tester.pumpWidget(UncontrolledProviderScope(
       container: container,
       child: const MaterialApp(
@@ -1903,6 +2048,15 @@ void main() {
     await tester.tap(find.text('Latte'));
     await tester.pumpAndSettle();
     expect(find.text('Nama resep'), findsOneWidget);
+    final recipeDialog = find.ancestor(
+      of: find.text('Nama resep'),
+      matching: find.byType(AlertDialog),
+    );
+    expect(
+      tester.getRect(recipeDialog).width,
+      lessThanOrEqualTo(420),
+      reason: 'recipe editor fits inside a 420px phone viewport',
+    );
     expect(find.text('Menu terkait (opsional)'), findsOneWidget);
     expect(find.byKey(const ValueKey('recipe-target-margin')), findsOneWidget);
     expect(find.text('Ubah resep'), findsOneWidget);

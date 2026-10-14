@@ -8,6 +8,7 @@ import ExcelJS from 'exceljs';
 import type { CellValue } from 'exceljs';
 import type {
   MenuItemStatus,
+  InventoryItemType,
   InventoryUnit,
   FulfillmentStatus,
   PaymentMethod,
@@ -21,7 +22,8 @@ import {
   type ReportDateRange,
 } from './stock-usage-report.service.js';
 
-const FORMAT_VERSION = 'hallo-kafein-outlet-v7';
+const FORMAT_VERSION = 'hallo-kafein-outlet-v8';
+const PREVIOUS_NATIVE_FORMAT_VERSION = 'hallo-kafein-outlet-v7';
 const PRE_ROUNDING_FORMAT_VERSION = 'hallo-kafein-outlet-v6';
 const LEGACY_FORMAT_VERSION = 'hallo-kafein-outlet-v4';
 const PREVIOUS_FORMAT_VERSION = 'hallo-kafein-outlet-v3';
@@ -102,6 +104,7 @@ const SCHEMAS: Record<string, string[]> = {
     'reorderLevel',
     'averageUnitCost',
     'isActive',
+    'type',
   ],
   Recipes: ['id', 'name', 'menuCode'],
   RecipeLines: [
@@ -202,9 +205,37 @@ const SCHEMAS_WITH_PRESETS = {
   DiscountPresets: SCHEMAS.DiscountPresets,
   StockMovements: SCHEMAS.StockMovements,
 };
-const SHEET_NAMES = [...Object.keys(SCHEMAS_WITH_PRESETS), '_meta'];
+const SCHEMAS_V8 = {
+  ...SCHEMAS_WITH_PRESETS,
+  ModifierMenuOptions: [
+    'menuCode',
+    'groupId',
+    'groupTitle',
+    'required',
+    'minSelections',
+    'maxSelections',
+    'modifierId',
+    'modifierCode',
+    'modifierName',
+    'globalPriceAdjustment',
+    'priceAdjustmentOverride',
+    'isActive',
+    'sortOrder',
+  ],
+};
+const SHEET_NAMES = [...Object.keys(SCHEMAS_V8), '_meta'];
+const SCHEMAS_V7_BASE = {
+  ...SCHEMAS_WITH_PRESETS,
+  Inventory: SCHEMAS.Inventory.filter((column) => column !== 'type'),
+};
+const SHEET_NAMES_V7_BASE = [...Object.keys(SCHEMAS_V7_BASE), '_meta'];
+const SCHEMAS_V7 = {
+  ...SCHEMAS_WITH_PRESETS,
+  Inventory: SCHEMAS.Inventory.filter((column) => column !== 'type'),
+};
+const SHEET_NAMES_V7 = [...Object.keys(SCHEMAS_V7), '_meta'];
 const SCHEMAS_V6 = Object.fromEntries(
-  Object.entries(SCHEMAS_WITH_PRESETS).map(([name, columns]) => [
+  Object.entries(SCHEMAS_V7).map(([name, columns]) => [
     name,
     name === 'Orders'
       ? columns.filter((column) => column !== 'roundingAdjustment')
@@ -538,7 +569,9 @@ const NULLABLE_COLUMNS = new Set([
 ]);
 function formatSchema(version: string) {
   if (version === FORMAT_VERSION)
-    return { schemas: SCHEMAS_WITH_PRESETS, sheets: SHEET_NAMES, native: true };
+    return { schemas: SCHEMAS_V8, sheets: SHEET_NAMES, native: true };
+  if (version === PREVIOUS_NATIVE_FORMAT_VERSION)
+    return { schemas: SCHEMAS_V7_BASE, sheets: SHEET_NAMES_V7_BASE, native: true };
   if (version === PRE_ROUNDING_FORMAT_VERSION)
     return {
       schemas: SCHEMAS_V6,
@@ -678,6 +711,7 @@ export class WorkbookService {
       orders,
       movements,
       discountPresets,
+      modifierMappings,
     ] = await Promise.all([
       this.prisma.outlet.findUniqueOrThrow({ where: { id: outletId } }),
       this.prisma.menuItem.findMany({
@@ -712,6 +746,18 @@ export class WorkbookService {
         include: { menuItems: { include: { menuItem: true } } },
         orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
       }),
+      this.prisma.menuModifierGroup.findMany({
+        where: { outletId },
+        include: {
+          menuItem: { select: { code: true } },
+          group: { select: { id: true, title: true } },
+          options: {
+            include: { modifier: { select: { id: true, code: true, name: true, priceAdjustment: true } } },
+            orderBy: { sortOrder: 'asc' },
+          },
+        },
+        orderBy: [{ menuItem: { code: 'asc' } }, { sortOrder: 'asc' }],
+      }),
     ]);
     const rowCounts = {
       Outlet: 1,
@@ -738,6 +784,10 @@ export class WorkbookService {
       ),
       StockMovements: movements.length,
       DiscountPresets: discountPresets.length,
+      ModifierMenuOptions: modifierMappings.reduce(
+        (sum, mapping) => sum + mapping.options.length,
+        0,
+      ),
     };
     const tooLarge = Object.entries(rowCounts).find(
       ([, count]) => count > MAX_ROWS_PER_SHEET,
@@ -757,7 +807,7 @@ export class WorkbookService {
     workbook.creator = 'Hallo.Kafein POS';
     workbook.subject = `Outlet ${outlet.id} data backup`;
     workbook.properties.date1904 = false;
-    for (const [name, columns] of Object.entries(SCHEMAS_WITH_PRESETS)) {
+    for (const [name, columns] of Object.entries(SCHEMAS_V8)) {
       const sheet = workbook.addWorksheet(name);
       sheet.addRow(columns);
       sheet.getRow(1).font = { bold: true };
@@ -811,6 +861,23 @@ export class WorkbookService {
         targetMarginPercent: row.targetMarginPercent,
         inventoryTracked: row.inventoryTracked,
       });
+    for (const mapping of modifierMappings)
+      for (const option of mapping.options)
+        add('ModifierMenuOptions', {
+          menuCode: mapping.menuItem.code,
+          groupId: mapping.group.id,
+          groupTitle: mapping.group.title,
+          required: mapping.required,
+          minSelections: mapping.minSelections,
+          maxSelections: mapping.maxSelections,
+          modifierId: option.modifier.id,
+          modifierCode: option.modifier.code,
+          modifierName: option.modifier.name,
+          globalPriceAdjustment: option.modifier.priceAdjustment,
+          priceAdjustmentOverride: option.priceAdjustmentOverride,
+          isActive: option.isActive,
+          sortOrder: option.sortOrder,
+        });
     for (const row of inventory)
       add('Inventory', {
         id: row.id,
@@ -825,8 +892,10 @@ export class WorkbookService {
         reorderLevel: row.reorderLevel.toNumber(),
         averageUnitCost: row.averageUnitCost.toNumber(),
         isActive: row.isActive,
+        type: row.type,
       });
     for (const row of recipes) {
+
       add('Recipes', {
         id: row.id,
         name: row.name,
@@ -1029,6 +1098,7 @@ export class WorkbookService {
                   String(row.averageUnitCost),
                 ),
                 isActive: Boolean(row.isActive),
+                type: (row.type || 'UNCATEGORIZED') as InventoryItemType,
               },
             });
           } else {
@@ -1048,6 +1118,7 @@ export class WorkbookService {
                     : new Prisma.Decimal(String(row.packageQuantity)),
                 reorderLevel: new Prisma.Decimal(String(row.reorderLevel)),
                 isActive: Boolean(row.isActive),
+                type: (row.type || 'UNCATEGORIZED') as InventoryItemType,
               },
             });
           }
@@ -1587,7 +1658,10 @@ export class WorkbookService {
     if (formatVersion === OLDEST_FORMAT_VERSION) {
       rows.set('DiscountPresets', []);
     }
-    if (formatVersion !== FORMAT_VERSION) {
+    if (
+      formatVersion !== FORMAT_VERSION &&
+      formatVersion !== PREVIOUS_NATIVE_FORMAT_VERSION
+    ) {
       rows.set('RecipeComponents', []);
     }
     if (totalRows > MAX_WORKBOOK_ROWS)
@@ -1687,6 +1761,50 @@ export class WorkbookService {
         }
       }
     }
+    const modifierOptionRows = rows.get('ModifierMenuOptions') ?? [];
+    const validModifierMappings = new Set(
+      (await db.menuModifierGroup.findMany({
+        where: { outletId },
+        include: {
+          menuItem: { select: { code: true } },
+          options: { select: { modifierId: true } },
+        },
+      })).flatMap((mapping) =>
+        mapping.options.map(
+          (option) => `${mapping.menuItem.code}:${mapping.groupId}:${option.modifierId}`,
+        ),
+      ),
+    );
+    const optionIdentities = new Set<string>();
+    for (const [index, row] of modifierOptionRows.entries()) {
+      try {
+        this.validateRow('ModifierMenuOptions', row, index + 2);
+        const menuCode = String(row.menuCode);
+        if (!menuCodes.has(menuCode) && !existingMenus.has(menuCode)) {
+          conflicts.push(
+            `ModifierMenuOptions row ${index + 2} references missing menu ${menuCode}`,
+          );
+        }
+        const identity = `${menuCode}:${row.groupId}:${row.modifierId}`;
+        if (optionIdentities.has(identity)) {
+          conflicts.push(
+            `ModifierMenuOptions row ${index + 2} duplicates an option mapping`,
+          );
+        }
+        optionIdentities.add(identity);
+        if (!validModifierMappings.has(identity)) {
+          conflicts.push(
+            `ModifierMenuOptions row ${index + 2} cannot be mapped to an existing destination modifier group and option; attach groups before importing this sheet`,
+          );
+        }
+      } catch (error) {
+        conflicts.push(
+          error instanceof Error
+            ? error.message
+            : `ModifierMenuOptions row ${index + 2} is invalid`,
+        );
+      }
+    }
     const inventoryRows = rows.get('Inventory')!;
     const inventoryCodes = new Set();
     const currentInventory = new Map(
@@ -1744,7 +1862,8 @@ export class WorkbookService {
             ? row.packageQuantity === null || row.packageQuantity === ''
             : current.packageQuantity.equals(String(row.packageQuantity))) &&
           current.reorderLevel.equals(String(row.reorderLevel)) &&
-          current.isActive === row.isActive;
+          current.isActive === row.isActive &&
+          current.type === (row.type || 'UNCATEGORIZED');
         if (equal) unchanged++;
         else {
           inventoryChanges.push({
@@ -2511,7 +2630,15 @@ export class WorkbookService {
         );
     } else if (sheet === 'Inventory') {
       uuid('id');
+      if (row.type === undefined || row.type === null || row.type === '') {
+        row.type = 'UNCATEGORIZED';
+      }
+      if (!['FOOD', 'PACKAGING', 'UNCATEGORIZED'].includes(String(row.type)))
+        throw new BadRequestException(
+          `${sheet} row ${rowNumber}: invalid inventory type`,
+        );
       text('code', 80);
+
       text('name', 160);
       text('baseUnit', 20);
       if (!['GRAM', 'MILLILITER', 'EACH'].includes(String(row.baseUnit)))
@@ -2551,6 +2678,20 @@ export class WorkbookService {
         throw new BadRequestException(
           `${sheet} row ${rowNumber}: isActive must be boolean`,
         );
+    } else if (sheet === 'ModifierMenuOptions') {
+      text('menuCode', 80);
+      text('groupId', 80);
+      text('groupTitle', 120);
+      integer('minSelections', 0, 20);
+      integer('maxSelections', 1, 20);
+      text('modifierId', 80);
+      text('modifierCode', 80);
+      text('modifierName', 120);
+      integer('globalPriceAdjustment');
+      integer('priceAdjustmentOverride', 0, 2147483647, true);
+      integer('sortOrder', 0, 2147483647);
+      if (typeof row.required !== 'boolean' || typeof row.isActive !== 'boolean')
+        throw new BadRequestException(`${sheet} row ${rowNumber}: invalid boolean`);
     } else if (sheet === 'Recipes') {
       uuid('id');
       text('name', 160);

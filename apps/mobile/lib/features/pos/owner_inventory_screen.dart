@@ -346,6 +346,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
         packageLabel: draft.packageLabel!,
         packageQuantity: draft.packageQuantity!,
         openedShelfLifeDays: draft.openedShelfLifeDays,
+        type: draft.type,
         initialPackageCount: draft.initialPackageCount,
         initialPackageCost: draft.initialPackageCost,
         category: draft.category,
@@ -371,6 +372,9 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
         'name': draft.name,
         'baseUnit': draft.baseUnit,
         'category': draft.category,
+        'type': draft.type,
+        if (draft.type == 'PACKAGING' && item['openedShelfLifeDays'] == null)
+          'packageLabel': draft.packageLabel,
         if (item['openedShelfLifeDays'] == null) ...{
           'packageLabel': draft.packageLabel,
           'packageQuantity': draft.packageQuantity,
@@ -959,6 +963,11 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
       reorderLabel: _quantity(item['reorderLevel']),
       category: category,
       nutrition: nutrition,
+      typeLabel: switch (item['type']) {
+        'FOOD' => 'Bahan pangan',
+        'PACKAGING' => 'Kemasan',
+        _ => 'Belum diklasifikasi',
+      },
       unitCostLabel:
           _canManageInventory && cost > 0 ? formatRupiahDecimal(cost) : null,
       thumbnailUrl: item['imageUrl']?.toString(),
@@ -1992,6 +2001,13 @@ class _InventoryItemDetailsDialog extends StatelessWidget {
             ),
             const SizedBox(height: 9),
             if (category != null) _detailRow('Kategori', category!),
+            _detailRow(
+                'Jenis bahan',
+                switch (item['type']) {
+                  'FOOD' => 'Bahan pangan',
+                  'PACKAGING' => 'Kemasan',
+                  _ => 'Belum diklasifikasikan',
+                }),
             _detailRow('Batas restock', '$reorderLabel $unitLabel'),
             if (hasPackage)
               _detailRow(
@@ -2554,6 +2570,7 @@ typedef _NewInventoryItem = ({
   String? packageLabel,
   double? packageQuantity,
   int? openedShelfLifeDays,
+  String type,
   int initialPackageCount,
   int initialPackageCost,
   Map<String, String> nutrition,
@@ -2596,6 +2613,7 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
   final _nutrition = <TextEditingController>[];
   String _unit = 'GRAM';
   bool _clearNutrition = false;
+  String _type = 'UNCATEGORIZED';
 
   @override
   void initState() {
@@ -2605,6 +2623,7 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
     if (item == null) return;
     _name.text = item['name']?.toString() ?? '';
     _category.text = item['category']?.toString() ?? '';
+    _type = item['type']?.toString() ?? 'UNCATEGORIZED';
     _unit = item['baseUnit']?.toString() ?? 'GRAM';
     _packageLabel.text = item['packageLabel']?.toString() ?? '';
     _packageQuantity.text = item['packageQuantity']?.toString() ?? '';
@@ -2652,14 +2671,18 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
 
   int get _packageCountValue => int.tryParse(_packageCount.text.trim()) ?? 0;
 
-  double get _packageQuantityValue =>
-      double.tryParse(_packageQuantity.text.trim()) ?? 0;
+  double get _packageQuantityValue => _type == 'PACKAGING'
+      ? 1
+      : double.tryParse(_packageQuantity.text.trim()) ?? 0;
 
   bool get _tracksOpeningPackages =>
       _openedShelfLifeDays.text.trim().isNotEmpty;
 
-  double get _openingStockValue =>
-      _hasPackageDetails ? _packageCountValue * _packageQuantityValue : 0;
+  double get _openingStockValue => _hasPackageDetails
+      ? _packageCountValue * _packageQuantityValue
+      : _type == 'PACKAGING'
+          ? _packageCountValue.toDouble()
+          : 0;
 
   int? get _initialPurchaseCost => parseRupiahInput(_initialCost.text);
 
@@ -2698,9 +2721,10 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
           ? 'ml'
           : 'pcs';
 
-  bool get _hasPackageDetails =>
-      _packageLabel.text.trim().isNotEmpty &&
-      _packageQuantity.text.trim().isNotEmpty;
+  bool get _hasPackageDetails => _type == 'PACKAGING'
+      ? _packageLabel.text.trim().isNotEmpty
+      : _packageLabel.text.trim().isNotEmpty &&
+          _packageQuantity.text.trim().isNotEmpty;
 
   Map<String, String> get _nutritionValues {
     final values = <String, String>{};
@@ -2773,6 +2797,41 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
           ),
           const SizedBox(height: 9),
           DropdownButtonFormField<String>(
+            key: ValueKey('inventory-type-$_type'),
+            initialValue: _type,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Jenis bahan'),
+            items: const [
+              DropdownMenuItem(value: 'FOOD', child: Text('Bahan pangan')),
+              DropdownMenuItem(value: 'PACKAGING', child: Text('Kemasan')),
+              DropdownMenuItem(
+                value: 'UNCATEGORIZED',
+                child: Text('Belum diklasifikasi'),
+              ),
+            ],
+            onChanged: (value) => setState(() {
+              _type = value ?? 'UNCATEGORIZED';
+              if (_type == 'PACKAGING' && widget.item == null) {
+                _unit = 'EACH';
+              }
+            }),
+            validator: (value) {
+              if (value != 'PACKAGING' || widget.item == null) return null;
+              if (widget.item?['openedShelfLifeDays'] != null ||
+                  (widget.item?['packageLots'] as List<dynamic>? ?? const [])
+                      .any((lot) =>
+                          lot is Map &&
+                          (lot['sealedCount'] as num? ?? 0) > 0) ||
+                  (widget.item?['openedPackages'] as List<dynamic>? ?? const [])
+                      .any((package) =>
+                          package is Map && package['status'] == 'OPEN')) {
+                return 'Selesaikan pelacakan masa simpan sebelum memilih Kemasan';
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: 9),
+          DropdownButtonFormField<String>(
             key: ValueKey('inventory-unit-$_unit'),
             initialValue: _unit,
             decoration: const InputDecoration(labelText: 'Satuan dasar'),
@@ -2794,42 +2853,49 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
             },
           ),
           const SizedBox(height: 16),
-          _sectionLabel('KEMASAN BAHAN'),
+          if (_type != 'PACKAGING') _sectionLabel('KEMASAN BAHAN'),
+          if (_type == 'PACKAGING') _sectionLabel('SATUAN KEMASAN'),
           const SizedBox(height: 6),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: TextFormField(
-                  key: const ValueKey('inventory-package-label'),
-                  controller: _packageLabel,
-                  enabled:
-                      !isEditing || widget.item?['openedShelfLifeDays'] == null,
-                  maxLength: 40,
-                  onChanged: (_) {
-                    _formKey.currentState?.validate();
-                    setState(() {});
-                  },
-                  decoration: const InputDecoration(
-                    labelText: 'Nama kemasan',
-                    hintText: 'box, botol, pack',
-                  ),
-                  validator: (value) {
-                    final hasLabel = (value ?? '').trim().isNotEmpty;
-                    final hasQuantity = _packageQuantity.text.trim().isNotEmpty;
-                    if (!isEditing && !hasLabel) {
-                      return 'Nama kemasan wajib diisi';
-                    }
-                    if (hasLabel != hasQuantity) {
-                      return 'Isi nama kemasan dan isinya';
-                    }
-                    return null;
-                  },
+              TextFormField(
+                key: const ValueKey('inventory-package-label'),
+                controller: _packageLabel,
+                enabled:
+                    !isEditing || widget.item?['openedShelfLifeDays'] == null,
+                maxLength: 40,
+                onChanged: (_) {
+                  _formKey.currentState?.validate();
+                  setState(() {});
+                },
+                decoration: InputDecoration(
+                  labelText:
+                      _type == 'PACKAGING' ? 'Nama unit' : 'Nama kemasan',
+                  hintText: _type == 'PACKAGING'
+                      ? 'cup, tutup, sedotan'
+                      : 'box, botol, pack',
+                  helperText: _type == 'PACKAGING'
+                      ? 'Satuan stok dicatat satu per unit dasar ($_unitLabel).'
+                      : null,
                 ),
+                validator: (value) {
+                  final hasLabel = (value ?? '').trim().isNotEmpty;
+                  if (!hasLabel && (_type == 'PACKAGING' || !isEditing)) {
+                    return _type == 'PACKAGING'
+                        ? 'Nama unit kemasan wajib diisi'
+                        : 'Nama kemasan wajib diisi';
+                  }
+                  if (_type != 'PACKAGING' &&
+                      hasLabel != _packageQuantity.text.trim().isNotEmpty) {
+                    return 'Isi nama kemasan dan isinya';
+                  }
+                  return null;
+                },
               ),
-              const SizedBox(width: 9),
-              Expanded(
-                child: TextFormField(
+              if (_type != 'PACKAGING') ...[
+                const SizedBox(height: 9),
+                TextFormField(
                   key: const ValueKey('inventory-package-quantity'),
                   controller: _packageQuantity,
                   enabled:
@@ -2857,7 +2923,10 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
                   validator: (value) {
                     final text = (value ?? '').trim();
                     final hasLabel = _packageLabel.text.trim().isNotEmpty;
-                    if (!isEditing && text.isEmpty) {
+                    if (_type == 'PACKAGING' && !hasLabel && text.isEmpty) {
+                      return null;
+                    }
+                    if (!isEditing && text.isEmpty && _type != 'PACKAGING') {
                       return 'Isi per kemasan wajib diisi';
                     }
                     if (hasLabel != text.isNotEmpty) {
@@ -2877,10 +2946,10 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
                     return null;
                   },
                 ),
-              ),
+              ],
             ],
           ),
-          if (_hasPackageDetails) ...[
+          if (_hasPackageDetails && _type != 'PACKAGING') ...[
             const SizedBox(height: 12),
             TextFormField(
               key: const ValueKey('inventory-opened-shelf-life-days'),
@@ -2932,7 +3001,7 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
             const SizedBox(height: 16),
             _sectionLabel('STOK & BIAYA BELI AWAL'),
             const SizedBox(height: 6),
-            if (_hasPackageDetails) ...[
+            if (_hasPackageDetails && _type != 'PACKAGING') ...[
               TextFormField(
                 key: const ValueKey('inventory-package-count'),
                 controller: _packageCount,
@@ -3021,55 +3090,102 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
                 ),
               ),
             ],
+            if (_type == 'PACKAGING') ...[
+              TextFormField(
+                key: const ValueKey('inventory-packaging-opening-count'),
+                controller: _packageCount,
+                maxLength: 10,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(
+                  labelText: 'Stok awal ($_unitLabel)',
+                  suffixText: _packageLabel.text.trim(),
+                  helperText: 'Jumlah unit kemasan yang tersedia saat ini.',
+                ),
+                validator: (value) {
+                  final text = value?.trim() ?? '';
+                  if (text.isEmpty) return null;
+                  final amount = int.tryParse(text);
+                  if (amount == null || amount < 0 || amount > 100000000) {
+                    return 'Stok harus antara 0 dan 100.000.000';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 9),
+              TextFormField(
+                key: const ValueKey('inventory-packaging-opening-cost'),
+                controller: _initialCost,
+                maxLength: 10,
+                keyboardType: TextInputType.number,
+                inputFormatters: [RupiahInputFormatter()],
+                decoration: const InputDecoration(
+                  labelText: 'Biaya per unit (Rp)',
+                  helperText: 'Biaya untuk satu unit kemasan.',
+                ),
+                validator: (value) {
+                  final count = int.tryParse(_packageCount.text.trim()) ?? 0;
+                  final cost = parseRupiahInput(value ?? '');
+                  if (count > 0 && (cost == null || cost <= 0)) {
+                    return 'Biaya per unit wajib diisi jika stok awal diisi';
+                  }
+                  if (cost != null && cost > 2147483647) {
+                    return 'Biaya melebihi batas penyimpanan';
+                  }
+                  return null;
+                },
+              ),
+            ],
             const SizedBox(height: 16),
           ],
-          ExpansionTile(
-            shape: const Border(),
-            collapsedShape: const Border(),
-            tilePadding: EdgeInsets.zero,
-            childrenPadding: const EdgeInsets.only(top: 4),
-            title: _sectionLabel('LABEL NUTRISI', trailing: 'opsional'),
-            subtitle: const Padding(
-              padding: EdgeInsets.only(top: 2),
-              child: Text('Isi nilai per takaran saji sesuai label kemasan',
-                  style: TextStyle(color: AppPalette.inkFaint, fontSize: 10)),
-            ),
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: 9),
-                child: TextFormField(
-                  controller: _servingSize,
-                  maxLength: 80,
-                  decoration: const InputDecoration(
-                      labelText: 'Takaran saji (contoh: 100 ml)'),
-                ),
+          if (_type != 'PACKAGING')
+            ExpansionTile(
+              shape: const Border(),
+              collapsedShape: const Border(),
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: const EdgeInsets.only(top: 4),
+              title: _sectionLabel('LABEL NUTRISI', trailing: 'opsional'),
+              subtitle: const Padding(
+                padding: EdgeInsets.only(top: 2),
+                child: Text('Isi nilai per takaran saji sesuai label kemasan',
+                    style: TextStyle(color: AppPalette.inkFaint, fontSize: 10)),
               ),
-              for (var row = 0; row < _nutritionFields.length; row += 2)
+              children: [
                 Padding(
                   padding: const EdgeInsets.only(bottom: 9),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (var index = row;
-                          index < row + 2 && index < _nutritionFields.length;
-                          index++) ...[
-                        if (index > row) const SizedBox(width: 9),
-                        Expanded(
-                          child: TextFormField(
-                            controller: _nutrition[index],
-                            maxLength: 60,
-                            decoration: InputDecoration(
-                              labelText:
-                                  '${_nutritionFields[index].$2} (${_nutritionFields[index].$3})',
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
+                  child: TextFormField(
+                    controller: _servingSize,
+                    maxLength: 80,
+                    decoration: const InputDecoration(
+                        labelText: 'Takaran saji (contoh: 100 ml)'),
                   ),
                 ),
-            ],
-          ),
+                for (var row = 0; row < _nutritionFields.length; row += 2)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 9),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (var index = row;
+                            index < row + 2 && index < _nutritionFields.length;
+                            index++) ...[
+                          if (index > row) const SizedBox(width: 9),
+                          Expanded(
+                            child: TextFormField(
+                              controller: _nutrition[index],
+                              maxLength: 60,
+                              decoration: InputDecoration(
+                                labelText:
+                                    '${_nutritionFields[index].$2} (${_nutritionFields[index].$3})',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           if (isEditing)
             CheckboxListTile(
               key: const ValueKey('inventory-clear-nutrition'),
@@ -3096,16 +3212,30 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
             baseUnit: _unit,
             category: _category.text.trim(),
             packageLabel: _packageLabel.text.trim().isEmpty
-                ? null
+                ? (_type == 'PACKAGING' ? 'unit' : null)
                 : _packageLabel.text.trim(),
-            packageQuantity: _packageQuantity.text.trim().isEmpty
-                ? null
-                : double.parse(_packageQuantity.text.trim()),
-            openedShelfLifeDays: _openedShelfLifeDays.text.trim().isEmpty
-                ? null
-                : int.parse(_openedShelfLifeDays.text.trim()),
-            initialPackageCount: isEditing ? 0 : _packageCountValue,
-            initialPackageCost: isEditing ? 0 : (_initialPurchaseCost ?? 0),
+            packageQuantity: _type == 'PACKAGING'
+                ? 1
+                : _packageQuantity.text.trim().isEmpty
+                    ? null
+                    : double.parse(_packageQuantity.text.trim()),
+            openedShelfLifeDays:
+                _type == 'PACKAGING' || _openedShelfLifeDays.text.trim().isEmpty
+                    ? null
+                    : int.parse(_openedShelfLifeDays.text.trim()),
+            type: _type,
+            initialPackageCount: isEditing
+                ? 0
+                : _type == 'PACKAGING'
+                    ? _packageCountValue
+                    : _hasPackageDetails
+                        ? _packageCountValue
+                        : 0,
+            initialPackageCost: isEditing ||
+                    (_type != 'PACKAGING' && !_hasPackageDetails) ||
+                    (_type == 'PACKAGING' && _packageCountValue == 0)
+                ? 0
+                : (_initialPurchaseCost ?? 0),
             nutrition: _nutritionValues,
             clearNutrition: _clearNutrition,
           );

@@ -290,6 +290,7 @@ class PosApiClient {
     required bool required,
     required int minSelections,
     required int maxSelections,
+    List<Map<String, Object?>> priceOverrides = const [],
   }) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/menu/${Uri.encodeComponent(menuCode)}/modifier-groups',
@@ -299,6 +300,7 @@ class PosApiClient {
         'required': required,
         'minSelections': minSelections,
         'maxSelections': maxSelections,
+        if (priceOverrides.isNotEmpty) 'priceOverrides': priceOverrides,
       },
       options: _authOptions(),
     );
@@ -420,6 +422,7 @@ class PosApiClient {
     String? packageLabel,
     double? packageQuantity,
     int? openedShelfLifeDays,
+    String type = 'UNCATEGORIZED',
     int initialPackageCount = 0,
     double initialStock = 0,
     int? initialUnitCost,
@@ -433,6 +436,7 @@ class PosApiClient {
         if (code != null && code.trim().isNotEmpty) 'code': code.trim(),
         'name': name,
         'baseUnit': baseUnit,
+        if (type != 'UNCATEGORIZED') 'type': type,
         if (packageLabel != null && packageQuantity != null) ...{
           'packageLabel': packageLabel,
           'packageQuantity': packageQuantity,

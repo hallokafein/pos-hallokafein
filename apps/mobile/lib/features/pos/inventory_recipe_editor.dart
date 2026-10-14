@@ -60,7 +60,9 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
   late final Map<String, bool> _requiredGroups;
   late final Map<String, int> _maxSelections;
   late final Map<String, double> _componentQuantities;
+  late final Map<String, int?> _priceOverrides;
   String? _menuCode;
+
   bool _createMenu = true;
   String? _lineLimitError;
   late int _margin;
@@ -104,6 +106,23 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
       for (final group in linkedModifiers)
         ...group.options.map((option) => option.id),
     };
+    _priceOverrides = {
+      for (final group in linkedModifiers)
+        for (final option in group.options)
+          option.id: option.priceAdjustmentOverride,
+    };
+    for (final group in widget.modifierGroups) {
+      final groupId = group['id']?.toString();
+      if (groupId == null) continue;
+      for (final rawOption in group['options'] as List<dynamic>? ?? const []) {
+        if (rawOption is Map && rawOption['id'] is String) {
+          _priceOverrides.putIfAbsent(
+            rawOption['id'] as String,
+            () => (rawOption['priceAdjustmentOverride'] as num?)?.toInt(),
+          );
+        }
+      }
+    }
     _requiredGroups = {
       for (final group in linkedModifiers) group.id: group.required,
     };
@@ -220,13 +239,41 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
           final maxSelection =
               (_maxSelections[group['id']] ?? 1).clamp(1, options.length);
           final required = _requiredGroups[group['id']] ?? false;
-          return <String, Object?>{
+          final overrides = <Map<String, Object?>>[];
+          final resetIds = <String>[];
+          for (final modifierId in options) {
+            final value = _priceOverrides[modifierId];
+            final original = widget.menuItems
+                .where((item) => item.id == _menuCode)
+                .expand((item) => item.modifierGroups)
+                .expand((modifierGroup) => modifierGroup.options)
+                .where((option) => option.id == modifierId)
+                .firstOrNull
+                ?.priceAdjustmentOverride;
+            if (value == original) continue;
+            if (value == null) {
+              if (original != null) resetIds.add(modifierId);
+            } else {
+              overrides.add({
+                'modifierId': modifierId,
+                'priceAdjustmentOverride': value,
+              });
+            }
+          }
+          final mapping = <String, Object?>{
             'groupId': group['id'] as String,
             'modifierIds': options,
             'required': required,
             'minSelections': required ? 1 : 0,
             'maxSelections': maxSelection,
           };
+          if (widget.canSetMenuPrice) {
+            if (overrides.isNotEmpty) mapping['priceOverrides'] = overrides;
+            if (resetIds.isNotEmpty) {
+              mapping['priceOverrideModifierIds'] = resetIds;
+            }
+          }
+          return mapping;
         })
         .whereType<Map<String, Object?>>()
         .toList(growable: false);
@@ -305,13 +352,14 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                     dense: true,
                     title: Text(option['name']?.toString() ?? 'Opsi'),
                     subtitle: Text(
-                      'Tambah harga ${formatRupiah((option['priceAdjustment'] as num?)?.toInt() ?? 0)}',
+                      'Harga global ${formatRupiah((option['priceAdjustment'] as num?)?.toInt() ?? 0)}${_priceOverrides[option['id']] == null ? '' : ' · khusus menu ${formatRupiah(_priceOverrides[option['id']!]!)}'}',
                     ),
                     value: _selectedOptionIds.contains(option['id']),
                     onChanged: (selected) => setState(() {
                       if (selected == true) {
                         _selectedOptionIds.add(option['id'] as String);
                       } else {
+                        _priceOverrides.remove(option['id']);
                         _selectedOptionIds.remove(option['id']);
                         for (final key in _selectedIngredients
                             .where((key) => key.endsWith(':${option['id']}'))) {
@@ -549,9 +597,9 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
               ],
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 4),
           SizedBox(
-            width: 88,
+            width: 68,
             child: TextFormField(
               key: ValueKey(key),
               initialValue: quantity == null || quantity <= 0
@@ -598,7 +646,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
           ),
           SizedBox(
             width: 32,
-            height: 36,
+            height: 40,
             child: IconButton(
               key: ValueKey('recipe-remove-ingredient-$key'),
               tooltip: 'Hapus ${item['name']} dari resep',
@@ -648,10 +696,12 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
             }))
         .toList(growable: false);
 
+    final viewportWidth = MediaQuery.sizeOf(context).width;
     return AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
       title: Text(widget.recipe == null ? 'Buat resep' : 'Ubah resep'),
       content: SizedBox(
-        width: 500,
+        width: (viewportWidth - 48).clamp(240.0, 500.0),
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
@@ -857,6 +907,44 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                 ],
                 for (final group in menuGroups)
                   for (final option in group.options) ...[
+                    if (widget.canSetMenuPrice)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 14, bottom: 8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Harga khusus ${option.name}',
+                                style: const TextStyle(fontSize: 11),
+                              ),
+                            ),
+                            SizedBox(
+                              width: 112,
+                              child: TextFormField(
+                                key: ValueKey('modifier-price-${option.id}'),
+                                initialValue:
+                                    _priceOverrides[option.id]?.toString() ??
+                                        '',
+                                keyboardType: TextInputType.number,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                ],
+                                decoration: const InputDecoration(
+                                  prefixText: 'Rp ',
+                                  hintText: 'Global',
+                                  isDense: true,
+                                ),
+                                onChanged: (value) => setState(() {
+                                  _priceOverrides[option.id] =
+                                      value.trim().isEmpty
+                                          ? null
+                                          : int.tryParse(value);
+                                }),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     _ingredientSection(option.id,
                         title: 'Resep · ${option.name}'),
                     _replacementSelector(option.id, option.name),

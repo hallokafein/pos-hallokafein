@@ -123,6 +123,7 @@ describe('WorkbookService', () => {
           return data;
         }),
       },
+      menuModifierGroup: { findMany: jest.fn(async () => []) },
       stockMovement: {
         findMany: jest.fn(async ({ where }: { where: { outletId: string } }) =>
           where.outletId === SOURCE_OUTLET
@@ -163,6 +164,7 @@ describe('WorkbookService', () => {
       'OrderFinancialEvents',
       'DiscountPresets',
       'StockMovements',
+      'ModifierMenuOptions',
       '_meta',
     ]);
     const exportedPreset = workbook.getWorksheet('DiscountPresets')!.getRow(2);
@@ -175,8 +177,10 @@ describe('WorkbookService', () => {
     expect(exportedInventory.getCell(7).value).toBe('box');
     expect(exportedInventory.getCell(8).value).toBe(980);
     expect(exportedInventory.getCell(8).type).toBe(ExcelJS.ValueType.Number);
+    expect(exportedInventory.getCell(13).value).toBe('UNCATEGORIZED');
+    expect(workbook.getWorksheet('ModifierMenuOptions')!.getRow(1).values).toContain('priceAdjustmentOverride');
     expect(workbook.getWorksheet('_meta')!.getCell('B1').text).toBe(
-      'hallo-kafein-outlet-v7',
+      'hallo-kafein-outlet-v8',
     );
     expect(workbook.getWorksheet('Orders')!.getRow(1).values).toContain(
       'roundingAdjustment',
@@ -267,6 +271,7 @@ describe('WorkbookService', () => {
         findMany: jest.fn(async () => []),
         create: jest.fn(),
       },
+      menuModifierGroup: { findMany: jest.fn(async () => []) },
       stockMovement: {
         findMany: jest.fn(async () => []),
         findUnique: jest.fn(async () => null),
@@ -487,6 +492,7 @@ describe('WorkbookService', () => {
         findFirst: jest.fn(async () => null),
       },
       inventoryItem: { findMany: jest.fn(async () => []) },
+      menuModifierGroup: { findMany: jest.fn(async () => []) },
       inventoryRecipe: {
         findMany: jest.fn(async ({ where }: { where: { outletId: string } }) =>
           where.outletId === SOURCE_OUTLET
@@ -572,6 +578,7 @@ describe('WorkbookService', () => {
       menuItem: { findMany: jest.fn(async () => []) },
       inventoryItem: { findMany: jest.fn(async () => [item]) },
       inventoryRecipe: { findMany: jest.fn(async () => []) },
+      menuModifierGroup: { findMany: jest.fn(async () => []) },
       order: { findMany: jest.fn(async () => []) },
       purchaseOrder: { findMany: jest.fn(async () => []) },
       holidayCalendar: { findMany: jest.fn(async () => []) },
@@ -712,5 +719,6 @@ function inventoryItem(id: string, outletId: string) {
     reorderLevel: new Prisma.Decimal('2'),
     averageUnitCost: new Prisma.Decimal('125'),
     isActive: true,
+    type: 'UNCATEGORIZED',
   };
 }

@@ -1561,6 +1561,7 @@ describe('InventoryService', () => {
         isSubrecipe: false,
         availableSubrecipes: [],
         hpp: 432,
+        variantCosts: [],
         components: [],
         lines: [
           {

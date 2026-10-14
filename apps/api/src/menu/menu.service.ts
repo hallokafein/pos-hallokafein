@@ -197,6 +197,24 @@ export class MenuService {
           isActive: input.isActive ?? true,
         },
       });
+      const existingOptions = await tx.menuModifierGroupOption.findMany({
+        where: { outletId, menuGroupId: mapping.id },
+        select: { modifierId: true, priceAdjustmentOverride: true },
+      });
+      const existingOverrideById = new Map(
+        existingOptions.map((row) => [row.modifierId, row.priceAdjustmentOverride]),
+      );
+      const explicitOverrides = new Map(
+        (input.priceOverrides ?? []).map((row) => [
+          row.modifierId,
+          row.priceAdjustmentOverride,
+        ]),
+      );
+      if ([...explicitOverrides.keys()].some((id) => !modifierIds.includes(id))) {
+        throw new ConflictException(
+          'Price overrides must reference selected options in this modifier group',
+        );
+      }
       await tx.menuModifierGroupOption.deleteMany({
         where: { outletId, menuGroupId: mapping.id },
       });
@@ -207,6 +225,9 @@ export class MenuService {
           groupId: group.id,
           modifierId,
           sortOrder,
+          priceAdjustmentOverride: explicitOverrides.has(modifierId)
+            ? explicitOverrides.get(modifierId)
+            : (existingOverrideById.get(modifierId) ?? null),
         })),
       });
       return mapping;
@@ -240,6 +261,7 @@ export class MenuService {
       maxSelections: number;
       options: Array<{
         sortOrder: number;
+        priceAdjustmentOverride: number | null;
         modifier: { id: string; name: string; priceAdjustment: number };
       }>;
     }>;
@@ -256,7 +278,9 @@ export class MenuService {
         .map((row) => ({
           id: row.modifier.id,
           name: row.modifier.name,
-          priceAdjustment: row.modifier.priceAdjustment,
+          priceAdjustment:
+            row.priceAdjustmentOverride ?? row.modifier.priceAdjustment,
+          priceAdjustmentOverride: row.priceAdjustmentOverride,
         })),
     }));
   }

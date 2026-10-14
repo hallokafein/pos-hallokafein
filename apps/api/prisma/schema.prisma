@@ -48,6 +48,12 @@ enum InventoryUnit {
   EACH
 }
 
+enum InventoryItemType {
+  FOOD
+  PACKAGING
+  UNCATEGORIZED
+}
+
 enum StockMovementKind {
   RECEIPT
   ADJUSTMENT
@@ -273,9 +279,10 @@ model MenuModifierGroup {
 model MenuModifierGroupOption {
   outletId    String            @map("outlet_id") @db.Uuid
   menuGroupId String            @map("menu_group_id") @db.Uuid
-  modifierId  String            @map("modifier_id")
-  groupId     String            @map("group_id")
-  isActive    Boolean           @default(true) @map("is_active")
+  modifierId            String            @map("modifier_id")
+  groupId               String            @map("group_id")
+  priceAdjustmentOverride Int?            @map("price_adjustment_override")
+  isActive              Boolean           @default(true) @map("is_active")
   sortOrder   Int               @default(0) @map("sort_order")
   createdAt   DateTime          @default(now()) @map("created_at")
   menuGroup   MenuModifierGroup @relation(fields: [menuGroupId, outletId, groupId], references: [id, outletId, groupId], onDelete: Cascade)
@@ -457,6 +464,7 @@ model InventoryItem {
   code                    String
   name                    String
   category                String?
+  type                    InventoryItemType            @default(UNCATEGORIZED)
   nutrition               Json?
   baseUnit                InventoryUnit                @map("base_unit")
   packageLabel            String?                      @map("package_label")

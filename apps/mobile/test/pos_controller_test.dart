@@ -92,7 +92,10 @@ void main() {
     final controller = container.read(posControllerProvider.notifier);
     controller.addToCart(demoProducts.first, const []);
     await expectLater(
-      controller.checkout(method: PaymentMethod.qris),
+      controller.checkout(
+        method: PaymentMethod.qris,
+        discountPresetId: 'automatic',
+      ),
       throwsA(isA<DioException>()),
     );
 
@@ -105,7 +108,10 @@ void main() {
     adapter.failWithTransportError = false;
     adapter.orderStatusCode = 201;
     adapter.responseOrderKey = acceptedKey;
-    final accepted = await controller.checkout(method: PaymentMethod.qris);
+    final accepted = await controller.checkout(
+      method: PaymentMethod.qris,
+      discountPresetId: 'automatic',
+    );
     expect(accepted?.id, acceptedKey);
     expect(adapter.submittedIdempotencyKeys, [acceptedKey, acceptedKey]);
     expect(container.read(posControllerProvider).requireValue.cart, isEmpty);

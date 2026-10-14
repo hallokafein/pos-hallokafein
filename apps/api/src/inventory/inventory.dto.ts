@@ -19,6 +19,7 @@ import {
 import { Transform, Type } from 'class-transformer';
 import {
   DiscountPresetType,
+  InventoryItemType,
   InventoryUnit,
 } from '../generated/prisma/enums.js';
 export {
@@ -134,6 +135,10 @@ export class CreateInventoryItemDto {
   baseUnit!: InventoryUnit;
 
   @IsOptional()
+  @IsEnum(InventoryItemType)
+  type?: InventoryItemType;
+
+  @IsOptional()
   @IsString()
   @MinLength(1)
   @MaxLength(40)
@@ -194,6 +199,10 @@ export class CreateInventoryItemDto {
 }
 
 export class UpdateInventoryItemDto {
+  @IsOptional()
+  @IsEnum(InventoryItemType)
+  type?: InventoryItemType;
+
   @IsOptional()
   @IsString()
   @MinLength(1)
@@ -462,6 +471,19 @@ export class RecipeComponentDto {
   quantity!: number;
 }
 
+export class RecipeModifierPriceOverrideDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(80)
+  modifierId!: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(2147483647)
+  priceAdjustmentOverride!: number | null;
+}
+
 export class RecipeModifierGroupDto {
   @IsString()
   @MinLength(1)
@@ -487,6 +509,19 @@ export class RecipeModifierGroupDto {
   @Min(1)
   @Max(20)
   maxSelections!: number;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(30)
+  @IsString({ each: true })
+  priceOverrideModifierIds?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(30)
+  @ValidateNested({ each: true })
+  @Type(() => RecipeModifierPriceOverrideDto)
+  priceOverrides?: RecipeModifierPriceOverrideDto[];
 }
 
 export class SaveInventoryRecipeDto {

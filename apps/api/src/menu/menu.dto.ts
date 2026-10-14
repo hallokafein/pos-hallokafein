@@ -100,6 +100,19 @@ export class UpdateModifierGroupDto {
   isActive?: boolean;
 }
 
+export class ModifierPriceOverrideDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(80)
+  modifierId!: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(2147483647)
+  priceAdjustmentOverride!: number | null;
+}
+
 export class AttachModifierGroupDto {
   @IsString()
   @MinLength(1)
@@ -128,6 +141,13 @@ export class AttachModifierGroupDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(30)
+  @ValidateNested({ each: true })
+  @Type(() => ModifierPriceOverrideDto)
+  priceOverrides?: ModifierPriceOverrideDto[];
 }
 
 export class CreateMenuItemDto {

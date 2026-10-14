@@ -11,16 +11,19 @@ class ModifierOption {
     required this.id,
     required this.name,
     this.priceAdjustment = 0,
+    this.priceAdjustmentOverride,
   });
 
   final String id;
   final String name;
   final int priceAdjustment;
+  final int? priceAdjustmentOverride;
 
   factory ModifierOption.fromJson(Map<String, dynamic> json) => ModifierOption(
         id: json['id'] as String,
         name: json['name'] as String,
-        priceAdjustment: json['priceAdjustment'] as int,
+        priceAdjustment: json['priceAdjustment'] as int? ?? 0,
+        priceAdjustmentOverride: json['priceAdjustmentOverride'] as int?,
       );
 }
 
@@ -125,6 +128,9 @@ class Product {
                             'id': option.id,
                             'name': option.name,
                             'priceAdjustment': option.priceAdjustment,
+                            if (option.priceAdjustmentOverride != null)
+                              'priceAdjustmentOverride':
+                                  option.priceAdjustmentOverride,
                           })
                       .toList(growable: false),
                 })

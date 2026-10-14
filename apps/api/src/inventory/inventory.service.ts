@@ -330,6 +330,12 @@ export class InventoryService {
     if (!input.name.trim() || !input.category.trim()) {
       throw new ConflictException('Inventory name and category are required');
     }
+    const type = input.type ?? 'UNCATEGORIZED';
+    if (type === 'PACKAGING' && input.openedShelfLifeDays != null) {
+      throw new ConflictException(
+        'Packaging items cannot use opened shelf-life tracking',
+      );
+    }
     if ((input.packageLabel == null) !== (input.packageQuantity == null)) {
       throw new ConflictException(
         'Package label and quantity must be configured together',
@@ -404,6 +410,7 @@ export class InventoryService {
               80,
             ),
             name: input.name.trim(),
+            type,
             baseUnit: input.baseUnit,
             packageLabel: input.packageLabel?.trim() ?? null,
             packageQuantity: input.packageQuantity ?? null,
@@ -507,6 +514,16 @@ export class InventoryService {
     if (input.category !== undefined && !input.category.trim()) {
       throw new ConflictException('Inventory category is required');
     }
+    if (
+      input.type === 'PACKAGING' &&
+      current.type !== 'PACKAGING' &&
+      (current.openedShelfLifeDays != null ||
+        input.openedShelfLifeDays != null)
+    ) {
+      throw new ConflictException(
+        'Resolve existing shelf-life tracking explicitly before classifying this item as packaging',
+      );
+    }
     if (input.packageLabel !== undefined && !input.packageLabel.trim()) {
       throw new ConflictException('Package label cannot be empty');
     }
@@ -592,6 +609,11 @@ export class InventoryService {
       input.openedShelfLifeDays === undefined
         ? current.openedShelfLifeDays
         : input.openedShelfLifeDays;
+    if (input.type === 'PACKAGING' && openedShelfLifeDays != null) {
+      throw new ConflictException(
+        'Packaging items cannot use opened shelf-life tracking',
+      );
+    }
     if (openedShelfLifeDays != null && packageQuantity == null) {
       throw new ConflictException(
         'Package quantity is required for shelf-life tracking',
@@ -649,6 +671,8 @@ export class InventoryService {
       where: { id },
       data: {
         ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+        ...(input.type !== undefined ? { type: input.type } : {}),
+        ...(input.type !== undefined ? { type: input.type } : {}),
         ...(input.baseUnit !== undefined ? { baseUnit: input.baseUnit } : {}),
         ...(input.packageLabel !== undefined ||
         input.packageQuantity !== undefined
@@ -1311,6 +1335,7 @@ export class InventoryService {
             );
           }, 0),
       ),
+      variantCosts: this.recipeVariantCosts(recipe.lines, recipe.components),
       modifierGroups:
         recipe.menuItem?.modifierMappings !== undefined
           ? recipe.menuItem.modifierMappings.map((mapping) => ({
@@ -1322,7 +1347,9 @@ export class InventoryService {
               options: mapping.options.map((row) => ({
                 id: row.modifier.id,
                 name: row.modifier.name,
-                priceAdjustment: row.modifier.priceAdjustment,
+                priceAdjustment:
+                  row.priceAdjustmentOverride ?? row.modifier.priceAdjustment,
+                priceAdjustmentOverride: row.priceAdjustmentOverride,
               })),
             }))
           : (recipe.menuItem?.modifierGroups ?? []),
@@ -1451,6 +1478,7 @@ export class InventoryService {
             outletId,
             linkedMenuItem.id,
             input.modifierGroups,
+            role === 'OWNER',
           );
         }
         await this.persistRecipeContents(
@@ -1743,6 +1771,7 @@ export class InventoryService {
             outletId,
             linkedMenuItem.id,
             input.modifierGroups,
+            role === 'OWNER',
           );
         }
         await tx.recipeLine.deleteMany({ where: { outletId, recipeId } });
@@ -2131,6 +2160,7 @@ export class InventoryService {
     outletId: string,
     menuItemId: string,
     groups: RecipeModifierGroupDto[],
+    canChangePrices: boolean,
   ) {
     const activeMappings = await tx.menuModifierGroup.findMany({
       where: { outletId, menuItemId, isActive: true },
@@ -2171,6 +2201,29 @@ export class InventoryService {
           isActive: true,
         },
       });
+      const existingOptions = await tx.menuModifierGroupOption.findMany({
+        where: { outletId, menuGroupId: mapping.id },
+        select: { modifierId: true, priceAdjustmentOverride: true },
+      });
+      const existingOverrideById = new Map(
+        existingOptions.map((row) => [row.modifierId, row.priceAdjustmentOverride]),
+      );
+      const explicitOverrides = new Map(
+        (group.priceOverrides ?? []).map((override) => [
+          override.modifierId,
+          override.priceAdjustmentOverride,
+        ]),
+      );
+      const resetIds = new Set(group.priceOverrideModifierIds ?? []);
+      if (
+        [...explicitOverrides.keys(), ...resetIds].some(
+          (id) => !group.modifierIds.includes(id),
+        )
+      ) {
+        throw new ConflictException(
+          'Price overrides must reference selected options in this modifier group',
+        );
+      }
       await tx.menuModifierGroupOption.deleteMany({
         where: { outletId, menuGroupId: mapping.id },
       });
@@ -2181,6 +2234,13 @@ export class InventoryService {
           groupId: group.groupId,
           modifierId,
           sortOrder,
+          priceAdjustmentOverride: !canChangePrices
+            ? (existingOverrideById.get(modifierId) ?? null)
+            : explicitOverrides.has(modifierId)
+              ? explicitOverrides.get(modifierId)!
+              : resetIds.has(modifierId)
+                ? null
+                : (existingOverrideById.get(modifierId) ?? null),
         })),
       });
     }
@@ -2413,6 +2473,76 @@ export class InventoryService {
           Number(line.quantity) * Number(line.inventoryItem.averageUnitCost),
         0,
       );
+  }
+
+  private recipeVariantCosts(
+    lines: Array<{
+      modifierId: string;
+      replacesInventoryItemId?: string | null;
+      quantity: Prisma.Decimal | number;
+      inventoryItem: {
+        id: string;
+        averageUnitCost: Prisma.Decimal | number;
+      };
+    }>,
+    components: Array<{
+      quantity: Prisma.Decimal | number;
+      componentRecipe: {
+        lines: Array<{
+          modifierId: string;
+          quantity: Prisma.Decimal | number;
+          inventoryItem: { averageUnitCost: Prisma.Decimal | number };
+        }>;
+      };
+    }>,
+  ) {
+    const componentHpp = components.reduce(
+      (sum, component) =>
+        sum +
+        this.recipeLineHpp(component.componentRecipe.lines) *
+          Number(component.quantity),
+      0,
+    );
+    const baseLines = lines.filter((line) => line.modifierId === '');
+    const baseHpp = this.recipeLineHpp(lines) + componentHpp;
+    const modifierIds = [...new Set(lines.map((line) => line.modifierId))].filter(
+      (modifierId) => modifierId !== '',
+    );
+    return modifierIds.map((modifierId) => {
+      const options = lines.filter((line) => line.modifierId === modifierId);
+      const replacedIds = new Set(
+        options
+          .map((line) => line.replacesInventoryItemId)
+          .filter((id): id is string => id != null),
+      );
+      const base = baseLines
+        .filter((line) => !replacedIds.has(line.inventoryItem.id))
+        .reduce(
+          (sum, line) =>
+            sum +
+            Number(line.quantity) *
+              Number(line.inventoryItem.averageUnitCost),
+          componentHpp,
+        );
+      const variantHpp =
+        base +
+        options.reduce(
+          (sum, line) =>
+            sum +
+            Number(line.quantity) *
+              Number(line.inventoryItem.averageUnitCost),
+          0,
+        );
+      return {
+        modifierId,
+        baseHpp: Math.round(baseHpp),
+        variantHpp: Math.round(variantHpp),
+        additionalHpp: Math.round(variantHpp - baseHpp),
+        recommendationAvailable: [...baseLines, ...options].every(
+          (line) => Number(line.inventoryItem.averageUnitCost) > 0,
+        ),
+      };
+    });
   }
 
   private isEligibleSubrecipe(recipe: {
