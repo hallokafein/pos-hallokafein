@@ -282,6 +282,10 @@ describe('OrdersService', () => {
       include: {
         inventoryRecipes: {
           include: {
+            sizes: {
+              orderBy: { sortOrder: 'asc' },
+              include: { lines: { include: { inventoryItem: true } } },
+            },
             lines: {
               include: { inventoryItem: true, replacesInventoryItem: true },
             },
@@ -304,6 +308,10 @@ describe('OrdersService', () => {
         },
         recipeLines: {
           include: { inventoryItem: true, replacesInventoryItem: true },
+        },
+        recipeSizeVariants: {
+          orderBy: { sortOrder: 'asc' },
+          include: { lines: { include: { inventoryItem: true } } },
         },
         modifierMappings: {
           where: { isActive: true, group: { isActive: true } },

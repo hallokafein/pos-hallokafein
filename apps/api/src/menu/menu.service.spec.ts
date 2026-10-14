@@ -90,6 +90,7 @@ describe('MenuService', () => {
     status: 'ACTIVE',
     modifierGroups: [],
     modifierMappings: [],
+    recipeSizeVariants: [],
   };
 
   beforeEach(() => jest.clearAllMocks());
@@ -291,6 +292,7 @@ describe('MenuService', () => {
     findMany.mockResolvedValueOnce([
       {
         ...item,
+        recipeSizeVariants: [],
         modifierMappings: [
           {
             required: false,

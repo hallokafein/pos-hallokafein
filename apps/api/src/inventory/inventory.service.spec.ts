@@ -1377,6 +1377,7 @@ describe('InventoryService', () => {
     recipeFindMany.mockResolvedValueOnce([
       {
         id: 'espresso',
+        sizes: [],
         components: [{ id: 'nested-component' }],
         lines: [
           {
@@ -1445,6 +1446,7 @@ describe('InventoryService', () => {
             componentRecipe: {
               id: 'espresso-recipe',
               name: 'Espresso',
+              sizes: [],
               menuItem: null,
               lines: [
                 {
@@ -1474,6 +1476,7 @@ describe('InventoryService', () => {
           price: 100,
           targetMarginPercent: 60,
         },
+        sizes: [],
         lines: [
           {
             inventoryItemId: 'milk',
@@ -2086,6 +2089,10 @@ describe('InventoryService', () => {
           .fn<() => Promise<unknown>>()
           .mockResolvedValue({ count: 0 }),
       },
+      recipeSizeVariant: {
+        updateMany: jest.fn<() => Promise<unknown>>().mockResolvedValue({ count: 0 }),
+        create: jest.fn<() => Promise<unknown>>().mockResolvedValue({}),
+      },
       menuItem: {
         update: menuUpdate,
         findMany: jest.fn<() => Promise<unknown>>().mockResolvedValue([]),
@@ -2358,6 +2365,10 @@ describe('InventoryService', () => {
       recipeComponent: {
         deleteMany: recipeComponentDeleteMany,
         createMany: recipeComponentCreateMany,
+      },
+      recipeSizeVariant: {
+        updateMany: jest.fn<() => Promise<unknown>>().mockResolvedValue({ count: 0 }),
+        create: jest.fn<() => Promise<unknown>>().mockResolvedValue({}),
       },
       inventoryRecipe: { update: updateRecipeRecord },
     };
