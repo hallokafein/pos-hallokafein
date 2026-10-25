@@ -1,32 +1,34 @@
 # Deploy produksi (VPS)
 
-Panduan ini hanya dijalankan **setelah staging lulus**. Commit yang dideploy: `e14fe25` (`origin/main`). Commit ini membawa perbaikan nama ukuran, migrasi Prisma yang tertunda, modul analytics/ETL, dan perubahan inventory.
+Panduan ini hanya dijalankan **setelah staging lulus** dan Anda menyetujui deploy. Commit yang dideploy: `e14fe25`. Commit ini membawa perbaikan nama ukuran, migrasi Prisma yang tertunda, modul analytics/ETL, dan perubahan inventory.
 
-Server: Biznet VPS, Ubuntu 26.04, IP `139.190.100.236`. Aplikasi di `/opt/hallo-kafein/app`, container `hallo-kafein-api-1` dan `hallo-kafein-db-1`. Detail lengkap ada di dokumen internal server.
+## Kondisi server (dicatat 2026-10-26)
 
-## Prasyarat (cek sebelum mulai)
+- Compose produksi: `/opt/hallo-kafein/compose.yml`, project `hallo-kafein`. Konfigurasi dan secret ada di `/opt/hallo-kafein/.env`. Jangan tampilkan isinya.
+- Service: `db` (container `hallo-kafein-db-1`, tidak membuka port ke host), `migrate` (menjalankan `db:deploy` lalu berhenti), dan `api` (port `127.0.0.1:3000`).
+- Kode berada di `/opt/hallo-kafein/app`, saat ini di commit `5705081`.
+- Container `hallo-kafein-api-1` adalah satu-satunya API yang berjalan. Proses `node apps/api/dist/main.js` yang terlihat di `ps` adalah proses di dalam container itu, bukan API kedua.
+- Staging (`/opt/hallo-kafein-staging`) memakai database di `127.0.0.1:5434` dan tidak menyentuh produksi.
 
-- [ ] Staging dengan commit `e14fe25` lulus: migrasi selesai, tidak ada baris dengan `finished_at` kosong di `_prisma_migrations`, API staging merespons, pesanan uji berhasil.
+## Prasyarat
+
+- [ ] Staging dengan commit `e14fe25` lulus: migrasi selesai, API staging merespons, pesanan uji berhasil.
 - [ ] Anda sudah menyetujui deploy produksi.
-- [ ] Ada ruang disk cukup untuk backup (`df -h /`).
-- [ ] Waktu deploy dipilih saat kasir tidak sedang melayani.
+- [ ] Ruang disk cukup untuk backup: `df -h /`.
+- [ ] Waktu deploy dipilih saat kasir tidak sedang melayani. API akan restart dan terputus beberapa detik.
 
 ## 1. Backup database produksi
 
-```bash
-sudo /opt/hallo-kafein/scripts/backup-db.sh
-ls -lh /var/backups/hallo-kafein/ | tail -n 3
-```
-
-Jika skrip belum dipasang, jalankan manual:
+Jalankan dari folder produksi. Skrip ini hanya ada setelah repo produksi di-pull ke commit yang memuat `scripts/backup-db.sh`. Jika belum ada, pakai perintah manual di bawah.
 
 ```bash
 cd /opt/hallo-kafein
 sudo docker exec hallo-kafein-db-1 sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB"' | gzip > ~/backup-pre-deploy-$(date +%F-%H%M).sql.gz
 gzip -t ~/backup-pre-deploy-*.sql.gz && echo OK
+ls -lh ~/backup-pre-deploy-*.sql.gz
 ```
 
-Jangan lanjut jika backup gagal atau ukurannya kecil.
+Jangan lanjut jika `gzip -t` tidak menampilkan `OK` atau ukuran file terlalu kecil.
 
 ## 2. Ambil kode commit e14fe25
 
@@ -38,43 +40,51 @@ git checkout e14fe25
 git log --oneline -1
 ```
 
-Jika `git status` menampilkan perubahan lokal di server, berhenti dan periksa dulu. Jangan menimpa perubahan yang tidak dikenal.
+Hasil yang benar: `e14fe25 Persist order size names...`.
 
-## 3. Migrasi database produksi
+Jika `git status --short` menampilkan perubahan lokal, berhenti dan periksa dulu. Jangan menimpa perubahan yang tidak dikenal.
 
-Ambil `DATABASE_URL` dari env yang dipakai API. Jangan tampilkan nilainya di layar atau log.
+## 3. Build image dan jalankan migrasi produksi
+
+Migrasi dijalankan oleh service `migrate` di compose, dengan env dari `.env`. Jangan jalankan `prisma migrate dev`.
 
 ```bash
-cd /opt/hallo-kafein/app
-npm ci
-npm run db:generate
-npm run db:deploy
+cd /opt/hallo-kafein
+sudo docker compose build migrate api
+sudo docker compose run --rm migrate
 ```
 
-Periksa hasilnya:
+Hasil yang benar pada akhir output: `No pending migrations to apply` atau `All migrations have been successfully applied`. Jika ada error, berhenti dan jangan lanjut ke langkah 4.
+
+Periksa tidak ada migrasi yang belum selesai atau di-rollback:
 
 ```bash
-sudo docker exec hallo-kafein-db-1 psql -U hallo_kafein -d hallo_kafein -c "select migration_name, finished_at, rolled_back_at from _prisma_migrations where finished_at is null or rolled_back_at is not null;"
+sudo docker exec hallo-kafein-db-1 sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select migration_name, finished_at, rolled_back_at from _prisma_migrations where finished_at is null and rolled_back_at is null;"'
 ```
 
 Hasil yang benar: 0 baris.
 
-## 4. Build dan restart API
+Catatan: baris lama dengan `rolled_back_at` terisi adalah riwayat percobaan dan memang tetap ada. Jangan dihapus.
+
+## 4. Restart API
 
 ```bash
 cd /opt/hallo-kafein
-sudo docker compose up -d --build api
+sudo docker compose up -d api
 sudo docker compose ps
 ```
 
-Jika nama service API di `compose.yml` berbeda dari `api`, sesuaikan.
+Hasil yang benar: `hallo-kafein-api-1` berstatus `running` atau `healthy`.
 
 ## 5. Verifikasi
 
 ```bash
+sudo docker inspect --format '{{.State.Health.Status}}' hallo-kafein-api-1
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3000/
 sudo docker logs --tail 50 hallo-kafein-api-1
 ```
+
+Status health harus `healthy`. Kode HTTP apa pun selain `000` berarti API menjawab. Log tidak boleh berisi error berulang.
 
 Lalu dari aplikasi kasir:
 - Login sebagai owner dan kasir.
@@ -83,15 +93,17 @@ Lalu dari aplikasi kasir:
 
 ## 6. Jika gagal
 
-1. Kembalikan kode ke commit sebelumnya:
+1. Kembalikan kode dan API ke commit sebelumnya (`5705081`):
    ```bash
    cd /opt/hallo-kafein/app
-   git checkout <commit-sebelumnya>
-   cd /opt/hallo-kafein && sudo docker compose up -d --build api
+   git checkout 5705081
+   cd /opt/hallo-kafein
+   sudo docker compose build api
+   sudo docker compose up -d api
    ```
-2. Migrasi Prisma tidak otomatis bisa dibatalkan. Jika data rusak, pulihkan dari backup langkah 1 dengan persetujuan Anda dan simpan dulu data terbaru sebelum mengembalikan.
+2. Migrasi Prisma tidak otomatis bisa dibatalkan. Kode lama biasanya masih bisa membaca skema baru, tetapi bila ada data rusak, pulihkan dari backup langkah 1 setelah Anda setujui. Simpan dulu data terbaru sebelum memulihkan.
 
 ## Catatan
 
-- Langkah 2 sampai 4 mengubah produksi. Jalankan hanya dengan persetujuan Anda setelah staging lulus.
-- Kode di `e14fe25` mengubah cara ukuran disimpan. Pesanan lama tetap tanpa nama ukuran, karena datanya sudah tersimpan seperti itu.
+- Langkah 2 sampai 4 mengubah produksi. Jalankan hanya setelah staging lulus dan Anda menyetujuinya.
+- Pesanan lama tetap tanpa nama ukuran, karena datanya sudah tersimpan seperti itu. Yang baru akan memakai nama ukuran.
