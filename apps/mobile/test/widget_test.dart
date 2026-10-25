@@ -492,6 +492,9 @@ void main() {
     await tester.tap(find.text('Latte').last);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('beans:')), findsNothing);
+    await tester.ensureVisible(
+        find.byKey(const ValueKey('recipe-add-ingredient-')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('recipe-add-ingredient-')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('recipe-pick-beans')));
@@ -1634,6 +1637,52 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
+  testWidgets('cashier charges the selected size price step', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 900);
+    final container = ProviderContainer(
+      overrides: [
+        posControllerProvider.overrideWith(SizedCatalogPosController.new),
+        posOrderRepositoryProvider.overrideWith((ref) {
+          final repository =
+              DriftPosOrderRepository(AppDatabase(NativeDatabase.memory()));
+          ref.onDispose(repository.close);
+          return repository;
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: Scaffold(
+            body: CashierScreen(
+              onCheckout: () {},
+              onCompleteOrder: (_, __) async => null,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Latte Ukuran'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('cashier-size-large')));
+    await tester.pumpAndSettle();
+    expect(find.text('Tambah · Rp31.000'), findsOneWidget);
+    await tester.tap(find.text('Tambah · Rp31.000'));
+    await tester.pumpAndSettle();
+
+    final cart = container.read(posControllerProvider).requireValue.cart;
+    expect(cart.single.sizeVariant?.id, 'large');
+    expect(cart.single.unitPrice, 31000);
+    expect(cart.single.lineTotal, 31000);
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
   testWidgets('adds a configured drink to the cart', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1280, 900);
@@ -1676,7 +1725,7 @@ void main() {
     await tester.tap(find.text('Kopi Susu Gula Aren'));
     await tester.pumpAndSettle();
     expect(find.text('Sajikan'), findsOneWidget);
-    expect(find.text('PILIH 1'), findsNWidgets(2));
+    expect(find.text('PILIH 1–1'), findsNWidgets(2));
     expect(find.text('BOLEH DILEWATI'), findsOneWidget);
 
     final panasChoice = find.byWidgetPredicate(
@@ -1721,7 +1770,7 @@ void main() {
     expect(find.text('Biaya layanan (5%)'), findsNothing);
     expect(find.text('Pajak (11%)'), findsOneWidget);
     expect(find.text('Total tagihan'), findsOneWidget);
-    expect(find.text('Rp31.080'), findsWidgets);
+    expect(find.text('Rp31.000'), findsWidgets);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
@@ -1903,6 +1952,7 @@ class _FakeBaristaInventoryApi extends PosApiClient {
     double? packageQuantity,
     int? openedShelfLifeDays,
     Map<String, Object?>? nutrition,
+    String type = 'UNCATEGORIZED',
   }) async {
     createdItems.add(name);
     return {'id': 'created-item'};
@@ -1917,10 +1967,12 @@ class _FakeBaristaInventoryApi extends PosApiClient {
     required String category,
     String? menuCode,
     int? targetMarginPercent,
+    int? salePrice,
     bool createMenu = false,
     required List<Map<String, Object?>> lines,
     List<Map<String, Object?>> components = const [],
     List<Map<String, Object?>> modifierGroups = const [],
+    List<Map<String, Object?>> sizeVariants = const [],
   }) async {
     createdRecipes.add(name);
     return {'id': 'created-recipe'};
@@ -2102,6 +2154,9 @@ class _FakeOwnerModeApi extends PosApiClient {
   Future<List<Map<String, dynamic>>> fetchInventoryRecipes() async => [];
 
   @override
+  Future<List<Map<String, dynamic>>> fetchMonthlyStocktakes() async => [];
+
+  @override
   Future<List<Product>> fetchMenu() async => [];
 
   @override
@@ -2207,7 +2262,11 @@ class MockBaristaController extends PosController {
 }
 
 class _CheckoutAckApi extends PosApiClient {
-  _CheckoutAckApi() : super(baseUrl: 'https://pos.example.test');
+  _CheckoutAckApi()
+      : super(
+          baseUrl: 'https://pos.example.test',
+          storage: _InMemoryTokenStorage(),
+        );
 
   int createOrderCalls = 0;
 
@@ -2219,6 +2278,23 @@ class _CheckoutAckApi extends PosApiClient {
     createOrderCalls += 1;
     return order.copyWith(syncStatus: SyncStatus.synced);
   }
+
+  @override
+  Future<List<PosOrder>> fetchOrders({DateTime? from, DateTime? to}) async =>
+      const <PosOrder>[];
+}
+
+class _InMemoryTokenStorage implements PosTokenStorage {
+  final Map<String, String> values = {};
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+
+  @override
+  Future<void> delete(String key) async => values.remove(key);
 }
 
 class MockCheckoutController extends PosController {
@@ -2242,6 +2318,29 @@ class MockCheckoutController extends PosController {
         ],
       );
 }
+
+class SizedCatalogPosController extends PosController {
+  @override
+  Future<PosState> build() async => PosState(
+        usesServerCatalog: true,
+        serverMenu: [sizedLatteForTest],
+      );
+}
+
+const sizedLatteForTest = Product(
+  id: 'sized-latte',
+  name: 'Latte Ukuran',
+  category: 'Kopi',
+  description: 'Uji ukuran',
+  price: 25000,
+  accent: 0xff315b49,
+  modifierGroups: [],
+  sizeVariants: [
+    MenuSizeVariant(id: 'regular', name: 'Regular', hpp: 4000, priceAdjustment: 0),
+    MenuSizeVariant(id: 'medium', name: 'Medium', hpp: 5000, priceAdjustment: 3000),
+    MenuSizeVariant(id: 'large', name: 'Large', hpp: 9000, priceAdjustment: 6000),
+  ],
+);
 
 class MockPosController extends PosController {
   @override

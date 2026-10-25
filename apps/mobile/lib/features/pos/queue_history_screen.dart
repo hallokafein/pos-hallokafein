@@ -417,6 +417,8 @@ class _BusinessIntelligenceScreenState
   int _salesReportRetry = 0;
   String? _salesReportCacheKey;
   Future<Map<String, dynamic>>? _salesReportFuture;
+  String? _analyticsCacheKey;
+  Future<Map<String, dynamic>>? _analyticsFuture;
 
   Future<void> _exportUsageReport() async {
     if (_exportingUsageReport) return;
@@ -527,6 +529,19 @@ class _BusinessIntelligenceScreenState
     }
     final reportRequest =
         _salesReportFuture ?? Future<Map<String, dynamic>>.value(const {});
+    final analyticsBounds = reportBounds;
+    if (shouldLoadSalesReport && analyticsBounds != null && ownerModeActive) {
+      final analyticsKey =
+          '${analyticsBounds.$1}:${analyticsBounds.$2}:$_salesReportRetry';
+      if (analyticsKey != _analyticsCacheKey) {
+        _analyticsCacheKey = analyticsKey;
+        _analyticsFuture = ref.read(posApiClientProvider).fetchAnalyticsReport(
+              from: analyticsBounds.$1,
+              to: analyticsBounds.$2,
+            );
+      }
+    }
+    final analyticsRequest = _analyticsFuture;
     final selectedContent = switch (tabs[selectedIndex]) {
       'Bahan Baku' => const InventoryStockReportTab(),
       'Data outlet' => const _OutletDataTransferTab(),
@@ -537,6 +552,7 @@ class _BusinessIntelligenceScreenState
           exportingUsageReport: _exportingUsageReport,
           reportAvailable: ownerModeActive,
           reportRequest: reportRequest,
+          analyticsRequest: analyticsRequest,
           onRetryReport: () => setState(() => _salesReportRetry++),
           ownerModeActive: ownerModeActive,
         ),
@@ -1204,6 +1220,7 @@ class _SalesReportTab extends StatelessWidget {
     required this.exportingUsageReport,
     required this.reportAvailable,
     required this.reportRequest,
+    this.analyticsRequest,
     required this.onRetryReport,
     required this.ownerModeActive,
   });
@@ -1214,6 +1231,7 @@ class _SalesReportTab extends StatelessWidget {
   final bool exportingUsageReport;
   final bool reportAvailable;
   final Future<Map<String, dynamic>> reportRequest;
+  final Future<Map<String, dynamic>>? analyticsRequest;
   final VoidCallback onRetryReport;
   final bool ownerModeActive;
 
@@ -1354,6 +1372,11 @@ class _SalesReportTab extends StatelessWidget {
                           owner: ownerData != null,
                           periodLabel: periodLabel,
                         ),
+                      ),
+                    if (analyticsRequest != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 18),
+                        child: _AnalyticsSection(future: analyticsRequest!),
                       ),
                     if (ownerData != null) ...[
                       const SizedBox(height: 18),
@@ -1763,6 +1786,60 @@ class _OperationalReportCardsState extends State<_OperationalReportCards> {
         for (final row in weekdays)
           Text('${row['weekday']} · ${row['transactions']} transaksi'),
       ],
+    );
+  }
+}
+
+class _AnalyticsSection extends StatelessWidget {
+  const _AnalyticsSection({required this.future});
+
+  final Future<Map<String, dynamic>> future;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Map<String, dynamic>>(
+      future: future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Padding(
+            padding: EdgeInsets.all(12),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (snapshot.hasError || snapshot.data == null) {
+          return const Text('Data analisis harian belum dapat dimuat.');
+        }
+        final salesDaily = (snapshot.data!['salesDaily'] as List).cast<Map>();
+        final consumption =
+            (snapshot.data!['stockConsumption'] as List).cast<Map>();
+        final totalValue = consumption.fold<num>(
+          0,
+          (sum, row) => sum + (row['consumedValue'] as num),
+        );
+        return Column(
+          key: const ValueKey('analytics-section'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Tren harian · analitik server',
+                style: TextStyle(fontWeight: FontWeight.w800)),
+            if (salesDaily.isEmpty)
+              const Text('Belum ada data harian pada periode ini.'),
+            for (final row in salesDaily.take(14))
+              Text(
+                '${row['day']} · ${row['transactions']} trx · ${formatRupiah((row['grossAmount'] as num).round())}',
+              ),
+            const SizedBox(height: 8),
+            Text(
+              'Konsumsi bahan · ${formatRupiah(totalValue.round())}',
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+            for (final row in consumption.take(5))
+              Text(
+                '${row['itemName'] ?? row['itemCode'] ?? 'Bahan'} · ${row['consumedQuantity']} ${row['baseUnit'] ?? ''}',
+              ),
+          ],
+        );
+      },
     );
   }
 }
@@ -2370,24 +2447,29 @@ class _InventoryUsageRow extends StatelessWidget {
                 _UsageValueChip(
                     label: 'Resep',
                     value:
-                        '${(row['theoreticalUsage'] as num).toStringAsFixed(1)} ${row['unit']}'),
+                        '${_formatQuantity(row['theoreticalUsage'] as num)} ${row['unit']}'),
                 _UsageValueChip(
                     label: 'Terjual',
                     value:
-                        '${(row['saleMovement'] as num).toStringAsFixed(1)} ${row['unit']}'),
+                        '${_formatQuantity(row['actualSaleConsumption'] as num)} ${row['unit']}'),
                 _UsageValueChip(
                     label: 'Terbuang',
                     value:
-                        '${(row['waste'] as num).toStringAsFixed(1)} ${row['unit']}'),
+                        '${_formatQuantity(row['waste'] as num)} ${row['unit']}'),
                 _UsageValueChip(
                     label: 'Penyesuaian',
                     value:
-                        '${(row['adjustment'] as num).toStringAsFixed(1)} ${row['unit']}'),
+                        '${_formatQuantity(row['adjustment'] as num)} ${row['unit']}'),
               ],
             ),
           ],
         ),
       );
+}
+
+String _formatQuantity(num value) {
+  final text = value.toStringAsFixed(1);
+  return text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
 }
 
 class _UsageValueChip extends StatelessWidget {

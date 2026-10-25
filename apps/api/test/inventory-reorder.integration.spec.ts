@@ -72,7 +72,10 @@ postgresDescribe('PostgreSQL Owner inventory reorder-level API', () => {
     );
 
     prisma = new PrismaClient({
-      adapter: new PrismaPg({ connectionString: schemaUrl }, { schema }),
+      adapter: new PrismaPg(
+        { connectionString: schemaUrl, options: `-c search_path=${schema}` },
+        { schema },
+      ),
     });
     await prisma.$connect();
     const outlet = await prisma.outlet.create({
@@ -201,6 +204,63 @@ postgresDescribe('PostgreSQL Owner inventory reorder-level API', () => {
     expect(movements[0]?.quantityDelta.toNumber()).toBe(750);
     expect(movements[0]?.unitCostSnapshot.toNumber()).toBe(120);
     expect(movements[0]?.valueDelta.toNumber()).toBe(90_000);
+  });
+
+  it('allows a recipe edited back to an earlier content hash (A -> B -> A)', async () => {
+    const milk = await prisma.inventoryItem.create({
+      data: {
+        outletId,
+        code: `milk-${randomUUID()}`,
+        name: 'Milk for recipe history',
+        baseUnit: 'MILLILITER',
+        onHand: 5000,
+        averageUnitCost: 35,
+      },
+    });
+    const created = await request(app.getHttpServer())
+      .post('/api/v1/inventory/recipes')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({
+        name: 'Recipe history latte',
+        category: 'Kopi Susu',
+        createMenu: true,
+        targetMarginPercent: 60,
+        lines: [{ inventoryItemId: milk.id, quantity: 150 }],
+      })
+      .expect(201);
+    const recipeId = created.body.id as string;
+    const menuItemId = (
+      await prisma.inventoryRecipe.findUniqueOrThrow({
+        where: { id: recipeId },
+        select: { menuItemId: true },
+      })
+    ).menuItemId;
+    expect(menuItemId).toEqual(expect.any(String));
+
+    const patch = (quantity: number) =>
+      request(app.getHttpServer())
+        .patch(`/api/v1/inventory/recipes/${recipeId}`)
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .send({
+          name: 'Recipe history latte',
+          category: 'Kopi Susu',
+          lines: [{ inventoryItemId: milk.id, quantity }],
+        })
+        .expect(200);
+    await patch(200);
+    await patch(150);
+
+    const versions = await prisma.menuRecipeVersion.findMany({
+      where: { outletId, menuItemId: menuItemId as string },
+      orderBy: { version: 'asc' },
+      select: { version: true, contentHash: true, validTo: true },
+    });
+    expect(versions).toHaveLength(3);
+    expect(versions.map((v) => v.version)).toEqual([1, 2, 3]);
+    expect(versions[2]?.contentHash).toBe(versions[0]?.contentHash);
+    expect(versions[2]?.contentHash).not.toBe(versions[1]?.contentHash);
+    expect(versions[2]?.validTo).toBeNull();
+    expect(versions[0]?.validTo).not.toBeNull();
   });
 
   it('records manual stock receipts using the same atomic ledger constraint', async () => {
@@ -414,6 +474,7 @@ postgresDescribe('PostgreSQL Owner inventory reorder-level API', () => {
       .set('Authorization', `Bearer ${baristaToken}`)
       .send({
         name: 'Barista-created recipe',
+        createMenu: true,
         lines: [{ inventoryItemId: created.body.id as string, quantity: 30 }],
       })
       .expect(201);
@@ -536,6 +597,107 @@ postgresDescribe('PostgreSQL Owner inventory reorder-level API', () => {
         await prisma.inventoryItem.findUniqueOrThrow({ where: { id: itemId } })
       ).reorderLevel.toNumber(),
     ).toBe(1750);
+  });
+  it('persists recipe size variants with ingredient and sub-recipe lines on update', async () => {
+    const milk = await prisma.inventoryItem.create({
+      data: {
+        outletId,
+        code: `milk-size-${randomUUID()}`,
+        name: 'Milk for size variants',
+        baseUnit: 'MILLILITER',
+        onHand: 5000,
+        averageUnitCost: 35,
+      },
+    });
+    const created = await request(app.getHttpServer())
+      .post('/api/v1/inventory/recipes')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({
+        name: 'Size variant latte',
+        category: 'Kopi Susu',
+        createMenu: true,
+        targetMarginPercent: 60,
+        lines: [{ inventoryItemId: milk.id, quantity: 150 }],
+      })
+      .expect(201);
+    const recipeId = created.body.id as string;
+
+    const espresso = await request(app.getHttpServer())
+      .post('/api/v1/inventory/recipes')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({
+        name: 'Espresso shot base',
+        category: 'Kopi Susu',
+        lines: [{ inventoryItemId: milk.id, quantity: 30 }],
+      })
+      .expect(201);
+    const espressoId = espresso.body.id as string;
+
+    await request(app.getHttpServer())
+      .patch(`/api/v1/inventory/recipes/${recipeId}`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({
+        name: 'Size variant latte',
+        category: 'Kopi Susu',
+        lines: [{ inventoryItemId: milk.id, quantity: 150 }],
+        sizeVariants: [
+          {
+            name: 'Large',
+            priceAdjustment: 25000,
+            lines: [
+              { inventoryItemId: milk.id, quantity: 100 },
+              { recipeId: espressoId, quantity: 1 },
+            ],
+          },
+        ],
+      })
+      .expect(200);
+
+    const large = await prisma.recipeSizeVariant.findMany({
+      where: { recipeId, isActive: true },
+      include: { lines: true },
+    });
+    expect(large).toHaveLength(1);
+    expect(large[0]).toMatchObject({
+      outletId,
+      name: 'Large',
+      priceAdjustment: 25000,
+      sortOrder: 0,
+    });
+    expect(large[0]?.lines).toHaveLength(2);
+    for (const line of large[0]?.lines ?? []) {
+      expect(line.outletId).toBe(outletId);
+    }
+    expect(
+      large[0]?.lines.find((line) => line.componentRecipeId === espressoId),
+    ).toMatchObject({ inventoryItemId: null, quantity: expect.anything() });
+
+    await request(app.getHttpServer())
+      .patch(`/api/v1/inventory/recipes/${recipeId}`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({
+        name: 'Size variant latte',
+        category: 'Kopi Susu',
+        lines: [{ inventoryItemId: milk.id, quantity: 150 }],
+        sizeVariants: [
+          {
+            name: 'Regular',
+            lines: [{ inventoryItemId: milk.id, quantity: 150 }],
+          },
+        ],
+      })
+      .expect(200);
+
+    const active = await prisma.recipeSizeVariant.findMany({
+      where: { recipeId, isActive: true },
+      select: { name: true },
+    });
+    expect(active.map((variant) => variant.name)).toEqual(['Regular']);
+    const previous = await prisma.recipeSizeVariant.findFirstOrThrow({
+      where: { recipeId, name: 'Large' },
+      select: { isActive: true },
+    });
+    expect(previous.isActive).toBe(false);
   });
 });
 

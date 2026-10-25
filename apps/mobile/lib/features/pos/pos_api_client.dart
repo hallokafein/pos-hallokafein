@@ -578,6 +578,7 @@ class PosApiClient {
     String? menuCode,
     bool createMenu = false,
     int? targetMarginPercent,
+    int? salePrice,
     required List<Map<String, Object?>> lines,
     List<Map<String, Object?>> components = const [],
     List<Map<String, Object?>> modifierGroups = const [],
@@ -592,6 +593,7 @@ class PosApiClient {
         'createMenu': createMenu,
         if (targetMarginPercent != null)
           'targetMarginPercent': targetMarginPercent,
+        if (salePrice != null) 'salePrice': salePrice,
         'lines': lines,
         'components': components,
         if (modifierGroups.isNotEmpty) 'modifierGroups': modifierGroups,
@@ -617,6 +619,7 @@ class PosApiClient {
     String? menuCode,
     bool createMenu = false,
     int? targetMarginPercent,
+    int? salePrice,
     required List<Map<String, Object?>> lines,
     List<Map<String, Object?>> components = const [],
     List<Map<String, Object?>> modifierGroups = const [],
@@ -631,6 +634,7 @@ class PosApiClient {
         'createMenu': createMenu,
         if (targetMarginPercent != null)
           'targetMarginPercent': targetMarginPercent,
+        if (salePrice != null) 'salePrice': salePrice,
         'lines': lines,
         'components': components,
         if (modifierGroups.isNotEmpty) 'modifierGroups': modifierGroups,
@@ -722,6 +726,37 @@ class PosApiClient {
           'Server mengirim laporan penjualan tidak valid');
     }
     return data;
+  }
+
+  Future<Map<String, dynamic>> fetchAnalyticsReport({
+    required String from,
+    required String to,
+  }) async {
+    if (_isOfflineSession) {
+      throw StateError('Analisis BI memerlukan koneksi server');
+    }
+    final query = {'from': from, 'to': to};
+    final responses = await Future.wait([
+      _dio.get<Map<String, dynamic>>(
+        '/api/v1/analytics/sales-daily',
+        queryParameters: query,
+        options: _authOptions(),
+      ),
+      _dio.get<Map<String, dynamic>>(
+        '/api/v1/analytics/stock-consumption',
+        queryParameters: query,
+        options: _authOptions(),
+      ),
+    ]);
+    final daily = responses[0].data;
+    final consumption = responses[1].data;
+    if (daily?['rows'] is! List || consumption?['rows'] is! List) {
+      throw const FormatException('Server mengirim data analisis tidak valid');
+    }
+    return {
+      'salesDaily': daily!['rows'],
+      'stockConsumption': consumption!['rows'],
+    };
   }
 
   Future<Uint8List> exportOutletWorkbook() async {

@@ -74,8 +74,8 @@ describe('API health and order contracts (e2e)', () => {
             userId: 'user-id',
             outletId: 'outlet-id',
             role: 'OWNER',
-            expiresAt: new Date('2026-10-16T00:00:00.000Z'),
-            ownerModeExpiresAt: new Date('2026-10-16T00:00:00.000Z'),
+            expiresAt: new Date('2030-01-01T00:00:00.000Z'),
+            ownerModeExpiresAt: new Date('2030-01-01T00:00:00.000Z'),
           };
           return true;
         },
@@ -132,7 +132,7 @@ describe('API health and order contracts (e2e)', () => {
 
   it('returns the authenticated user identity for session restoration', async () => {
     auth.session.mockResolvedValueOnce({
-      expiresAt: '2026-10-16T00:00:00.000Z',
+      expiresAt: '2030-01-01T00:00:00.000Z',
       user: {
         id: 'user-id',
         email: 'owner@example.com',
@@ -148,8 +148,8 @@ describe('API health and order contracts (e2e)', () => {
       .expect(200);
     expect(auth.session).toHaveBeenCalledWith(
       'user-id',
-      new Date('2026-10-16T00:00:00.000Z'),
-      new Date('2026-10-16T00:00:00.000Z'),
+      new Date('2030-01-01T00:00:00.000Z'),
+      new Date('2030-01-01T00:00:00.000Z'),
     );
   });
 

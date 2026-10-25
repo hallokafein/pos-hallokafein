@@ -276,6 +276,7 @@ class PosController extends AsyncNotifier<PosState> {
     required Product product,
     required int hpp,
     required int targetMarginPercent,
+    int? manualHpp,
   }) async {
     if (hpp <= 0) throw ArgumentError('HPP harus lebih dari nol.');
     final salePrice = recommendedSalePrice(

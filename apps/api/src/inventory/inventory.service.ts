@@ -1316,7 +1316,7 @@ export class InventoryService {
         sizes: {
           where: { isActive: true },
           orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
-          include: { lines: { include: { inventoryItem: true } } },
+          include: { lines: { include: { inventoryItem: true, componentRecipe: { include: { lines: { include: { inventoryItem: true } } } } } } },
         },
         components: {
           include: {
@@ -1372,19 +1372,31 @@ export class InventoryService {
       sizeVariants: (recipe.sizes ?? []).map((variant) => ({
         id: variant.id,
         name: variant.name,
+        priceAdjustment: variant.priceAdjustment,
+        manualHpp: variant.manualHpp,
         sortOrder: variant.sortOrder,
         lines: variant.lines,
-        hpp: Math.round(
-          variant.lines.reduce(
-            (sum, line) =>
+        hpp: variant.manualHpp ?? Math.round(
+          variant.lines.reduce((sum, line) => {
+            if (line.componentRecipe) {
+              const subrecipeHpp = this.recipeLineHpp(
+                line.componentRecipe.lines,
+              );
+              return sum + subrecipeHpp * Number(line.quantity);
+            }
+            return (
               sum +
               Number(line.quantity) *
-                Number(line.inventoryItem.averageUnitCost),
-            0,
-          ),
+                Number(line.inventoryItem!.averageUnitCost)
+            );
+          }, 0),
         ),
-        hasCompleteCost: variant.lines.every(
-          (line) => Number(line.inventoryItem.averageUnitCost) > 0,
+        hasCompleteCost: variant.lines.every((line) =>
+          line.componentRecipe
+            ? line.componentRecipe.lines.every(
+                (subLine) => Number(subLine.inventoryItem.averageUnitCost) > 0,
+              )
+            : Number(line.inventoryItem!.averageUnitCost) > 0,
         ),
       })),
       modifierGroups:
@@ -1569,9 +1581,17 @@ export class InventoryService {
               inventoryTracked: lines.length > 0 || components.length > 0,
               recipeKnown: true,
               recipeUnknownSince: null,
-              ...(targetMarginPercent !== undefined
-                ? this.recipePriceFromHpp(hpp, targetMarginPercent)
+              ...(input.manualHpp !== undefined
+                ? { manualHpp: input.manualHpp }
                 : {}),
+              ...(input.salePrice != null
+                ? { price: input.salePrice }
+                : targetMarginPercent !== undefined
+                  ? this.recipePriceFromHpp(
+                      input.manualHpp ?? hpp,
+                      targetMarginPercent,
+                    )
+                  : {}),
             },
           });
         }
@@ -1611,7 +1631,7 @@ export class InventoryService {
             lines: { include: { inventoryItem: true } },
             sizes: {
               orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
-              include: { lines: { include: { inventoryItem: true } } },
+              include: { lines: { include: { inventoryItem: true, componentRecipe: { include: { lines: { include: { inventoryItem: true } } } } } } },
             },
             components: {
               include: {
@@ -1791,7 +1811,9 @@ export class InventoryService {
         (current.sizes ?? []).map((variant) => ({
           name: variant.name,
           lines: variant.lines.map((line) => ({
-            inventoryItemId: line.inventoryItemId,
+            ...(line.inventoryItemId
+              ? { inventoryItemId: line.inventoryItemId }
+              : { recipeId: line.componentRecipeId! }),
             quantity: Number(line.quantity),
           })),
         })),
@@ -1909,9 +1931,17 @@ export class InventoryService {
               inventoryTracked: lines.length > 0 || components.length > 0,
               recipeKnown: true,
               recipeUnknownSince: null,
-              ...(targetMarginPercent !== undefined
-                ? this.recipePriceFromHpp(hpp, targetMarginPercent)
+              ...(input.manualHpp !== undefined
+                ? { manualHpp: input.manualHpp }
                 : {}),
+              ...(input.salePrice != null
+                ? { price: input.salePrice }
+                : targetMarginPercent !== undefined
+                  ? this.recipePriceFromHpp(
+                      input.manualHpp ?? hpp,
+                      targetMarginPercent,
+                    )
+                  : {}),
             },
           });
         }
@@ -1926,7 +1956,7 @@ export class InventoryService {
             lines: { include: { inventoryItem: true } },
             sizes: {
               orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
-              include: { lines: { include: { inventoryItem: true } } },
+              include: { lines: { include: { inventoryItem: true, componentRecipe: { include: { lines: { include: { inventoryItem: true } } } } } } },
             },
             components: {
               include: {
@@ -2742,10 +2772,16 @@ export class InventoryService {
           (line) =>
             !Number.isFinite(line.quantity) ||
             line.quantity <= 0 ||
-            line.quantity > 1000000,
+            line.quantity > 1000000 ||
+            !line.inventoryItemId === !line.recipeId,
         ) ||
-        new Set(variant.lines.map((line) => line.inventoryItemId)).size !==
-          variant.lines.length
+        new Set(
+          variant.lines.map((line) =>
+            line.inventoryItemId
+              ? `item:${line.inventoryItemId}`
+              : `recipe:${line.recipeId}`,
+          ),
+        ).size !== variant.lines.length
       ) {
         throw new ConflictException(
           `Size ${variant.name} needs unique, positive inventory quantities`,
@@ -2765,7 +2801,18 @@ export class InventoryService {
     const ids = [
       ...new Set(
         variants.flatMap((variant) =>
-          variant.lines.map((line) => line.inventoryItemId),
+          variant.lines
+            .map((line) => line.inventoryItemId)
+            .filter((id): id is string => !!id),
+        ),
+      ),
+    ];
+    const recipeIds = [
+      ...new Set(
+        variants.flatMap((variant) =>
+          variant.lines
+            .map((line) => line.recipeId)
+            .filter((id): id is string => !!id),
         ),
       ),
     ];
@@ -2779,8 +2826,20 @@ export class InventoryService {
     if (byId.size !== ids.length) {
       throw new NotFoundException('Active size ingredient not found');
     }
+    const subrecipes = recipeIds.length
+      ? await this.prisma.inventoryRecipe.findMany({
+          where: { outletId, id: { in: recipeIds } },
+          select: { id: true },
+        })
+      : [];
+    if (subrecipes.length !== recipeIds.length) {
+      throw new NotFoundException('Subresep untuk ukuran tidak ditemukan');
+    }
     for (const variant of variants) {
       for (const line of variant.lines) {
+        if (!line.inventoryItemId) {
+          continue;
+        }
         const item = byId.get(line.inventoryItemId)!;
         if (item.baseUnit === 'EACH' && !Number.isInteger(line.quantity)) {
           throw new ConflictException(
@@ -2806,11 +2865,13 @@ export class InventoryService {
           recipeId,
           menuItemId,
           name: variant.name,
+          priceAdjustment: variant.priceAdjustment ?? 0,
+          manualHpp: variant.manualHpp ?? null,
           sortOrder,
           lines: {
             create: variant.lines.map((line) => ({
-              outletId,
-              inventoryItemId: line.inventoryItemId,
+              inventoryItemId: line.inventoryItemId ?? null,
+              componentRecipeId: line.recipeId ?? null,
               quantity: new Prisma.Decimal(line.quantity),
             })),
           },

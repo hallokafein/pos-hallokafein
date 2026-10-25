@@ -15,12 +15,14 @@ class InventoryRecipeDraft {
     required this.modifierAttachments,
     required this.sizeVariants,
     required this.createMenu,
+    this.salePrice,
   });
 
   final String name;
   final String category;
   final String? menuCode;
   final int targetMarginPercent;
+  final int? salePrice;
   final List<Map<String, Object?>> lines;
   final List<Map<String, Object?>> components;
   final List<Map<String, Object?>> modifierAttachments;
@@ -66,11 +68,16 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
   late final Map<String, TextEditingController> _sizeNames;
   late final Map<String, Map<String, double>> _sizeQuantities;
   late final Map<String, Set<String>> _sizeIngredientIds;
+  late final Map<String, Map<String, double>> _sizeSubrecipeQuantities;
+  late final Map<String, Set<String>> _sizeSubrecipeIds;
+  late final Map<String, TextEditingController> _sizePriceAdjustments;
+  late final Map<String, TextEditingController> _sizeManualHpp;
   String? _menuCode;
 
   bool _createMenu = true;
   String? _lineLimitError;
   late int _margin;
+  late final TextEditingController _typedSalePriceController;
 
   @override
   void initState() {
@@ -81,6 +88,9 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
         widget.recipe == null ? true : widget.recipe?['isSubrecipe'] != true;
     final linkedMenu =
         widget.menuItems.where((item) => item.id == _menuCode).firstOrNull;
+    _typedSalePriceController = TextEditingController(
+      text: linkedMenu == null ? '' : '${linkedMenu.price}',
+    );
     _category = TextEditingController(
       text: (widget.recipe?['category'] as String?) ??
           linkedMenu?.category ??
@@ -151,11 +161,30 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
           in widget.recipe?['components'] as List<dynamic>? ?? const [])
         component['recipeId'] as String: _number(component['quantity']),
     };
-    final sizes = widget.recipe?['sizeVariants'] as List<dynamic>? ?? const [];
+    final sizes = widget.recipe?['sizeVariants'] as List<dynamic>? ??
+        (widget.recipe == null
+            ? const <Map<String, Object?>>[
+                {'name': 'Reguler', 'priceAdjustment': 0, 'lines': []},
+              ]
+            : const <Map<String, Object?>>[]);
     _sizeNames = {
       for (var index = 0; index < sizes.length; index++)
         'size-$index': TextEditingController(
           text: (sizes[index] as Map)['name']?.toString() ?? '',
+        ),
+    };
+    _sizePriceAdjustments = {
+      for (var index = 0; index < sizes.length; index++)
+        'size-$index': TextEditingController(
+          text: ((sizes[index] as Map)['priceAdjustment'] as num? ?? 0)
+              .toInt()
+              .toString(),
+        ),
+    };
+    _sizeManualHpp = {
+      for (var index = 0; index < sizes.length; index++)
+        'size-$index': TextEditingController(
+          text: (sizes[index] as Map)['manualHpp']?.toString() ?? '',
         ),
     };
     _sizeQuantities = {
@@ -163,12 +192,25 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
         'size-$index': {
           for (final line
               in (sizes[index] as Map)['lines'] as List<dynamic>? ?? const [])
-            (line as Map)['inventoryItemId'] as String:
-                _number(line['quantity']),
+            if ((line as Map)['inventoryItemId'] != null)
+              line['inventoryItemId'] as String: _number(line['quantity']),
         },
     };
     _sizeIngredientIds = {
       for (final entry in _sizeQuantities.entries)
+        entry.key: entry.value.keys.toSet(),
+    };
+    _sizeSubrecipeQuantities = {
+      for (var index = 0; index < sizes.length; index++)
+        'size-$index': {
+          for (final line
+              in (sizes[index] as Map)['lines'] as List<dynamic>? ?? const [])
+            if ((line as Map)['componentRecipeId'] != null)
+              line['componentRecipeId'] as String: _number(line['quantity']),
+        },
+    };
+    _sizeSubrecipeIds = {
+      for (final entry in _sizeSubrecipeQuantities.entries)
         entry.key: entry.value.keys.toSet(),
     };
   }
@@ -177,7 +219,14 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
   void dispose() {
     _name.dispose();
     _category.dispose();
+    _typedSalePriceController.dispose();
+    for (final controller in _sizeManualHpp.values) {
+      controller.dispose();
+    }
     for (final controller in _sizeNames.values) {
+      controller.dispose();
+    }
+    for (final controller in _sizePriceAdjustments.values) {
       controller.dispose();
     }
     super.dispose();
@@ -186,6 +235,9 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
   double _number(Object? value) => value is num
       ? value.toDouble()
       : double.tryParse(value?.toString() ?? '') ?? 0;
+
+  String _quantityText(double value) =>
+      value % 1 == 0 ? value.toStringAsFixed(0) : value.toString();
 
   String _key(String itemId, String modifierId) => '$itemId:$modifierId';
 
@@ -216,10 +268,24 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
         return sum + entry.value * _number(recipe['hpp']);
       });
 
-  int? get _salePrice => recommendedSalePrice(
+  int? get _typedSalePrice {
+    final value = int.tryParse(
+        _typedSalePriceController.text.replaceAll(RegExp(r'[^0-9]'), ''));
+    return value != null && value > 0 ? value : null;
+  }
+
+  int? get _salePrice => _typedSalePrice ??
+      recommendedSalePrice(
         hpp: _hpp.round(),
         targetMarginPercent: _margin,
       );
+
+  int? get _marginFromTypedPrice {
+    final hpp = _hpp.round();
+    final price = _typedSalePrice;
+    if (hpp <= 0 || price == null || price <= hpp) return null;
+    return ((price - hpp) * 100 / price).round();
+  }
 
   List<Map<String, dynamic>> get _availableSubrecipes =>
       widget.availableSubrecipes
@@ -243,16 +309,43 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
     final id = 'size-${DateTime.now().microsecondsSinceEpoch}';
     setState(() {
       _sizeNames[id] = TextEditingController();
+      _sizePriceAdjustments[id] = TextEditingController();
+      _sizeManualHpp[id] = TextEditingController();
       _sizeQuantities[id] = {};
       _sizeIngredientIds[id] = {};
+      _sizeSubrecipeQuantities[id] = {};
+      _sizeSubrecipeIds[id] = {};
+    });
+  }
+
+  List<Map<String, dynamic>> _selectedSizeSubrecipes(String sizeId) =>
+      _availableSubrecipes
+          .where((row) => _sizeSubrecipeIds[sizeId]?.contains(row['id']) == true)
+          .toList(growable: false);
+
+  void _addSizeSubrecipe(String sizeId, String recipeId) {
+    setState(() {
+      _sizeSubrecipeIds[sizeId]!.add(recipeId);
+      _sizeSubrecipeQuantities[sizeId]!.putIfAbsent(recipeId, () => 1.0);
+    });
+  }
+
+  void _removeSizeSubrecipe(String sizeId, String recipeId) {
+    setState(() {
+      _sizeSubrecipeIds[sizeId]?.remove(recipeId);
+      _sizeSubrecipeQuantities[sizeId]?.remove(recipeId);
     });
   }
 
   void _removeSize(String id) {
     setState(() {
       _sizeNames.remove(id)?.dispose();
+      _sizePriceAdjustments.remove(id)?.dispose();
+      _sizeManualHpp.remove(id)?.dispose();
       _sizeQuantities.remove(id);
       _sizeIngredientIds.remove(id);
+      _sizeSubrecipeQuantities.remove(id);
+      _sizeSubrecipeIds.remove(id);
     });
   }
 
@@ -277,7 +370,10 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
     final itemId = item['id'] as String;
     setState(() {
       selected.add(itemId);
-      _sizeQuantities[sizeId]!.putIfAbsent(itemId, () => 0);
+      _sizeQuantities[sizeId]!.putIfAbsent(
+        itemId,
+        () => item['baseUnit'] == 'EACH' ? 1.0 : 0.0,
+      );
     });
   }
 
@@ -657,6 +753,31 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                       icon: const Icon(Icons.delete_outline),
                     ),
                   ]),
+                  TextFormField(
+                    key: ValueKey('recipe-size-price-${entry.key}'),
+                    controller: _sizePriceAdjustments[entry.key],
+                    onChanged: (_) => setState(() {}),
+                    keyboardType: const TextInputType.numberWithOptions(),
+                    decoration: InputDecoration(
+                      labelText: 'Tambahan harga (Rp, opsional)',
+                      helperText: _sizeRecommendedPrice(entry.key) == null
+                          ? 'Kosongkan untuk otomatis. Rekomendasi belum tersedia.'
+                          : 'Kosongkan untuk otomatis: ${formatRupiah(_sizeRecommendedPrice(entry.key)!)}',
+                      isDense: true,
+                    ),
+                  ),
+                  TextFormField(
+                    key: ValueKey('recipe-size-manual-hpp-${entry.key}'),
+                    controller: _sizeManualHpp[entry.key],
+                    onChanged: (_) => setState(() {}),
+                    keyboardType: const TextInputType.numberWithOptions(),
+                    decoration: const InputDecoration(
+                      labelText: 'HPP manual (Rp, opsional)',
+                      helperText:
+                          'Kosongkan untuk hitung otomatis dari bahan.',
+                      isDense: true,
+                    ),
+                  ),
                   if (_selectedSizeItems(entry.key).isEmpty)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 8),
@@ -674,12 +795,22 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                       ),
                       SizedBox(
                         width: 84,
-                        child: TextFormField(
+                        child: item['baseUnit'] == 'EACH'
+                            ? Align(
+                                alignment: Alignment.centerRight,
+                                child: Text(
+                                  '${_quantityText(_sizeQuantities[entry.key]![item['id']] ?? 1)} pcs',
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              )
+                            : TextFormField(
                           key: ValueKey(
                               'recipe-size-quantity-${entry.key}-${item['id']}'),
-                          initialValue: _sizeQuantities[entry.key]![item['id']]
-                                  ?.toString() ??
-                              '',
+                          initialValue: _sizeQuantities[entry.key]![item['id']] ==
+                                  null
+                              ? ''
+                              : _quantityText(
+                                  _sizeQuantities[entry.key]![item['id']]!),
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
                           inputFormatters: [
@@ -726,6 +857,82 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                         ),
                       ),
                     ]),
+                  for (final subrecipe in _selectedSizeSubrecipes(entry.key))
+                    Row(children: [
+                      Expanded(
+                        child: Text(
+                          '${subrecipe['name']} · subresep',
+                          style: const TextStyle(fontSize: 10),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 84,
+                        child: TextFormField(
+                          key: ValueKey(
+                              'recipe-size-subrecipe-quantity-${entry.key}-${subrecipe['id']}'),
+                          initialValue: _quantityText(
+                              _sizeSubrecipeQuantities[entry.key]![subrecipe['id']] ??
+                                  1),
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          decoration: const InputDecoration(
+                            labelText: 'porsi',
+                            isDense: true,
+                          ),
+                          onChanged: (value) => setState(() {
+                            final amount = double.tryParse(value) ?? 0;
+                            if (amount <= 0) {
+                              _sizeSubrecipeQuantities[entry.key]!
+                                  .remove(subrecipe['id']);
+                            } else {
+                              _sizeSubrecipeQuantities[entry.key]![
+                                  subrecipe['id'] as String] = amount;
+                            }
+                          }),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 32,
+                        child: IconButton(
+                          tooltip: 'Hapus ${subrecipe['name']} dari ukuran',
+                          onPressed: () => _removeSizeSubrecipe(
+                              entry.key, subrecipe['id'] as String),
+                          icon: const Icon(Icons.close_rounded, size: 17),
+                        ),
+                      ),
+                    ]),
+                  if (_availableSubrecipes.isNotEmpty)
+                    OutlinedButton.icon(
+                      key: ValueKey('recipe-size-add-subrecipe-${entry.key}'),
+                      onPressed: () async {
+                        final picked = await showModalBottomSheet<String>(
+                          context: context,
+                          builder: (sheetContext) => SafeArea(
+                            child: ListView(
+                              shrinkWrap: true,
+                              children: [
+                                for (final row in _availableSubrecipes.where(
+                                    (row) =>
+                                        _sizeSubrecipeIds[entry.key]
+                                            ?.contains(row['id']) !=
+                                        true))
+                                  ListTile(
+                                    title: Text(row['name']?.toString() ??
+                                        'Subresep'),
+                                    onTap: () => Navigator.pop(
+                                        sheetContext, row['id'] as String),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        );
+                        if (picked != null && mounted) {
+                          _addSizeSubrecipe(entry.key, picked);
+                        }
+                      },
+                      icon: const Icon(Icons.add_rounded, size: 16),
+                      label: const Text('Tambah subresep ukuran'),
+                    ),
                   OutlinedButton.icon(
                     key: ValueKey('recipe-size-add-ingredient-${entry.key}'),
                     onPressed: () => _addSizeIngredient(entry.key),
@@ -734,18 +941,12 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'HPP bahan ukuran: ${formatRupiah(_sizeHpp(entry.key).round())}',
+                    'HPP bahan ukuran: ${formatRupiah(_sizeHpp(entry.key).round())}${(_sizeManualHpp[entry.key]?.text.trim().isNotEmpty ?? false) ? ' (HPP manual)' : ''}',
                     style: const TextStyle(
                         color: AppPalette.roast,
                         fontSize: 11,
                         fontWeight: FontWeight.w800),
                   ),
-                  if (widget.canSetMenuPrice)
-                    Text(
-                      'Rekomendasi tambahan harga: ${_sizeRecommendedPrice(entry.key) == null ? 'belum tersedia' : formatRupiah(_sizeRecommendedPrice(entry.key)!)}',
-                      style: const TextStyle(
-                          color: AppPalette.inkFaint, fontSize: 10),
-                    ),
                 ],
               ),
             ),
@@ -758,15 +959,28 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
         ],
       );
 
-  double _sizeHpp(String sizeId) =>
-      _sizeQuantities[sizeId]?.entries.fold<double>(0, (total, entry) {
+  double _sizeHpp(String sizeId) {
+    final manual = int.tryParse(_sizeManualHpp[sizeId]?.text.trim() ?? '');
+    return manual?.toDouble() ?? _autoSizeHpp(sizeId);
+  }
+
+  double _autoSizeHpp(String sizeId) =>
+      (_sizeQuantities[sizeId]?.entries.fold<double>(0, (total, entry) {
         final item = widget.items.firstWhere(
           (item) => item['id'] == entry.key,
           orElse: () => const {},
         );
         return total + entry.value * _number(item['averageUnitCost']);
       }) ??
-      0;
+          0) +
+      (_sizeSubrecipeQuantities[sizeId]?.entries.fold<double>(0, (total, entry) {
+        final recipe = _availableSubrecipes.firstWhere(
+          (row) => row['id'] == entry.key,
+          orElse: () => const {},
+        );
+        return total + entry.value * _number(recipe['hpp']);
+      }) ??
+          0);
 
   int? _sizeRecommendedPrice(String sizeId) => recommendedSalePrice(
         hpp: _sizeHpp(sizeId).round(),
@@ -1259,6 +1473,23 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                           ],
                         ),
                         const SizedBox(height: 10),
+                        TextField(
+                          controller: _typedSalePriceController,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly
+                          ],
+                          onChanged: (_) => setState(() {
+                            final margin = _marginFromTypedPrice;
+                            if (margin != null) _margin = margin;
+                          }),
+                          decoration: const InputDecoration(
+                            labelText: 'Harga jual (opsional)',
+                            helperText:
+                                'Isi untuk menghitung margin kotor dari HPP per porsi.',
+                          ),
+                        ),
+                        const SizedBox(height: 10),
                         Row(
                           children: [
                             const Expanded(
@@ -1283,8 +1514,15 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                           label: '$_margin%',
                           onChanged: _hpp <= 0
                               ? null
-                              : (value) =>
-                                  setState(() => _margin = value.round()),
+                              : (value) => setState(() {
+                                    _margin = value.round();
+                                    final price = recommendedSalePrice(
+                                      hpp: _hpp.round(),
+                                      targetMarginPercent: _margin,
+                                    );
+                                    _typedSalePriceController.text =
+                                        price == null ? '' : '$price';
+                                  }),
                         ),
                         Row(
                           children: [
@@ -1390,18 +1628,47 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                       .toList(growable: false);
                   final sizeVariants = _sizeNames.entries
                       .map((entry) {
-                        final sizeLines = _sizeQuantities[entry.key]!
-                            .entries
-                            .where((line) =>
-                                line.value > 0 &&
-                                (_sizeIngredientIds[entry.key]
-                                        ?.contains(line.key) ??
-                                    false))
-                            .map((line) => <String, Object?>{
-                                  'inventoryItemId': line.key,
-                                  'quantity': line.value,
-                                })
-                            .toList(growable: false);
+                        final ownLines = [
+                          ..._sizeQuantities[entry.key]!.entries
+                              .where((line) =>
+                                  line.value > 0 &&
+                                  (_sizeIngredientIds[entry.key]
+                                          ?.contains(line.key) ??
+                                      false))
+                              .map((line) => <String, Object?>{
+                                    'inventoryItemId': line.key,
+                                    'quantity': line.value,
+                                  }),
+                          ..._sizeSubrecipeQuantities[entry.key]!.entries
+                              .where((line) =>
+                                  line.value > 0 &&
+                                  (_sizeSubrecipeIds[entry.key]
+                                          ?.contains(line.key) ??
+                                      false))
+                              .map((line) => <String, Object?>{
+                                    'recipeId': line.key,
+                                    'quantity': line.value,
+                                  }),
+                        ];
+                        // Reguler baru memakai bahan resep dasar jika tidak diubah.
+                        final sizeLines = ownLines.isEmpty &&
+                                widget.recipe == null &&
+                                entry.key == 'size-0'
+                            ? [
+                                for (final line in lines)
+                                  if (line['modifierId'] == null)
+                                    <String, Object?>{
+                                      'inventoryItemId':
+                                          line['inventoryItemId'],
+                                      'quantity': line['quantity'],
+                                    },
+                                for (final component in components)
+                                  <String, Object?>{
+                                    'recipeId': component['recipeId'],
+                                    'quantity': component['quantity'],
+                                  },
+                              ]
+                            : ownLines;
                         if (sizeLines.isEmpty) {
                           setState(() => _lineLimitError =
                               'Setidaknya satu bahan wajib di setiap ukuran.');
@@ -1409,6 +1676,18 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                         }
                         return <String, Object?>{
                           'name': entry.value.text.trim(),
+                          'priceAdjustment': int.tryParse(
+                                  _sizePriceAdjustments[entry.key]?.text
+                                          .trim() ??
+                                      '') ??
+                              _sizeRecommendedPrice(entry.key) ??
+                              0,
+                          if (int.tryParse(
+                                  _sizeManualHpp[entry.key]?.text.trim() ??
+                                      '') !=
+                              null)
+                            'manualHpp': int.parse(
+                                _sizeManualHpp[entry.key]!.text.trim()),
                           'lines': sizeLines,
                         };
                       })
@@ -1428,6 +1707,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                       category: _category.text.trim(),
                       menuCode: _menuCode,
                       targetMarginPercent: _margin,
+                      salePrice: _typedSalePrice,
                       lines: lines,
                       components: components,
                       modifierAttachments: _modifierAttachments(),

@@ -147,6 +147,7 @@ export const MenuItemScalarFieldEnum = {
   modifierGroups: 'modifierGroups',
   accent: 'accent',
   targetMarginPercent: 'targetMarginPercent',
+  manualHpp: 'manualHpp',
   inventoryTracked: 'inventoryTracked',
   recipeKnown: 'recipeKnown',
   recipeUnknownSince: 'recipeUnknownSince',
@@ -440,6 +441,8 @@ export const RecipeSizeVariantScalarFieldEnum = {
   recipeId: 'recipeId',
   menuItemId: 'menuItemId',
   name: 'name',
+  priceAdjustment: 'priceAdjustment',
+  manualHpp: 'manualHpp',
   sortOrder: 'sortOrder',
   isActive: 'isActive',
   createdAt: 'createdAt',
@@ -454,6 +457,7 @@ export const RecipeSizeVariantLineScalarFieldEnum = {
   outletId: 'outletId',
   variantId: 'variantId',
   inventoryItemId: 'inventoryItemId',
+  componentRecipeId: 'componentRecipeId',
   quantity: 'quantity',
   createdAt: 'createdAt'
 } as const

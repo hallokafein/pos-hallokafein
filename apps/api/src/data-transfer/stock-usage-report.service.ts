@@ -326,6 +326,20 @@ export class StockUsageReportService {
         include: {
           menuItem: true,
           lines: { include: { inventoryItem: true } },
+          sizes: {
+            where: { isActive: true },
+            orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+            include: {
+              lines: {
+                include: {
+                  inventoryItem: true,
+                  componentRecipe: {
+                    include: { lines: { include: { inventoryItem: true } } },
+                  },
+                },
+              },
+            },
+          },
         },
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
       }),
@@ -473,7 +487,20 @@ export class StockUsageReportService {
     );
     const recipeRowsCount = menus.reduce((count, menu) => {
       const recipe = recipeByMenuId.get(menu.id);
-      return count + Math.max(recipe?.lines.length ?? 0, 1);
+      const sizeLineCount = (recipe?.sizes ?? []).reduce(
+        (sum, size) =>
+          sum +
+          size.lines.reduce(
+            (n, line) =>
+              n +
+              (line.componentRecipe
+                ? Math.max(line.componentRecipe.lines.length, 1)
+                : 1),
+            0,
+          ),
+        0,
+      );
+      return count + Math.max(recipe?.lines.length ?? 0, 1) + sizeLineCount;
     }, 0);
     const reconciliation = reconcileStockMovements(
       movements.map((movement) => ({
@@ -740,6 +767,52 @@ export class StockUsageReportService {
           ),
           'Estimasi biaya resep dari harga pokok bahan saat ini.',
         ]);
+      }
+      for (const size of recipe.sizes ?? []) {
+        for (const line of size.lines) {
+          const ingredients = line.inventoryItem
+            ? [{ item: line.inventoryItem, quantity: line.quantity.toNumber(), via: '' }]
+            : (line.componentRecipe?.lines ?? []).map((child) => ({
+                item: child.inventoryItem,
+                quantity: child.quantity.toNumber() * line.quantity.toNumber(),
+                via: ` (subresep ${line.componentRecipe!.name ?? ''})`,
+              }));
+          if (ingredients.length === 0) {
+            recipeRows.push([
+              menu.name,
+              menu.code,
+              menu.status === 'ACTIVE' ? 'Aktif' : 'Nonaktif',
+              menu.price.toNumber(),
+              recipe.name,
+              '',
+              '',
+              '',
+              null,
+              `Ukuran ${size.name}`,
+              null,
+              'Subresep ukuran belum memiliki bahan.',
+            ]);
+          }
+          for (const ingredient of ingredients) {
+            recipeRows.push([
+              menu.name,
+              menu.code,
+              menu.status === 'ACTIVE' ? 'Aktif' : 'Nonaktif',
+              menu.price.toNumber(),
+              recipe.name,
+              `${ingredient.item.name}${ingredient.via}`,
+              ingredient.item.code,
+              unitLabel(ingredient.item.baseUnit),
+              ingredient.quantity,
+              `Ukuran ${size.name}`,
+              roundDecimal(
+                ingredient.quantity * ingredient.item.averageUnitCost.toNumber(),
+                2,
+              ),
+              'Estimasi biaya ukuran dari harga pokok bahan saat ini.',
+            ]);
+          }
+        }
       }
     }
 

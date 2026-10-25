@@ -196,6 +196,12 @@ export class CreateMenuItemDto {
   targetMarginPercent?: number;
 
   @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(2147483647)
+  manualHpp?: number | null;
+
+  @IsOptional()
   @IsArray()
   @ArrayMaxSize(30)
   @ValidateNested({ each: true })
@@ -238,6 +244,12 @@ export class UpdateMenuItemDto {
   @Min(0)
   @Max(99)
   targetMarginPercent?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(2147483647)
+  manualHpp?: number | null;
 
   @IsOptional()
   @IsArray()

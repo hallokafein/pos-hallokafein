@@ -1628,7 +1628,16 @@ describe('InventoryService', () => {
         sizes: {
           where: { isActive: true },
           orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
-          include: { lines: { include: { inventoryItem: true } } },
+          include: {
+            lines: {
+              include: {
+                inventoryItem: true,
+                componentRecipe: {
+                  include: { lines: { include: { inventoryItem: true } } },
+                },
+              },
+            },
+          },
         },
         components: {
           include: {

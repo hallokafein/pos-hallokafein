@@ -45,7 +45,10 @@ postgresDescribe('PostgreSQL migrations and order transactions', () => {
     );
 
     prisma = new PrismaClient({
-      adapter: new PrismaPg({ connectionString: schemaUrl }, { schema }),
+      adapter: new PrismaPg(
+        { connectionString: schemaUrl, options: `-c search_path=${schema}` },
+        { schema },
+      ),
     });
     await prisma.$connect();
     orders = new OrdersService(prisma as unknown as PrismaService);
@@ -84,6 +87,47 @@ postgresDescribe('PostgreSQL migrations and order transactions', () => {
           },
         ],
       },
+    });
+    await prisma.modifierGroup.create({
+      data: { id: 'milk', outletId, code: 'milk', title: 'Milk' },
+    });
+    await prisma.modifierOption.createMany({
+      data: [
+        {
+          id: 'regular',
+          outletId,
+          groupId: 'milk',
+          code: 'regular',
+          name: 'Regular',
+          priceAdjustment: 0,
+        },
+        {
+          id: 'oat',
+          outletId,
+          groupId: 'milk',
+          code: 'oat',
+          name: 'Oat',
+          priceAdjustment: 10000,
+        },
+      ],
+    });
+    const menuGroupId = randomUUID();
+    await prisma.menuModifierGroup.create({
+      data: {
+        id: menuGroupId,
+        outletId,
+        menuItemId: menuItem.id,
+        groupId: 'milk',
+        required: true,
+        minSelections: 1,
+        maxSelections: 1,
+      },
+    });
+    await prisma.menuModifierGroupOption.createMany({
+      data: [
+        { outletId, menuGroupId, groupId: 'milk', modifierId: 'regular' },
+        { outletId, menuGroupId, groupId: 'milk', modifierId: 'oat' },
+      ],
     });
     const recipe = await prisma.inventoryRecipe.create({
       data: {
@@ -148,6 +192,7 @@ postgresDescribe('PostgreSQL migrations and order transactions', () => {
       'inventory_package_lots.sealed_count',
       'opened_inventory_packages.remaining_quantity',
       'opened_inventory_packages.use_by_at',
+      'recipe_size_variants.price_adjustment',
     ]) {
       expect(present.has(required)).toBe(true);
     }
@@ -192,13 +237,14 @@ postgresDescribe('PostgreSQL migrations and order transactions', () => {
       discount: 0,
       serviceCharge: 0,
       tax: 12100,
-      total: 122100,
+      total: 122000,
       amountReceived: 130000,
-      change: 7900,
+      change: 8000,
     });
     expect(retry.id).toBe(first.id);
     expect(stored.subtotalAmount).toBe(110000);
-    expect(stored.totalAmount).toBe(122100);
+    expect(stored.totalAmount).toBe(122000);
+    expect(stored.roundingAdjustment).toBe(-100);
     expect(stored.serviceCharge).toBe(0);
     expect(stored.taxAmount).toBe(12100);
     expect(stored.lines).toHaveLength(1);
@@ -274,6 +320,10 @@ postgresDescribe('PostgreSQL migrations and order transactions', () => {
   });
 
   it('rejects stock shortages and competing checkouts without partial reservations', async () => {
+    await prisma.inventoryItem.updateMany({
+      where: { outletId },
+      data: { reservedQuantity: new Prisma.Decimal(0) },
+    });
     const orderCountBefore = await prisma.order.count({ where: { outletId } });
     const reservationCountBefore = await prisma.inventoryReservation.count({
       where: { outletId },
@@ -592,6 +642,82 @@ postgresDescribe('PostgreSQL migrations and order transactions', () => {
         where: { idempotencyKey: input.idempotencyKey },
       }),
     ).toBe(0);
+  });
+
+  it('uses the manual HPP as the order line snapshot when set and the recipe HPP otherwise', async () => {
+    const makeInput = (key: string): CreateOrderDto => ({
+      idempotencyKey: key,
+      createdAt: new Date().toISOString(),
+      paymentMethod:
+        PaymentMethod.QRIS as unknown as CreateOrderDto['paymentMethod'],
+      lines: [
+        {
+          productId: 'integration-latte',
+          quantity: 1,
+          modifierIds: ['regular'],
+          options: ['Regular'],
+        },
+      ],
+    });
+
+    await prisma.inventoryItem.updateMany({
+      where: { outletId, code: 'integration-oat-milk' },
+      data: { onHand: new Prisma.Decimal(100000), reservedQuantity: 0 },
+    });
+    const recipeKey = `manual-hpp-recipe-${randomUUID()}`;
+    await orders.create(outletId, makeInput(recipeKey));
+    const recipeLine = await prisma.orderLine.findFirstOrThrow({
+      where: { order: { outletId, idempotencyKey: recipeKey } },
+    });
+    const recipeHpp = recipeLine.hppSnapshot;
+    expect(recipeHpp).toBeGreaterThan(0);
+
+    await prisma.menuItem.updateMany({
+      where: { outletId, code: 'integration-latte' },
+      data: { manualHpp: 25000 },
+    });
+    const manualKey = `manual-hpp-manual-${randomUUID()}`;
+    await orders.create(outletId, makeInput(manualKey));
+    const manualLine = await prisma.orderLine.findFirstOrThrow({
+      where: { order: { outletId, idempotencyKey: manualKey } },
+    });
+    expect(manualLine.hppSnapshot).toBe(25000);
+    expect(manualLine.hppSnapshot).not.toBe(recipeHpp);
+  });
+
+  it('stores a size price adjustment and defaults it to 0 when omitted', async () => {
+    const recipe = await prisma.inventoryRecipe.findFirstOrThrow({
+      where: { outletId },
+    });
+    const menuItemId = recipe.menuItemId as string;
+    const large = await prisma.recipeSizeVariant.create({
+      data: {
+        outletId,
+        recipeId: recipe.id,
+        menuItemId,
+        name: 'Large',
+        priceAdjustment: 6000,
+        sortOrder: 2,
+      },
+    });
+    const regular = await prisma.recipeSizeVariant.create({
+      data: {
+        outletId,
+        recipeId: recipe.id,
+        menuItemId,
+        name: 'Regular',
+        sortOrder: 0,
+      },
+    });
+
+    const stored = await prisma.recipeSizeVariant.findMany({
+      where: { id: { in: [large.id, regular.id] } },
+      orderBy: { sortOrder: 'asc' },
+    });
+    expect(stored.map((size) => [size.name, size.priceAdjustment])).toEqual([
+      ['Regular', 0],
+      ['Large', 6000],
+    ]);
   });
 });
 

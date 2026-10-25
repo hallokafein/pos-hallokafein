@@ -30,12 +30,14 @@ export type MenuItemAvgAggregateOutputType = {
   price: runtime.Decimal | null
   accent: number | null
   targetMarginPercent: number | null
+  manualHpp: number | null
 }
 
 export type MenuItemSumAggregateOutputType = {
   price: runtime.Decimal | null
   accent: number | null
   targetMarginPercent: number | null
+  manualHpp: number | null
 }
 
 export type MenuItemMinAggregateOutputType = {
@@ -49,6 +51,7 @@ export type MenuItemMinAggregateOutputType = {
   status: $Enums.MenuItemStatus | null
   accent: number | null
   targetMarginPercent: number | null
+  manualHpp: number | null
   inventoryTracked: boolean | null
   recipeKnown: boolean | null
   recipeUnknownSince: Date | null
@@ -67,6 +70,7 @@ export type MenuItemMaxAggregateOutputType = {
   status: $Enums.MenuItemStatus | null
   accent: number | null
   targetMarginPercent: number | null
+  manualHpp: number | null
   inventoryTracked: boolean | null
   recipeKnown: boolean | null
   recipeUnknownSince: Date | null
@@ -86,6 +90,7 @@ export type MenuItemCountAggregateOutputType = {
   modifierGroups: number
   accent: number
   targetMarginPercent: number
+  manualHpp: number
   inventoryTracked: number
   recipeKnown: number
   recipeUnknownSince: number
@@ -99,12 +104,14 @@ export type MenuItemAvgAggregateInputType = {
   price?: true
   accent?: true
   targetMarginPercent?: true
+  manualHpp?: true
 }
 
 export type MenuItemSumAggregateInputType = {
   price?: true
   accent?: true
   targetMarginPercent?: true
+  manualHpp?: true
 }
 
 export type MenuItemMinAggregateInputType = {
@@ -118,6 +125,7 @@ export type MenuItemMinAggregateInputType = {
   status?: true
   accent?: true
   targetMarginPercent?: true
+  manualHpp?: true
   inventoryTracked?: true
   recipeKnown?: true
   recipeUnknownSince?: true
@@ -136,6 +144,7 @@ export type MenuItemMaxAggregateInputType = {
   status?: true
   accent?: true
   targetMarginPercent?: true
+  manualHpp?: true
   inventoryTracked?: true
   recipeKnown?: true
   recipeUnknownSince?: true
@@ -155,6 +164,7 @@ export type MenuItemCountAggregateInputType = {
   modifierGroups?: true
   accent?: true
   targetMarginPercent?: true
+  manualHpp?: true
   inventoryTracked?: true
   recipeKnown?: true
   recipeUnknownSince?: true
@@ -261,6 +271,7 @@ export type MenuItemGroupByOutputType = {
   modifierGroups: runtime.JsonValue
   accent: number
   targetMarginPercent: number
+  manualHpp: number | null
   inventoryTracked: boolean
   recipeKnown: boolean
   recipeUnknownSince: Date | null
@@ -303,6 +314,7 @@ export type MenuItemWhereInput = {
   modifierGroups?: Prisma.JsonFilter<"MenuItem">
   accent?: Prisma.IntFilter<"MenuItem"> | number
   targetMarginPercent?: Prisma.IntFilter<"MenuItem"> | number
+  manualHpp?: Prisma.IntNullableFilter<"MenuItem"> | number | null
   inventoryTracked?: Prisma.BoolFilter<"MenuItem"> | boolean
   recipeKnown?: Prisma.BoolFilter<"MenuItem"> | boolean
   recipeUnknownSince?: Prisma.DateTimeNullableFilter<"MenuItem"> | Date | string | null
@@ -332,6 +344,7 @@ export type MenuItemOrderByWithRelationInput = {
   modifierGroups?: Prisma.SortOrder
   accent?: Prisma.SortOrder
   targetMarginPercent?: Prisma.SortOrder
+  manualHpp?: Prisma.SortOrderInput | Prisma.SortOrder
   inventoryTracked?: Prisma.SortOrder
   recipeKnown?: Prisma.SortOrder
   recipeUnknownSince?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -366,6 +379,7 @@ export type MenuItemWhereUniqueInput = Prisma.AtLeast<{
   modifierGroups?: Prisma.JsonFilter<"MenuItem">
   accent?: Prisma.IntFilter<"MenuItem"> | number
   targetMarginPercent?: Prisma.IntFilter<"MenuItem"> | number
+  manualHpp?: Prisma.IntNullableFilter<"MenuItem"> | number | null
   inventoryTracked?: Prisma.BoolFilter<"MenuItem"> | boolean
   recipeKnown?: Prisma.BoolFilter<"MenuItem"> | boolean
   recipeUnknownSince?: Prisma.DateTimeNullableFilter<"MenuItem"> | Date | string | null
@@ -395,6 +409,7 @@ export type MenuItemOrderByWithAggregationInput = {
   modifierGroups?: Prisma.SortOrder
   accent?: Prisma.SortOrder
   targetMarginPercent?: Prisma.SortOrder
+  manualHpp?: Prisma.SortOrderInput | Prisma.SortOrder
   inventoryTracked?: Prisma.SortOrder
   recipeKnown?: Prisma.SortOrder
   recipeUnknownSince?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -422,6 +437,7 @@ export type MenuItemScalarWhereWithAggregatesInput = {
   modifierGroups?: Prisma.JsonWithAggregatesFilter<"MenuItem">
   accent?: Prisma.IntWithAggregatesFilter<"MenuItem"> | number
   targetMarginPercent?: Prisma.IntWithAggregatesFilter<"MenuItem"> | number
+  manualHpp?: Prisma.IntNullableWithAggregatesFilter<"MenuItem"> | number | null
   inventoryTracked?: Prisma.BoolWithAggregatesFilter<"MenuItem"> | boolean
   recipeKnown?: Prisma.BoolWithAggregatesFilter<"MenuItem"> | boolean
   recipeUnknownSince?: Prisma.DateTimeNullableWithAggregatesFilter<"MenuItem"> | Date | string | null
@@ -440,6 +456,7 @@ export type MenuItemCreateInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -469,6 +486,7 @@ export type MenuItemUncheckedCreateInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -496,6 +514,7 @@ export type MenuItemUpdateInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -525,6 +544,7 @@ export type MenuItemUncheckedUpdateInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -553,6 +573,7 @@ export type MenuItemCreateManyInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -571,6 +592,7 @@ export type MenuItemUpdateManyMutationInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -590,6 +612,7 @@ export type MenuItemUncheckedUpdateManyInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -629,6 +652,7 @@ export type MenuItemCountOrderByAggregateInput = {
   modifierGroups?: Prisma.SortOrder
   accent?: Prisma.SortOrder
   targetMarginPercent?: Prisma.SortOrder
+  manualHpp?: Prisma.SortOrder
   inventoryTracked?: Prisma.SortOrder
   recipeKnown?: Prisma.SortOrder
   recipeUnknownSince?: Prisma.SortOrder
@@ -640,6 +664,7 @@ export type MenuItemAvgOrderByAggregateInput = {
   price?: Prisma.SortOrder
   accent?: Prisma.SortOrder
   targetMarginPercent?: Prisma.SortOrder
+  manualHpp?: Prisma.SortOrder
 }
 
 export type MenuItemMaxOrderByAggregateInput = {
@@ -653,6 +678,7 @@ export type MenuItemMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   accent?: Prisma.SortOrder
   targetMarginPercent?: Prisma.SortOrder
+  manualHpp?: Prisma.SortOrder
   inventoryTracked?: Prisma.SortOrder
   recipeKnown?: Prisma.SortOrder
   recipeUnknownSince?: Prisma.SortOrder
@@ -671,6 +697,7 @@ export type MenuItemMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   accent?: Prisma.SortOrder
   targetMarginPercent?: Prisma.SortOrder
+  manualHpp?: Prisma.SortOrder
   inventoryTracked?: Prisma.SortOrder
   recipeKnown?: Prisma.SortOrder
   recipeUnknownSince?: Prisma.SortOrder
@@ -682,6 +709,7 @@ export type MenuItemSumOrderByAggregateInput = {
   price?: Prisma.SortOrder
   accent?: Prisma.SortOrder
   targetMarginPercent?: Prisma.SortOrder
+  manualHpp?: Prisma.SortOrder
 }
 
 export type MenuItemScalarRelationFilter = {
@@ -750,6 +778,14 @@ export type EnumMenuItemStatusFieldUpdateOperationsInput = {
 
 export type IntFieldUpdateOperationsInput = {
   set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
   increment?: number
   decrement?: number
   multiply?: number
@@ -903,6 +939,7 @@ export type MenuItemCreateWithoutOutletInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -930,6 +967,7 @@ export type MenuItemUncheckedCreateWithoutOutletInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -987,6 +1025,7 @@ export type MenuItemScalarWhereInput = {
   modifierGroups?: Prisma.JsonFilter<"MenuItem">
   accent?: Prisma.IntFilter<"MenuItem"> | number
   targetMarginPercent?: Prisma.IntFilter<"MenuItem"> | number
+  manualHpp?: Prisma.IntNullableFilter<"MenuItem"> | number | null
   inventoryTracked?: Prisma.BoolFilter<"MenuItem"> | boolean
   recipeKnown?: Prisma.BoolFilter<"MenuItem"> | boolean
   recipeUnknownSince?: Prisma.DateTimeNullableFilter<"MenuItem"> | Date | string | null
@@ -1005,6 +1044,7 @@ export type MenuItemCreateWithoutModifierMappingsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -1033,6 +1073,7 @@ export type MenuItemUncheckedCreateWithoutModifierMappingsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -1075,6 +1116,7 @@ export type MenuItemUpdateWithoutModifierMappingsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1103,6 +1145,7 @@ export type MenuItemUncheckedUpdateWithoutModifierMappingsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1129,6 +1172,7 @@ export type MenuItemCreateWithoutDiscountPresetsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -1157,6 +1201,7 @@ export type MenuItemUncheckedCreateWithoutDiscountPresetsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -1199,6 +1244,7 @@ export type MenuItemUpdateWithoutDiscountPresetsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1227,6 +1273,7 @@ export type MenuItemUncheckedUpdateWithoutDiscountPresetsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1253,6 +1300,7 @@ export type MenuItemCreateWithoutOrderLinesInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -1281,6 +1329,7 @@ export type MenuItemUncheckedCreateWithoutOrderLinesInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -1323,6 +1372,7 @@ export type MenuItemUpdateWithoutOrderLinesInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1351,6 +1401,7 @@ export type MenuItemUncheckedUpdateWithoutOrderLinesInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1377,6 +1428,7 @@ export type MenuItemCreateWithoutInventoryRecipesInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -1405,6 +1457,7 @@ export type MenuItemUncheckedCreateWithoutInventoryRecipesInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -1447,6 +1500,7 @@ export type MenuItemUpdateWithoutInventoryRecipesInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1475,6 +1529,7 @@ export type MenuItemUncheckedUpdateWithoutInventoryRecipesInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1501,6 +1556,7 @@ export type MenuItemCreateWithoutRecipeLinesInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -1529,6 +1585,7 @@ export type MenuItemUncheckedCreateWithoutRecipeLinesInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -1571,6 +1628,7 @@ export type MenuItemUpdateWithoutRecipeLinesInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1599,6 +1657,7 @@ export type MenuItemUncheckedUpdateWithoutRecipeLinesInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1625,6 +1684,7 @@ export type MenuItemCreateWithoutRecipeSizeVariantsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -1653,6 +1713,7 @@ export type MenuItemUncheckedCreateWithoutRecipeSizeVariantsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -1695,6 +1756,7 @@ export type MenuItemUpdateWithoutRecipeSizeVariantsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1723,6 +1785,7 @@ export type MenuItemUncheckedUpdateWithoutRecipeSizeVariantsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1749,6 +1812,7 @@ export type MenuItemCreateWithoutPriceHistoryInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -1777,6 +1841,7 @@ export type MenuItemUncheckedCreateWithoutPriceHistoryInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -1819,6 +1884,7 @@ export type MenuItemUpdateWithoutPriceHistoryInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1847,6 +1913,7 @@ export type MenuItemUncheckedUpdateWithoutPriceHistoryInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1873,6 +1940,7 @@ export type MenuItemCreateWithoutRecipeVersionsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -1901,6 +1969,7 @@ export type MenuItemUncheckedCreateWithoutRecipeVersionsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -1943,6 +2012,7 @@ export type MenuItemUpdateWithoutRecipeVersionsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1971,6 +2041,7 @@ export type MenuItemUncheckedUpdateWithoutRecipeVersionsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1997,6 +2068,7 @@ export type MenuItemCreateWithoutAvailabilityEventsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -2025,6 +2097,7 @@ export type MenuItemUncheckedCreateWithoutAvailabilityEventsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -2067,6 +2140,7 @@ export type MenuItemUpdateWithoutAvailabilityEventsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2095,6 +2169,7 @@ export type MenuItemUncheckedUpdateWithoutAvailabilityEventsInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2121,6 +2196,7 @@ export type MenuItemCreateManyOutletInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: number
   targetMarginPercent?: number
+  manualHpp?: number | null
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: Date | string | null
@@ -2139,6 +2215,7 @@ export type MenuItemUpdateWithoutOutletInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2166,6 +2243,7 @@ export type MenuItemUncheckedUpdateWithoutOutletInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2193,6 +2271,7 @@ export type MenuItemUncheckedUpdateManyWithoutOutletInput = {
   modifierGroups?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   accent?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  manualHpp?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   inventoryTracked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeKnown?: Prisma.BoolFieldUpdateOperationsInput | boolean
   recipeUnknownSince?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2315,6 +2394,7 @@ export type MenuItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   modifierGroups?: boolean
   accent?: boolean
   targetMarginPercent?: boolean
+  manualHpp?: boolean
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: boolean
@@ -2345,6 +2425,7 @@ export type MenuItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   modifierGroups?: boolean
   accent?: boolean
   targetMarginPercent?: boolean
+  manualHpp?: boolean
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: boolean
@@ -2365,6 +2446,7 @@ export type MenuItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   modifierGroups?: boolean
   accent?: boolean
   targetMarginPercent?: boolean
+  manualHpp?: boolean
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: boolean
@@ -2385,6 +2467,7 @@ export type MenuItemSelectScalar = {
   modifierGroups?: boolean
   accent?: boolean
   targetMarginPercent?: boolean
+  manualHpp?: boolean
   inventoryTracked?: boolean
   recipeKnown?: boolean
   recipeUnknownSince?: boolean
@@ -2392,7 +2475,7 @@ export type MenuItemSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MenuItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "code" | "name" | "category" | "description" | "price" | "status" | "modifierGroups" | "accent" | "targetMarginPercent" | "inventoryTracked" | "recipeKnown" | "recipeUnknownSince" | "createdAt" | "updatedAt", ExtArgs["result"]["menuItem"]>
+export type MenuItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "code" | "name" | "category" | "description" | "price" | "status" | "modifierGroups" | "accent" | "targetMarginPercent" | "manualHpp" | "inventoryTracked" | "recipeKnown" | "recipeUnknownSince" | "createdAt" | "updatedAt", ExtArgs["result"]["menuItem"]>
 export type MenuItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   modifierMappings?: boolean | Prisma.MenuItem$modifierMappingsArgs<ExtArgs>
@@ -2439,6 +2522,7 @@ export type $MenuItemPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     modifierGroups: runtime.JsonValue
     accent: number
     targetMarginPercent: number
+    manualHpp: number | null
     inventoryTracked: boolean
     recipeKnown: boolean
     recipeUnknownSince: Date | null
@@ -2888,6 +2972,7 @@ export interface MenuItemFieldRefs {
   readonly modifierGroups: Prisma.FieldRef<"MenuItem", 'Json'>
   readonly accent: Prisma.FieldRef<"MenuItem", 'Int'>
   readonly targetMarginPercent: Prisma.FieldRef<"MenuItem", 'Int'>
+  readonly manualHpp: Prisma.FieldRef<"MenuItem", 'Int'>
   readonly inventoryTracked: Prisma.FieldRef<"MenuItem", 'Boolean'>
   readonly recipeKnown: Prisma.FieldRef<"MenuItem", 'Boolean'>
   readonly recipeUnknownSince: Prisma.FieldRef<"MenuItem", 'DateTime'>

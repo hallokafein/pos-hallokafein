@@ -64,17 +64,20 @@ class MenuSizeVariant {
     required this.id,
     required this.name,
     required this.hpp,
+    this.priceAdjustment = 0,
   });
 
   final String id;
   final String name;
   final int hpp;
+  final int priceAdjustment;
 
   factory MenuSizeVariant.fromJson(Map<String, dynamic> json) =>
       MenuSizeVariant(
         id: json['id'] as String,
         name: json['name'] as String,
         hpp: (json['hpp'] as num?)?.round() ?? 0,
+        priceAdjustment: (json['priceAdjustment'] as num?)?.round() ?? 0,
       );
 }
 
@@ -92,6 +95,7 @@ class Product {
     this.featured = false,
     this.hpp,
     this.targetMarginPercent = 60,
+    this.manualHpp,
     this.sizeVariants = const [],
   });
 
@@ -107,6 +111,7 @@ class Product {
   final bool featured;
   final int? hpp;
   final int targetMarginPercent;
+  final int? manualHpp;
   final List<MenuSizeVariant> sizeVariants;
 
   factory Product.fromCatalogJson(Map<String, dynamic> json) => Product(
@@ -118,6 +123,7 @@ class Product {
         accent: json['accent'] as int? ?? 0xffb8865a,
         available: json['active'] as bool,
         targetMarginPercent: json['targetMarginPercent'] as int? ?? 60,
+        manualHpp: json['manualHpp'] as int?,
         modifierGroups: (json['modifierGroups'] as List<dynamic>? ?? const [])
             .map((group) =>
                 ModifierGroup.fromJson(group as Map<String, dynamic>))
@@ -142,6 +148,7 @@ class Product {
         'price': price,
         'accent': accent,
         'targetMarginPercent': targetMarginPercent,
+        'manualHpp': manualHpp,
         'sizeVariants': sizeVariants
             .map((variant) => {
                   'id': variant.id,
@@ -178,6 +185,7 @@ class Product {
         accent: json['accent'] as int? ?? 0xffb8865a,
         available: json['active'] as bool,
         targetMarginPercent: json['targetMarginPercent'] as int? ?? 60,
+        manualHpp: json['manualHpp'] as int?,
         modifierGroups: (json['modifierGroups'] as List<dynamic>? ?? const [])
             .map((group) =>
                 ModifierGroup.fromJson(group as Map<String, dynamic>))
@@ -192,6 +200,8 @@ class Product {
     int? price,
     int? hpp,
     int? targetMarginPercent,
+    int? manualHpp,
+    bool clearManualHpp = false,
     String? name,
     String? category,
     String? description,
@@ -212,6 +222,7 @@ class Product {
         featured: featured,
         hpp: hpp ?? this.hpp,
         targetMarginPercent: targetMarginPercent ?? this.targetMarginPercent,
+        manualHpp: clearManualHpp ? null : (manualHpp ?? this.manualHpp),
         sizeVariants: sizeVariants ?? this.sizeVariants,
       );
 }
@@ -374,7 +385,7 @@ class CartLine {
 
   int get unitPrice =>
       product.price +
-      (sizeVariant?.hpp ?? 0) +
+      (sizeVariant?.priceAdjustment ?? 0) +
       options.fold(0, (total, option) => total + option.priceAdjustment);
   int get lineTotal => unitPrice * quantity;
 

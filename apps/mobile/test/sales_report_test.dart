@@ -114,6 +114,61 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Owner sees daily analytics and stock consumption in Penjualan',
+      (tester) async {
+    final api = _SalesReportApi(owner: true);
+    final container = _container(api, owner: true);
+    addTearDown(container.dispose);
+    addTearDown(api.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: BusinessIntelligenceScreen(isOwner: true)),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Penjualan'));
+    await tester.tap(find.text('Penjualan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('bi-period-today')));
+    await tester.pumpAndSettle();
+
+    expect(api.analyticsCalls, greaterThan(0));
+    expect(find.byKey(const ValueKey('analytics-section')), findsOneWidget);
+    expect(find.text('Tren harian · analitik server'), findsOneWidget);
+    expect(find.text('2026-10-01 · 2 trx · Rp110.000'), findsOneWidget);
+    expect(find.text('Konsumsi bahan · Rp4.500'), findsOneWidget);
+    expect(find.text('Susu · 50 ml'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Owner sees a retry message when daily analytics fails',
+      (tester) async {
+    final api = _SalesReportApi(owner: true)..analyticsFailure = true;
+    final container = _container(api, owner: true);
+    addTearDown(container.dispose);
+    addTearDown(api.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: BusinessIntelligenceScreen(isOwner: true)),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Penjualan'));
+    await tester.tap(find.text('Penjualan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('bi-period-today')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('analytics-section')), findsNothing);
+    expect(find.text('Data analisis harian belum dapat dimuat.'),
+        findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('sales ledger adapts to phone and tablet widths without overflow',
       (tester) async {
     final api = _SalesReportApi(owner: false);
@@ -197,6 +252,8 @@ class _SalesReportApi extends PosApiClient {
 
   final bool owner;
   Map<String, dynamic>? lastQuery;
+  int analyticsCalls = 0;
+  bool analyticsFailure = false;
 
   static Dio _dio() {
     final dio = Dio(BaseOptions(baseUrl: 'https://pos.example.test'));
@@ -225,6 +282,28 @@ class _SalesReportApi extends PosApiClient {
       'ownerAnalysis': ownerAnalysis,
     };
     return _sampleResponse(owner: ownerAnalysis || owner);
+  }
+
+  @override
+  Future<Map<String, dynamic>> fetchAnalyticsReport({
+    required String from,
+    required String to,
+  }) async {
+    analyticsCalls += 1;
+    if (analyticsFailure) throw StateError('analytics unavailable');
+    return {
+      'salesDaily': [
+        {'day': '2026-10-01', 'transactions': 2, 'grossAmount': 110000},
+      ],
+      'stockConsumption': [
+        {
+          'itemName': 'Susu',
+          'consumedQuantity': 50,
+          'baseUnit': 'ml',
+          'consumedValue': 4500,
+        },
+      ],
+    };
   }
 
   static Map<String, dynamic> _sampleResponse({bool owner = false}) => {
@@ -350,7 +429,7 @@ class _SalesReportApi extends PosApiClient {
                 'unit': 'ml',
                 'theoreticalUsage': 50,
                 'movementUsage': 48,
-                'saleMovement': 48,
+                'actualSaleConsumption': 48,
                 'waste': 2,
                 'adjustment': 0
               },

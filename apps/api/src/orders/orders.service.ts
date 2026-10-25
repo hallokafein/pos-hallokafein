@@ -86,7 +86,7 @@ interface ResolvedOrder {
   serverReceivedAt: Date;
 }
 
-const ORDER_PRICING_POLICY = Object.freeze({
+export const ORDER_PRICING_POLICY = Object.freeze({
   discountPercent: 0,
   taxPercent: 11,
 });
@@ -2020,14 +2020,22 @@ export class OrdersService {
       inventoryItem: {
         averageUnitCost: Prisma.Decimal | number;
         isActive: boolean;
-      };
+      } | null;
+      componentRecipe?: {
+        lines: Array<{
+          modifierId: string;
+          quantity: Prisma.Decimal | number;
+          inventoryItem: { averageUnitCost: Prisma.Decimal | number };
+        }>;
+      } | null;
     }>,
   ): number {
     if (
       lines.some(
         (line) =>
-          !line.inventoryItem.isActive ||
-          Number(line.inventoryItem.averageUnitCost) <= 0,
+          line.inventoryItem != null &&
+          (!line.inventoryItem.isActive ||
+            Number(line.inventoryItem.averageUnitCost) <= 0),
       )
     ) {
       throw new ConflictException(
@@ -2035,12 +2043,24 @@ export class OrdersService {
       );
     }
     const hpp = Math.round(
-      lines.reduce(
-        (sum, line) =>
+      lines.reduce((sum, line) => {
+        if (line.componentRecipe) {
+          const subrecipeHpp = line.componentRecipe.lines
+            .filter((subLine) => subLine.modifierId === '')
+            .reduce(
+              (total, subLine) =>
+                total +
+                Number(subLine.quantity) *
+                  Number(subLine.inventoryItem.averageUnitCost),
+              0,
+            );
+          return sum + subrecipeHpp * Number(line.quantity);
+        }
+        return (
           sum +
-          Number(line.quantity) * Number(line.inventoryItem.averageUnitCost),
-        0,
-      ),
+          Number(line.quantity) * Number(line.inventoryItem!.averageUnitCost)
+        );
+      }, 0),
     );
     return ensureOrderAmount(hpp, 'Size HPP');
   }
@@ -2069,7 +2089,7 @@ export class OrdersService {
           include: {
             sizes: {
               orderBy: { sortOrder: 'asc' },
-              include: { lines: { include: { inventoryItem: true } } },
+              include: { lines: { include: { inventoryItem: true, componentRecipe: { include: { lines: { include: { inventoryItem: true } } } } } } },
             },
             lines: {
               include: { inventoryItem: true, replacesInventoryItem: true },
@@ -2096,7 +2116,7 @@ export class OrdersService {
         },
         recipeSizeVariants: {
           orderBy: { sortOrder: 'asc' },
-          include: { lines: { include: { inventoryItem: true } } },
+          include: { lines: { include: { inventoryItem: true, componentRecipe: { include: { lines: { include: { inventoryItem: true } } } } } } },
         },
       },
     });
@@ -2125,11 +2145,9 @@ export class OrdersService {
           `Menu ${product.code} does not have size variants`,
         );
       }
-      const sizeHpp = selectedSize
-        ? this.sizeVariantHpp(selectedSize.lines)
-        : 0;
+      const sizePriceAdjustment = selectedSize?.priceAdjustment ?? 0;
       const basePrice = ensureOrderAmount(
-        priceAsIntegerIdr(product.price) + sizeHpp,
+        priceAsIntegerIdr(product.price) + sizePriceAdjustment,
         'Order unit price',
       );
       const recipeLinesForPricing = recipe?.lines ?? product.recipeLines ?? [];
@@ -2402,13 +2420,27 @@ export class OrdersService {
       }));
       if (selectedSize) {
         for (const sizeLine of selectedSize.lines) {
-          if (!sizeLine.inventoryItem.isActive) {
+          if (sizeLine.componentRecipe) {
+            for (const subLine of sizeLine.componentRecipe.lines) {
+              if (subLine.modifierId !== '') {
+                continue;
+              }
+              expandedLines.push({
+                inventoryItem: subLine.inventoryItem,
+                quantity: new Prisma.Decimal(subLine.quantity).mul(
+                  sizeLine.quantity,
+                ),
+              });
+            }
+            continue;
+          }
+          if (!sizeLine.inventoryItem!.isActive) {
             throw new ConflictException(
               `Size ${selectedSize.name} uses an inactive inventory item`,
             );
           }
           expandedLines.push({
-            inventoryItem: sizeLine.inventoryItem,
+            inventoryItem: sizeLine.inventoryItem!,
             quantity: new Prisma.Decimal(sizeLine.quantity),
           });
         }
@@ -2484,9 +2516,7 @@ export class OrdersService {
               ),
             );
       const options = [
-        ...(selectedSize && !(line.options ?? []).includes(selectedSize.name)
-          ? [selectedSize.name]
-          : []),
+        ...(selectedSize ? [selectedSize.name] : []),
         ...selectedModifiers.map((modifier) => modifier.name),
       ];
       const modifierSnapshot = selectedModifiers.map((modifier) => ({
@@ -2509,7 +2539,14 @@ export class OrdersService {
         sizeVariantId: selectedSize?.id ?? null,
         name: product.name,
         category: product.category ?? 'Menu',
-        hpp,
+        hpp:
+          product.manualHpp != null
+            ? product.manualHpp +
+              (selectedSize
+                ? (selectedSize.manualHpp ??
+                  this.sizeVariantHpp(selectedSize.lines))
+                : 0)
+            : hpp,
         quantity: line.quantity,
         unitPrice,
         total,
@@ -2531,7 +2568,7 @@ export class OrdersService {
             ? [{
                 id: `size:${selectedSize.id}`,
                 name: selectedSize.name,
-                priceAdjustment: sizeHpp,
+                priceAdjustment: sizePriceAdjustment,
               }]
             : []),
           ...modifierSnapshot,

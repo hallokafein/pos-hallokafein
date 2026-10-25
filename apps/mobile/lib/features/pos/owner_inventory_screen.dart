@@ -783,6 +783,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
           targetMarginPercent: draft.createMenu || menuCode != null
               ? (canSetMenuPrice ? targetMarginPercent : null)
               : null,
+          salePrice: canSetMenuPrice ? draft.salePrice : null,
           lines: draft.lines,
           components: draft.components,
           modifierGroups: draft.modifierAttachments,
@@ -798,6 +799,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
           targetMarginPercent: draft.createMenu || menuCode != null
               ? (canSetMenuPrice ? targetMarginPercent : null)
               : null,
+          salePrice: canSetMenuPrice ? draft.salePrice : null,
           lines: draft.lines,
           components: draft.components,
           modifierGroups: draft.modifierAttachments,
@@ -3496,6 +3498,10 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
                 key: const ValueKey('inventory-packaging-opening-count'),
                 controller: _packageCount,
                 maxLength: 10,
+                onChanged: (_) {
+                  _formKey.currentState?.validate();
+                  setState(() {});
+                },
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: InputDecoration(
@@ -3518,24 +3524,41 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
                 key: const ValueKey('inventory-packaging-opening-cost'),
                 controller: _initialCost,
                 maxLength: 10,
+                onChanged: (_) {
+                  _formKey.currentState?.validate();
+                  setState(() {});
+                },
                 keyboardType: TextInputType.number,
                 inputFormatters: [RupiahInputFormatter()],
                 decoration: const InputDecoration(
-                  labelText: 'Biaya per unit (Rp)',
-                  helperText: 'Biaya untuk satu unit kemasan.',
+                  labelText: 'Total harga beli stok awal (Rp)',
+                  helperText:
+                      'Harga yang dibayar untuk seluruh stok awal. Contoh: 200 cup seharga 60.000.',
                 ),
                 validator: (value) {
                   final count = int.tryParse(_packageCount.text.trim()) ?? 0;
                   final cost = parseRupiahInput(value ?? '');
                   if (count > 0 && (cost == null || cost <= 0)) {
-                    return 'Biaya per unit wajib diisi jika stok awal diisi';
+                    return 'Total harga beli wajib diisi jika stok awal diisi';
                   }
                   if (cost != null && cost > 2147483647) {
-                    return 'Biaya melebihi batas penyimpanan';
+                    return 'Total harga melebihi batas penyimpanan';
                   }
                   return null;
                 },
               ),
+              if (_initialPurchaseCost != null && _packageCountValue > 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: 7),
+                  child: Text(
+                    'Biaya per ${_packageLabel.text.trim().isEmpty ? 'unit' : _packageLabel.text.trim()} ≈ ${formatRupiahDecimal(_initialPurchaseCost! / _packageCountValue)}',
+                    style: const TextStyle(
+                      color: AppPalette.inkFaint,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
             ],
             const SizedBox(height: 16),
           ],
@@ -3636,7 +3659,9 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
                     (_type != 'PACKAGING' && !_hasPackageDetails) ||
                     (_type == 'PACKAGING' && _packageCountValue == 0)
                 ? 0
-                : (_initialPurchaseCost ?? 0),
+                : _type == 'PACKAGING'
+                    ? (_initialPurchaseCost! / _packageCountValue).round()
+                    : (_initialPurchaseCost ?? 0),
             nutrition: _nutritionValues,
             clearNutrition: _clearNutrition,
           );

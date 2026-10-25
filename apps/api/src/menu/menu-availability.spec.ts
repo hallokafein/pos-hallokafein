@@ -11,6 +11,7 @@ describe('transitionMenuAvailability', () => {
     status: 'ACTIVE' | 'INACTIVE';
     activeInterval?: { id: string; startsAt: Date } | null;
     stockout?: boolean;
+    sizeStockout?: 'ingredient' | 'subrecipe';
   }) => {
     const findMenuItem = jest
       .fn<(...args: never[]) => Promise<unknown>>()
@@ -30,10 +31,51 @@ describe('transitionMenuAvailability', () => {
                     },
                   ],
                   components: [],
+                  sizes: [],
                 },
               ],
             }
-          : { inventoryRecipes: [] },
+          : options.sizeStockout
+            ? {
+                inventoryRecipes: [
+                  {
+                    lines: [],
+                    components: [],
+                    sizes: [
+                      {
+                        lines: [
+                          options.sizeStockout === 'ingredient'
+                            ? {
+                                inventoryItem: {
+                                  isActive: true,
+                                  onHand: { sub: () => ({ lte: () => true }) },
+                                  reservedQuantity: 0,
+                                },
+                                componentRecipe: null,
+                              }
+                            : {
+                                inventoryItem: null,
+                                componentRecipe: {
+                                  lines: [
+                                    {
+                                      inventoryItem: {
+                                        isActive: true,
+                                        onHand: {
+                                          sub: () => ({ lte: () => true }),
+                                        },
+                                        reservedQuantity: 0,
+                                      },
+                                    },
+                                  ],
+                                },
+                              },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              }
+            : { inventoryRecipes: [] },
       );
     const findEvent = jest
       .fn<(...args: never[]) => Promise<unknown>>()
@@ -108,6 +150,34 @@ describe('transitionMenuAvailability', () => {
     ).resolves.toBeNull();
     expect(tx.menuItem.updateMany).not.toHaveBeenCalled();
     expect(tx.menuAvailabilityEvent.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects manual recovery while a size ingredient is out of stock', async () => {
+    const tx = transaction({ status: 'INACTIVE', sizeStockout: 'ingredient' });
+    await expect(
+      transitionMenuAvailability(tx as never, {
+        outletId,
+        menuItemId,
+        isAvailable: true,
+        source: 'MANUAL',
+        reason: null,
+      }),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(tx.menuItem.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('rejects manual recovery while a size sub-recipe ingredient is out of stock', async () => {
+    const tx = transaction({ status: 'INACTIVE', sizeStockout: 'subrecipe' });
+    await expect(
+      transitionMenuAvailability(tx as never, {
+        outletId,
+        menuItemId,
+        isAvailable: true,
+        source: 'MANUAL',
+        reason: null,
+      }),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(tx.menuItem.updateMany).not.toHaveBeenCalled();
   });
 
   it('rejects manual recovery while a recipe ingredient is still out of stock', async () => {

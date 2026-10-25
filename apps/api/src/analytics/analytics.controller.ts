@@ -1,0 +1,68 @@
+import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
+import type { AuthenticatedRequest } from '../auth/auth.guard.js';
+import { AuthGuard } from '../auth/auth.guard.js';
+import { OwnerGuard } from '../auth/owner.guard.js';
+import { AnalyticsRangeQueryDto } from './analytics.dto.js';
+import {
+  AnalyticsService,
+  resolveAnalyticsRange,
+} from './analytics.service.js';
+import { RestockService } from './restock.service.js';
+
+@Controller('analytics')
+@UseGuards(AuthGuard, OwnerGuard)
+export class AnalyticsController {
+  constructor(
+    private readonly analytics: AnalyticsService,
+    private readonly restock: RestockService,
+  ) {}
+
+  @Get('sales-daily')
+  async salesDaily(
+    @Req() request: AuthenticatedRequest,
+    @Query() query: AnalyticsRangeQueryDto,
+  ) {
+    const range = resolveAnalyticsRange(query);
+    return {
+      range,
+      rows: await this.analytics.getSalesDaily(request.identity.outletId, range),
+    };
+  }
+
+  @Get('menu-monthly')
+  async menuMonthly(
+    @Req() request: AuthenticatedRequest,
+    @Query() query: AnalyticsRangeQueryDto,
+  ) {
+    const range = resolveAnalyticsRange(query);
+    return {
+      range,
+      rows: await this.analytics.getMenuMonthly(request.identity.outletId, range),
+    };
+  }
+
+  @Get('stock-consumption')
+  async stockConsumption(
+    @Req() request: AuthenticatedRequest,
+    @Query() query: AnalyticsRangeQueryDto,
+  ) {
+    const range = resolveAnalyticsRange(query);
+    return {
+      range,
+      rows: await this.analytics.getStockConsumption(
+        request.identity.outletId,
+        range,
+      ),
+    };
+  }
+
+  @Get('freshness')
+  freshness(@Req() request: AuthenticatedRequest) {
+    return this.analytics.getFreshness(request.identity.outletId);
+  }
+
+  @Get('restock-suggestions')
+  restockSuggestions(@Req() request: AuthenticatedRequest) {
+    return this.restock.getSuggestions(request.identity.outletId);
+  }
+}

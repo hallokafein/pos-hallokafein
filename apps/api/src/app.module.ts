@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AppController } from './app.controller';
 import { AuthModule } from './auth/auth.module.js';
 import { OrdersModule } from './orders/orders.module.js';
@@ -8,9 +9,11 @@ import { InventoryModule } from './inventory/inventory.module.js';
 import { ForecastingDataModule } from './forecasting-data/forecasting-data.module.js';
 import { DataTransferModule } from './data-transfer/data-transfer.module.js';
 import { SalesReportModule } from './reports/sales-report.module.js';
+import { AnalyticsModule } from './analytics/analytics.module.js';
 
 @Module({
   imports: [
+    ScheduleModule.forRoot(),
     PrismaModule,
     AuthModule,
     OrdersModule,
@@ -19,6 +22,7 @@ import { SalesReportModule } from './reports/sales-report.module.js';
     ForecastingDataModule,
     DataTransferModule,
     SalesReportModule,
+    AnalyticsModule,
   ],
   controllers: [AppController],
 })

@@ -721,7 +721,16 @@ void main() {
         {'inventoryItemId': 'inventory-1', 'quantity': 18.0},
         {'inventoryItemId': 'milk-1', 'quantity': 150.0},
       ],
-      'sizeVariants': <Map<String, Object?>>[],
+      'sizeVariants': [
+        {
+          'name': 'Reguler',
+          'priceAdjustment': 0,
+          'lines': [
+            {'inventoryItemId': 'inventory-1', 'quantity': 18.0},
+            {'inventoryItemId': 'milk-1', 'quantity': 150.0},
+          ],
+        },
+      ],
     });
 
     await tester.tap(find.text('Bahan Baku'));
@@ -821,7 +830,15 @@ void main() {
       'lines': [
         {'inventoryItemId': 'inventory-1', 'quantity': 18.0},
       ],
-      'sizeVariants': <Map<String, Object?>>[],
+      'sizeVariants': [
+        {
+          'name': 'Reguler',
+          'priceAdjustment': 0,
+          'lines': [
+            {'inventoryItemId': 'inventory-1', 'quantity': 18.0},
+          ],
+        },
+      ],
     });
     expect(
       adapter.requests
@@ -1256,6 +1273,10 @@ void main() {
     await tester.enterText(
         find.byKey(const ValueKey('inventory-packaging-opening-cost')),
         '25000');
+    await tester.ensureVisible(
+        find.byKey(const ValueKey('inventory-packaging-opening-cost')));
+    await tester.pump();
+    expect(find.text('Biaya per cup ≈ Rp500'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Simpan bahan'));
     await tester.pumpAndSettle();
 
@@ -1268,7 +1289,7 @@ void main() {
       'packageLabel': 'cup',
       'packageQuantity': 1.0,
       'reorderLevel': 0.0,
-      'initialPackageCost': 25000,
+      'initialPackageCost': 500,
       'initialPackageCount': 50,
       'category': 'Kemasan',
     });
@@ -1795,7 +1816,15 @@ void main() {
       'lines': [
         {'inventoryItemId': 'milk-1', 'quantity': 100.0},
       ],
-      'sizeVariants': <Map<String, Object?>>[],
+      'sizeVariants': [
+        {
+          'name': 'Reguler',
+          'priceAdjustment': 0,
+          'lines': [
+            {'inventoryItemId': 'milk-1', 'quantity': 100.0},
+          ],
+        },
+      ],
     });
     expect(tester.takeException(), isNull);
     tester.view.resetPhysicalSize();
@@ -2252,6 +2281,7 @@ void main() {
       'category': 'Coffee',
       'menuCode': 'latte',
       'targetMarginPercent': 60,
+      'salePrice': 30000,
       'createMenu': false,
       'components': <Map<String, Object?>>[],
       'lines': [
@@ -2265,12 +2295,253 @@ void main() {
       'sizeVariants': [
         {
           'name': 'Large',
+          'priceAdjustment': 15,
           'lines': [
             {'inventoryItemId': 'inventory-1', 'quantity': 2.0},
           ],
         },
       ],
     });
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Owner adds Regular, Medium and Large sizes with price steps',
+      (tester) async {
+    final adapter = _InventoryAdapter()..items.first['averageUnitCost'] = '3';
+    final client = _client(adapter);
+    final container = ProviderContainer(
+      overrides: [
+        posApiClientProvider.overrideWithValue(client),
+        posSessionProvider.overrideWith(_OwnerSessionNotifier.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(client.close);
+
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(420, 800);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: OwnerInventoryScreen()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Resep & Menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Latte'));
+    await tester.pumpAndSettle();
+
+    final sizes = <({String name, String adjustment})>[
+      (name: 'Regular', adjustment: '0'),
+      (name: 'Medium', adjustment: '3000'),
+      (name: 'Large', adjustment: '6000'),
+    ];
+    for (final size in sizes) {
+      await tester.tap(find.byKey(const ValueKey('recipe-add-size')));
+      await tester.pumpAndSettle();
+      final nameField = find.byWidgetPredicate((widget) =>
+          widget is TextFormField &&
+          widget.key is ValueKey<String> &&
+          (widget.key as ValueKey<String>)
+              .value
+              .startsWith('recipe-size-name-')).last;
+      final sizeNameKey =
+          (tester.widget<TextFormField>(nameField).key as ValueKey<String>)
+              .value;
+      final sizeId = sizeNameKey.substring('recipe-size-name-'.length);
+      await tester.enterText(nameField, size.name);
+
+      final priceField =
+          find.byKey(ValueKey('recipe-size-price-$sizeId'));
+      await tester.ensureVisible(priceField);
+      await tester.enterText(priceField, size.adjustment);
+
+      final addIngredient =
+          find.byKey(ValueKey('recipe-size-add-ingredient-$sizeId'));
+      await tester.ensureVisible(addIngredient);
+      await tester.tap(addIngredient);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('recipe-pick-inventory-1')));
+      await tester.pumpAndSettle();
+      final quantity =
+          find.byKey(ValueKey('recipe-size-quantity-$sizeId-inventory-1'));
+      await tester.ensureVisible(quantity);
+      await tester.enterText(quantity, '1');
+      await tester.pumpAndSettle();
+    }
+
+    final saveRecipe = find.widgetWithText(FilledButton, 'Simpan resep');
+    await tester.ensureVisible(saveRecipe);
+    await tester.tap(saveRecipe);
+    await tester.pumpAndSettle();
+    final update = adapter.requests.lastWhere((request) =>
+        request.method == 'PATCH' &&
+        request.path.endsWith('/inventory/recipes/recipe-id'));
+    final payload = update.data as Map;
+    final savedSizes = payload['sizeVariants'] as List;
+    expect(
+      savedSizes.map((size) => (size as Map)['name']).toList(),
+      ['Regular', 'Medium', 'Large'],
+    );
+    expect(
+      savedSizes.map((size) => (size as Map)['priceAdjustment']).toList(),
+      [0, 3000, 6000],
+    );
+    for (final size in savedSizes) {
+      expect((size as Map)['lines'], [
+        {'inventoryItemId': 'inventory-1', 'quantity': 1.0},
+      ]);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Size price hint follows ingredient quantity edits live', (
+    tester,
+  ) async {
+    final adapter = _InventoryAdapter()..items.first['averageUnitCost'] = '3';
+    final client = _client(adapter);
+    final container = ProviderContainer(
+      overrides: [
+        posApiClientProvider.overrideWithValue(client),
+        posSessionProvider.overrideWith(_OwnerSessionNotifier.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(client.close);
+
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(420, 800);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: OwnerInventoryScreen()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Resep & Menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Latte'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('recipe-add-size')));
+    await tester.pumpAndSettle();
+    final nameField = find.byWidgetPredicate((widget) =>
+        widget is TextFormField &&
+        widget.key is ValueKey<String> &&
+        (widget.key as ValueKey<String>)
+            .value
+            .startsWith('recipe-size-name-')).last;
+    final sizeId =
+        ((tester.widget<TextFormField>(nameField).key as ValueKey<String>)
+                .value)
+            .substring('recipe-size-name-'.length);
+    await tester.enterText(nameField, 'Large');
+
+    final addIngredient =
+        find.byKey(ValueKey('recipe-size-add-ingredient-$sizeId'));
+    await tester.ensureVisible(addIngredient);
+    await tester.tap(addIngredient);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('recipe-pick-inventory-1')));
+    await tester.pumpAndSettle();
+    final quantity =
+        find.byKey(ValueKey('recipe-size-quantity-$sizeId-inventory-1'));
+    await tester.ensureVisible(quantity);
+    await tester.enterText(quantity, '2');
+    await tester.pumpAndSettle();
+
+    // 2 × Rp3 = Rp6 HPP; at 60% margin the suggestion is Rp15.
+    final priceField = find.byKey(ValueKey('recipe-size-price-$sizeId'));
+    await tester.ensureVisible(priceField);
+    expect(find.text('Kosongkan untuk otomatis: Rp15'), findsOneWidget);
+
+    await tester.enterText(quantity, '4');
+    await tester.pumpAndSettle();
+    // 4 × Rp 3.000 = Rp 12.000 HPP; the hint updates before saving.
+    expect(find.text('Kosongkan untuk otomatis: Rp30'), findsOneWidget);
+    expect(find.text('Kosongkan untuk otomatis: Rp15'), findsNothing);
+  });
+
+  testWidgets('Owner can enter a manual size HPP and the auto HPP is the fallback',
+      (tester) async {
+    final adapter = _InventoryAdapter()..items.first['averageUnitCost'] = '3';
+    final client = _client(adapter);
+    final container = ProviderContainer(
+      overrides: [
+        posApiClientProvider.overrideWithValue(client),
+        posSessionProvider.overrideWith(_OwnerSessionNotifier.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(client.close);
+
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(420, 800);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: OwnerInventoryScreen()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Resep & Menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Latte'));
+    await tester.pumpAndSettle();
+
+    final sizeIds = <String>[];
+    for (final name in ['Regular', 'Large']) {
+      await tester.tap(find.byKey(const ValueKey('recipe-add-size')));
+      await tester.pumpAndSettle();
+      final nameField = find.byWidgetPredicate((widget) =>
+          widget is TextFormField &&
+          widget.key is ValueKey<String> &&
+          (widget.key as ValueKey<String>)
+              .value
+              .startsWith('recipe-size-name-')).last;
+      final sizeId =
+          ((tester.widget<TextFormField>(nameField).key as ValueKey<String>)
+                  .value)
+              .substring('recipe-size-name-'.length);
+      sizeIds.add(sizeId);
+      await tester.enterText(nameField, name);
+
+      final addIngredient =
+          find.byKey(ValueKey('recipe-size-add-ingredient-$sizeId'));
+      await tester.ensureVisible(addIngredient);
+      await tester.tap(addIngredient);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('recipe-pick-inventory-1')));
+      await tester.pumpAndSettle();
+      final quantity =
+          find.byKey(ValueKey('recipe-size-quantity-$sizeId-inventory-1'));
+      await tester.ensureVisible(quantity);
+      await tester.enterText(quantity, '2');
+      await tester.pumpAndSettle();
+    }
+
+    // Regular: manual HPP 9000 overrides the auto HPP (2 × Rp 3.000 = 6.000).
+    final manualField =
+        find.byKey(ValueKey('recipe-size-manual-hpp-${sizeIds[0]}'));
+    await tester.ensureVisible(manualField);
+    await tester.enterText(manualField, '9000');
+    await tester.pumpAndSettle();
+    expect(find.text('HPP bahan ukuran: Rp9.000 (HPP manual)'), findsOneWidget);
+
+    // Large: left empty, so the auto HPP is used: 2 units x averageUnitCost 3 = Rp 6.
+    expect(find.text('HPP bahan ukuran: Rp6'), findsOneWidget);
+
+    final saveRecipe = find.widgetWithText(FilledButton, 'Simpan resep');
+    await tester.ensureVisible(saveRecipe);
+    await tester.tap(saveRecipe);
+    await tester.pumpAndSettle();
+    final update = adapter.requests.lastWhere((request) =>
+        request.method == 'PATCH' &&
+        request.path.endsWith('/inventory/recipes/recipe-id'));
+    final savedSizes = (update.data as Map)['sizeVariants'] as List;
+    expect((savedSizes[0] as Map)['manualHpp'], 9000);
+    expect((savedSizes[1] as Map).containsKey('manualHpp'), isFalse);
     expect(tester.takeException(), isNull);
   });
 

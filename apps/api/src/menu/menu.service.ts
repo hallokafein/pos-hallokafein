@@ -42,7 +42,7 @@ export class MenuService {
         recipeSizeVariants: {
           where: { isActive: true },
           orderBy: { sortOrder: 'asc' },
-          include: { lines: { include: { inventoryItem: true } } },
+          include: { lines: { include: { inventoryItem: true, componentRecipe: { include: { lines: { include: { inventoryItem: true } } } } } } },
         },
       },
       orderBy: [{ name: 'asc' }, { code: 'asc' }],
@@ -55,7 +55,8 @@ export class MenuService {
           id: variant.id,
           name: variant.name,
           sortOrder: variant.sortOrder,
-          hpp: this.sizeVariantHpp(variant.lines),
+          priceAdjustment: variant.priceAdjustment,
+          hpp: variant.manualHpp ?? this.sizeVariantHpp(variant.lines),
         })),
       ),
     );
@@ -353,6 +354,7 @@ export class MenuService {
             price: input.price,
             accent: input.accent ?? 0xffb8865a,
             targetMarginPercent: input.targetMarginPercent ?? 60,
+            manualHpp: input.manualHpp ?? null,
             modifierGroups: [],
             recipeKnown: false,
             recipeUnknownSince: new Date(),
@@ -413,6 +415,9 @@ export class MenuService {
           ...(input.price !== undefined ? { price: input.price } : {}),
           ...(input.targetMarginPercent !== undefined
             ? { targetMarginPercent: input.targetMarginPercent }
+            : {}),
+          ...(input.manualHpp !== undefined
+            ? { manualHpp: input.manualHpp }
             : {}),
         },
       });
@@ -479,7 +484,7 @@ export class MenuService {
           recipeSizeVariants: {
             where: { isActive: true },
             orderBy: { sortOrder: 'asc' },
-            include: { lines: { include: { inventoryItem: true } } },
+            include: { lines: { include: { inventoryItem: true, componentRecipe: { include: { lines: { include: { inventoryItem: true } } } } } } },
           },
         },
       });
@@ -491,7 +496,7 @@ export class MenuService {
         id: variant.id,
         name: variant.name,
         sortOrder: variant.sortOrder,
-        hpp: this.sizeVariantHpp(variant.lines),
+        hpp: variant.manualHpp ?? this.sizeVariantHpp(variant.lines),
       })),
     );
   }
@@ -541,13 +546,32 @@ export class MenuService {
   private sizeVariantHpp(
     lines: Array<{
       quantity: Prisma.Decimal;
-      inventoryItem: { averageUnitCost: Prisma.Decimal; isActive: boolean };
+      inventoryItem: { averageUnitCost: Prisma.Decimal; isActive: boolean } | null;
+      componentRecipe?: {
+        lines: Array<{
+          modifierId: string;
+          quantity: Prisma.Decimal;
+          inventoryItem: { averageUnitCost: Prisma.Decimal };
+        }>;
+      } | null;
     }>,
   ): number {
     return Math.round(
       lines.reduce((sum, line) => {
-        const unitCost = line.inventoryItem.averageUnitCost.toNumber();
-        if (!line.inventoryItem.isActive || unitCost <= 0) {
+        if (line.componentRecipe) {
+          const subrecipeHpp = line.componentRecipe.lines
+            .filter((subLine) => subLine.modifierId === '')
+            .reduce(
+              (total, subLine) =>
+                total +
+                subLine.quantity.toNumber() *
+                  subLine.inventoryItem.averageUnitCost.toNumber(),
+              0,
+            );
+          return sum + subrecipeHpp * line.quantity.toNumber();
+        }
+        const unitCost = line.inventoryItem!.averageUnitCost.toNumber();
+        if (!line.inventoryItem!.isActive || unitCost <= 0) {
           throw new ConflictException(
             'Size recipe uses an inactive ingredient or missing purchase cost',
           );
@@ -569,6 +593,7 @@ export class MenuService {
       status: 'ACTIVE' | 'INACTIVE';
       modifierGroups: Prisma.JsonValue;
       targetMarginPercent: number;
+      manualHpp: number | null;
     },
     modifierGroups: unknown = item.modifierGroups,
     sizeVariants: Array<{
@@ -588,6 +613,7 @@ export class MenuService {
       name: item.name,
       price,
       targetMarginPercent: item.targetMarginPercent,
+      manualHpp: item.manualHpp,
       active: item.status === 'ACTIVE',
       category: item.category,
       description: item.description,

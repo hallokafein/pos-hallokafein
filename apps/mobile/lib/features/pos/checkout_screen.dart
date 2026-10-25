@@ -435,11 +435,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         Text('${line.quantity}× ${line.product.name}',
                             style: const TextStyle(
                                 fontSize: 11, fontWeight: FontWeight.w600)),
-                        if (line.options.isNotEmpty)
+                        if (line.sizeVariant != null ||
+                            line.options.isNotEmpty)
                           Text(
-                            line.options
-                                .map((option) => option.name)
-                                .join(' · '),
+                            [
+                              if (line.sizeVariant != null)
+                                line.sizeVariant!.name,
+                              ...line.options.map((option) => option.name),
+                            ].join(' · '),
                             style: const TextStyle(
                                 fontSize: 9, color: AppPalette.inkFaint),
                           ),

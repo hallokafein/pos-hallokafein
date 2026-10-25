@@ -161,6 +161,41 @@ describe('StockUsageReportService', () => {
                 },
               },
             ],
+            sizes: [
+              {
+                id: 'size-large',
+                name: 'Large',
+                sortOrder: 0,
+                isActive: true,
+                lines: [
+                  {
+                    quantity: new Prisma.Decimal('2'),
+                    inventoryItem: inventoryItem,
+                    componentRecipe: null,
+                  },
+                  {
+                    quantity: new Prisma.Decimal('2'),
+                    inventoryItem: null,
+                    componentRecipe: {
+                      name: 'Susu segar',
+                      lines: [
+                        {
+                          modifierId: '',
+                          quantity: new Prisma.Decimal('50'),
+                          inventoryItem: {
+                            ...inventoryItem,
+                            code: 'milk',
+                            name: 'Susu',
+                            baseUnit: 'MILLILITER',
+                            averageUnitCost: new Prisma.Decimal('0.02'),
+                          },
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            ],
           },
         ]),
       },
@@ -249,8 +284,16 @@ describe('StockUsageReportService', () => {
     expect(recipes.getRow(3).getCell(10).value).toBe('Panas');
     expect(recipes.getRow(3).getCell(11).value).toBe(0.1);
 
-    expect(recipes.getRow(4).getCell(1).value).toBe('Menu tanpa resep');
-    expect(recipes.getRow(4).getCell(12).value).toBe('Belum ada resep master.');
+    expect(recipes.getRow(4).getCell(10).value).toBe('Ukuran Large');
+    expect(recipes.getRow(4).getCell(6).value).toBe('Biji kopi saat ini');
+    expect(recipes.getRow(4).getCell(9).value).toBe(2);
+    expect(recipes.getRow(4).getCell(11).value).toBe(0.3);
+    expect(recipes.getRow(5).getCell(6).value).toBe('Susu (subresep Susu segar)');
+    expect(recipes.getRow(5).getCell(9).value).toBe(100);
+    expect(recipes.getRow(5).getCell(11).value).toBe(2);
+
+    expect(recipes.getRow(6).getCell(1).value).toBe('Menu tanpa resep');
+    expect(recipes.getRow(6).getCell(12).value).toBe('Belum ada resep master.');
 
     const sales = workbook.getWorksheet('Penjualan')!;
     expect(sales.getRow(2).getCell(3).value).toBe('2026-10-05T18:30:00.000Z');

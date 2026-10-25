@@ -922,10 +922,12 @@ export type InventoryItemCreateNestedOneWithoutSizeVariantLinesInput = {
   connect?: Prisma.InventoryItemWhereUniqueInput
 }
 
-export type InventoryItemUpdateOneRequiredWithoutSizeVariantLinesNestedInput = {
+export type InventoryItemUpdateOneWithoutSizeVariantLinesNestedInput = {
   create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutSizeVariantLinesInput, Prisma.InventoryItemUncheckedCreateWithoutSizeVariantLinesInput>
   connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutSizeVariantLinesInput
   upsert?: Prisma.InventoryItemUpsertWithoutSizeVariantLinesInput
+  disconnect?: Prisma.InventoryItemWhereInput | boolean
+  delete?: Prisma.InventoryItemWhereInput | boolean
   connect?: Prisma.InventoryItemWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryItemUpdateToOneWithWhereWithoutSizeVariantLinesInput, Prisma.InventoryItemUpdateWithoutSizeVariantLinesInput>, Prisma.InventoryItemUncheckedUpdateWithoutSizeVariantLinesInput>
 }

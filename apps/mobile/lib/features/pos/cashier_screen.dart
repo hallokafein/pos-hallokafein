@@ -769,8 +769,11 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
         selected[group.id] = [group.options.first];
       }
     }
-    MenuSizeVariant? selectedSize =
-        product.sizeVariants.length == 1 ? product.sizeVariants.single : null;
+    MenuSizeVariant? selectedSize = product.sizeVariants.length == 1
+        ? product.sizeVariants.single
+        : product.sizeVariants
+            .where((size) => size.name == 'Reguler')
+            .firstOrNull;
     final quantity = ValueNotifier<int>(1);
     var selectedQuantity = 1;
     final addedSelection = await showModalBottomSheet<_CashierSelection>(
@@ -782,7 +785,7 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
         final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
         final allSelected = selected.values.expand((items) => items).toList();
         final price = product.price +
-            (selectedSize?.hpp ?? 0) +
+            (selectedSize?.priceAdjustment ?? 0) +
             allSelected.fold<int>(0, (sum, item) => sum + item.priceAdjustment);
         final canAdd =
             (product.sizeVariants.isEmpty || selectedSize != null) &&
@@ -857,21 +860,27 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
                             style: TextStyle(
                                 fontSize: 14, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 8),
-                        for (final size in product.sizeVariants)
-                          RadioListTile<String>(
-                            key: ValueKey('cashier-size-${size.id}'),
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(size.name),
-                            subtitle: Text(
-                                'Tambahan HPP ${formatRupiah(size.hpp)}'),
-                            value: size.id,
-                            groupValue: selectedSize?.id,
-                            onChanged: (id) => setSheetState(() {
-                              selectedSize = product.sizeVariants
-                                  .where((candidate) => candidate.id == id)
-                                  .firstOrNull;
-                            }),
-                          ),
+                        Material(
+                          type: MaterialType.transparency,
+                          child: Column(children: [
+                            for (final size in product.sizeVariants)
+                              RadioListTile<String>(
+                                key: ValueKey('cashier-size-${size.id}'),
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(size.name),
+                                subtitle: Text(size.priceAdjustment > 0
+                                    ? '+${formatRupiah(size.priceAdjustment)}'
+                                    : 'Harga dasar'),
+                                value: size.id,
+                                groupValue: selectedSize?.id,
+                                onChanged: (id) => setSheetState(() {
+                                  selectedSize = product.sizeVariants
+                                      .where((candidate) => candidate.id == id)
+                                      .firstOrNull;
+                                }),
+                              ),
+                          ]),
+                        ),
                         const SizedBox(height: 12),
                       ],
                       for (final group in product.modifierGroups) ...[

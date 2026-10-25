@@ -567,14 +567,6 @@ export type MenuModifierGroupOptionUncheckedUpdateManyWithoutMenuGroupNestedInpu
   deleteMany?: Prisma.MenuModifierGroupOptionScalarWhereInput | Prisma.MenuModifierGroupOptionScalarWhereInput[]
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type MenuModifierGroupOptionCreateWithoutOutletInput = {
   priceAdjustmentOverride?: number | null
   isActive?: boolean

@@ -28,6 +28,7 @@ class _OwnerPricingScreenState extends ConsumerState<OwnerPricingScreen> {
   bool _recipeBusy = false;
   bool _dirty = false;
   String? _loadedProductId;
+  final _manualHppController = TextEditingController();
   int? _loadedMargin;
 
   @override
@@ -85,13 +86,16 @@ class _OwnerPricingScreenState extends ConsumerState<OwnerPricingScreen> {
       recipeLines: recipeLines,
       ingredients: pos.ingredients,
     );
-    final effectiveHpp = recipeLines.isEmpty ||
-            recipeCostBreakdown(
-                        recipeLines: recipeLines, ingredients: pos.ingredients)
-                    .isComplete ==
-                false
-        ? null
-        : hpp;
+    final manualHpp = _parseManualHpp();
+    final effectiveHpp = manualHpp ??
+        (recipeLines.isEmpty ||
+                recipeCostBreakdown(
+                            recipeLines: recipeLines,
+                            ingredients: pos.ingredients)
+                        .isComplete ==
+                    false
+            ? null
+            : hpp);
     final recommended = effectiveHpp == null
         ? null
         : recommendedSalePrice(
@@ -811,6 +815,17 @@ class _OwnerPricingScreenState extends ConsumerState<OwnerPricingScreen> {
                   const SizedBox(height: 17),
                   _recipeEditor(product, pos),
                   const SizedBox(height: 17),
+                  TextField(
+                    controller: _manualHppController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    onChanged: (_) => setState(() => _dirty = true),
+                    decoration: const InputDecoration(
+                      labelText: 'HPP manual (opsional)',
+                      helperText: 'Kosongkan untuk memakai HPP dari resep.',
+                    ),
+                  ),
+                  const SizedBox(height: 17),
                   Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                     const Expanded(
                         child: Text('Target margin kotor',
@@ -900,6 +915,8 @@ class _OwnerPricingScreenState extends ConsumerState<OwnerPricingScreen> {
       );
 
   int? _effectiveHpp(Product product, PosState pos) {
+    final manualHpp = _parseManualHpp();
+    if (manualHpp != null) return manualHpp;
     final recipe = pos.recipeLines
         .where((line) => line.productId == product.id)
         .toList(growable: false);
@@ -984,6 +1001,12 @@ class _OwnerPricingScreenState extends ConsumerState<OwnerPricingScreen> {
     );
   }
 
+  @override
+  void dispose() {
+    _manualHppController.dispose();
+    super.dispose();
+  }
+
   void _selectProduct(Product product) {
     setState(() {
       _selectedProductId = product.id;
@@ -995,7 +1018,15 @@ class _OwnerPricingScreenState extends ConsumerState<OwnerPricingScreen> {
     _loadedProductId = product.id;
     _loadedMargin = product.targetMarginPercent;
     _margin = product.targetMarginPercent.clamp(30, 85);
+    _manualHppController.text =
+        product.manualHpp == null ? '' : '${product.manualHpp}';
     _dirty = false;
+  }
+
+  int? _parseManualHpp() {
+    final value = int.tryParse(
+        _manualHppController.text.replaceAll(RegExp(r'[^0-9]'), ''));
+    return value != null && value > 0 ? value : null;
   }
 
   Future<void> _save(Product product, int salePrice) async {
@@ -1003,26 +1034,35 @@ class _OwnerPricingScreenState extends ConsumerState<OwnerPricingScreen> {
     final recipeLines = pos.recipeLines
         .where((line) => line.productId == product.id)
         .toList(growable: false);
-    if (recipeLines.isEmpty ||
-        !recipeCostBreakdown(
-                recipeLines: recipeLines, ingredients: pos.ingredients)
-            .isComplete) {
+    final manualHpp = _parseManualHpp();
+    if (manualHpp == null &&
+        (recipeLines.isEmpty ||
+            !recipeCostBreakdown(
+                    recipeLines: recipeLines, ingredients: pos.ingredients)
+                .isComplete)) {
       return;
     }
-    final hpp = calculateRecipeHpp(
-        recipeLines: recipeLines, ingredients: pos.ingredients);
+    final hpp = manualHpp ??
+        calculateRecipeHpp(
+            recipeLines: recipeLines, ingredients: pos.ingredients);
     if (hpp <= 0) return;
     setState(() => _saving = true);
     try {
       final session = ref.read(posSessionProvider);
       if (session != null) {
         await ref.read(posControllerProvider.notifier).saveMenuCatalogItem(
-              product: product.copyWith(targetMarginPercent: _margin),
+              product: product.copyWith(
+                  targetMarginPercent: _margin,
+                  manualHpp: manualHpp,
+                  clearManualHpp: manualHpp == null),
               salePrice: salePrice,
             );
       }
       await ref.read(posControllerProvider.notifier).saveMenuPricing(
-          product: product, hpp: hpp, targetMarginPercent: _margin);
+          product: product,
+          hpp: hpp,
+          targetMarginPercent: _margin,
+          manualHpp: manualHpp);
       if (!mounted) return;
       setState(() => _dirty = false);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(

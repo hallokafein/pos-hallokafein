@@ -71,7 +71,10 @@ postgresDescribe('PostgreSQL end-to-end pricing and auth API', () => {
     );
 
     prisma = new PrismaClient({
-      adapter: new PrismaPg({ connectionString: schemaUrl }, { schema }),
+      adapter: new PrismaPg(
+        { connectionString: schemaUrl, options: `-c search_path=${schema}` },
+        { schema },
+      ),
     });
     await prisma.$connect();
     const outlet = await prisma.outlet.create({

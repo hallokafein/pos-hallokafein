@@ -525,10 +525,17 @@ export class RecipeModifierGroupDto {
 }
 
 export class RecipeSizeVariantLineDto {
+  @IsOptional()
   @IsString()
   @MinLength(1)
   @MaxLength(80)
-  inventoryItemId!: string;
+  inventoryItemId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(80)
+  recipeId?: string;
 
   @IsNumber({ maxDecimalPlaces: 3 })
   @Min(0.001)
@@ -542,6 +549,18 @@ export class RecipeSizeVariantDto {
   @MaxLength(80)
   @Matches(/\S/)
   name!: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(-100000000)
+  @Max(100000000)
+  priceAdjustment?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(2147483647)
+  manualHpp?: number | null;
 
   @IsArray()
   @ArrayMinSize(1)
@@ -594,6 +613,18 @@ export class SaveInventoryRecipeDto {
   @Min(0)
   @Max(99)
   targetMarginPercent?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(2147483647)
+  manualHpp?: number | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(2147483647)
+  salePrice?: number | null;
 
   @IsOptional()
   @IsArray()

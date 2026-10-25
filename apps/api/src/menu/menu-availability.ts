@@ -91,6 +91,37 @@ export async function transitionMenuAvailability(
                 },
               },
             },
+            sizes: {
+              where: { isActive: true },
+              include: {
+                lines: {
+                  include: {
+                    inventoryItem: {
+                      select: {
+                        isActive: true,
+                        onHand: true,
+                        reservedQuantity: true,
+                      },
+                    },
+                    componentRecipe: {
+                      include: {
+                        lines: {
+                          include: {
+                            inventoryItem: {
+                              select: {
+                                isActive: true,
+                                onHand: true,
+                                reservedQuantity: true,
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
           },
         },
       },
@@ -101,6 +132,15 @@ export async function transitionMenuAvailability(
           ...version.lines.map((line) => line.inventoryItem),
           ...version.components.flatMap((component) =>
             component.componentRecipe.lines.map((line) => line.inventoryItem),
+          ),
+          ...version.sizes.flatMap((size) =>
+            size.lines.flatMap((line) =>
+              line.inventoryItem
+                ? [line.inventoryItem]
+                : (line.componentRecipe?.lines.map(
+                    (child) => child.inventoryItem,
+                  ) ?? []),
+            ),
           ),
         ]
       : [];

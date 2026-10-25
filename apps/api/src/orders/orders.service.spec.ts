@@ -2,7 +2,11 @@ import { jest } from '@jest/globals';
 import { ConflictException } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { Prisma } from '../generated/prisma/client.js';
-import { OrdersService } from './orders.service.js';
+import {
+  ORDER_PRICING_POLICY,
+  OrdersService,
+  roundPayableTotal,
+} from './orders.service.js';
 import { CreateOrderDto } from './order.dto.js';
 
 describe('OrdersService', () => {
@@ -284,7 +288,16 @@ describe('OrdersService', () => {
           include: {
             sizes: {
               orderBy: { sortOrder: 'asc' },
-              include: { lines: { include: { inventoryItem: true } } },
+              include: {
+                lines: {
+                  include: {
+                    inventoryItem: true,
+                    componentRecipe: {
+                      include: { lines: { include: { inventoryItem: true } } },
+                    },
+                  },
+                },
+              },
             },
             lines: {
               include: { inventoryItem: true, replacesInventoryItem: true },
@@ -311,7 +324,16 @@ describe('OrdersService', () => {
         },
         recipeSizeVariants: {
           orderBy: { sortOrder: 'asc' },
-          include: { lines: { include: { inventoryItem: true } } },
+          include: {
+            lines: {
+              include: {
+                inventoryItem: true,
+                componentRecipe: {
+                  include: { lines: { include: { inventoryItem: true } } },
+                },
+              },
+            },
+          },
         },
         modifierMappings: {
           where: { isActive: true, group: { isActive: true } },
@@ -805,6 +827,179 @@ describe('OrdersService', () => {
     );
     expect(create).not.toHaveBeenCalled();
     expect(reservationCreate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { id: 'regular', name: 'Regular', priceAdjustment: 0, unitPrice: 10000 },
+    { id: 'medium', name: 'Medium', priceAdjustment: 3000, unitPrice: 13000 },
+    { id: 'large', name: 'Large', priceAdjustment: 6000, unitPrice: 16000 },
+  ])(
+    'prices $name with its own adjustment and deducts its cup',
+    async (size) => {
+      const cup = {
+        id: 'cup-id',
+        code: 'cup',
+        name: 'Cup 12 oz',
+        baseUnit: 'EACH',
+        averageUnitCost: new Prisma.Decimal(1500),
+        isActive: true,
+      };
+      menuFindMany.mockResolvedValueOnce([
+        {
+          ...product,
+          recipeSizeVariants: [
+            {
+              id: size.id,
+              name: size.name,
+              priceAdjustment: size.priceAdjustment,
+              sortOrder: 0,
+              lines: [
+                { quantity: new Prisma.Decimal(1), inventoryItem: cup },
+              ],
+            },
+          ],
+        },
+      ]);
+      const tax = Math.floor(
+        (size.unitPrice * ORDER_PRICING_POLICY.taxPercent + 50) / 100,
+      );
+      const rounded = roundPayableTotal(size.unitPrice + tax);
+      const sizedInput = {
+        ...input,
+        subtotal: size.unitPrice,
+        total: rounded.total,
+        tax,
+        lines: [
+          {
+            productId: 'espresso',
+            name: product.name,
+            quantity: 1,
+            unitPrice: size.unitPrice,
+            total: size.unitPrice,
+            modifierIds: ['fresh'],
+            options: [size.name, 'Susu segar'],
+            sizeVariantId: size.id,
+          },
+        ],
+      } as unknown as CreateOrderDto;
+      create.mockResolvedValueOnce({
+        id: 'sized-order',
+        idempotencyKey: sizedInput.idempotencyKey,
+        createdAt: new Date(sizedInput.createdAt),
+        paymentMethod: 'QRIS',
+        fulfillmentStatus: 'PROCESSING',
+        subtotalAmount: size.unitPrice,
+        discountAmount: 0,
+        serviceCharge: 0,
+        taxAmount: tax,
+        roundingAdjustment: rounded.adjustment,
+        totalAmount: rounded.total,
+        amountReceived: null,
+        changeAmount: null,
+        lines: [{ id: 'sized-line-id' }],
+      });
+
+      await service.create('outlet-id', sizedInput);
+
+      const createArgs = create.mock.calls[0][0] as {
+        data: { lines: { create: Array<Record<string, unknown>> } };
+      };
+      expect(createArgs.data.lines.create[0]).toMatchObject({
+        unitPrice: size.unitPrice,
+        sizeVariantId: size.id,
+        options: expect.arrayContaining([size.name]),
+      });
+      expect(reservationCreate).toHaveBeenCalledWith({
+        data: {
+          outletId: 'outlet-id',
+          orderLineId: 'sized-line-id',
+          inventoryItemId: 'cup-id',
+          quantity: new Prisma.Decimal(1),
+        },
+      });
+    },
+  );
+
+  it('deducts sub-recipe ingredients scaled by the size quantity', async () => {
+    const milk = {
+      id: 'milk-id',
+      code: 'milk',
+      name: 'Susu',
+      baseUnit: 'ML',
+      averageUnitCost: new Prisma.Decimal(20),
+      isActive: true,
+    };
+    menuFindMany.mockResolvedValueOnce([
+      {
+        ...product,
+        recipeSizeVariants: [
+          {
+            id: 'large',
+            name: 'Large',
+            priceAdjustment: 6000,
+            sortOrder: 0,
+            lines: [
+              {
+                quantity: new Prisma.Decimal(2),
+                inventoryItem: null,
+                componentRecipe: {
+                  lines: [
+                    { quantity: new Prisma.Decimal(50), inventoryItem: milk, modifierId: '' },
+                  ],
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+    const tax = Math.floor((16000 * ORDER_PRICING_POLICY.taxPercent + 50) / 100);
+    const rounded = roundPayableTotal(16000 + tax);
+    const sizedInput = {
+      ...input,
+      subtotal: 16000,
+      total: rounded.total,
+      tax,
+      lines: [
+        {
+          productId: 'espresso',
+          name: product.name,
+          quantity: 1,
+          unitPrice: 16000,
+          total: 16000,
+          modifierIds: ['fresh'],
+          options: ['Susu segar'],
+          sizeVariantId: 'large',
+        },
+      ],
+    } as unknown as CreateOrderDto;
+    create.mockResolvedValueOnce({
+      id: 'sized-order',
+      idempotencyKey: sizedInput.idempotencyKey,
+      createdAt: new Date(sizedInput.createdAt),
+      paymentMethod: 'QRIS',
+      fulfillmentStatus: 'PROCESSING',
+      subtotalAmount: 16000,
+      discountAmount: 0,
+      serviceCharge: 0,
+      taxAmount: tax,
+      roundingAdjustment: rounded.adjustment,
+      totalAmount: rounded.total,
+      amountReceived: null,
+      changeAmount: null,
+      lines: [{ id: 'sized-line-id' }],
+    });
+
+    await service.create('outlet-id', sizedInput);
+
+    expect(reservationCreate).toHaveBeenCalledWith({
+      data: {
+        outletId: 'outlet-id',
+        orderLineId: 'sized-line-id',
+        inventoryItemId: 'milk-id',
+        quantity: new Prisma.Decimal(100),
+      },
+    });
   });
 
   it('rejects forged line price snapshots instead of persisting them', async () => {
