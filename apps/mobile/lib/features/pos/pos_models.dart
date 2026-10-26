@@ -119,6 +119,13 @@ class StockShortage {
         availableQuantity: (json['availableQuantity'] as num).toDouble(),
         requiredQuantity: (json['requiredQuantity'] as num).toDouble(),
       );
+
+  Map<String, Object?> toJson() => {
+        'name': name,
+        'baseUnit': baseUnit,
+        'availableQuantity': availableQuantity,
+        'requiredQuantity': requiredQuantity,
+      };
 }
 
 class Product {
@@ -188,6 +195,7 @@ class Product {
         ...toMenuJson(),
         'id': id,
         'active': available,
+        'stockShortages': [for (final s in stockShortages) s.toJson()],
       };
 
   Map<String, Object?> toMenuJson() => {
@@ -243,6 +251,9 @@ class Product {
         sizeVariants: (json['sizeVariants'] as List<dynamic>? ?? const [])
             .map((variant) =>
                 MenuSizeVariant.fromJson(variant as Map<String, dynamic>))
+            .toList(growable: false),
+        stockShortages: (json['stockShortages'] as List<dynamic>? ?? const [])
+            .map((row) => StockShortage.fromJson(row as Map<String, dynamic>))
             .toList(growable: false),
       );
 

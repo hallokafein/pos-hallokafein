@@ -141,6 +141,27 @@ void main() {
     expect(product.hasStockShortage, isTrue);
     expect(product.stockShortages.single.name, 'Kopi');
     expect(product.stockShortages.single.availableQuantity, 10);
+
+    final serverProduct = Product.fromServerJson({
+      'id': 'espresso',
+      'name': 'Espresso',
+      'price': 18000,
+      'active': true,
+      'stockShortages': [
+        {
+          'name': 'Kopi',
+          'baseUnit': 'g',
+          'availableQuantity': 10,
+          'requiredQuantity': 18,
+        },
+      ],
+    });
+    expect(serverProduct.hasStockShortage, isTrue);
+    expect(serverProduct.stockShortages.single.requiredQuantity, 18);
+
+    final cached = Product.fromServerJson(
+        Map<String, dynamic>.from(serverProduct.toServerCacheJson()));
+    expect(cached.stockShortages.single.name, 'Kopi');
   });
 
   test('explains a 409 stock conflict in Indonesian with a restock prompt', () {

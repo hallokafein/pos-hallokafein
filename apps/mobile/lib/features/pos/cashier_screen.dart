@@ -288,22 +288,48 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
                 quantity: pos.cart
                     .where((line) => line.product.id == products[index].id)
                     .fold(0, (total, line) => total + line.quantity),
-                onTap: products[index].available &&
-                        !products[index].hasStockShortage
-                    ? () => _addProduct(products[index])
+                onTap: products[index].available
+                    ? () => _addOrWarn(products[index])
                     : null,
                 onDecrease: products[index].available
                     ? () => _decreaseProduct(products[index])
                     : null,
-                onIncrease: products[index].available &&
-                        !products[index].hasStockShortage
-                    ? () => _increaseProduct(products[index])
+                onIncrease: products[index].available
+                    ? () => _increaseOrWarn(products[index])
                     : null,
               ),
             ),
           );
         },
       );
+
+  /// A menu whose ingredients cannot cover one serving never enters the cart.
+  /// Tapping it tells the cashier which ingredients to restock.
+  void _warnStockShortage(Product product) {
+    final names = product.stockShortages.map((s) => s.name).join(', ');
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(
+            '${product.name} tidak bisa dibuat: bahan kurang ($names). Restock dulu.'),
+      ));
+  }
+
+  void _addOrWarn(Product product) {
+    if (product.hasStockShortage) {
+      _warnStockShortage(product);
+      return;
+    }
+    _addProduct(product);
+  }
+
+  void _increaseOrWarn(Product product) {
+    if (product.hasStockShortage) {
+      _warnStockShortage(product);
+      return;
+    }
+    _increaseProduct(product);
+  }
 
   void _addProduct(Product product) {
     if (product.modifierGroups.isEmpty && product.sizeVariants.isEmpty) {
