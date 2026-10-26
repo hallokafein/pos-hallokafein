@@ -83,7 +83,7 @@ export function forecastSeedHelp(): string {
     'Buat fixture Forecast sintetis 120 hari pada outlet dan akun Owner test yang dipilih.',
     'Fixture membuat menu demo nonaktif, bahan inventaris khusus, 120 order dan konsumsi sintetis, lalu mengisi analytics warehouse.',
     'Tidak mengubah transaksi, item, atau saldo stok bahan yang sudah ada.',
-    'Hanya PostgreSQL dengan nama database berakhiran _staging, _stage, _test, atau _dev yang diizinkan.',
+    'Hanya PostgreSQL dengan suffix _staging/_stage/_test/_dev yang diizinkan; nama tanpa suffix perlu DEPLOYMENT_ENVIRONMENT=staging dan FORECAST_SEED_ALLOWED_DATABASES (host opsional lewat FORECAST_SEED_ALLOWED_DATABASE_HOSTS).',
     'Hanya satu outlet demo yang diizinkan pada setiap database.',
     '',
     'Dari /workspace/apps/api di container API staging:',
@@ -586,7 +586,23 @@ async function run(): Promise<void> {
       'DATABASE_URL belum diatur pada apps/api/.env.local atau apps/api/.env.',
     );
   }
-  const target = parseStagingDatabaseTarget(connectionString);
+  const allowlistedDatabaseNames = (
+    process.env.FORECAST_SEED_ALLOWED_DATABASES ?? ''
+  )
+    .split(',')
+    .map((name) => name.trim())
+    .filter(Boolean);
+  const allowedDatabaseHosts = (
+    process.env.FORECAST_SEED_ALLOWED_DATABASE_HOSTS ?? ''
+  )
+    .split(',')
+    .map((host) => host.trim())
+    .filter(Boolean);
+  const target = parseStagingDatabaseTarget(connectionString, {
+    deploymentEnvironment: process.env.DEPLOYMENT_ENVIRONMENT,
+    allowlistedDatabaseNames,
+    databaseHostAllowlist: allowedDatabaseHosts,
+  });
   assertDatabaseConfirmation(parsed.confirmation, target.databaseName);
   const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString }),

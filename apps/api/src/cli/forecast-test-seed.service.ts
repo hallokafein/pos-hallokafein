@@ -23,6 +23,11 @@ export type StagingDatabaseTarget = {
 
 export function parseStagingDatabaseTarget(
   connectionString: string,
+  options: {
+    deploymentEnvironment?: string;
+    allowlistedDatabaseNames?: string[];
+    databaseHostAllowlist?: string[];
+  } = {},
 ): StagingDatabaseTarget {
   let url: URL;
   try {
@@ -37,7 +42,7 @@ export function parseStagingDatabaseTarget(
   if (!['postgres:', 'postgresql:'].includes(url.protocol) || !url.hostname) {
     throw new ForecastSeedError(
       'DATABASE_NOT_STAGING',
-      'Seed hanya diizinkan pada PostgreSQL staging/test/dev.',
+      'Seed hanya diizinkan pada PostgreSQL yang memenuhi allowlist target staging/test/dev.',
     );
   }
 
@@ -51,13 +56,18 @@ export function parseStagingDatabaseTarget(
     );
   }
 
-  if (
-    !databaseName ||
-    /(?:_|-)(staging|stage|test|dev)$/i.test(databaseName) === false
-  ) {
+  const hasSafeSuffix = /(?:_|-)(staging|stage|test|dev)$/i.test(databaseName);
+  const hostAllowlist = options.databaseHostAllowlist ?? [];
+  const explicitlyAllowedForStaging =
+    options.deploymentEnvironment === 'staging' &&
+    options.allowlistedDatabaseNames?.includes(databaseName) === true &&
+    (hostAllowlist.length === 0 || hostAllowlist.includes(url.hostname));
+  if (!databaseName || (!hasSafeSuffix && !explicitlyAllowedForStaging)) {
     throw new ForecastSeedError(
       'DATABASE_NOT_STAGING',
-      'Database ditolak. Nama database harus berakhiran _staging, _stage, _test, atau _dev.',
+      'Database ditolak. Nama harus berakhiran _staging, _stage, _test, atau _dev, ' +
+        'atau tercantum persis dalam allowlist khusus environment staging. ' +
+        'Jika FORECAST_SEED_ALLOWED_DATABASE_HOSTS diisi, host database juga wajib tercantum.',
     );
   }
   return { databaseName, host: url.hostname };

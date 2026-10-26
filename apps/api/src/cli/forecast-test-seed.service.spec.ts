@@ -24,6 +24,47 @@ describe('forecast test seed safeguards', () => {
     });
   });
 
+  it('accepts a database without a safe suffix only with an exact staging allowlist', () => {
+    const connectionString =
+      'postgresql://seed:secret@db.example:5432/hallo_kafein';
+
+    expect(() => parseStagingDatabaseTarget(connectionString)).toThrow(
+      ForecastSeedError,
+    );
+    expect(
+      parseStagingDatabaseTarget(connectionString, {
+        deploymentEnvironment: 'staging',
+        allowlistedDatabaseNames: ['hallo_kafein'],
+      }),
+    ).toMatchObject({ databaseName: 'hallo_kafein', host: 'db.example' });
+    expect(() =>
+      parseStagingDatabaseTarget(connectionString, {
+        deploymentEnvironment: 'production',
+        allowlistedDatabaseNames: ['hallo_kafein'],
+      }),
+    ).toThrow(ForecastSeedError);
+    expect(() =>
+      parseStagingDatabaseTarget(connectionString, {
+        deploymentEnvironment: 'staging',
+        allowlistedDatabaseNames: ['hallo_kafein_prod'],
+      }),
+    ).toThrow(ForecastSeedError);
+    expect(() =>
+      parseStagingDatabaseTarget(connectionString, {
+        deploymentEnvironment: 'staging',
+        allowlistedDatabaseNames: ['hallo_kafein'],
+        databaseHostAllowlist: ['localhost'],
+      }),
+    ).toThrow(ForecastSeedError);
+    expect(
+      parseStagingDatabaseTarget(connectionString, {
+        deploymentEnvironment: 'staging',
+        allowlistedDatabaseNames: ['hallo_kafein'],
+        databaseHostAllowlist: ['db.example'],
+      }),
+    ).toMatchObject({ databaseName: 'hallo_kafein', host: 'db.example' });
+  });
+
   it.each([
     'postgresql://seed:secret@db.example:5432/production',
     'postgresql://seed:secret@db.example:5432/hallo_staging_backup',
