@@ -393,7 +393,9 @@ async function seedForecastFixture(
           quantity: menuQuantity,
           unitPrice: MENU_PRICE,
           total,
-          options: {},
+          // Order options are a JSON array of chosen option labels on every
+          // real order; an object here breaks client parsers.
+          options: [],
           modifierIds: [],
           recipeSnapshot: [
             {
