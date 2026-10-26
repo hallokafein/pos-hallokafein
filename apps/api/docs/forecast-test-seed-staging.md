@@ -79,7 +79,13 @@ sudo docker compose config --services
 sudo docker compose ps
 ```
 
-Pastikan API dan PostgreSQL staging sudah hidup, dan aplikasi API memiliki `ML_FORECAST_URL` yang dapat dijangkau ke layanan Python forecast (`/evaluate`). Forecast endpoint akan memberi `503` jika service ML tidak tersedia. Untuk mengetahui nama service/container ML, gunakan compose yang benar-benar dipakai staging—jangan menebak nama service.
+Pastikan API dan PostgreSQL staging sudah hidup, dan aplikasi API memiliki `ML_FORECAST_URL` yang dapat dijangkau ke layanan Python forecast (`/evaluate`). Forecast endpoint akan memberi `503` jika service ML tidak tersedia. Service ML didefinisikan sebagai service `ml` di Compose; blok YAML, env, dan cara menambahkannya ada di [forecasting-implementation-plan.md](forecasting-implementation-plan.md) bagian "Deployment container".
+
+Cek jangkauan dari container API sebelum menyalahkan data seed — `HTTP 400` berarti layanan ML terjangkau, `UNREACHABLE` berarti `ML_FORECAST_URL` belum diarahkan ke `http://ml:8001`:
+
+```bash
+sudo docker compose exec api node -e "const u=process.env.ML_FORECAST_URL||'http://127.0.0.1:8001';fetch(u+'/evaluate',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}).then(r=>console.log('HTTP',r.status)).catch(e=>console.log('UNREACHABLE',e.message))"
+```
 
 ## 3. Jalankan seed dari container API
 

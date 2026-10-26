@@ -217,8 +217,11 @@ class _EvaluateHandler(BaseHTTPRequestHandler):
 
 def main() -> None:
     if len(sys.argv) > 1 and sys.argv[1] == "serve":
+        # Container deployments must listen on all interfaces; the default stays
+        # loopback so running the service directly on a host is unchanged.
+        host = os.environ.get("ML_FORECAST_HOST", "127.0.0.1")
         port = int(os.environ.get("ML_FORECAST_PORT", "8001"))
-        ThreadingHTTPServer(("127.0.0.1", port), _EvaluateHandler).serve_forever()
+        ThreadingHTTPServer((host, port), _EvaluateHandler).serve_forever()
         return
     payload = json.load(sys.stdin)
     result = evaluate(payload["days"], payload["quantities"])

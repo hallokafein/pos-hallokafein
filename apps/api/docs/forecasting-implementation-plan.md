@@ -200,7 +200,7 @@ Baseline, ekstraksi deret, evaluasi historis, prediksi 14 hari mendatang, endpoi
 - `GET /analytics/forecast?inventoryItemId=...` (`AuthGuard` + `OwnerGuard`, dibatasi ke outlet pengguna).
 - `forecast.service.ts` mengambil deret maksimum 120 hari kalender dari `getConsumptionSeries`, mengisi hari tanpa baris menjadi nol, lalu memanggil `POST {ML_FORECAST_URL}/evaluate` (default `http://127.0.0.1:8001`). Respons menyertakan evaluasi historis 3 × 14 hari dan forecast rekursif 14 hari mendatang; prediksi Random Forest dan baseline rata-rata bergerak 7/28 hari disajikan terpisah. API juga mensyaratkan setidaknya 14 tanggal sparse dengan konsumsi tercatat sebelum request dikirim ke Python.
 - Error: 400 dari layanan Python menjadi `BadRequest`; layanan tidak terjangkau atau gagal menjadi `ServiceUnavailable`.
-- Layanan Python dijalankan dengan `python forecast_rf.py serve` (port dari `ML_FORECAST_PORT`, default 8001). Mode stdin tetap berjalan. Layanan belum punya autentikasi dan hanya mendengarkan di `127.0.0.1`.
+- Layanan Python dijalankan dengan `python forecast_rf.py serve` (bind host dari `ML_FORECAST_HOST`, default `127.0.0.1`; port dari `ML_FORECAST_PORT`, default 8001). Mode stdin tetap berjalan. Layanan belum punya autentikasi; untuk deployment container set `ML_FORECAST_HOST=0.0.0.0` dan jangan pernah mempublikasikan port ini ke internet. Image-nya dibangun dari `apps/ml-forecast/Dockerfile`, dan API diarahkan lewat `ML_FORECAST_URL` (mis. `http://ml:8001`).
 - `forecast.service.spec.ts`: 5 tes dengan `fetch` yang di-mock. `forecast_rf.py` punya batas evaluasi historis `LONG_WINDOW + 1 + folds * horizon` (71 hari) dan batas prediksi 29 hari, dengan tes batas untuk masing-masing.
 
 **Belum ada**
@@ -213,6 +213,38 @@ Baseline, ekstraksi deret, evaluasi historis, prediksi 14 hari mendatang, endpoi
 - `evaluate(days, quantities)`: walk-forward dengan 3 jendela uji, 14 hari per jendela. Model dilatih ulang di tiap jendela. Baseline 7 dan 28 hari diuji di hari yang sama, dengan metrik yang dihitung seperti di TypeScript.
 - `test_forecast_rf.py`: 15 tes `unittest` (anti-kebocoran, validasi input, batas data minimum, MAPE, prediksi mendatang, dan mode HTTP). Jalankan dengan `py -3 -m unittest test_forecast_rf`. Hasil: 15/15 lulus.
 - `requirements.txt`: scikit-learn 1.8.0 dan numpy 2.3.3, versi yang dipakai saat verifikasi.
+- `Dockerfile`: `python:3.12-slim`, memasang `requirements.txt`, menjalankan `python forecast_rf.py serve` sebagai `nobody`, dengan `ML_FORECAST_HOST=0.0.0.0` dan `ML_FORECAST_PORT=8001`. Port tidak dipublikasikan ke host.
+
+**Deployment container (staging dan produksi)**
+
+Service `ml` ditambahkan ke Compose yang dipakai API. Konteks build menyesuaikan folder kode di server (`./app` pada contoh ini — samakan dengan folder repo di server tersebut):
+
+```yaml
+services:
+  ml:
+    build:
+      context: ./app/apps/ml-forecast
+    restart: unless-stopped
+    environment:
+      ML_FORECAST_HOST: 0.0.0.0
+      ML_FORECAST_PORT: "8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket;socket.create_connection(('127.0.0.1',8001),2).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+```
+
+Service `api` harus diberi `ML_FORECAST_URL: http://ml:8001`; tanpa itu API memakai default `http://127.0.0.1:8001` yang di dalam container API menunjuk ke container API sendiri, sehingga `GET /analytics/forecast` selalu `503`.
+
+Verifikasi bahwa API benar-benar dapat menjangkau layanan ML (respons `400` berarti terjangkau, karena body uji tidak valid; `UNREACHABLE` berarti belum terhubung):
+
+```bash
+sudo docker compose build ml && sudo docker compose up -d ml && sudo docker compose ps ml
+sudo docker compose exec api node -e "const u=process.env.ML_FORECAST_URL||'http://127.0.0.1:8001';fetch(u+'/evaluate',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}).then(r=>console.log('HTTP',r.status)).catch(e=>console.log('UNREACHABLE',e.message))"
+```
+
+Build memerlukan akses PyPI (scipy ~35 MB) dan hasil image sekitar 400–600 MB. Jangan pernah menambahkan `ports:` untuk service ini; API menjangkaunya lewat jaringan Compose.
 
 **Catatan metodologi**
 - Evaluasi endpoint menghitung baseline 7/28 hari pada rentang uji walk-forward yang sama dengan RF. Fungsi baseline TypeScript (`evaluateMovingAverage`) adalah helper terpisah dan saat ini bukan sumber metrik yang dikembalikan endpoint forecast.
