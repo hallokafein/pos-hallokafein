@@ -4,6 +4,10 @@ Panduan ini untuk developer/operator yang menjalankan perintah di VPS staging da
 
 ## Yang akan dibuat
 
+Ada dua perintah seed. Gunakan **seed skenario** (bagian 3b) untuk demo atau evaluasi Forecast yang ingin terlihat seperti kedai sungguhan: 8 bahan baku, 7 menu aktif dengan resep, dan transaksi harian yang bervariasi. Seed fixture minimal (bagian 3) tetap tersedia untuk uji cepat satu bahan.
+
+### Seed fixture minimal
+
 Seed membuat fixture sintetis untuk **satu outlet dan satu akun Owner test yang Anda tentukan**:
 
 - 1 menu demo **nonaktif** dan 1 bahan inventaris khusus bernama `Bahan Demo Forecast (synthetic)`;
@@ -55,7 +59,7 @@ git pull --ff-only origin main
 git log -1 --oneline
 ```
 
-Pastikan commit terbaru memuat `forecast:seed` dan `apps/api/src/cli/forecast-test-seed.ts`. Seed memerlukan skema BI/analytics yang sudah dimigrasikan, termasuk tabel `analytics.*`; ini bukan perintah migrasi. Jangan menjalankan `prisma migrate dev` atau mengubah service Compose untuk seed ini.
+Pastikan commit terbaru memuat `forecast:seed`, `forecast:scenario`, serta file `apps/api/src/cli/forecast-test-seed.ts` dan `apps/api/src/cli/forecast-scenario-seed.ts`. Seed memerlukan skema BI/analytics yang sudah dimigrasikan, termasuk tabel `analytics.*`; ini bukan perintah migrasi. Jangan menjalankan `prisma migrate dev` atau mengubah service Compose untuk seed ini.
 
 Bangun ulang dan restart image API staging agar CLI terkompilasi terbaru tersedia. Jalankan dari direktori yang memuat Compose API:
 
@@ -135,8 +139,55 @@ Simpan `Item ID` yang dicetak. Jika hasil menyebut fixture sudah lengkap, seed t
 Keluar dari container:
 
 ```bash
+# (opsional) tetap di dalam container untuk seed skenario di bagian 3b
 exit
 ```
+
+## 3b. Seed skenario kafe lengkap (bahan + resep + transaksi)
+
+Perintah ini membuat satu skenario kedai 120 hari yang dipakai bersama oleh endpoint Forecast bahan dan prediksi penjualan menu:
+
+- **8 bahan baku** dengan satuan berbeda (`GRAM`, `MILLILITER`, `EACH`) dan biaya per satuan: biji kopi, susu, gula aren, es, matcha, cokelat, cup kertas, tutup cup.
+- **7 menu** dengan harga, kategori, dan resep bahan per menu: Espresso, Americano, Cafe Latte, Cappuccino, Matcha Latte, Cokelat Panas, Es Kopi Susu Gula Aren. HPP menu dihitung dari resep. Menu berstatus **ACTIVE** sehingga muncul di POS outlet staging.
+- **±2.300 order / ±4.500 order line / ±20.000 komponen bahan** selama 120 hari. Jumlah order per hari mengikuti hari dalam minggu (Sabtu paling ramai), tren naik perlahan, gelombang bulanan, satu minggu promo, dan beberapa hari tutup. Isi order 1–4 menu berbeda dengan jumlah 1–3 unit.
+- **Konsumsi bahan diturunkan dari resep**, bukan angka tetap per hari, lalu dicatat sebagai `SALE_CONSUMPTION` per order line dan bahan. Saldo pembuka per bahan diset 135% dari total pemakaian sehingga sisa stok masuk akal.
+- Baris analytics untuk seluruh penjualan dan gerakan stok, sehingga endpoint langsung dapat dipakai tanpa menunggu ETL.
+
+Semua kode memakai awalan `DEMO-SCN-` dan nama menu/bahan dapat dikenali pada outlet staging. Seed tidak mengubah data lain dan tetap memakai pengaman database staging yang sama. Bila outlet sudah berisi fixture skenario yang lengkap, perintah tidak menambah transaksi ganda.
+
+Jalankan dari container API (masih di direktori yang sama seperti bagian 3):
+
+```bash
+sudo docker compose exec api node /workspace/apps/api/dist/cli/forecast-scenario-seed.js --help
+sudo docker compose exec api node /workspace/apps/api/dist/cli/forecast-scenario-seed.js \
+  --outlet '<OUTLET_UUID_TEST>' \
+  --user 'owner-test@example.test' \
+  --confirm-database 'hallo_kafein_staging'
+```
+
+Untuk staging yang database-nya tanpa suffix, tambahkan environment yang sama seperti contoh allowlist di atas (`-e DEPLOYMENT_ENVIRONMENT=staging -e FORECAST_SEED_ALLOWED_DATABASES=... -e FORECAST_SEED_ALLOWED_DATABASE_HOSTS=...`).
+
+Contoh keluaran:
+
+```text
+Seed skenario selesai.
+Database   : hallo_kafein_staging @ ...
+Outlet     : ...
+Akun test  : owner-test@example.test
+Tanggal    : ... s.d. ... (120 hari)
+Transaksi  : 2424 order, 4661 order line, 5538 unit menu
+Katalog    : 8 bahan, 7 menu aktif dengan resep
+Warehouse  : 4661 baris penjualan dan 20579 gerakan stok
+Bahan untuk Forecast (inventoryItemId):
+  DEMO-SCN-BEANS  GRAM        <UUID>  Biji Kopi House Blend
+  ...
+Forecast   : GET /api/v1/analytics/forecast?inventoryItemId=<Item ID di atas>
+Menu       : GET /api/v1/analytics/sales-forecast?limit=5
+```
+
+Angka pasti dapat berbeda bila katalog atau bobot popularitas diubah. Gunakan salah satu `inventoryItemId` yang tercetak untuk memanggil Forecast bahan; contohnya biji kopi atau susu memperlihatkan pola pemakaian yang berbeda karena resepnya berbeda.
+
+> Menu skenario berstatus `ACTIVE` agar tampilan POS dan prediksi penjualan menu terasa nyata. Jangan menjalankan seed ini pada outlet yang dipakai uji coba lain, dan jangan gunakan database produksi.
 
 ## 4. Panggil endpoint Forecast dengan token Owner
 
@@ -187,6 +238,54 @@ Untuk forecast, status yang umum:
 - `503`: API tidak dapat menjangkau layanan ML, service gagal memproses, atau timeout. Periksa log API dan ML serta `ML_FORECAST_URL`.
 
 Jika hasil tidak sesuai, jangan jalankan seed berulang dengan tanggal berbeda: tanggal mengubah kumpulan ID transaksi dan dapat menambah fixture kedua. Kirim output seed (tanpa token/secret), status HTTP, dan pesan error agar bisa diperiksa.
+
+## 6. Membersihkan fixture seed
+
+Perintah cleanup menghapus **hanya baris milik fixture** (minimal, skenario, atau keduanya) dan baris analytics yang terkait. Default-nya **dry run**: perintah hanya menghitung apa yang akan dihapus. Tambahkan `--apply` untuk benar-benar menghapus.
+
+> **Backup dulu.** Contoh di runbook backup: `pg_dump` database staging sebelum `--apply`. Penghapusan berjalan dalam satu transaksi, tetapi tetap tidak bisa dibatalkan setelah commit.
+
+```bash
+# 1. Lihat rencana tanpa mengubah data
+sudo docker compose exec api node /workspace/apps/api/dist/cli/forecast-seed-cleanup.js \
+  --confirm-database 'hallo_kafein_staging'
+
+# 2. Hapus setelah yakin
+sudo docker compose exec api node /workspace/apps/api/dist/cli/forecast-seed-cleanup.js \
+  --confirm-database 'hallo_kafein_staging' --apply
+```
+
+Pilihan cakupan:
+
+```bash
+--seed minimal     # hanya fixture 1 bahan/1 order per hari
+--seed scenario    # hanya 8 bahan + 7 menu + resep + transaksi
+--seed all         # default
+--outlet <UUID>    # batasi ke satu outlet
+```
+
+Contoh keluaran dry run:
+
+```text
+Mode       : DRY RUN
+Database   : hallo_kafein_staging @ ...
+Seed       : minimal, scenario
+Ditemukan  : 2424 order, 4661 order line, 20571 komponen, 20579 gerakan stok
+Katalog    : 8 bahan, 7 menu, 7 resep (31 baris resep)
+Warehouse  : 4661 baris penjualan, 20579 gerakan stok, 8 dimensi bahan
+DRY RUN: tidak ada yang dihapus. Jalankan ulang dengan --apply (backup database lebih dulu).
+```
+
+Dengan `--apply`, keluaran menambahkan blok `Penghapusan selesai.` dan jumlah yang dihapus. Perintah aman dijalankan ulang: setelah bersih, hitungannya `0`.
+
+Cleanup **membatalkan diri tanpa perubahan** bila menemukan data lain yang memakai fixture, misalnya:
+
+- penjualan nyata atas menu demo (order line di luar prefix fixture);
+- gerakan stok non-fixture atas bahan demo (adjustment, waste, penerimaan);
+- resep/versi resep lain yang memakai bahan demo;
+- purchase order, goods receipt, package lot, kemasan terbuka, stocktake, reservasi, atau modifier yang menunjuk ke bahan demo.
+
+Selesaikan referensi tersebut secara manual (atau pakai `--outlet`/`--seed` untuk mempersempit cakupan), lalu jalankan ulang. Pesan blokir menyebutkan jenis dan jumlahnya, sehingga tidak ada penghapusan sebagian.
 
 ## Catatan penting
 
