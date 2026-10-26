@@ -4,6 +4,7 @@ import { AnalyticsController } from './analytics.controller.js';
 import type { AnalyticsService } from './analytics.service.js';
 import type { ForecastService } from './forecast.service.js';
 import type { RestockService } from './restock.service.js';
+import type { SalesForecastService } from './sales-forecast.service.js';
 
 const OUTLET_ID = '11111111-1111-4111-8111-111111111111';
 const request = {
@@ -19,12 +20,17 @@ function setup() {
   analytics.getSalesDaily.mockResolvedValue([{ day: '2026-10-03' }]);
   analytics.getMenuMonthly.mockResolvedValue([{ productId: 'p-1' }]);
   analytics.getStockConsumption.mockResolvedValue([{ day: '2026-10-05' }]);
+  const salesForecast = {
+    evaluateTopMenus: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+  };
+  salesForecast.evaluateTopMenus.mockResolvedValue({ menus: [], skipped: [] });
   const controller = new AnalyticsController(
     analytics as unknown as AnalyticsService,
     {} as RestockService,
     {} as ForecastService,
+    salesForecast as unknown as SalesForecastService,
   );
-  return { controller, analytics };
+  return { controller, analytics, salesForecast };
 }
 
 describe('AnalyticsController', () => {
@@ -75,5 +81,14 @@ describe('AnalyticsController', () => {
       to: '2026-10-05',
     });
     expect(result.rows).toEqual([{ day: '2026-10-05' }]);
+  });
+
+  it('scopes sales-forecast to the caller outlet and forwards the limit', async () => {
+    const { controller, salesForecast } = setup();
+
+    const result = await controller.salesForecastMenus(request, { limit: 2 });
+
+    expect(salesForecast.evaluateTopMenus).toHaveBeenCalledWith(OUTLET_ID, 2);
+    expect(result).toEqual({ menus: [], skipped: [] });
   });
 });

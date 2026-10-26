@@ -413,6 +413,15 @@ class PosApiClient {
     return response.data!;
   }
 
+  Future<Map<String, dynamic>> fetchSalesForecast({int limit = 3}) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/analytics/sales-forecast',
+      queryParameters: {'limit': limit},
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
   Future<Map<String, dynamic>> fetchRestockSuggestions() async {
     final response = await _dio.get<Map<String, dynamic>>(
       '/api/v1/analytics/restock-suggestions',

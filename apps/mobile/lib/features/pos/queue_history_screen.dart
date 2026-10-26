@@ -8,6 +8,7 @@ import 'package:dio/dio.dart';
 
 import '../../shared/app_theme.dart';
 import '../../shared/motion.dart';
+import 'forecast_chart.dart';
 import 'inventory_report_tabs.dart';
 import 'pos_api_client.dart';
 import 'pos_controller.dart';
@@ -1226,13 +1227,19 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
   String? _selectedItemId;
   String? _cacheKey;
   Future<Map<String, dynamic>>? _forecastFuture;
+  Future<Map<String, dynamic>>? _salesFuture;
   int _retry = 0;
   late Future<List<Map<String, dynamic>>> _itemsFuture;
 
   @override
   void initState() {
     super.initState();
-    _itemsFuture = ref.read(posApiClientProvider).fetchInventoryItems();
+    final api = ref.read(posApiClientProvider);
+    final session = ref.read(posSessionProvider);
+    _itemsFuture = api.fetchInventoryItems();
+    if (widget.available && session != null && !api.isOfflineSession) {
+      _salesFuture = api.fetchSalesForecast();
+    }
   }
 
   Future<void> _load(String itemId, String outletId) {
@@ -1333,6 +1340,9 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
                               _retry++;
                               _cacheKey = null;
                               _forecastFuture = null;
+                              _salesFuture = ref
+                                  .read(posApiClientProvider)
+                                  .fetchSalesForecast();
                             });
                             _load(selectedId, session.outletId);
                           },
@@ -1343,7 +1353,13 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
                 else if (snapshot.data == null)
                   _forecastMessage('Pilih bahan untuk melihat forecast.')
                 else ...[
+                  _forecastChart(snapshot.data!),
+                  const SizedBox(height: 12),
                   _forecastOverview(snapshot.data!),
+                  const SizedBox(height: 12),
+                  _forecastInsights(snapshot.data!),
+                  const SizedBox(height: 12),
+                  _salesForecastCard(),
                   const SizedBox(height: 12),
                   _forecastMetrics(
                       snapshot.data!['evaluation'] as Map? ?? const {}),
@@ -1391,6 +1407,276 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
         .replaceFirst(RegExp(r'\.$'), '');
   }
 
+  String _unitLabel(Object? unit) => switch (unit) {
+        'GRAM' => 'g',
+        'MILLILITER' => 'ml',
+        'EACH' => 'pcs',
+        _ => unit?.toString() ?? '',
+      };
+
+  Widget _forecastChart(Map<String, dynamic> response) {
+    final history = response['history'] is Map
+        ? Map<String, dynamic>.from(response['history'] as Map)
+        : const <String, dynamic>{};
+    final historyValues = (history['quantities'] as List? ?? const [])
+        .map(_number)
+        .toList(growable: false);
+    final forecast = response['forecast'] is Map
+        ? Map<String, dynamic>.from(response['forecast'] as Map)
+        : const <String, dynamic>{};
+    final rf = (forecast['randomForest'] as List? ?? const [])
+        .map(_number)
+        .toList(growable: false);
+    final ma7 = (forecast['movingAverage7'] as List? ?? const [])
+        .map(_number)
+        .toList(growable: false);
+    final ma28 = (forecast['movingAverage28'] as List? ?? const [])
+        .map(_number)
+        .toList(growable: false);
+    if (historyValues.isEmpty || rf.isEmpty) return const SizedBox.shrink();
+
+    final unit = _unitLabel(history['unit']);
+    const historyWindow = 28;
+    final start = historyValues.length > historyWindow
+        ? historyValues.length - historyWindow
+        : 0;
+    final chartHistory =
+        historyValues.sublist(start, historyValues.length);
+    final total = rf.fold<double>(0, (sum, value) => sum + value);
+    final average = rf.isEmpty ? 0.0 : total / rf.length;
+    final forecastDays = (forecast['days'] as List? ?? const []);
+    final firstDay =
+        forecastDays.isEmpty ? null : forecastDays.first.toString();
+
+    return Card(
+      key: const ValueKey('forecast-chart'),
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+        side: const BorderSide(color: AppPalette.line),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(13),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Grafik pemakaian',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+          Text(
+              '${chartHistory.length} hari aktual + ${rf.length} hari prediksi · satuan ${unit.isEmpty ? 'bahan' : unit}',
+              style:
+                  const TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 150,
+            width: double.infinity,
+            child: CustomPaint(
+              painter: ForecastChartPainter(
+                history: chartHistory,
+                randomForest: rf,
+                movingAverage7: ma7,
+                movingAverage28: ma28,
+                gridColor: AppPalette.line,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          ForecastChartLegend(unitLabel: unit),
+          const SizedBox(height: 8),
+          Text(
+              'Total prediksi ${rf.length} hari: ${_formatQuantity(total)} $unit · rata-rata ${_formatQuantity(average)} $unit/hari',
+              style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: AppPalette.ink)),
+          if (firstDay != null)
+            Text('Prediksi dimulai $firstDay',
+                style:
+                    const TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
+        ]),
+      ),
+    );
+  }
+
+  String _overviewUnit(Map<String, dynamic> response) {
+    final history = response['history'];
+    if (history is! Map) return '';
+    return _unitLabel(history['unit']);
+  }
+
+  Object? _menuMae(Map menu) {
+    final evaluation = menu['evaluation'];
+    if (evaluation is! Map) return null;
+    final randomForest = evaluation['randomForest'];
+    if (randomForest is! Map) return null;
+    return randomForest['mae'];
+  }
+
+  Widget _insightRow(String label, String value) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(
+              width: 118,
+              child: Text(label,
+                  style:
+                      const TextStyle(fontSize: 10, color: AppPalette.inkFaint))),
+          Expanded(
+              child: Text(value,
+                  style: const TextStyle(
+                      fontSize: 11, fontWeight: FontWeight.w700))),
+        ]),
+      );
+
+  Widget _forecastInsights(Map<String, dynamic> response) {
+    final raw = response['insights'];
+    if (raw is! Map) return const SizedBox.shrink();
+    final insights = Map<String, dynamic>.from(raw);
+    final stock = insights['stock'] is Map
+        ? Map<String, dynamic>.from(insights['stock'] as Map)
+        : null;
+    final unit = _unitLabel(stock?['baseUnit']);
+    final anomalies = (insights['anomalies'] as List? ?? const [])
+        .whereType<Map>()
+        .toList(growable: false);
+    final peak = insights['peakWeekday']?.toString();
+    final quiet = insights['quietWeekday']?.toString();
+    if (stock == null && anomalies.isEmpty && peak == null) {
+      return const SizedBox.shrink();
+    }
+    return Card(
+      key: const ValueKey('forecast-insights'),
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+        side: const BorderSide(color: AppPalette.line),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(13),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Stok, pola, dan anomali',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+          if (stock != null) ...[
+            _insightRow(
+                'Stok tersedia',
+                '${_formatQuantity(stock['availableQuantity'])} $unit '
+                '(batas restok ${_formatQuantity(stock['reorderLevel'])} $unit)'),
+            _insightRow(
+                'Cukup untuk',
+                stock['coverDays'] == null
+                    ? 'Belum ada pemakaian yang bisa diproyeksikan'
+                    : '${_formatQuantity(stock['coverDays'])} hari · habis sekitar ${stock['stockoutDay'] ?? '—'}'),
+            _insightRow(
+                'Saran beli ${stock['targetCoverDays'] ?? 30} hari',
+                '${_formatQuantity(stock['suggestedPurchaseQuantity'])} $unit '
+                '· ±${formatRupiah(_number(stock['estimatedCost']).round())}'),
+          ],
+          if (peak != null)
+            _insightRow('Pola mingguan',
+                '$peak paling ramai · ${quiet ?? '—'} paling sepi'),
+          if (anomalies.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text('Anomali ${anomalies.length} hari terakhir',
+                style: const TextStyle(
+                    fontSize: 11, fontWeight: FontWeight.w800)),
+            for (final row in anomalies)
+              _insightRow(
+                  row['day']?.toString() ?? '—',
+                  '${row['direction'] == 'SPIKE' ? 'Lonjakan' : 'Penurunan'} · '
+                  '${_formatQuantity(row['actual'])} $unit (biasa ${_formatQuantity(row['expected'])})'),
+          ],
+          if (insights['advisory'] != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(insights['advisory'].toString(),
+                  style: const TextStyle(
+                      fontSize: 9, color: AppPalette.inkFaint)),
+            ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _salesForecastCard() {
+    final future = _salesFuture;
+    if (future == null) return const SizedBox.shrink();
+    return FutureBuilder<Map<String, dynamic>>(
+      future: future,
+      builder: (context, snapshot) {
+        final menus = (snapshot.data?['menus'] as List? ?? const [])
+            .whereType<Map>()
+            .toList(growable: false);
+        return Card(
+          key: const ValueKey('forecast-sales'),
+          elevation: 0,
+          color: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.zero,
+            side: const BorderSide(color: AppPalette.line),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(13),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Prediksi penjualan menu · 14 hari',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+              const Text(
+                  'Unit menu dari riwayat penjualan, bukan omzet. Menu dengan riwayat kurang dari 14 hari dilewati.',
+                  style: TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
+              const SizedBox(height: 8),
+              if (snapshot.connectionState == ConnectionState.waiting)
+                const LinearProgressIndicator(minHeight: 2)
+              else if (snapshot.hasError)
+                const Text('Prediksi penjualan tidak dapat dimuat.',
+                    key: ValueKey('forecast-sales-error'),
+                    style: TextStyle(fontSize: 11))
+              else if (menus.isEmpty)
+                const Text('Belum ada menu dengan riwayat penjualan cukup.',
+                    key: ValueKey('forecast-sales-empty'),
+                    style: TextStyle(fontSize: 11))
+              else
+                for (final menu in menus)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(children: [
+                      Expanded(
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(menu['productName']?.toString() ?? 'Menu',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700)),
+                              Text(
+                                  'MAE ${_formatQuantity(_menuMae(menu))} unit · '
+                                  '${_formatQuantity(menu['averageDailyUnits'])} unit/hari',
+                                  style: const TextStyle(
+                                      fontSize: 9,
+                                      color: AppPalette.inkFaint)),
+                            ]),
+                      ),
+                      const SizedBox(width: 10),
+                      Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                        Text(
+                            '${_formatQuantity(menu['forecastTotalUnits'])} unit',
+                            style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                color: AppPalette.roastDeep)),
+                        const Text('total 14 hari',
+                            style: TextStyle(
+                                fontSize: 9, color: AppPalette.inkFaint)),
+                      ]),
+                    ]),
+                  ),
+            ]),
+          ),
+        );
+      },
+    );
+  }
+
   Widget _forecastOverview(Map<String, dynamic> response) {
     final forecast = response['forecast'] as Map? ?? const {};
     final days = forecast['days'] as List? ?? const [];
@@ -1411,7 +1697,8 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
           const Text('Pemakaian yang diperkirakan · 14 hari',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
           Text(
-              'Riwayat ${response['historyDays'] ?? 0} hari · ${response['range'] is Map ? (response['range'] as Map)['from'] : ''} – ${response['range'] is Map ? (response['range'] as Map)['to'] : ''}',
+              'Riwayat ${response['historyDays'] ?? 0} hari · ${response['range'] is Map ? (response['range'] as Map)['from'] : ''} – ${response['range'] is Map ? (response['range'] as Map)['to'] : ''}'
+              '${_overviewUnit(response).isEmpty ? '' : ' · satuan ${_overviewUnit(response)}'}',
               style: const TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
           const SizedBox(height: 8),
           for (var index = 0; index < days.length; index++)
@@ -1421,7 +1708,8 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
                 Expanded(
                     child: Text(days[index].toString(),
                         style: const TextStyle(fontSize: 11))),
-                Text(_formatQuantity(rf.elementAtOrNull(index)),
+                Text(
+                    '${_formatQuantity(rf.elementAtOrNull(index))}${_overviewUnit(response).isEmpty ? '' : ' ${_overviewUnit(response)}'}',
                     style: const TextStyle(
                         fontSize: 12, fontWeight: FontWeight.w800)),
                 const SizedBox(width: 10),

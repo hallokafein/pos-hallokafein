@@ -201,11 +201,19 @@ Baseline, ekstraksi deret, evaluasi historis, prediksi 14 hari mendatang, endpoi
 - `forecast.service.ts` mengambil deret maksimum 120 hari kalender dari `getConsumptionSeries`, mengisi hari tanpa baris menjadi nol, lalu memanggil `POST {ML_FORECAST_URL}/evaluate` (default `http://127.0.0.1:8001`). Respons menyertakan evaluasi historis 3 × 14 hari dan forecast rekursif 14 hari mendatang; prediksi Random Forest dan baseline rata-rata bergerak 7/28 hari disajikan terpisah. API juga mensyaratkan setidaknya 14 tanggal sparse dengan konsumsi tercatat sebelum request dikirim ke Python.
 - Error: 400 dari layanan Python menjadi `BadRequest`; layanan tidak terjangkau atau gagal menjadi `ServiceUnavailable`.
 - Layanan Python dijalankan dengan `python forecast_rf.py serve` (bind host dari `ML_FORECAST_HOST`, default `127.0.0.1`; port dari `ML_FORECAST_PORT`, default 8001). Mode stdin tetap berjalan. Layanan belum punya autentikasi; untuk deployment container set `ML_FORECAST_HOST=0.0.0.0` dan jangan pernah mempublikasikan port ini ke internet. Image-nya dibangun dari `apps/ml-forecast/Dockerfile`, dan API diarahkan lewat `ML_FORECAST_URL` (mis. `http://ml:8001`).
-- `forecast.service.spec.ts`: 5 tes dengan `fetch` yang di-mock. `forecast_rf.py` punya batas evaluasi historis `LONG_WINDOW + 1 + folds * horizon` (71 hari) dan batas prediksi 29 hari, dengan tes batas untuk masing-masing.
+- Respons juga memuat `history` (`days`, `quantities`, `unit`) berisi deret aktual padat 120 hari, supaya aplikasi bisa menggambar aktual dan prediksi dalam satu grafik tanpa panggilan kedua.
+- `insights` dihitung dari deret yang sama ditambah stok bahan: rata-rata per hari dalam minggu (28 hari terakhir), hari paling ramai/sepi, anomali (selisih minimal 1 unit dan 2 simpangan baku dari rata-rata bergerak 28 hari; dibutuhkan minimal 14 hari aktif agar awal pemakaian tidak dianggap anomali), serta proyeksi stok (stok tersedia, hari cakupan, perkiraan tanggal habis, saran beli ke target 30 hari, estimasi biaya). Semua bersifat advisory dan tidak menulis stok.
+- `sales-forecast` (`GET /analytics/sales-forecast?limit=1..5`, default 3): prediksi unit per menu dari `analytics.fact_sale_line`, memakai layanan Python yang sama lewat `callForecastService`. Menu dengan kurang dari 14 hari penjualan masuk `skipped`, bukan dipaksa diprediksi. Satu panggilan ML per menu.
+- `forecast-client.ts`: satu jalur HTTP ke layanan Python untuk kedua endpoint, termasuk pemetaan `400` → `BadRequest` dan layanan tidak terjangkau → `503`.
+- `forecast.service.spec.ts`: 10 tes (deret padat, history, pola mingguan, anomali, proyeksi stok, 404 bahan, validasi, pemetaan error). `sales-forecast.service.spec.ts`: 2 tes (pemilihan menu terlaris dan aturan skip). `forecast_rf.py` punya batas evaluasi historis `LONG_WINDOW + 1 + folds * horizon` (71 hari) dan batas prediksi 29 hari, dengan tes batas untuk masing-masing.
+
+**Tampilan Flutter**
+- `forecast_chart.dart`: painter garis aktual 28 hari terakhir (area) + Random Forest putus-putus + MA-7/MA-28, legenda dan satuan; tanpa library chart tambahan.
+- Tab Forecast menampilkan grafik, total prediksi 14 hari dan rata-rata harian dengan satuan, kartu stok/pola/anomali, prediksi penjualan menu, lalu tabel 14 hari dan metrik evaluasi.
 
 **Belum ada**
 - Verifikasi `getConsumptionSeries` terhadap PostgreSQL nyata. Query baru diuji dengan mock Prisma. Percobaan ke database uji (port 5433, sesuai README) gagal karena autentikasi ditolak dengan kredensial di README, sehingga SQL view belum dijalankan.
-- Verifikasi end-to-end: API NestJS dan layanan Python belum dijalankan bersamaan dengan data nyata.
+- Verifikasi end-to-end forecast bahan sudah dilakukan di staging 2026-10-26 (HTTP 200 setelah service `ml` dijalankan). Endpoint `sales-forecast` dan insight belum diuji dengan data staging/sungguhan.
 - Evaluasi pada data outlet nyata atau data uji PostgreSQL. Tes hanya memakai angka buatan.
 
 **Layanan Random Forest (`apps/ml-forecast`)**

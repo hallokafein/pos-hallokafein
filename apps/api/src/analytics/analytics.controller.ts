@@ -2,13 +2,18 @@ import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
 import type { AuthenticatedRequest } from '../auth/auth.guard.js';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { OwnerGuard } from '../auth/owner.guard.js';
-import { AnalyticsRangeQueryDto, ForecastQueryDto } from './analytics.dto.js';
+import {
+  AnalyticsRangeQueryDto,
+  ForecastQueryDto,
+  SalesForecastQueryDto,
+} from './analytics.dto.js';
 import {
   AnalyticsService,
   resolveAnalyticsRange,
 } from './analytics.service.js';
 import { ForecastService } from './forecast.service.js';
 import { RestockService } from './restock.service.js';
+import { SalesForecastService } from './sales-forecast.service.js';
 
 @Controller('analytics')
 @UseGuards(AuthGuard, OwnerGuard)
@@ -17,6 +22,7 @@ export class AnalyticsController {
     private readonly analytics: AnalyticsService,
     private readonly restock: RestockService,
     private readonly forecast: ForecastService,
+    private readonly salesForecast: SalesForecastService,
   ) {}
 
   @Get('sales-daily')
@@ -66,6 +72,17 @@ export class AnalyticsController {
   @Get('restock-suggestions')
   restockSuggestions(@Req() request: AuthenticatedRequest) {
     return this.restock.getSuggestions(request.identity.outletId);
+  }
+
+  @Get('sales-forecast')
+  salesForecastMenus(
+    @Req() request: AuthenticatedRequest,
+    @Query() query: SalesForecastQueryDto,
+  ) {
+    return this.salesForecast.evaluateTopMenus(
+      request.identity.outletId,
+      query.limit,
+    );
   }
 
   @Get('forecast')

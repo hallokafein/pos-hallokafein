@@ -115,6 +115,38 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('forecast renders chart totals, stock insight, and menu sales',
+      (tester) async {
+    final api = _InventoryReportApi();
+    final container = _container(api);
+    addTearDown(container.dispose);
+    addTearDown(api.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: BusinessIntelligenceScreen(isOwner: true)),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Forecast'));
+    await tester.tap(find.text('Forecast'));
+    await tester.pumpAndSettle();
+
+    expect(
+        find.text('Total prediksi 14 hari: 56 g · rata-rata 4 g/hari'),
+        findsOneWidget);
+    expect(find.text('Stok tersedia'), findsOneWidget);
+    expect(find.textContaining('habis sekitar 2027-07-03'), findsOneWidget);
+    expect(find.text('Saran beli 30 hari'), findsOneWidget);
+    expect(find.text('Pola mingguan'), findsOneWidget);
+    expect(find.text('Lonjakan · 9 g (biasa 3)'), findsOneWidget);
+    expect(find.text('Latte'), findsOneWidget);
+    expect(find.text('70 unit'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('report navigation groups stock history, sales, and BI',
       (tester) async {
     final api = _InventoryReportApi();
@@ -150,6 +182,12 @@ void main() {
     expect(find.text('Forecast pemakaian'), findsOneWidget);
     expect(find.byKey(const ValueKey('forecast-prediction')), findsOneWidget);
     expect(find.byKey(const ValueKey('forecast-evaluation')), findsOneWidget);
+    expect(find.byKey(const ValueKey('forecast-chart')), findsOneWidget);
+    expect(find.byKey(const ValueKey('forecast-insights')), findsOneWidget);
+    expect(find.byKey(const ValueKey('forecast-sales')), findsOneWidget);
+    expect(find.text('Grafik pemakaian'), findsOneWidget);
+    expect(find.text('Prediksi penjualan menu · 14 hari'), findsOneWidget);
+    expect(find.textContaining('habis sekitar 2027-07-03'), findsOneWidget);
     expect(find.text('Pemakaian yang diperkirakan · 14 hari'), findsOneWidget);
     expect(find.text('Evaluasi historis · 3 × 14 hari'), findsOneWidget);
 
@@ -255,6 +293,81 @@ class _InventoryReportApi extends PosApiClient {
           'movingAverage7': List<double>.filled(14, 3.5),
           'movingAverage28': List<double>.filled(14, 3),
         },
+        'history': {
+          'days': [
+            for (var index = 119; index >= 0; index--)
+              DateTime.utc(2026, 10, 25 - index)
+                  .toIso8601String()
+                  .substring(0, 10),
+          ],
+          'quantities': List<double>.filled(120, 3),
+          'unit': 'GRAM',
+        },
+        'insights': {
+          'weekdayPattern': [
+            for (final day in const [
+              'Senin',
+              'Selasa',
+              'Rabu',
+              'Kamis',
+              'Jumat',
+              'Sabtu',
+              'Minggu',
+            ])
+              {'weekday': day, 'average': 3, 'days': 4},
+          ],
+          'peakWeekday': 'Sabtu',
+          'quietWeekday': 'Senin',
+          'anomalies': [
+            {
+              'day': '2026-10-10',
+              'actual': 9,
+              'expected': 3,
+              'direction': 'SPIKE',
+            },
+          ],
+          'stock': {
+            'baseUnit': 'GRAM',
+            'availableQuantity': 1000,
+            'reorderLevel': 250,
+            'averageDailyForecast': 4,
+            'coverDays': 250,
+            'stockoutDay': '2027-07-03',
+            'suggestedPurchaseQuantity': 20,
+            'estimatedCost': 20000,
+            'targetCoverDays': 30,
+          },
+          'advisory':
+              'Estimasi dari forecast pemakaian bahan. Bukan purchase order.',
+        },
+      };
+
+  @override
+  Future<Map<String, dynamic>> fetchSalesForecast({int limit = 3}) async => {
+        'range': {'from': '2026-06-28', 'to': '2026-10-25'},
+        'historyDays': 120,
+        'limit': limit,
+        'menus': [
+          {
+            'menuCode': 'LATTE',
+            'productName': 'Latte',
+            'activeDays': 120,
+            'unitsLast28Days': 140,
+            'averageDailyUnits': 5,
+            'forecastTotalUnits': 70,
+            'historyDays': 120,
+            'evaluation': {
+              'randomForest': {'mae': 1.1},
+            },
+            'forecast': {
+              'days': ['2026-10-26'],
+              'units': [5],
+              'movingAverage7': [4],
+              'movingAverage28': [3],
+            },
+          },
+        ],
+        'skipped': const [],
       };
 
   @override

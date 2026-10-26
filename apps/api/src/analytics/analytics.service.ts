@@ -30,6 +30,13 @@ export type MenuMonthlyRow = {
   hppKnownAmount: number | null;
 };
 
+export type MenuDailyRow = {
+  day: string;
+  menuCode: string;
+  productName: string | null;
+  units: number;
+};
+
 export type StockConsumptionRow = {
   day: string;
   inventoryItemId: string;
@@ -214,6 +221,41 @@ export class AnalyticsService {
     return rows.map((row) => ({
       day: row.day,
       quantity: row.consumed_quantity,
+    }));
+  }
+
+  /**
+   * Unit menu terjual per hari dari warehouse. Sparse: hari tanpa penjualan
+   * tidak muncul dan harus diisi nol sebelum dipakai model.
+   */
+  async getMenuDailySeries(
+    outletId: string,
+    range: AnalyticsRange,
+  ): Promise<MenuDailyRow[]> {
+    const rows = await this.prisma.$queryRaw<
+      {
+        day: string;
+        menu_code: string;
+        product_name: string | null;
+        units: number;
+      }[]
+    >`
+      SELECT
+        to_char(f.local_day, 'YYYY-MM-DD') AS day,
+        f.product_id AS menu_code,
+        max(f.product_name) AS product_name,
+        SUM(f.quantity)::float8 AS units
+      FROM analytics.fact_sale_line f
+      WHERE f.outlet_id = ${outletId}::uuid
+        AND f.local_day BETWEEN ${range.from}::date AND ${range.to}::date
+      GROUP BY f.local_day, f.product_id
+      ORDER BY f.local_day, f.product_id`;
+
+    return rows.map((row) => ({
+      day: row.day,
+      menuCode: row.menu_code,
+      productName: row.product_name,
+      units: row.units,
     }));
   }
 

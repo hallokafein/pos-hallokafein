@@ -1,56 +1,102 @@
 import {
   BadRequestException,
   Injectable,
-  ServiceUnavailableException,
+  NotFoundException,
 } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { AnalyticsService, type AnalyticsRange } from './analytics.service.js';
 import { toDailySeries } from './forecast-baseline.js';
+import {
+  callForecastService,
+  type ForecastEvaluation,
+  type ForecastFuture,
+} from './forecast-client.js';
+import { RESTOCK_TARGET_COVER_DAYS } from './restock-rules.js';
+
+export type {
+  ForecastEvaluation,
+  ForecastFuture,
+  ForecastMetrics,
+} from './forecast-client.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const FORECAST_HISTORY_DAYS = 120;
-const FORECAST_TIMEOUT_MS = 15_000;
+export const FORECAST_PATTERN_DAYS = 28;
+const ANOMALY_LIMIT = 5;
+const WEEKDAY_LABELS = [
+  'Senin',
+  'Selasa',
+  'Rabu',
+  'Kamis',
+  'Jumat',
+  'Sabtu',
+  'Minggu',
+];
 
-const toIsoDay = (date: Date) => date.toISOString().slice(0, 10);
-
-export type ForecastEvaluation = {
-  randomForest: ForecastMetrics;
-  movingAverage7: ForecastMetrics;
-  movingAverage28: ForecastMetrics;
-  horizonDays: number;
-  folds: number;
-};
-
-export type ForecastMetrics = {
-  mae: number;
-  rmse: number;
-  mape: number | null;
-  mapeSkippedDays: number;
-  forecastedDays: number;
-};
-
-export type ForecastFuture = {
-  horizonDays: number;
+export type ForecastHistory = {
   days: string[];
-  randomForest: number[];
-  movingAverage7: number[];
-  movingAverage28: number[];
+  quantities: number[];
+  unit: string;
 };
 
-type ForecastServiceResult = ForecastEvaluation & {
-  forecast: ForecastFuture;
+export type ForecastWeekdayAverage = {
+  weekday: string;
+  average: number;
+  days: number;
+};
+
+export type ForecastAnomaly = {
+  day: string;
+  actual: number;
+  expected: number;
+  direction: 'SPIKE' | 'DROP';
+};
+
+export type ForecastStockInsight = {
+  baseUnit: string;
+  availableQuantity: number;
+  reorderLevel: number;
+  averageDailyForecast: number;
+  coverDays: number | null;
+  stockoutDay: string | null;
+  suggestedPurchaseQuantity: number;
+  estimatedCost: number;
+  targetCoverDays: number;
+};
+
+export type ForecastInsights = {
+  weekdayPattern: ForecastWeekdayAverage[];
+  peakWeekday: string | null;
+  quietWeekday: string | null;
+  anomalies: ForecastAnomaly[];
+  stock: ForecastStockInsight;
+  advisory: string;
 };
 
 export type ForecastResponse = {
   inventoryItemId: string;
   range: AnalyticsRange;
   historyDays: number;
+  history: ForecastHistory;
   evaluation: ForecastEvaluation;
   forecast: ForecastFuture;
+  insights: ForecastInsights;
 };
+
+const round3 = (value: number) => Math.round(value * 1000) / 1000;
+const toIsoDay = (date: Date) => date.toISOString().slice(0, 10);
+const mean = (values: number[]) =>
+  values.length === 0 ? 0 : values.reduce((sum, value) => sum + value, 0) / values.length;
+/** Senin = 0 sampai Minggu = 6, sama seperti fitur `weekday` di layanan Python. */
+const weekdayIndex = (day: string) =>
+  (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7;
 
 @Injectable()
 export class ForecastService {
-  constructor(private readonly analytics: AnalyticsService) {}
+  constructor(
+    private readonly analytics: AnalyticsService,
+    private readonly prisma: PrismaService,
+  ) {}
 
   async evaluateItem(
     outletId: string,
@@ -61,6 +107,20 @@ export class ForecastService {
       from: toIsoDay(new Date(now.getTime() - (FORECAST_HISTORY_DAYS - 1) * DAY_MS)),
       to: toIsoDay(now),
     };
+    const item = await this.prisma.inventoryItem.findFirst({
+      where: { id: inventoryItemId, outletId },
+      select: {
+        baseUnit: true,
+        onHand: true,
+        reservedQuantity: true,
+        reorderLevel: true,
+        averageUnitCost: true,
+      },
+    });
+    if (!item) {
+      throw new NotFoundException('Bahan tidak ditemukan pada outlet ini.');
+    }
+
     const rows = await this.analytics.getConsumptionSeries(
       outletId,
       inventoryItemId,
@@ -84,11 +144,12 @@ export class ForecastService {
         'Data konsumsi belum cukup: minimal 14 hari dengan pemakaian diperlukan.',
       );
     }
-    const result = await this.callForecastService({ days, quantities });
+    const result = await callForecastService({ days, quantities });
     return {
       inventoryItemId,
       range,
       historyDays: days.length,
+      history: { days, quantities, unit: item.baseUnit },
       evaluation: {
         randomForest: result.randomForest,
         movingAverage7: result.movingAverage7,
@@ -97,45 +158,131 @@ export class ForecastService {
         folds: result.folds,
       },
       forecast: result.forecast,
+      insights: {
+        ...this.buildPatternInsights(days, quantities),
+        stock: this.buildStockInsight(
+          item,
+          result.forecast.randomForest,
+          now,
+        ),
+        advisory:
+          'Estimasi dari forecast pemakaian bahan. Bukan purchase order dan tidak mengubah stok.',
+      },
     };
   }
 
-  private async callForecastService(body: {
-    days: string[];
-    quantities: number[];
-  }): Promise<ForecastServiceResult> {
-    const baseUrl = process.env.ML_FORECAST_URL ?? 'http://127.0.0.1:8001';
-    let response: Response;
-    try {
-      response = await fetch(`${baseUrl}/evaluate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(FORECAST_TIMEOUT_MS),
-      });
-    } catch {
-      throw new ServiceUnavailableException(
-        'Layanan prediksi tidak dapat dihubungi.',
+  private buildPatternInsights(
+    days: string[],
+    quantities: number[],
+  ): Pick<
+    ForecastInsights,
+    'weekdayPattern' | 'peakWeekday' | 'quietWeekday' | 'anomalies'
+  > {
+    const windowStart = Math.max(0, days.length - FORECAST_PATTERN_DAYS);
+    const buckets = WEEKDAY_LABELS.map(() => ({ total: 0, days: 0 }));
+    for (let index = windowStart; index < days.length; index += 1) {
+      const bucket = buckets[weekdayIndex(days[index])];
+      bucket.total += quantities[index] ?? 0;
+      bucket.days += 1;
+    }
+    const weekdayPattern = WEEKDAY_LABELS.map((weekday, index) => ({
+      weekday,
+      average: round3(buckets[index].total / Math.max(1, buckets[index].days)),
+      days: buckets[index].days,
+    }));
+    const observed = weekdayPattern.filter(
+      (entry) => entry.days > 0 && entry.average > 0,
+    );
+    const peak = observed.reduce<ForecastWeekdayAverage | null>(
+      (best, entry) => (best === null || entry.average > best.average ? entry : best),
+      null,
+    );
+    const quiet = observed.reduce<ForecastWeekdayAverage | null>(
+      (best, entry) => (best === null || entry.average < best.average ? entry : best),
+      null,
+    );
+
+    const anomalies: ForecastAnomaly[] = [];
+    for (let index = FORECAST_PATTERN_DAYS; index < quantities.length; index += 1) {
+      const window = quantities.slice(index - FORECAST_PATTERN_DAYS, index);
+      // Jangan menilai anomali dari baseline yang hampir seluruhnya nol: awal
+      // pemakaian baru akan tampak seperti lonjakan padahal bukan.
+      if (window.filter((value) => value > 0).length < 14) continue;
+      const expected = mean(window);
+      if (expected <= 0) continue;
+      const actual = quantities[index] ?? 0;
+      const deviation = Math.abs(actual - expected);
+      const sigma = Math.sqrt(
+        mean(window.map((value) => (value - expected) ** 2)),
       );
+      // Hanya lonjakan/penurunan yang jelas: minimal 1 unit dan 2 simpangan baku.
+      // Baseline yang stabil (sigma 0) tetap bisa dinilai dari selisih 1 unit.
+      if (deviation < Math.max(1, 2 * sigma)) continue;
+      if (actual > expected) {
+        anomalies.push({
+          day: days[index],
+          actual: round3(actual),
+          expected: round3(expected),
+          direction: 'SPIKE',
+        });
+      } else if (actual < expected) {
+        anomalies.push({
+          day: days[index],
+          actual: round3(actual),
+          expected: round3(expected),
+          direction: 'DROP',
+        });
+      }
     }
 
-    const payload = (await response.json().catch(() => null)) as
-      | { error?: string }
-      | ForecastServiceResult
-      | null;
-    if (response.status === 400) {
-      throw new BadRequestException(
-        (payload as { error?: string } | null)?.error ?? 'Permintaan prediksi tidak valid.',
-      );
-    }
-    if (
-      !response.ok ||
-      !payload ||
-      !('randomForest' in payload) ||
-      !('forecast' in payload)
-    ) {
-      throw new ServiceUnavailableException('Layanan prediksi gagal memproses data.');
-    }
-    return payload as ForecastServiceResult;
+    return {
+      weekdayPattern,
+      peakWeekday: peak?.weekday ?? null,
+      quietWeekday: quiet?.weekday ?? null,
+      anomalies: anomalies.slice(-ANOMALY_LIMIT).reverse(),
+    };
+  }
+
+  private buildStockInsight(
+    item: {
+      baseUnit: string;
+      onHand: { toString(): string };
+      reservedQuantity: { toString(): string };
+      reorderLevel: { toString(): string };
+      averageUnitCost: { toString(): string };
+    },
+    forecast: number[],
+    now: Date,
+  ): ForecastStockInsight {
+    const onHand = Number(item.onHand.toString());
+    const reservedQuantity = Number(item.reservedQuantity.toString());
+    const reorderLevel = Number(item.reorderLevel.toString());
+    const averageUnitCost = Number(item.averageUnitCost.toString());
+    const availableQuantity = Math.max(0, onHand - reservedQuantity);
+    const averageDailyForecast = round3(mean(forecast));
+    const coverDays =
+      averageDailyForecast > 0
+        ? round3(availableQuantity / averageDailyForecast)
+        : null;
+    const stockoutDay =
+      coverDays === null
+        ? null
+        : toIsoDay(new Date(now.getTime() + Math.floor(coverDays) * DAY_MS));
+    const targetQuantity = averageDailyForecast * RESTOCK_TARGET_COVER_DAYS;
+    const rawPurchase = Math.max(0, targetQuantity - availableQuantity);
+    const suggestedPurchaseQuantity =
+      item.baseUnit === 'EACH' ? Math.ceil(rawPurchase) : round3(rawPurchase);
+
+    return {
+      baseUnit: item.baseUnit,
+      availableQuantity: round3(availableQuantity),
+      reorderLevel: round3(reorderLevel),
+      averageDailyForecast,
+      coverDays,
+      stockoutDay,
+      suggestedPurchaseQuantity,
+      estimatedCost: Math.round(suggestedPurchaseQuantity * averageUnitCost * 100) / 100,
+      targetCoverDays: RESTOCK_TARGET_COVER_DAYS,
+    };
   }
 }

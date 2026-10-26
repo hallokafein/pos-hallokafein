@@ -1,7 +1,12 @@
 import { jest } from '@jest/globals';
-import { BadRequestException, ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import type { AnalyticsService } from './analytics.service.js';
 import { ForecastService } from './forecast.service.js';
+import type { PrismaService } from '../prisma/prisma.service.js';
 
 const OUTLET_ID = '11111111-1111-4111-8111-111111111111';
 const ITEM_ID = '22222222-2222-4222-8222-222222222222';
@@ -22,18 +27,33 @@ const EVALUATION = {
   },
 };
 
-function makeRows(count: number, endDay = 25) {
+const ITEM = {
+  baseUnit: 'GRAM',
+  onHand: { toString: () => '40' },
+  reservedQuantity: { toString: () => '0' },
+  reorderLevel: { toString: () => '10' },
+  averageUnitCost: { toString: () => '1000' },
+};
+
+function makeRows(count: number, endDay = 25, quantity = (index: number) => index + 1) {
   return Array.from({ length: count }, (_, index) => ({
     day: new Date(Date.UTC(2026, 9, endDay - index)).toISOString().slice(0, 10),
-    quantity: index + 1,
+    quantity: quantity(index),
   })).reverse();
 }
 
-function setup(rows: { day: string; quantity: number }[] = makeRows(14)) {
+function setup(rows: { day: string; quantity: number }[] = makeRows(14), item: unknown = ITEM) {
   const getConsumptionSeries = jest.fn<(...args: unknown[]) => Promise<unknown[]>>();
   getConsumptionSeries.mockResolvedValue(rows);
+  const findFirst = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+  findFirst.mockResolvedValue(item);
   const analytics = { getConsumptionSeries } as unknown as AnalyticsService;
-  return { service: new ForecastService(analytics), getConsumptionSeries };
+  const prisma = { inventoryItem: { findFirst } } as unknown as PrismaService;
+  return {
+    service: new ForecastService(analytics, prisma),
+    getConsumptionSeries,
+    findFirst,
+  };
 }
 
 function mockFetch(status: number, body: unknown) {
@@ -96,6 +116,92 @@ describe('ForecastService', () => {
     });
     expect(result.forecast).toEqual(EVALUATION.forecast);
     expect(result.forecast.days).toHaveLength(14);
+  });
+
+  it('returns the actual series so the app can draw history against the forecast', async () => {
+    const { service } = setup(makeRows(14));
+    mockFetch(200, EVALUATION);
+
+    const result = await service.evaluateItem(OUTLET_ID, ITEM_ID, NOW);
+
+    expect(result.history.days).toHaveLength(120);
+    expect(result.history.quantities).toHaveLength(120);
+    expect(result.history.unit).toBe('GRAM');
+    expect(result.history.days[119]).toBe('2026-10-25');
+    expect(result.history.quantities[119]).toBe(1);
+  });
+
+  it('summarises the weekday pattern from the last 28 days', async () => {
+    const { service } = setup(makeRows(28, 25, () => 7));
+    mockFetch(200, EVALUATION);
+
+    const result = await service.evaluateItem(OUTLET_ID, ITEM_ID, NOW);
+
+    expect(result.insights.weekdayPattern).toHaveLength(7);
+    expect(
+      result.insights.weekdayPattern.reduce((sum, day) => sum + day.days, 0),
+    ).toBe(28);
+    for (const day of result.insights.weekdayPattern) {
+      expect(day.average).toBe(7);
+    }
+    expect(result.insights.peakWeekday).toBe('Senin');
+    expect(result.insights.quietWeekday).toBe('Senin');
+    expect(result.insights.anomalies).toEqual([]);
+  });
+
+  it('flags a day that spikes well above its trailing average', async () => {
+    const { service } = setup(
+      makeRows(28, 25, (index) => (index === 0 ? 21 : 7)),
+    );
+    mockFetch(200, EVALUATION);
+
+    const result = await service.evaluateItem(OUTLET_ID, ITEM_ID, NOW);
+
+    expect(result.insights.anomalies).toHaveLength(1);
+    expect(result.insights.anomalies[0]).toMatchObject({
+      day: '2026-10-25',
+      actual: 21,
+      expected: 6.75,
+      direction: 'SPIKE',
+    });
+  });
+
+  it('estimates stock cover and a purchase quantity from the forecast', async () => {
+    const { service } = setup();
+    mockFetch(200, EVALUATION);
+
+    const result = await service.evaluateItem(OUTLET_ID, ITEM_ID, NOW);
+
+    expect(result.insights.stock).toMatchObject({
+      baseUnit: 'GRAM',
+      availableQuantity: 40,
+      averageDailyForecast: 4,
+      coverDays: 10,
+      stockoutDay: '2026-11-04',
+      suggestedPurchaseQuantity: 80,
+      estimatedCost: 80000,
+      targetCoverDays: 30,
+    });
+    expect(result.insights.advisory).toContain('Bukan purchase order');
+  });
+
+  it('rejects items that do not belong to the outlet', async () => {
+    const { service, findFirst } = setup(makeRows(14), null);
+    mockFetch(200, EVALUATION);
+
+    await expect(service.evaluateItem(OUTLET_ID, ITEM_ID, NOW)).rejects.toThrow(
+      NotFoundException,
+    );
+    expect(findFirst).toHaveBeenCalledWith({
+      where: { id: ITEM_ID, outletId: OUTLET_ID },
+      select: {
+        baseUnit: true,
+        onHand: true,
+        reservedQuantity: true,
+        reorderLevel: true,
+        averageUnitCost: true,
+      },
+    });
   });
 
   it('rejects items with fewer than 14 observed consumption days', async () => {
