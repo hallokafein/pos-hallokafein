@@ -941,11 +941,33 @@ class _CashierRouteState extends ConsumerState<CashierRoute> {
     PaymentMethod method,
     int? amountReceived,
   ) async {
+    final pos = ref.read(posControllerProvider).value ?? const PosState();
+    String? discountPresetId;
+    var discountAmount = 0;
+    if (pos.usesServerCatalog) {
+      final quote = await ref.read(posApiClientProvider).quoteDiscount(
+            pos.cart
+                .map((line) => <String, Object?>{
+                      'productId': line.product.id,
+                      'quantity': line.quantity,
+                      'modifierIds':
+                          line.options.map((option) => option.id).toList(),
+                      if (line.sizeVariant != null)
+                        'sizeVariantId': line.sizeVariant!.id,
+                    })
+                .toList(growable: false),
+          );
+      if (!mounted) return null;
+      discountPresetId = 'automatic';
+      discountAmount = quote['discount'] as int? ?? 0;
+    }
     final order = await completeOrderAndShowReceipt(
       context: context,
       ref: ref,
       method: method,
       amountReceived: amountReceived,
+      discountPresetId: discountPresetId,
+      discountAmount: discountAmount,
     );
     if (order != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

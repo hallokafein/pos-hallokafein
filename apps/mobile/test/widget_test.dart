@@ -1239,11 +1239,10 @@ void main() {
   });
 
   testWidgets(
-      'hands the cart to checkout instead of saving the order from the cashier',
+      'shows the receipt after completing the order and offers a print placeholder',
       (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1280, 900);
-    var checkoutOpened = false;
     final repository = MemoryPosOrderRepository();
     final container = ProviderContainer(
       overrides: [posOrderRepositoryProvider.overrideWithValue(repository)],
@@ -1261,8 +1260,14 @@ void main() {
         home: Scaffold(
           body: Consumer(
             builder: (context, ref, _) => CashierScreen(
-              onCheckout: () => checkoutOpened = true,
-              onCompleteOrder: (method, amountReceived) async => null,
+              onCheckout: () {},
+              onCompleteOrder: (method, amountReceived) =>
+                  completeOrderAndShowReceipt(
+                context: context,
+                ref: ref,
+                method: method,
+                amountReceived: amountReceived,
+              ),
             ),
           ),
         ),
@@ -1270,18 +1275,39 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    expect(find.text('Cash'), findsOneWidget);
+    expect(find.text('QRIS'), findsOneWidget);
     expect(find.text('Complete Order'), findsOneWidget);
     await tester.tap(find.text('Uang pas'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Complete Order'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
-    expect(checkoutOpened, isTrue,
-        reason: 'Complete Order must open the full checkout screen');
-    expect(await repository.watchOrders().first, isEmpty,
-        reason: 'the cashier panel must not save an order by itself');
-    expect(container.read(posControllerProvider).requireValue.cart, hasLength(1),
-        reason: 'the cart stays intact until checkout completes');
+    expect(find.text('Pratinjau struk'), findsNothing);
+    expect(await repository.watchOrders().first, hasLength(1),
+        reason: 'completing an order saves it before showing the receipt');
+    expect(find.text('Struk pesanan'), findsOneWidget);
+    expect(find.text('STRUK PEMBAYARAN'), findsOneWidget);
+    expect(find.textContaining('1× Espresso Tonic'), findsOneWidget);
+    expect(find.byKey(const ValueKey('print-order-receipt')), findsOneWidget);
+    expect(find.byKey(const ValueKey('done-order-receipt')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('print-order-receipt')));
+    await tester.pump();
+    expect(find.text('Fitur cetak struk belum terhubung.'), findsOneWidget);
+    expect(find.text('Struk pesanan'), findsOneWidget,
+        reason: 'the placeholder print button must not dismiss the receipt');
+    await tester.tap(find.byKey(const ValueKey('done-order-receipt')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final savedOrders = await repository.watchOrders().first;
+    expect(savedOrders, hasLength(1));
+    expect(savedOrders.single.paymentMethod, PaymentMethod.cash);
+    expect(savedOrders.single.fulfillmentStatus, FulfillmentStatus.completed);
+    expect(savedOrders.single.amountReceived, savedOrders.single.total);
+    expect(savedOrders.single.change, 0);
+    expect(container.read(posControllerProvider).requireValue.cart, isEmpty);
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());

@@ -57,7 +57,10 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
       _checkoutError = null;
     });
     try {
-      widget.onCheckout();
+      await widget.onCompleteOrder(
+        _paymentMethod,
+        _paymentMethod == PaymentMethod.cash ? amount : null,
+      );
     } catch (_) {
       if (mounted) {
         setState(() => _checkoutError =
