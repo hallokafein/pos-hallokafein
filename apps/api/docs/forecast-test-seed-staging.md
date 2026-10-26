@@ -1,6 +1,6 @@
 # Panduan Seed Forecast di Staging
 
-Panduan ini untuk developer/operator yang menjalankan perintah di VPS staging dan ingin memeriksa endpoint Forecast menggunakan akun Owner testing.
+Panduan ini untuk developer/operator yang menjalankan perintah di VPS staging dan ingin memeriksa endpoint Forecast menggunakan akun Owner testing. Untuk langkah cepat tanpa penjelasan panjang, lihat [panduan singkat seed & cleanup](forecast-seed-staging-quickstart.md).
 
 ## Yang akan dibuat
 
