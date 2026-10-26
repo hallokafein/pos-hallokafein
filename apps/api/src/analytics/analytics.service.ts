@@ -190,6 +190,33 @@ export class AnalyticsService {
     }));
   }
 
+  /**
+   * Pemakaian harian per bahan dari view warehouse. Sparse: hari tanpa konsumsi tidak
+   * muncul. Gunakan `toDailySeries` untuk mengisi hari yang kosong.
+   */
+  async getConsumptionSeries(
+    outletId: string,
+    inventoryItemId: string,
+    range: AnalyticsRange,
+  ): Promise<{ day: string; quantity: number }[]> {
+    const rows = await this.prisma.$queryRaw<
+      { day: string; consumed_quantity: number }[]
+    >`
+      SELECT
+        to_char(v.local_day, 'YYYY-MM-DD') AS day,
+        v.consumed_quantity::float8 AS consumed_quantity
+      FROM analytics.v_stock_consumption_daily v
+      WHERE v.outlet_id = ${outletId}::uuid
+        AND v.inventory_item_id = ${inventoryItemId}::uuid
+        AND v.local_day BETWEEN ${range.from}::date AND ${range.to}::date
+      ORDER BY v.local_day`;
+
+    return rows.map((row) => ({
+      day: row.day,
+      quantity: row.consumed_quantity,
+    }));
+  }
+
   async getFreshness(outletId: string) {
     const rows = await this.prisma.$queryRaw<
       { loaded_through: Date; updated_at: Date }[]

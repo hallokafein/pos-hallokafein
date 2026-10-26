@@ -92,6 +92,85 @@ describe('AnalyticsService', () => {
     expect(queryRaw.mock.calls[0]).toContain(OUTLET_ID);
   });
 
+  it('returns per-item daily consumption for the requested item only', async () => {
+    const ITEM_ID = '22222222-2222-4222-8222-222222222222';
+    const { prisma, queryRaw } = fakePrisma([
+      { day: '2026-10-02', consumed_quantity: 150 },
+      { day: '2026-10-05', consumed_quantity: 75.5 },
+    ]);
+    const service = new AnalyticsService(prisma);
+
+    const series = await service.getConsumptionSeries(OUTLET_ID, ITEM_ID, RANGE);
+
+    expect(series).toEqual([
+      { day: '2026-10-02', quantity: 150 },
+      { day: '2026-10-05', quantity: 75.5 },
+    ]);
+    expect(queryRaw).toHaveBeenCalledTimes(1);
+    const args = queryRaw.mock.calls[0];
+    expect(args).toContain(OUTLET_ID);
+    expect(args).toContain(ITEM_ID);
+  });
+
+  it('binds the requested from and to dates as query parameters', async () => {
+    const ITEM_ID = '22222222-2222-4222-8222-222222222222';
+    const { prisma, queryRaw } = fakePrisma([]);
+    const service = new AnalyticsService(prisma);
+    const range = { from: '2026-09-28', to: '2026-10-03' };
+
+    await service.getConsumptionSeries(OUTLET_ID, ITEM_ID, range);
+
+    const args = queryRaw.mock.calls[0];
+    expect(args).toContain('2026-09-28');
+    expect(args).toContain('2026-10-03');
+  });
+
+  it('accepts a single-day range and passes both bounds as the same date', async () => {
+    const ITEM_ID = '22222222-2222-4222-8222-222222222222';
+    const { prisma, queryRaw } = fakePrisma([
+      { day: '2026-10-15', consumed_quantity: 12 },
+    ]);
+    const service = new AnalyticsService(prisma);
+
+    const series = await service.getConsumptionSeries(OUTLET_ID, ITEM_ID, {
+      from: '2026-10-15',
+      to: '2026-10-15',
+    });
+
+    expect(series).toEqual([{ day: '2026-10-15', quantity: 12 }]);
+    const args = queryRaw.mock.calls[0];
+    expect(args.filter((value) => value === '2026-10-15')).toHaveLength(2);
+  });
+
+  it('returns an empty series when the item has no consumption in the range', async () => {
+    const ITEM_ID = '22222222-2222-4222-8222-222222222222';
+    const { prisma } = fakePrisma([]);
+    const service = new AnalyticsService(prisma);
+
+    await expect(
+      service.getConsumptionSeries(OUTLET_ID, ITEM_ID, RANGE),
+    ).resolves.toEqual([]);
+  });
+
+  it('keeps day strings across a month boundary unchanged', async () => {
+    const ITEM_ID = '22222222-2222-4222-8222-222222222222';
+    const { prisma } = fakePrisma([
+      { day: '2026-09-30', consumed_quantity: 5 },
+      { day: '2026-10-01', consumed_quantity: 8 },
+    ]);
+    const service = new AnalyticsService(prisma);
+
+    const series = await service.getConsumptionSeries(OUTLET_ID, ITEM_ID, {
+      from: '2026-09-30',
+      to: '2026-10-01',
+    });
+
+    expect(series).toEqual([
+      { day: '2026-09-30', quantity: 5 },
+      { day: '2026-10-01', quantity: 8 },
+    ]);
+  });
+
   it('keeps null HPP when no line has a cost snapshot', async () => {
     const { prisma } = fakePrisma([
       {
