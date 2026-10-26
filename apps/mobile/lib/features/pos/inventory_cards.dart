@@ -31,6 +31,7 @@ class InventoryIngredientCard extends StatelessWidget {
     this.onReceipt,
     this.onAdjustment,
     this.onReorderLevel,
+    this.shortageMenuNames = const [],
   });
 
   final String name;
@@ -49,6 +50,8 @@ class InventoryIngredientCard extends StatelessWidget {
   final VoidCallback? onReceipt;
   final VoidCallback? onAdjustment;
   final VoidCallback? onReorderLevel;
+  /// Menus that cannot be made for one serving because of this ingredient.
+  final List<String> shortageMenuNames;
 
   @override
   Widget build(BuildContext context) {
@@ -168,6 +171,13 @@ class InventoryIngredientCard extends StatelessWidget {
                               icon: Icons.category_outlined,
                               color: AppPalette.roast,
                               background: AppPalette.crema,
+                            ),
+                          if (shortageMenuNames.isNotEmpty)
+                            _StatusPill(
+                              label: 'KURANG UNTUK ${shortageMenuNames.first.toUpperCase()}${shortageMenuNames.length > 1 ? ' +${shortageMenuNames.length - 1}' : ''}',
+                              icon: Icons.error_outline,
+                              color: AppPalette.danger,
+                              background: AppPalette.dangerBg,
                             ),
                           if (isLowStock)
                             _StatusPill(

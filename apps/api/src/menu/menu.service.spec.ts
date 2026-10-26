@@ -128,16 +128,22 @@ describe('MenuService', () => {
     findMany.mockResolvedValueOnce([
       {
         ...item,
-        recipeLines: [
+        inventoryRecipes: [
           {
-            quantity: new Prisma.Decimal(18),
-            inventoryItem: ingredient('coffee', 'Kopi', '100', '90'),
-          },
-          {
-            quantity: new Prisma.Decimal(200),
-            inventoryItem: ingredient('milk', 'Susu', '500', '0'),
+            lines: [
+              {
+                quantity: new Prisma.Decimal(18),
+                inventoryItem: ingredient('coffee', 'Kopi', '100', '90'),
+              },
+              {
+                quantity: new Prisma.Decimal(200),
+                inventoryItem: ingredient('milk', 'Susu', '500', '0'),
+              },
+            ],
+            components: [],
           },
         ],
+        recipeSizeVariants: [],
       },
     ]);
 
@@ -151,6 +157,66 @@ describe('MenuService', () => {
         availableQuantity: 10,
         requiredQuantity: 18,
       },
+    ]);
+  });
+
+  it('flags sub-recipe and size-variant ingredients that are short', async () => {
+    const ingredient = (
+      id: string,
+      name: string,
+      onHand: string,
+      reserved: string,
+    ) => ({
+      id,
+      name,
+      baseUnit: 'g',
+      isActive: true,
+      onHand: new Prisma.Decimal(onHand),
+      reservedQuantity: new Prisma.Decimal(reserved),
+    });
+    findMany.mockResolvedValueOnce([
+      {
+        ...item,
+        inventoryRecipes: [
+          {
+            lines: [],
+            components: [
+              {
+                quantity: new Prisma.Decimal(2),
+                componentRecipe: {
+                  lines: [
+                    {
+                      quantity: new Prisma.Decimal(10),
+                      inventoryItem: ingredient('syrup', 'Sirup', '15', '0'),
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        ],
+        recipeSizeVariants: [
+          {
+            lines: [
+              {
+                quantity: new Prisma.Decimal(30),
+                inventoryItem: {
+                  ...ingredient('cup', 'Gelas', '20', '0'),
+                  averageUnitCost: new Prisma.Decimal(100),
+                },
+                componentRecipe: null,
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+
+    const [listed] = await service.list('outlet-1');
+
+    expect(listed.stockShortages).toEqual([
+      expect.objectContaining({ name: 'Sirup', requiredQuantity: 20 }),
+      expect.objectContaining({ name: 'Gelas', requiredQuantity: 30 }),
     ]);
   });
 

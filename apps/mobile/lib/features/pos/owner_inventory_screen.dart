@@ -959,8 +959,14 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
     final category = _categoryOf(item);
     final nutrition = _nutritionSummary(item['nutrition']);
     final unit = _unitLabel(item['baseUnit']);
+    final shortageMenus = [
+      for (final product in _menuItems)
+        if (product.stockShortages.any((s) => s.name == item['name']))
+          product.name,
+    ];
     return InventoryIngredientCard(
       key: ValueKey('inventory-item-${item['id']}'),
+      shortageMenuNames: shortageMenus,
       name: item['name'] as String,
       unitLabel: unit,
       stockLabel: _quantity(item['onHand']),

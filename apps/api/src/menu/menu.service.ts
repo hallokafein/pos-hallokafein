@@ -7,6 +7,15 @@ import { randomUUID } from 'node:crypto';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { transitionMenuAvailability } from './menu-availability.js';
+
+type ShortageInventoryItem = {
+  id: string;
+  name: string;
+  baseUnit: string;
+  onHand: Prisma.Decimal;
+  reservedQuantity: Prisma.Decimal;
+  isActive: boolean;
+};
 import {
   AttachModifierGroupDto,
   CreateMenuItemDto,
@@ -40,6 +49,27 @@ export class MenuService {
       include: {
         modifierMappings: this.modifierMappingInclude,
         recipeLines: { where: { modifierId: '' }, include: { inventoryItem: true } },
+        inventoryRecipes: {
+          take: 1,
+          include: {
+            lines: {
+              where: { modifierId: '' },
+              include: { inventoryItem: true },
+            },
+            components: {
+              include: {
+                componentRecipe: {
+                  include: {
+                    lines: {
+                      where: { modifierId: '' },
+                      include: { inventoryItem: true },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
         recipeSizeVariants: {
           where: { isActive: true },
           orderBy: { sortOrder: 'asc' },
@@ -62,7 +92,7 @@ export class MenuService {
       );
       return {
         ...client,
-        stockShortages: this.oneServingShortages(item.recipeLines ?? []),
+        stockShortages: this.oneServingShortages(item),
       };
     });
   }
@@ -630,33 +660,78 @@ export class MenuService {
 
   /**
    * Ingredients whose available stock (on hand minus reserved) cannot cover one
-   * serving of the base recipe. Empty when the item has no tracked recipe.
+   * serving. One serving is the base recipe, its sub-recipes, and the regular
+   * (no size) or first active size, mirroring how an order deducts stock.
+   * Quantities for the same ingredient are summed before comparing.
    */
-  private oneServingShortages(
-    lines: Array<{
-      quantity: Prisma.Decimal;
-      inventoryItem: {
-        id: string;
-        name: string;
-        baseUnit: string;
-        onHand: Prisma.Decimal;
-        reservedQuantity: Prisma.Decimal;
-        isActive: boolean;
-      };
-    }>,
-  ) {
-    return lines
-      .filter((line) => line.inventoryItem.isActive)
-      .map((line) => {
-        const available = line.inventoryItem.onHand.sub(
-          line.inventoryItem.reservedQuantity,
-        );
+  private oneServingShortages(item: {
+    inventoryRecipes?: Array<{
+      lines: Array<{
+        quantity: Prisma.Decimal;
+        inventoryItem: ShortageInventoryItem;
+      }>;
+      components: Array<{
+        quantity: Prisma.Decimal;
+        componentRecipe: {
+          lines: Array<{
+            quantity: Prisma.Decimal;
+            inventoryItem: ShortageInventoryItem;
+          }>;
+        };
+      }>;
+    }>;
+    recipeSizeVariants?: Array<{
+      lines: Array<{
+        quantity: Prisma.Decimal;
+        inventoryItem: ShortageInventoryItem | null;
+        componentRecipe?: {
+          lines: Array<{
+            quantity: Prisma.Decimal;
+            inventoryItem: ShortageInventoryItem;
+          }>;
+        } | null;
+      }>;
+    }>;
+  }) {
+    const recipe = item.inventoryRecipes?.[0];
+    const needs = new Map<string, { item: ShortageInventoryItem; quantity: Prisma.Decimal }>();
+    const add = (line: { quantity: Prisma.Decimal; inventoryItem: ShortageInventoryItem | null }, multiplier = new Prisma.Decimal(1)) => {
+      if (!line.inventoryItem) return;
+      const current = needs.get(line.inventoryItem.id);
+      const quantity = new Prisma.Decimal(line.quantity).mul(multiplier);
+      needs.set(line.inventoryItem.id, {
+        item: line.inventoryItem,
+        quantity: current ? current.quantity.add(quantity) : quantity,
+      });
+    };
+
+    for (const line of recipe?.lines ?? []) add(line);
+    for (const component of recipe?.components ?? []) {
+      for (const line of component.componentRecipe.lines) {
+        add(line, new Prisma.Decimal(component.quantity));
+      }
+    }
+    const size = item.recipeSizeVariants?.[0];
+    for (const sizeLine of size?.lines ?? []) {
+      if (sizeLine.componentRecipe) {
+        for (const line of sizeLine.componentRecipe.lines) {
+          add(line, new Prisma.Decimal(sizeLine.quantity));
+        }
+        continue;
+      }
+      add(sizeLine);
+    }
+
+    return [...needs.values()]
+      .filter(({ item: inventory }) => inventory.isActive)
+      .map(({ item: inventory, quantity }) => {
+        const available = inventory.onHand.sub(inventory.reservedQuantity);
         return {
-          inventoryItemId: line.inventoryItem.id,
-          name: line.inventoryItem.name,
-          baseUnit: line.inventoryItem.baseUnit,
+          inventoryItemId: inventory.id,
+          name: inventory.name,
+          baseUnit: inventory.baseUnit,
           availableQuantity: available.toNumber(),
-          requiredQuantity: line.quantity.toNumber(),
+          requiredQuantity: quantity.toNumber(),
         };
       })
       .filter((line) => line.availableQuantity < line.requiredQuantity);
