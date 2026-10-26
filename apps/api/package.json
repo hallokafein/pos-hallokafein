@@ -13,6 +13,7 @@
     "outlet:create": "tsx src/cli/create-outlet.ts",
     "user:deactivate:test": "tsx src/cli/deactivate-test-user.ts",
     "analytics:etl": "tsx src/cli/analytics-etl.ts",
+    "forecast:seed": "tsx src/cli/forecast-test-seed.ts",
     "lint": "eslint \"{src,test}/**/*.ts\"",
     "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --config jest.config.cjs --runInBand",
     "test:integration:postgres": "node -e \"if (!process.env.POSTGRES_TEST_DATABASE_URL) { console.error('POSTGRES_TEST_DATABASE_URL is required for the PostgreSQL integration suite'); process.exit(1); }\" && node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --config jest.config.cjs --runInBand --runTestsByPath test/postgres.integration.spec.ts",
