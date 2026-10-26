@@ -28,6 +28,27 @@ void main() {
       expect(line.lineTotal, 90000);
       expect(formatRupiah(line.lineTotal), 'Rp90.000');
     });
+
+    test('size price is base menu price plus size HPP without margin', () {
+      // Base price already carries the recipe margin; the Large adjustment is
+      // only the HPP of the size's own ingredients (Rp14.278 here).
+      const large = MenuSizeVariant(
+        id: 'large',
+        name: 'Large',
+        hpp: 14278,
+        priceAdjustment: 14278,
+      );
+      const line = CartLine(
+        id: 'latte:large',
+        product: base,
+        sizeVariant: large,
+        options: [],
+        quantity: 1,
+      );
+
+      expect(line.unitPrice, base.price + 14278);
+      expect(line.unitPrice, 42278);
+    });
   });
 
   test('calculates recipe HPP from package unit costs and per-portion amounts',

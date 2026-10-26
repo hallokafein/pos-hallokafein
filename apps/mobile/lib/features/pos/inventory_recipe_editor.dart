@@ -982,10 +982,12 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
       }) ??
           0);
 
-  int? _sizeRecommendedPrice(String sizeId) => recommendedSalePrice(
-        hpp: _sizeHpp(sizeId).round(),
-        targetMarginPercent: _margin,
-      );
+  // Tambahan harga ukuran = HPP bahan ukuran itu sendiri, tanpa margin.
+  // Harga dasar resep sudah memakai margin, jadi margin tidak diterapkan lagi.
+  int? _sizeRecommendedPrice(String sizeId) {
+    final hpp = _sizeHpp(sizeId).round();
+    return hpp > 0 ? hpp : null;
+  }
 
   Widget _replacementSelector(String modifierId, String optionName) {
     final ingredientKeys = _selectedIngredients

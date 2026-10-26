@@ -2295,7 +2295,7 @@ void main() {
       'sizeVariants': [
         {
           'name': 'Large',
-          'priceAdjustment': 15,
+          'priceAdjustment': 6,
           'lines': [
             {'inventoryItemId': 'inventory-1', 'quantity': 2.0},
           ],
@@ -2451,16 +2451,16 @@ void main() {
     await tester.enterText(quantity, '2');
     await tester.pumpAndSettle();
 
-    // 2 × Rp3 = Rp6 HPP; at 60% margin the suggestion is Rp15.
+    // 2 × Rp3 = Rp6 HPP bahan ukuran; tambahan harga = HPP tanpa margin.
     final priceField = find.byKey(ValueKey('recipe-size-price-$sizeId'));
     await tester.ensureVisible(priceField);
-    expect(find.text('Kosongkan untuk otomatis: Rp15'), findsOneWidget);
+    expect(find.text('Kosongkan untuk otomatis: Rp6'), findsOneWidget);
 
     await tester.enterText(quantity, '4');
     await tester.pumpAndSettle();
-    // 4 × Rp 3.000 = Rp 12.000 HPP; the hint updates before saving.
-    expect(find.text('Kosongkan untuk otomatis: Rp30'), findsOneWidget);
-    expect(find.text('Kosongkan untuk otomatis: Rp15'), findsNothing);
+    // 4 × Rp3 = Rp12 HPP; the hint updates before saving.
+    expect(find.text('Kosongkan untuk otomatis: Rp12'), findsOneWidget);
+    expect(find.text('Kosongkan untuk otomatis: Rp6'), findsNothing);
   });
 
   testWidgets('Owner can enter a manual size HPP and the auto HPP is the fallback',
