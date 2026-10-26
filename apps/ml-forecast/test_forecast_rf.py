@@ -12,6 +12,7 @@ from forecast_rf import (
     _metrics,
     evaluate,
     features_for,
+    predict_future,
 )
 
 
@@ -72,6 +73,34 @@ class EvaluateTest(unittest.TestCase):
             self.assertEqual(result[key]["forecastedDays"], 42)
 
 
+class PredictFutureTest(unittest.TestCase):
+    def test_predicts_requested_days_and_returns_non_negative_values(self):
+        days, quantities = make_series(LONG_WINDOW + 20)
+
+        result = predict_future(days, quantities, horizon=14)
+
+        self.assertEqual(result["horizonDays"], 14)
+        self.assertEqual(len(result["days"]), 14)
+        self.assertEqual(result["days"][0], "2026-02-18")
+        self.assertEqual(result["days"][-1], "2026-03-03")
+        for key in ("randomForest", "movingAverage7", "movingAverage28"):
+            self.assertEqual(len(result[key]), 14)
+            self.assertTrue(all(value >= 0 for value in result[key]))
+
+    def test_rejects_too_short_history(self):
+        days, quantities = make_series(LONG_WINDOW)
+        with self.assertRaises(ValueError):
+            predict_future(days, quantities)
+
+    def test_evaluation_includes_future_forecast(self):
+        days, quantities = make_series(LONG_WINDOW + 1 + 3 * 14)
+
+        result = evaluate(days, quantities)
+
+        self.assertEqual(result["forecast"]["horizonDays"], 14)
+        self.assertEqual(len(result["forecast"]["randomForest"]), 14)
+
+
 class HttpServiceTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -101,6 +130,8 @@ class HttpServiceTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("randomForest", payload)
         self.assertEqual(payload["folds"], 3)
+        self.assertEqual(payload["forecast"]["horizonDays"], 14)
+        self.assertEqual(len(payload["forecast"]["days"]), 14)
 
     def test_evaluate_rejects_short_history_with_400(self):
         days, quantities = make_series(10)

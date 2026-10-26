@@ -23,7 +23,7 @@ import json
 import math
 import os
 import sys
-from datetime import date
+from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from sklearn.ensemble import RandomForestRegressor
@@ -66,6 +66,68 @@ def _metrics(actuals: list[float], predictions: list[float]) -> dict:
         "mape": sum(pct) / len(pct) if pct else None,
         "mapeSkippedDays": n - len(pct),
         "forecastedDays": n,
+    }
+
+
+def predict_future(
+    days: list[str],
+    quantities: list[float],
+    horizon: int = DEFAULT_HORIZON,
+) -> dict:
+    """Latih ulang dengan seluruh riwayat lalu prediksi secara rekursif."""
+    if len(days) != len(quantities):
+        raise ValueError("days dan quantities harus panjangnya sama")
+    if len(quantities) <= LONG_WINDOW:
+        raise ValueError(
+            f"Data kurang: butuh minimal {LONG_WINDOW + 1} hari, ada {len(quantities)}"
+        )
+    if horizon < 1:
+        raise ValueError("horizon harus lebih dari nol")
+
+    x_train = [
+        features_for(days, quantities, t)
+        for t in range(LONG_WINDOW, len(quantities))
+    ]
+    y_train = quantities[LONG_WINDOW:]
+    model = RandomForestRegressor(
+        n_estimators=200,
+        min_samples_leaf=2,
+        random_state=RANDOM_STATE,
+    )
+    model.fit(x_train, y_train)
+
+    rf_history = list(quantities)
+    ma7_history = list(quantities)
+    ma28_history = list(quantities)
+    forecast_days: list[str] = []
+    rf_predictions: list[float] = []
+    ma7_predictions: list[float] = []
+    ma28_predictions: list[float] = []
+    last_day = date.fromisoformat(days[-1])
+
+    for step in range(horizon):
+        target_day = (last_day + timedelta(days=step + 1)).isoformat()
+        target_days = days + forecast_days + [target_day]
+        rf_value = max(
+            0.0,
+            float(model.predict([features_for(target_days, rf_history, len(rf_history))])[0]),
+        )
+        ma7_value = _mean(ma7_history[-SHORT_WINDOW:])
+        ma28_value = _mean(ma28_history[-LONG_WINDOW:])
+        forecast_days.append(target_day)
+        rf_predictions.append(rf_value)
+        ma7_predictions.append(ma7_value)
+        ma28_predictions.append(ma28_value)
+        rf_history.append(rf_value)
+        ma7_history.append(ma7_value)
+        ma28_history.append(ma28_value)
+
+    return {
+        "horizonDays": horizon,
+        "days": forecast_days,
+        "randomForest": rf_predictions,
+        "movingAverage7": ma7_predictions,
+        "movingAverage28": ma28_predictions,
     }
 
 
@@ -121,6 +183,7 @@ def evaluate(
         "movingAverage28": _metrics(actuals, ma28_preds),
         "horizonDays": horizon,
         "folds": folds,
+        "forecast": predict_future(days, quantities, horizon),
     }
 
 

@@ -133,6 +133,7 @@ void main() {
     expect(find.text('Laporan'), findsOneWidget);
     expect(find.text('Bahan Baku'), findsOneWidget);
     expect(find.text('Penjualan'), findsOneWidget);
+    expect(find.text('Forecast'), findsOneWidget);
     expect(find.text('Transaksi'), findsNothing,
         reason: 'transactions are embedded within the sales report, not a tab');
     expect(find.text('Analisis BI'), findsNothing);
@@ -142,6 +143,15 @@ void main() {
     expect(find.text('Stok masuk'), findsOneWidget);
     expect(
         find.text('Bahan keluar: Susu full cream · 9.800 ml'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Forecast'));
+    await tester.tap(find.text('Forecast'));
+    await tester.pumpAndSettle();
+    expect(find.text('Forecast pemakaian'), findsOneWidget);
+    expect(find.byKey(const ValueKey('forecast-prediction')), findsOneWidget);
+    expect(find.byKey(const ValueKey('forecast-evaluation')), findsOneWidget);
+    expect(find.text('Pemakaian yang diperkirakan · 14 hari'), findsOneWidget);
+    expect(find.text('Evaluasi historis · 3 × 14 hari'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Penjualan'));
     await tester.tap(find.text('Penjualan'));
@@ -205,6 +215,47 @@ class _InventoryReportApi extends PosApiClient {
 
   @override
   bool get isOfflineSession => false;
+
+  @override
+  Future<Map<String, dynamic>> fetchForecast(String inventoryItemId) async => {
+        'inventoryItemId': inventoryItemId,
+        'range': {'from': '2026-06-28', 'to': '2026-10-25'},
+        'historyDays': 120,
+        'evaluation': {
+          'randomForest': {
+            'mae': 1.2,
+            'rmse': 1.5,
+            'mape': 12.0,
+            'forecastedDays': 42,
+          },
+          'movingAverage7': {
+            'mae': 1.5,
+            'rmse': 1.8,
+            'mape': 14.0,
+            'forecastedDays': 42,
+          },
+          'movingAverage28': {
+            'mae': 2.0,
+            'rmse': 2.2,
+            'mape': 18.0,
+            'forecastedDays': 42,
+          },
+          'horizonDays': 14,
+          'folds': 3,
+        },
+        'forecast': {
+          'horizonDays': 14,
+          'days': [
+            for (var index = 1; index <= 14; index++)
+              DateTime.utc(2026, 10, 25 + index)
+                  .toIso8601String()
+                  .substring(0, 10),
+          ],
+          'randomForest': List<double>.filled(14, 4),
+          'movingAverage7': List<double>.filled(14, 3.5),
+          'movingAverage28': List<double>.filled(14, 3),
+        },
+      };
 
   @override
   Future<Map<String, dynamic>> fetchSalesReport({

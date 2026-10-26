@@ -13,9 +13,23 @@ const EVALUATION = {
   movingAverage28: { mae: 1, rmse: 2, mape: 3, mapeSkippedDays: 0, forecastedDays: 42 },
   horizonDays: 14,
   folds: 3,
+  forecast: {
+    horizonDays: 14,
+    days: Array.from({ length: 14 }, (_, index) => `2026-10-${String(26 + index).padStart(2, '0')}`),
+    randomForest: Array(14).fill(4),
+    movingAverage7: Array(14).fill(4),
+    movingAverage28: Array(14).fill(4),
+  },
 };
 
-function setup(rows: { day: string; quantity: number }[] = []) {
+function makeRows(count: number, endDay = 25) {
+  return Array.from({ length: count }, (_, index) => ({
+    day: new Date(Date.UTC(2026, 9, endDay - index)).toISOString().slice(0, 10),
+    quantity: index + 1,
+  })).reverse();
+}
+
+function setup(rows: { day: string; quantity: number }[] = makeRows(14)) {
   const getConsumptionSeries = jest.fn<(...args: unknown[]) => Promise<unknown[]>>();
   getConsumptionSeries.mockResolvedValue(rows);
   const analytics = { getConsumptionSeries } as unknown as AnalyticsService;
@@ -54,6 +68,7 @@ describe('ForecastService', () => {
 
   it('sends a dense daily series with zeros for days without consumption', async () => {
     const { service } = setup([
+      ...makeRows(12, 22),
       { day: '2026-10-23', quantity: 5 },
       { day: '2026-10-25', quantity: 2 },
     ]);
@@ -72,7 +87,28 @@ describe('ForecastService', () => {
     expect(sent.days[119]).toBe('2026-10-25');
     expect(sent.quantities.slice(-3)).toEqual([5, 0, 2]);
     expect(result.historyDays).toBe(120);
-    expect(result.evaluation).toEqual(EVALUATION);
+    expect(result.evaluation).toEqual({
+      randomForest: EVALUATION.randomForest,
+      movingAverage7: EVALUATION.movingAverage7,
+      movingAverage28: EVALUATION.movingAverage28,
+      horizonDays: EVALUATION.horizonDays,
+      folds: EVALUATION.folds,
+    });
+    expect(result.forecast).toEqual(EVALUATION.forecast);
+    expect(result.forecast.days).toHaveLength(14);
+  });
+
+  it('rejects items with fewer than 14 observed consumption days', async () => {
+    const { service, getConsumptionSeries } = setup([
+      { day: '2026-10-25', quantity: 2 },
+    ]);
+    const fetchMock = mockFetch(200, EVALUATION);
+
+    await expect(service.evaluateItem(OUTLET_ID, ITEM_ID, NOW)).rejects.toThrow(
+      BadRequestException,
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(getConsumptionSeries).toHaveBeenCalledTimes(1);
   });
 
   it('maps a 400 from the Python service to BadRequestException', async () => {
@@ -85,7 +121,7 @@ describe('ForecastService', () => {
   });
 
   it('maps an unreachable Python service to ServiceUnavailableException', async () => {
-    const { service } = setup();
+    const { service } = setup(makeRows(14));
     globalThis.fetch = jest
       .fn<(...args: unknown[]) => Promise<Response>>()
       .mockRejectedValue(new Error('ECONNREFUSED')) as unknown as typeof fetch;

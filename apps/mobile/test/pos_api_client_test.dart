@@ -138,6 +138,25 @@ void main() {
     );
   });
 
+  test('fetches forecast for the selected inventory item with auth', () async {
+    await client.setSessionToken('forecast-token');
+    adapter.respond = (_) async => ResponseBody.fromString(
+          jsonEncode({'inventoryItemId': 'item-1', 'forecast': {}}),
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        );
+
+    final result = await client.fetchForecast('item-1');
+
+    expect(result['inventoryItemId'], 'item-1');
+    expect(adapter.lastRequest?.path, '/api/v1/analytics/forecast');
+    expect(adapter.lastRequest?.queryParameters, {'inventoryItemId': 'item-1'});
+    expect(
+        adapter.lastRequest?.headers['Authorization'], 'Bearer forecast-token');
+  });
+
   test('restores identity from server and sends saved token as bearer',
       () async {
     final session = await client.restoreSession();

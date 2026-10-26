@@ -28,11 +28,24 @@ export type ForecastMetrics = {
   forecastedDays: number;
 };
 
+export type ForecastFuture = {
+  horizonDays: number;
+  days: string[];
+  randomForest: number[];
+  movingAverage7: number[];
+  movingAverage28: number[];
+};
+
+type ForecastServiceResult = ForecastEvaluation & {
+  forecast: ForecastFuture;
+};
+
 export type ForecastResponse = {
   inventoryItemId: string;
   range: AnalyticsRange;
   historyDays: number;
   evaluation: ForecastEvaluation;
+  forecast: ForecastFuture;
 };
 
 @Injectable()
@@ -66,19 +79,31 @@ export class ForecastService {
       range.to,
     );
 
-    const evaluation = await this.callForecastService({ days, quantities });
+    if (rows.length < 14) {
+      throw new BadRequestException(
+        'Data konsumsi belum cukup: minimal 14 hari dengan pemakaian diperlukan.',
+      );
+    }
+    const result = await this.callForecastService({ days, quantities });
     return {
       inventoryItemId,
       range,
       historyDays: days.length,
-      evaluation,
+      evaluation: {
+        randomForest: result.randomForest,
+        movingAverage7: result.movingAverage7,
+        movingAverage28: result.movingAverage28,
+        horizonDays: result.horizonDays,
+        folds: result.folds,
+      },
+      forecast: result.forecast,
     };
   }
 
   private async callForecastService(body: {
     days: string[];
     quantities: number[];
-  }): Promise<ForecastEvaluation> {
+  }): Promise<ForecastServiceResult> {
     const baseUrl = process.env.ML_FORECAST_URL ?? 'http://127.0.0.1:8001';
     let response: Response;
     try {
@@ -96,16 +121,21 @@ export class ForecastService {
 
     const payload = (await response.json().catch(() => null)) as
       | { error?: string }
-      | ForecastEvaluation
+      | ForecastServiceResult
       | null;
     if (response.status === 400) {
       throw new BadRequestException(
         (payload as { error?: string } | null)?.error ?? 'Permintaan prediksi tidak valid.',
       );
     }
-    if (!response.ok || !payload || !('randomForest' in payload)) {
+    if (
+      !response.ok ||
+      !payload ||
+      !('randomForest' in payload) ||
+      !('forecast' in payload)
+    ) {
       throw new ServiceUnavailableException('Layanan prediksi gagal memproses data.');
     }
-    return payload as ForecastEvaluation;
+    return payload as ForecastServiceResult;
   }
 }

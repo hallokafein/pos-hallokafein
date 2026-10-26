@@ -499,7 +499,7 @@ class _BusinessIntelligenceScreenState
   @override
   Widget build(BuildContext context) {
     final tabs = widget.isOwner
-        ? const ['Bahan Baku', 'Penjualan', 'Data outlet']
+        ? const ['Bahan Baku', 'Penjualan', 'Forecast', 'Data outlet']
         : const ['Bahan Baku', 'Penjualan'];
     final selectedIndex = _selectedTab.clamp(0, tabs.length - 1);
     final showPeriodFilter = tabs[selectedIndex] == 'Penjualan';
@@ -544,6 +544,7 @@ class _BusinessIntelligenceScreenState
     final analyticsRequest = _analyticsFuture;
     final selectedContent = switch (tabs[selectedIndex]) {
       'Bahan Baku' => const InventoryStockReportTab(),
+      'Forecast' => _ForecastReportTab(available: ownerModeActive),
       'Data outlet' => const _OutletDataTransferTab(),
       _ => _SalesReportTab(
           orders: orders,
@@ -1210,6 +1211,273 @@ class _SalesTrendPainter extends CustomPainter {
       maximum != oldDelegate.maximum ||
       color != oldDelegate.color ||
       gridColor != oldDelegate.gridColor;
+}
+
+class _ForecastReportTab extends ConsumerStatefulWidget {
+  const _ForecastReportTab({required this.available});
+
+  final bool available;
+
+  @override
+  ConsumerState<_ForecastReportTab> createState() => _ForecastReportTabState();
+}
+
+class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
+  String? _selectedItemId;
+  String? _cacheKey;
+  Future<Map<String, dynamic>>? _forecastFuture;
+  int _retry = 0;
+  late Future<List<Map<String, dynamic>>> _itemsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _itemsFuture = ref.read(posApiClientProvider).fetchInventoryItems();
+  }
+
+  Future<void> _load(String itemId, String outletId) {
+    final key = '$outletId:$itemId:$_retry';
+    if (key == _cacheKey && _forecastFuture != null) return _forecastFuture!;
+    _cacheKey = key;
+    _forecastFuture = ref.read(posApiClientProvider).fetchForecast(itemId);
+    return _forecastFuture!;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = ref.watch(posSessionProvider);
+    final api = ref.watch(posApiClientProvider);
+    if (!widget.available || session == null || api.isOfflineSession) {
+      return const Padding(
+        padding: EdgeInsets.all(20),
+        child: _EmptyPanel(
+          icon: Icons.lock_outline,
+          title: 'Buka mode Owner',
+          detail: 'Forecast hanya tersedia saat mode Owner aktif dan online.',
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
+      child: FutureBuilder<List<Map<String, dynamic>>>(
+        future: _itemsFuture,
+        builder: (context, itemsSnapshot) {
+          final items = (itemsSnapshot.data ?? const [])
+              .where((item) => item['isActive'] != false)
+              .toList(growable: false);
+          if (itemsSnapshot.hasError) {
+            return _forecastMessage(
+              'Daftar bahan tidak dapat dimuat. Periksa koneksi dan coba lagi.',
+            );
+          }
+          if (!itemsSnapshot.hasData) {
+            return const LinearProgressIndicator(minHeight: 2);
+          }
+          if (items.isEmpty) {
+            return _forecastMessage('Belum ada bahan aktif untuk diprediksi.');
+          }
+          final selectedId = items.any((item) => item['id'] == _selectedItemId)
+              ? _selectedItemId!
+              : items.first['id'] as String;
+          if (_selectedItemId != selectedId) {
+            _selectedItemId = selectedId;
+            _load(selectedId, session.outletId);
+          }
+          final forecastFuture = _forecastFuture!;
+          return FutureBuilder<Map<String, dynamic>>(
+            future: forecastFuture,
+            builder: (context, snapshot) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Forecast pemakaian',
+                    style:
+                        TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
+                const Text(
+                  'Perkiraan 14 hari ke depan dan evaluasi historis dari hingga 120 hari riwayat.',
+                  style: TextStyle(fontSize: 11, color: AppPalette.inkFaint),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  key: const ValueKey('forecast-item-picker'),
+                  initialValue: selectedId,
+                  decoration: const InputDecoration(labelText: 'Bahan'),
+                  items: [
+                    for (final item in items)
+                      DropdownMenuItem(
+                        value: item['id'] as String,
+                        child: Text(item['name']?.toString() ?? 'Bahan'),
+                      ),
+                  ],
+                  onChanged: (value) {
+                    if (value == null) return;
+                    setState(() {
+                      _selectedItemId = value;
+                      _cacheKey = null;
+                      _forecastFuture = null;
+                    });
+                    _load(value, session.outletId);
+                  },
+                ),
+                const SizedBox(height: 12),
+                if (snapshot.connectionState == ConnectionState.waiting)
+                  const LinearProgressIndicator(minHeight: 2)
+                else if (snapshot.hasError)
+                  Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _forecastMessage(_forecastError(snapshot.error)),
+                        TextButton.icon(
+                          onPressed: () {
+                            setState(() {
+                              _retry++;
+                              _cacheKey = null;
+                              _forecastFuture = null;
+                            });
+                            _load(selectedId, session.outletId);
+                          },
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Coba lagi'),
+                        ),
+                      ])
+                else if (snapshot.data == null)
+                  _forecastMessage('Pilih bahan untuk melihat forecast.')
+                else ...[
+                  _forecastOverview(snapshot.data!),
+                  const SizedBox(height: 12),
+                  _forecastMetrics(
+                      snapshot.data!['evaluation'] as Map? ?? const {}),
+                ],
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _forecastMessage(String text) => Container(
+        key: const ValueKey('forecast-message'),
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: const BoxDecoration(color: AppPalette.surfaceSoft),
+        child: Text(text, style: const TextStyle(fontSize: 12)),
+      );
+
+  String _forecastError(Object? error) {
+    if (error is DioException && error.response?.data is Map) {
+      final status = error.response?.statusCode;
+      final message = (error.response!.data as Map)['message']?.toString();
+      if (status == 400) {
+        return message ?? 'Data belum cukup untuk evaluasi model.';
+      }
+      if (status == 503) {
+        return 'Layanan forecasting belum tersedia. Coba lagi nanti.';
+      }
+    }
+    return 'Forecast tidak dapat dimuat. Periksa koneksi dan akses Owner.';
+  }
+
+  double _number(Object? value) => value is num
+      ? value.toDouble()
+      : double.tryParse(value?.toString() ?? '') ?? 0;
+
+  String _formatQuantity(Object? value) {
+    final amount = _number(value);
+    if (amount == amount.roundToDouble()) return amount.toStringAsFixed(0);
+    final text = amount.toStringAsFixed(2);
+    return text
+        .replaceFirst(RegExp(r'0+$'), '')
+        .replaceFirst(RegExp(r'\.$'), '');
+  }
+
+  Widget _forecastOverview(Map<String, dynamic> response) {
+    final forecast = response['forecast'] as Map? ?? const {};
+    final days = forecast['days'] as List? ?? const [];
+    final rf = forecast['randomForest'] as List? ?? const [];
+    final ma7 = forecast['movingAverage7'] as List? ?? const [];
+    final ma28 = forecast['movingAverage28'] as List? ?? const [];
+    return Card(
+      key: const ValueKey('forecast-prediction'),
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+        side: const BorderSide(color: AppPalette.line),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(13),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Pemakaian yang diperkirakan · 14 hari',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+          Text(
+              'Riwayat ${response['historyDays'] ?? 0} hari · ${response['range'] is Map ? (response['range'] as Map)['from'] : ''} – ${response['range'] is Map ? (response['range'] as Map)['to'] : ''}',
+              style: const TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
+          const SizedBox(height: 8),
+          for (var index = 0; index < days.length; index++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Row(children: [
+                Expanded(
+                    child: Text(days[index].toString(),
+                        style: const TextStyle(fontSize: 11))),
+                Text(_formatQuantity(rf.elementAtOrNull(index)),
+                    style: const TextStyle(
+                        fontSize: 12, fontWeight: FontWeight.w800)),
+                const SizedBox(width: 10),
+                Text(
+                    '7h ${_formatQuantity(ma7.elementAtOrNull(index))} · 28h ${_formatQuantity(ma28.elementAtOrNull(index))}',
+                    style: const TextStyle(
+                        fontSize: 9, color: AppPalette.inkFaint)),
+              ]),
+            ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _forecastMetrics(Map evaluation) {
+    final modelNames = {
+      'randomForest': 'Random Forest',
+      'movingAverage7': 'Rata-rata 7 hari',
+      'movingAverage28': 'Rata-rata 28 hari',
+    };
+    return Card(
+      key: const ValueKey('forecast-evaluation'),
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+        side: const BorderSide(color: AppPalette.line),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(13),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Evaluasi historis · 3 × 14 hari',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+          const Text(
+              'MAE dan RMSE lebih kecil lebih baik. MAPE mengabaikan hari dengan pemakaian aktual nol.',
+              style: TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
+          const SizedBox(height: 8),
+          for (final entry in modelNames.entries)
+            if (evaluation[entry.key] is Map)
+              _metricRow(entry.value, evaluation[entry.key] as Map),
+        ]),
+      ),
+    );
+  }
+
+  Widget _metricRow(String title, Map metrics) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title,
+              style:
+                  const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+          Text(
+              'MAE ${_formatQuantity(metrics['mae'])} · RMSE ${_formatQuantity(metrics['rmse'])} · MAPE ${metrics['mape'] == null ? '—' : '${_formatQuantity(metrics['mape'])}%'} · ${metrics['forecastedDays'] ?? 0} hari uji',
+              style: const TextStyle(fontSize: 10, color: AppPalette.inkSoft)),
+        ]),
+      );
 }
 
 class _SalesReportTab extends StatelessWidget {
