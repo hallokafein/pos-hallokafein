@@ -288,13 +288,15 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
                 quantity: pos.cart
                     .where((line) => line.product.id == products[index].id)
                     .fold(0, (total, line) => total + line.quantity),
-                onTap: products[index].available
+                onTap: products[index].available &&
+                        !products[index].hasStockShortage
                     ? () => _addProduct(products[index])
                     : null,
                 onDecrease: products[index].available
                     ? () => _decreaseProduct(products[index])
                     : null,
-                onIncrease: products[index].available
+                onIncrease: products[index].available &&
+                        !products[index].hasStockShortage
                     ? () => _increaseProduct(products[index])
                     : null,
               ),
@@ -1107,6 +1109,17 @@ class _ProductCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style:
                       const TextStyle(color: AppPalette.inkFaint, fontSize: 9)),
+            if (product.hasStockShortage)
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Text(
+                  'Bahan kurang: ${product.stockShortages.map((s) => s.name).join(', ')}. Restock dulu.',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      color: AppPalette.danger, fontSize: 9, height: 1.2),
+                ),
+              ),
             SizedBox(height: compact ? 5 : 9),
             Row(children: [
               Expanded(
@@ -1129,14 +1142,18 @@ class _ProductCard extends StatelessWidget {
                 IconButton(
                   key: ValueKey('product-card-add-${product.id}'),
                   onPressed: onIncrease,
-                  tooltip: 'Tambah ${product.name}',
+                  tooltip: product.hasStockShortage
+                      ? 'Bahan kurang, restock dulu'
+                      : 'Tambah ${product.name}',
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
                   constraints:
                       const BoxConstraints.tightFor(width: 30, height: 30),
                   style: IconButton.styleFrom(
                     backgroundColor:
-                        product.available ? AppPalette.roast : AppPalette.line,
+                        product.available && !product.hasStockShortage
+                            ? AppPalette.roast
+                            : AppPalette.line,
                     foregroundColor: Colors.white,
                     shape: const RoundedRectangleBorder(),
                   ),

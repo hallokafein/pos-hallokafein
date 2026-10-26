@@ -81,6 +81,46 @@ class MenuSizeVariant {
       );
 }
 
+/// Turns a 409 response from order checkout into a message the cashier can act
+/// on. Stock shortages are recognised by the server's English wording and shown
+/// in Indonesian with a restock prompt; other conflicts keep the server text.
+String stockConflictMessage(Object? responseData) {
+  final message = responseData is Map && responseData['message'] is String
+      ? responseData['message'] as String
+      : null;
+  if (message == null || message.isEmpty) {
+    return 'Stok tidak mencukupi atau harga berubah. Keranjang tetap aman.';
+  }
+  final match =
+      RegExp(r'Insufficient (?:available )?stock for ([^:]+?)[:.]?(?:\s|$)')
+          .firstMatch(message);
+  if (match != null) {
+    return 'Stok ${match.group(1)} tidak cukup untuk pesanan ini. Restock dulu, lalu coba lagi. Keranjang tetap aman.';
+  }
+  return message;
+}
+
+class StockShortage {
+  const StockShortage({
+    required this.name,
+    required this.baseUnit,
+    required this.availableQuantity,
+    required this.requiredQuantity,
+  });
+
+  final String name;
+  final String baseUnit;
+  final double availableQuantity;
+  final double requiredQuantity;
+
+  factory StockShortage.fromJson(Map<String, dynamic> json) => StockShortage(
+        name: json['name'] as String,
+        baseUnit: json['baseUnit'] as String,
+        availableQuantity: (json['availableQuantity'] as num).toDouble(),
+        requiredQuantity: (json['requiredQuantity'] as num).toDouble(),
+      );
+}
+
 class Product {
   const Product({
     required this.id,
@@ -97,6 +137,7 @@ class Product {
     this.targetMarginPercent = 60,
     this.manualHpp,
     this.sizeVariants = const [],
+    this.stockShortages = const [],
   });
 
   final String id;
@@ -113,6 +154,12 @@ class Product {
   final int targetMarginPercent;
   final int? manualHpp;
   final List<MenuSizeVariant> sizeVariants;
+
+  /// Ingredients that cannot cover one serving, as reported by the server.
+  /// Empty for demo menus and for items whose stock is sufficient.
+  final List<StockShortage> stockShortages;
+
+  bool get hasStockShortage => stockShortages.isNotEmpty;
 
   factory Product.fromCatalogJson(Map<String, dynamic> json) => Product(
         id: json['id'] as String,
@@ -131,6 +178,9 @@ class Product {
         sizeVariants: (json['sizeVariants'] as List<dynamic>? ?? const [])
             .map((variant) =>
                 MenuSizeVariant.fromJson(variant as Map<String, dynamic>))
+            .toList(growable: false),
+        stockShortages: (json['stockShortages'] as List<dynamic>? ?? const [])
+            .map((row) => StockShortage.fromJson(row as Map<String, dynamic>))
             .toList(growable: false),
       );
 

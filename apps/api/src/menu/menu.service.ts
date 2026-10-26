@@ -39,6 +39,7 @@ export class MenuService {
       where: { outletId },
       include: {
         modifierMappings: this.modifierMappingInclude,
+        recipeLines: { where: { modifierId: '' }, include: { inventoryItem: true } },
         recipeSizeVariants: {
           where: { isActive: true },
           orderBy: { sortOrder: 'asc' },
@@ -47,8 +48,8 @@ export class MenuService {
       },
       orderBy: [{ name: 'asc' }, { code: 'asc' }],
     });
-    return items.map((item) =>
-      this.toClientItem(
+    return items.map((item) => {
+      const client = this.toClientItem(
         item,
         this.resolveMappedModifierGroups(item),
         (item.recipeSizeVariants ?? []).map((variant) => ({
@@ -58,8 +59,12 @@ export class MenuService {
           priceAdjustment: variant.priceAdjustment,
           hpp: variant.manualHpp ?? this.sizeVariantHpp(variant.lines),
         })),
-      ),
-    );
+      );
+      return {
+        ...client,
+        stockShortages: this.oneServingShortages(item.recipeLines ?? []),
+      };
+    });
   }
 
   async listModifierGroups(outletId: string) {
@@ -621,6 +626,40 @@ export class MenuService {
       modifierGroups,
       sizeVariants,
     };
+  }
+
+  /**
+   * Ingredients whose available stock (on hand minus reserved) cannot cover one
+   * serving of the base recipe. Empty when the item has no tracked recipe.
+   */
+  private oneServingShortages(
+    lines: Array<{
+      quantity: Prisma.Decimal;
+      inventoryItem: {
+        id: string;
+        name: string;
+        baseUnit: string;
+        onHand: Prisma.Decimal;
+        reservedQuantity: Prisma.Decimal;
+        isActive: boolean;
+      };
+    }>,
+  ) {
+    return lines
+      .filter((line) => line.inventoryItem.isActive)
+      .map((line) => {
+        const available = line.inventoryItem.onHand.sub(
+          line.inventoryItem.reservedQuantity,
+        );
+        return {
+          inventoryItemId: line.inventoryItem.id,
+          name: line.inventoryItem.name,
+          baseUnit: line.inventoryItem.baseUnit,
+          availableQuantity: available.toNumber(),
+          requiredQuantity: line.quantity.toNumber(),
+        };
+      })
+      .filter((line) => line.availableQuantity < line.requiredQuantity);
   }
 
   private isUniqueConstraintError(error: unknown): boolean {

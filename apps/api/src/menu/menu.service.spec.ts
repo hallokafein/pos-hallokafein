@@ -111,6 +111,49 @@ describe('MenuService', () => {
     );
   });
 
+  it('reports ingredients that cannot cover one serving of the base recipe', async () => {
+    const ingredient = (
+      id: string,
+      name: string,
+      onHand: string,
+      reserved: string,
+    ) => ({
+      id,
+      name,
+      baseUnit: 'g',
+      isActive: true,
+      onHand: new Prisma.Decimal(onHand),
+      reservedQuantity: new Prisma.Decimal(reserved),
+    });
+    findMany.mockResolvedValueOnce([
+      {
+        ...item,
+        recipeLines: [
+          {
+            quantity: new Prisma.Decimal(18),
+            inventoryItem: ingredient('coffee', 'Kopi', '100', '90'),
+          },
+          {
+            quantity: new Prisma.Decimal(200),
+            inventoryItem: ingredient('milk', 'Susu', '500', '0'),
+          },
+        ],
+      },
+    ]);
+
+    const [listed] = await service.list('outlet-1');
+
+    expect(listed.stockShortages).toEqual([
+      {
+        inventoryItemId: 'coffee',
+        name: 'Kopi',
+        baseUnit: 'g',
+        availableQuantity: 10,
+        requiredQuantity: 18,
+      },
+    ]);
+  });
+
   it('creates outlet-owned catalog rows and stores modifiers', async () => {
     create.mockResolvedValueOnce(item);
 

@@ -660,10 +660,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         setState(() => _error = code == null
             ? 'Status pesanan belum diketahui. Keranjang tetap aman; coba ulang agar server memeriksa kunci yang sama.'
             : code == 409
-                ? (error.response?.data is Map &&
-                        (error.response?.data as Map)['message'] is String
-                    ? (error.response?.data as Map)['message'] as String
-                    : 'Stok tidak mencukupi atau harga berubah. Keranjang tetap aman.')
+                ? stockConflictMessage(error.response?.data)
                 : 'Server menolak pesanan (HTTP $code). Keranjang tetap aman.');
       }
     } catch (error) {

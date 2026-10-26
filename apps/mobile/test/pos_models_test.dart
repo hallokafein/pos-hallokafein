@@ -121,6 +121,41 @@ void main() {
     );
   });
 
+  test('reads server stock shortages onto the catalog product', () {
+    final product = Product.fromCatalogJson({
+      'id': 'espresso',
+      'name': 'Espresso',
+      'price': 18000,
+      'active': true,
+      'stockShortages': [
+        {
+          'inventoryItemId': 'coffee',
+          'name': 'Kopi',
+          'baseUnit': 'g',
+          'availableQuantity': 10,
+          'requiredQuantity': 18,
+        },
+      ],
+    });
+
+    expect(product.hasStockShortage, isTrue);
+    expect(product.stockShortages.single.name, 'Kopi');
+    expect(product.stockShortages.single.availableQuantity, 10);
+  });
+
+  test('explains a 409 stock conflict in Indonesian with a restock prompt', () {
+    expect(
+      stockConflictMessage({
+        'message': 'Insufficient stock for Kopi: 10 available, 18 required',
+      }),
+      allOf(contains('Kopi'), contains('Restock dulu')),
+    );
+    expect(
+      stockConflictMessage({'message': 'Order is already completed'}),
+      'Order is already completed',
+    );
+  });
+
   test('calculates tax on subtotal without adding a service charge', () {
     final bill = PosBillBreakdown.fromSubtotal(42000);
 
