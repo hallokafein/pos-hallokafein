@@ -3,11 +3,17 @@ import { AuthModule } from '../auth/auth.module.js';
 import { AnalyticsController } from './analytics.controller.js';
 import { AnalyticsEtlScheduler } from './analytics-etl.scheduler.js';
 import { AnalyticsService } from './analytics.service.js';
+import { ForecastService } from './forecast.service.js';
 import { RestockService } from './restock.service.js';
 
 @Module({
   imports: [AuthModule],
   controllers: [AnalyticsController],
-  providers: [AnalyticsService, RestockService, AnalyticsEtlScheduler],
+  providers: [
+    AnalyticsService,
+    RestockService,
+    ForecastService,
+    AnalyticsEtlScheduler,
+  ],
 })
 export class AnalyticsModule {}

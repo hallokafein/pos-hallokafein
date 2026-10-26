@@ -2,6 +2,7 @@ import { jest } from '@jest/globals';
 import type { AuthenticatedRequest } from '../auth/auth.guard.js';
 import { AnalyticsController } from './analytics.controller.js';
 import type { AnalyticsService } from './analytics.service.js';
+import type { ForecastService } from './forecast.service.js';
 import type { RestockService } from './restock.service.js';
 
 const OUTLET_ID = '11111111-1111-4111-8111-111111111111';
@@ -21,6 +22,7 @@ function setup() {
   const controller = new AnalyticsController(
     analytics as unknown as AnalyticsService,
     {} as RestockService,
+    {} as ForecastService,
   );
   return { controller, analytics };
 }
