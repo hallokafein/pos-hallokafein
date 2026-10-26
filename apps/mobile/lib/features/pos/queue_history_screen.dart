@@ -1657,10 +1657,25 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
         .map(_number)
         .toList(growable: false);
     final days = forecast['days'] as List? ?? const [];
+    final history = menu['history'] is Map
+        ? Map<String, dynamic>.from(menu['history'] as Map)
+        : const <String, dynamic>{};
+    final historyUnits = (history['units'] as List? ?? const [])
+        .map(_number)
+        .toList(growable: false);
+    const historyWindow = 28;
+    final historyStart = historyUnits.length > historyWindow
+        ? historyUnits.length - historyWindow
+        : 0;
+    final chartHistory = historyUnits.sublist(historyStart);
     final peak =
         units.fold<double>(0, (value, next) => next > value ? next : value);
     final range =
         days.isEmpty ? '${units.length} hari' : '${days.first} – ${days.last}';
+    final caption = chartHistory.isEmpty
+        ? '$range · puncak ${_formatQuantity(peak)} unit/hari'
+        : '${chartHistory.length} hari aktual + ${units.length} hari prediksi · '
+            'puncak ${_formatQuantity(peak)} unit/hari';
 
     return Container(
       key: ValueKey('forecast-sales-menu-$code'),
@@ -1700,13 +1715,14 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
         ]),
         if (units.isNotEmpty) ...[
           const SizedBox(height: 6),
-          Text('$range · puncak ${_formatQuantity(peak)} unit/hari',
+          Text(caption,
               style: const TextStyle(fontSize: 9, color: AppPalette.inkFaint)),
           const SizedBox(height: 4),
           Semantics(
             label: 'Grafik prediksi penjualan $name, ${units.length} hari',
             child: MenuForecastChart(
               key: ValueKey('forecast-sales-chart-$code'),
+              history: chartHistory,
               units: units,
               movingAverage7: ma7,
               movingAverage28: ma28,

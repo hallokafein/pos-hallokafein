@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { AnalyticsService, type AnalyticsRange } from './analytics.service.js';
 import { toDailySeries } from './forecast-baseline.js';
-import { callForecastService, type ForecastEvaluation } from './forecast-client.js';
+import {
+  callForecastService,
+  type ForecastEvaluation,
+} from './forecast-client.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const SALES_FORECAST_HISTORY_DAYS = 120;
@@ -19,8 +22,15 @@ export type SalesForecastMenu = {
   averageDailyUnits: number;
   forecastTotalUnits: number;
   historyDays: number;
+  /** Unit aktual per hari pada rentang riwayat, sudah padat (hari tanpa penjualan = 0). */
+  history: { days: string[]; units: number[] };
   evaluation: ForecastEvaluation;
-  forecast: { days: string[]; units: number[]; movingAverage7: number[]; movingAverage28: number[] };
+  forecast: {
+    days: string[];
+    units: number[];
+    movingAverage7: number[];
+    movingAverage28: number[];
+  };
 };
 
 export type SkippedMenu = {
@@ -56,7 +66,9 @@ export class SalesForecastService {
     now: Date = new Date(),
   ): Promise<SalesForecastResponse> {
     const range: AnalyticsRange = {
-      from: toIsoDay(new Date(now.getTime() - (SALES_FORECAST_HISTORY_DAYS - 1) * DAY_MS)),
+      from: toIsoDay(
+        new Date(now.getTime() - (SALES_FORECAST_HISTORY_DAYS - 1) * DAY_MS),
+      ),
       to: toIsoDay(now),
     };
     const rows = await this.analytics.getMenuDailySeries(outletId, range);
@@ -93,7 +105,10 @@ export class SalesForecastService {
           .filter(([day]) => day >= recentCutoff)
           .reduce((sum, [, units]) => sum + units, 0),
       }))
-      .sort((a, b) => b.unitsLast28Days - a.unitsLast28Days || b.activeDays - a.activeDays);
+      .sort(
+        (a, b) =>
+          b.unitsLast28Days - a.unitsLast28Days || b.activeDays - a.activeDays,
+      );
 
     const eligible = series.filter(
       (entry) => entry.activeDays >= SALES_FORECAST_MIN_ACTIVE_DAYS,
@@ -117,7 +132,10 @@ export class SalesForecastService {
         cursor.setUTCDate(cursor.getUTCDate() + 1);
       }
       const quantities = toDailySeries(
-        [...entry.unitsByDay.entries()].map(([day, quantity]) => ({ day, quantity })),
+        [...entry.unitsByDay.entries()].map(([day, quantity]) => ({
+          day,
+          quantity,
+        })),
         range.from,
         range.to,
       );
@@ -137,6 +155,7 @@ export class SalesForecastService {
           units.reduce((sum, value) => sum + value, 0),
         ),
         historyDays: days.length,
+        history: { days, units: quantities },
         evaluation: {
           randomForest: result.randomForest,
           movingAverage7: result.movingAverage7,

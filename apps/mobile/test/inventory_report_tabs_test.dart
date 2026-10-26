@@ -186,6 +186,9 @@ void main() {
     expect(find.byKey(const ValueKey('forecast-sales')), findsOneWidget);
     expect(find.byKey(const ValueKey('forecast-sales-chart-LATTE')),
         findsOneWidget);
+    expect(find.text('28 hari aktual + 14 hari prediksi · puncak 6 unit/hari'),
+        findsOneWidget);
+    expect(find.text('Aktual (unit)'), findsOneWidget);
     expect(find.text('Grafik pemakaian'), findsOneWidget);
     expect(find.text('Prediksi penjualan menu · 14 hari'), findsOneWidget);
     expect(find.textContaining('habis sekitar 2027-07-03'), findsOneWidget);
@@ -357,6 +360,15 @@ class _InventoryReportApi extends PosApiClient {
             'averageDailyUnits': 5,
             'forecastTotalUnits': 70,
             'historyDays': 120,
+            'history': {
+              'days': [
+                for (var index = 119; index >= 0; index--)
+                  DateTime.utc(2026, 10, 25 - index)
+                      .toIso8601String()
+                      .substring(0, 10),
+              ],
+              'units': List<double>.filled(120, 3),
+            },
             'evaluation': {
               'randomForest': {'mae': 1.1},
             },

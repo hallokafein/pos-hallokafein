@@ -180,9 +180,11 @@ class MenuForecastChart extends StatelessWidget {
     required this.units,
     required this.movingAverage7,
     required this.movingAverage28,
+    this.history = const [],
     this.height = 92,
   });
 
+  final List<double> history;
   final List<double> units;
   final List<double> movingAverage7;
   final List<double> movingAverage28;
@@ -198,7 +200,7 @@ class MenuForecastChart extends StatelessWidget {
           width: double.infinity,
           child: CustomPaint(
             painter: ForecastChartPainter(
-              history: const [],
+              history: history,
               randomForest: units,
               movingAverage7: movingAverage7,
               movingAverage28: movingAverage28,
@@ -207,7 +209,10 @@ class MenuForecastChart extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        const ForecastChartLegend(showActual: false, unitLabel: 'unit'),
+        ForecastChartLegend(
+          showActual: history.isNotEmpty,
+          unitLabel: 'unit',
+        ),
       ],
     );
   }
