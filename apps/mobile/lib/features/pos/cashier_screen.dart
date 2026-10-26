@@ -57,10 +57,7 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
       _checkoutError = null;
     });
     try {
-      await widget.onCompleteOrder(
-        _paymentMethod,
-        _paymentMethod == PaymentMethod.cash ? amount : null,
-      );
+      widget.onCheckout();
     } catch (_) {
       if (mounted) {
         setState(() => _checkoutError =
@@ -585,7 +582,7 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
                 ),
               ),
             ),
-            _demoNote(),
+            if (!pos.usesServerCatalog) _demoNote(),
             const SizedBox(height: 10),
             _TotalRow(
                 label: 'Subtotal', value: formatRupiah(pos.bill.subtotal)),
