@@ -2859,24 +2859,47 @@ export class InventoryService {
     variants: RecipeSizeVariantDto[],
   ) {
     for (const [sortOrder, variant] of variants.entries()) {
-      await tx.recipeSizeVariant.create({
-        data: {
-          outletId,
-          recipeId,
-          menuItemId,
-          name: variant.name,
-          priceAdjustment: variant.priceAdjustment ?? 0,
-          manualHpp: variant.manualHpp ?? null,
-          sortOrder,
-          lines: {
-            create: variant.lines.map((line) => ({
-              inventoryItemId: line.inventoryItemId ?? null,
-              componentRecipeId: line.recipeId ?? null,
-              quantity: new Prisma.Decimal(line.quantity),
-            })),
-          },
-        },
+      // The unique key is (outlet, menu, name) and includes inactive rows, so a
+      // size name that was used before must reuse its row instead of inserting.
+      const existing = await tx.recipeSizeVariant.findFirst({
+        where: { outletId, menuItemId, name: variant.name },
+        select: { id: true },
       });
+      const data = {
+        recipeId,
+        priceAdjustment: variant.priceAdjustment ?? 0,
+        manualHpp: variant.manualHpp ?? null,
+        sortOrder,
+        isActive: true,
+      };
+      let variantId: string;
+      if (existing) {
+        await tx.recipeSizeVariant.update({
+          where: { id: existing.id },
+          data,
+        });
+        await tx.recipeSizeVariantLine.deleteMany({
+          where: { outletId, variantId: existing.id },
+        });
+        variantId = existing.id;
+      } else {
+        const created = await tx.recipeSizeVariant.create({
+          data: { outletId, menuItemId, name: variant.name, ...data },
+          select: { id: true },
+        });
+        variantId = created.id;
+      }
+      if (variant.lines.length) {
+        await tx.recipeSizeVariantLine.createMany({
+          data: variant.lines.map((line) => ({
+            outletId,
+            variantId,
+            inventoryItemId: line.inventoryItemId ?? null,
+            componentRecipeId: line.recipeId ?? null,
+            quantity: new Prisma.Decimal(line.quantity),
+          })),
+        });
+      }
     }
   }
 
