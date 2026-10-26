@@ -12,7 +12,30 @@ Seed membuat fixture sintetis untuk **satu outlet dan satu akun Owner test yang 
 
 Setiap hari pemakaian 5, 10, atau 15 gram agar ada pola harian untuk evaluasi dan prediksi. Seluruhnya ditandai `synthetic`/`FORECAST-DEMO`. Seed **tidak mengubah transaksi, item, atau saldo stok yang sudah ada**. Dampaknya: transaksi demo akan terlihat pada laporan outlet terpilih, sehingga pakai outlet staging khusus testing.
 
-Perintah dibatasi ke PostgreSQL dengan nama database berakhiran `_staging`, `_stage`, `_test`, atau `_dev`, dan memerlukan konfirmasi nama database secara persis. Seed hanya mengizinkan **satu outlet demo per database** agar ID transaksi sintetis yang stabil tidak bentrok lintas outlet. Seed aman dijalankan ulang dengan argumen tanggal yang sama. Jika fixture ditemukan setengah jadi, atau pernah dijalankan pada outlet lain di database itu, seed berhenti dan meminta pemeriksaan—jangan hapus data manual sebelum memahami sumbernya.
+Perintah dibatasi ke PostgreSQL dengan nama database berakhiran `_staging`, `_stage`, `_test`, atau `_dev`, dan memerlukan konfirmasi nama database secara persis. Database staging yang namanya tidak memakai suffix tersebut dapat dipakai lewat allowlist eksplisit (lihat bagian *Database staging tanpa suffix*). Seed hanya mengizinkan **satu outlet demo per database** agar ID transaksi sintetis yang stabil tidak bentrok lintas outlet. Seed aman dijalankan ulang dengan argumen tanggal yang sama. Jika fixture ditemukan setengah jadi, atau pernah dijalankan pada outlet lain di database itu, seed berhenti dan meminta pemeriksaan—jangan hapus data manual sebelum memahami sumbernya.
+
+## Database staging tanpa suffix
+
+Beberapa server staging memakai nama database yang sama dengan produksi (misalnya `hallo_kafein`). Seed menerima nama tanpa suffix hanya bila ketiga syarat berikut terpenuhi:
+
+1. `DEPLOYMENT_ENVIRONMENT=staging` di-set pada proses seed;
+2. nama database tercantum persis di `FORECAST_SEED_ALLOWED_DATABASES` (dipisah koma bila lebih dari satu);
+3. bila `FORECAST_SEED_ALLOWED_DATABASE_HOSTS` diisi, host database (bagian `@host` pada `DATABASE_URL`, contoh `db` untuk service Compose) juga harus tercantum. Daftar host kosong berarti pengecekan host dilewati.
+
+Contoh untuk staging dengan database `hallo_kafein` di service Compose `db`:
+
+```bash
+sudo docker compose exec api \
+  -e DEPLOYMENT_ENVIRONMENT=staging \
+  -e FORECAST_SEED_ALLOWED_DATABASES=hallo_kafein \
+  -e FORECAST_SEED_ALLOWED_DATABASE_HOSTS=db \
+  node apps/api/dist/cli/forecast-test-seed.js \
+  --outlet '<OUTLET_UUID_TEST>' \
+  --user 'owner-test@example.test' \
+  --confirm-database 'hallo_kafein'
+```
+
+Tanpa `DEPLOYMENT_ENVIRONMENT=staging` atau tanpa nama database di allowlist, seed tetap menolak nama tanpa suffix. Jangan mengisi allowlist dengan nama database produksi; pastikan container/compose yang dijalankan memang staging.
 
 ## 1. Pull kode seed ke staging
 
@@ -161,6 +184,6 @@ Jika hasil tidak sesuai, jangan jalankan seed berulang dengan tanggal berbeda: t
 
 ## Catatan penting
 
-- Jangan gunakan database produksi. CLI menolak nama database yang tidak berakhiran suffix aman dan menuntut konfirmasi, tetapi tetap pastikan Anda berada di server dan compose staging yang benar.
+- Jangan gunakan database produksi. CLI menolak nama database yang tidak berakhiran suffix aman kecuali diizinkan lewat `DEPLOYMENT_ENVIRONMENT=staging` + allowlist, dan menuntut konfirmasi nama database. Tetap pastikan Anda berada di server dan compose staging yang benar.
 - Forecast memakai warehouse, bukan pembacaan langsung ledger saat endpoint dipanggil. Data transaksi POS asli baru terlihat di BI setelah ETL; CLI seed menulis fixture warehouse secara langsung agar 120 hari sintetis langsung bisa dipakai untuk test.
 - Seed **belum diuji terhadap database staging aktual** dalam sesi pengembangan ini. Build, tes unit guard/data fixture, lint, serta help CLI sudah diverifikasi. Jalankan lebih dahulu hanya di staging dan periksa jumlah baris sebelum demonstrasi.
