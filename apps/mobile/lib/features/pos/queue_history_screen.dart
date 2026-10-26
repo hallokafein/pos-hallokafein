@@ -1440,8 +1440,7 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
     final start = historyValues.length > historyWindow
         ? historyValues.length - historyWindow
         : 0;
-    final chartHistory =
-        historyValues.sublist(start, historyValues.length);
+    final chartHistory = historyValues.sublist(start, historyValues.length);
     final total = rf.fold<double>(0, (sum, value) => sum + value);
     final average = rf.isEmpty ? 0.0 : total / rf.length;
     final forecastDays = (forecast['days'] as List? ?? const []);
@@ -1463,8 +1462,7 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
           Text(
               '${chartHistory.length} hari aktual + ${rf.length} hari prediksi · satuan ${unit.isEmpty ? 'bahan' : unit}',
-              style:
-                  const TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
+              style: const TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
           const SizedBox(height: 10),
           SizedBox(
             height: 150,
@@ -1517,8 +1515,8 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
           SizedBox(
               width: 118,
               child: Text(label,
-                  style:
-                      const TextStyle(fontSize: 10, color: AppPalette.inkFaint))),
+                  style: const TextStyle(
+                      fontSize: 10, color: AppPalette.inkFaint))),
           Expanded(
               child: Text(value,
                   style: const TextStyle(
@@ -1559,7 +1557,7 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
             _insightRow(
                 'Stok tersedia',
                 '${_formatQuantity(stock['availableQuantity'])} $unit '
-                '(batas restok ${_formatQuantity(stock['reorderLevel'])} $unit)'),
+                    '(batas restok ${_formatQuantity(stock['reorderLevel'])} $unit)'),
             _insightRow(
                 'Cukup untuk',
                 stock['coverDays'] == null
@@ -1568,7 +1566,7 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
             _insightRow(
                 'Saran beli ${stock['targetCoverDays'] ?? 30} hari',
                 '${_formatQuantity(stock['suggestedPurchaseQuantity'])} $unit '
-                '· ±${formatRupiah(_number(stock['estimatedCost']).round())}'),
+                    '· ±${formatRupiah(_number(stock['estimatedCost']).round())}'),
           ],
           if (peak != null)
             _insightRow('Pola mingguan',
@@ -1576,8 +1574,8 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
           if (anomalies.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text('Anomali ${anomalies.length} hari terakhir',
-                style: const TextStyle(
-                    fontSize: 11, fontWeight: FontWeight.w800)),
+                style:
+                    const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
             for (final row in anomalies)
               _insightRow(
                   row['day']?.toString() ?? '—',
@@ -1588,8 +1586,8 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(insights['advisory'].toString(),
-                  style: const TextStyle(
-                      fontSize: 9, color: AppPalette.inkFaint)),
+                  style:
+                      const TextStyle(fontSize: 9, color: AppPalette.inkFaint)),
             ),
         ]),
       ),
@@ -1634,46 +1632,93 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
                     key: ValueKey('forecast-sales-empty'),
                     style: TextStyle(fontSize: 11))
               else
-                for (final menu in menus)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Row(children: [
-                      Expanded(
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(menu['productName']?.toString() ?? 'Menu',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700)),
-                              Text(
-                                  'MAE ${_formatQuantity(_menuMae(menu))} unit · '
-                                  '${_formatQuantity(menu['averageDailyUnits'])} unit/hari',
-                                  style: const TextStyle(
-                                      fontSize: 9,
-                                      color: AppPalette.inkFaint)),
-                            ]),
-                      ),
-                      const SizedBox(width: 10),
-                      Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                        Text(
-                            '${_formatQuantity(menu['forecastTotalUnits'])} unit',
-                            style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                                color: AppPalette.roastDeep)),
-                        const Text('total 14 hari',
-                            style: TextStyle(
-                                fontSize: 9, color: AppPalette.inkFaint)),
-                      ]),
-                    ]),
-                  ),
+                for (var index = 0; index < menus.length; index++)
+                  _salesMenuForecast(menus[index], index),
             ]),
           ),
         );
       },
+    );
+  }
+
+  Widget _salesMenuForecast(Map menu, int index) {
+    final name = menu['productName']?.toString() ?? 'Menu';
+    final code = menu['menuCode']?.toString() ?? '$index';
+    final forecast = menu['forecast'] is Map
+        ? Map<String, dynamic>.from(menu['forecast'] as Map)
+        : const <String, dynamic>{};
+    final units = (forecast['units'] as List? ?? const [])
+        .map(_number)
+        .toList(growable: false);
+    final ma7 = (forecast['movingAverage7'] as List? ?? const [])
+        .map(_number)
+        .toList(growable: false);
+    final ma28 = (forecast['movingAverage28'] as List? ?? const [])
+        .map(_number)
+        .toList(growable: false);
+    final days = forecast['days'] as List? ?? const [];
+    final peak =
+        units.fold<double>(0, (value, next) => next > value ? next : value);
+    final range =
+        days.isEmpty ? '${units.length} hari' : '${days.first} – ${days.last}';
+
+    return Container(
+      key: ValueKey('forecast-sales-menu-$code'),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: BoxDecoration(
+        border: index == 0
+            ? null
+            : const Border(top: BorderSide(color: AppPalette.line)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w700)),
+              Text(
+                  'MAE ${_formatQuantity(_menuMae(menu))} unit · '
+                  '${_formatQuantity(menu['averageDailyUnits'])} unit/hari',
+                  style:
+                      const TextStyle(fontSize: 9, color: AppPalette.inkFaint)),
+            ]),
+          ),
+          const SizedBox(width: 10),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text('${_formatQuantity(menu['forecastTotalUnits'])} unit',
+                style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: AppPalette.roastDeep)),
+            const Text('total 14 hari',
+                style: TextStyle(fontSize: 9, color: AppPalette.inkFaint)),
+          ]),
+        ]),
+        if (units.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text('$range · puncak ${_formatQuantity(peak)} unit/hari',
+              style: const TextStyle(fontSize: 9, color: AppPalette.inkFaint)),
+          const SizedBox(height: 4),
+          Semantics(
+            label: 'Grafik prediksi penjualan $name, ${units.length} hari',
+            child: MenuForecastChart(
+              key: ValueKey('forecast-sales-chart-$code'),
+              units: units,
+              movingAverage7: ma7,
+              movingAverage28: ma28,
+            ),
+          ),
+        ] else
+          const Padding(
+            padding: EdgeInsets.only(top: 4),
+            child: Text('Grafik belum tersedia untuk menu ini.',
+                style: TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
+          ),
+      ]),
     );
   }
 

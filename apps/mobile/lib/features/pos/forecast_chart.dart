@@ -137,8 +137,8 @@ class ForecastChartPainter extends CustomPainter {
       final previous = points[index - 1];
       final current = points[index];
       final middle = (previous.dx + current.dx) / 2;
-      path.cubicTo(middle, previous.dy, middle, current.dy, current.dx,
-          current.dy);
+      path.cubicTo(
+          middle, previous.dy, middle, current.dy, current.dx, current.dy);
     }
     return path;
   }
@@ -154,8 +154,7 @@ class ForecastChartPainter extends CustomPainter {
       final direction = (end - start) / distance;
       var travelled = 0.0;
       while (travelled < distance) {
-        final segmentEnd =
-            (travelled + dash).clamp(0.0, distance).toDouble();
+        final segmentEnd = (travelled + dash).clamp(0.0, distance).toDouble();
         canvas.drawLine(
           start + direction * travelled,
           start + direction * segmentEnd,
@@ -175,10 +174,54 @@ class ForecastChartPainter extends CustomPainter {
       gridColor != oldDelegate.gridColor;
 }
 
+class MenuForecastChart extends StatelessWidget {
+  const MenuForecastChart({
+    super.key,
+    required this.units,
+    required this.movingAverage7,
+    required this.movingAverage28,
+    this.height = 92,
+  });
+
+  final List<double> units;
+  final List<double> movingAverage7;
+  final List<double> movingAverage28;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: height,
+          width: double.infinity,
+          child: CustomPaint(
+            painter: ForecastChartPainter(
+              history: const [],
+              randomForest: units,
+              movingAverage7: movingAverage7,
+              movingAverage28: movingAverage28,
+              gridColor: AppPalette.line,
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        const ForecastChartLegend(showActual: false, unitLabel: 'unit'),
+      ],
+    );
+  }
+}
+
 class ForecastChartLegend extends StatelessWidget {
-  const ForecastChartLegend({super.key, this.unitLabel});
+  const ForecastChartLegend({
+    super.key,
+    this.unitLabel,
+    this.showActual = true,
+  });
 
   final String? unitLabel;
+  final bool showActual;
 
   @override
   Widget build(BuildContext context) {
@@ -187,7 +230,8 @@ class ForecastChartLegend extends StatelessWidget {
       spacing: 14,
       runSpacing: 6,
       children: [
-        _LegendItem(color: forecastHistoryColor, label: 'Aktual$suffix'),
+        if (showActual)
+          _LegendItem(color: forecastHistoryColor, label: 'Aktual$suffix'),
         _LegendItem(
           color: forecastRandomForestColor,
           label: 'Random Forest',

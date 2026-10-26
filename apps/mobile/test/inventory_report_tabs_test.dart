@@ -134,8 +134,7 @@ void main() {
     await tester.tap(find.text('Forecast'));
     await tester.pumpAndSettle();
 
-    expect(
-        find.text('Total prediksi 14 hari: 56 g · rata-rata 4 g/hari'),
+    expect(find.text('Total prediksi 14 hari: 56 g · rata-rata 4 g/hari'),
         findsOneWidget);
     expect(find.text('Stok tersedia'), findsOneWidget);
     expect(find.textContaining('habis sekitar 2027-07-03'), findsOneWidget);
@@ -185,6 +184,8 @@ void main() {
     expect(find.byKey(const ValueKey('forecast-chart')), findsOneWidget);
     expect(find.byKey(const ValueKey('forecast-insights')), findsOneWidget);
     expect(find.byKey(const ValueKey('forecast-sales')), findsOneWidget);
+    expect(find.byKey(const ValueKey('forecast-sales-chart-LATTE')),
+        findsOneWidget);
     expect(find.text('Grafik pemakaian'), findsOneWidget);
     expect(find.text('Prediksi penjualan menu · 14 hari'), findsOneWidget);
     expect(find.textContaining('habis sekitar 2027-07-03'), findsOneWidget);
@@ -360,10 +361,17 @@ class _InventoryReportApi extends PosApiClient {
               'randomForest': {'mae': 1.1},
             },
             'forecast': {
-              'days': ['2026-10-26'],
-              'units': [5],
-              'movingAverage7': [4],
-              'movingAverage28': [3],
+              'days': [
+                for (var index = 1; index <= 14; index++)
+                  DateTime.utc(2026, 10, 25 + index)
+                      .toIso8601String()
+                      .substring(0, 10),
+              ],
+              'units': [
+                4, 5, 5, 6, 4, 5, 6, 6, 5, 5, 4, 5, 5, 5, //
+              ],
+              'movingAverage7': List<double>.filled(14, 3.5),
+              'movingAverage28': List<double>.filled(14, 3),
             },
           },
         ],
