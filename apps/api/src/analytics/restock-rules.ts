@@ -3,7 +3,7 @@
 
 export const RESTOCK_DEMAND_WINDOW_DAYS = 28;
 export const RESTOCK_LEAD_TIME_DAYS = 7;
-export const RESTOCK_TARGET_COVER_DAYS = 14;
+export const RESTOCK_TARGET_COVER_DAYS = 30;
 
 export type RestockStatus = 'URGENT' | 'REORDER';
 

@@ -370,6 +370,7 @@ class InventoryRecipeCard extends StatelessWidget {
     required this.menuLabel,
     this.hppLabel,
     this.priceLabel,
+    this.servingsLabel,
     this.onTap,
     this.onDelete,
   });
@@ -381,6 +382,7 @@ class InventoryRecipeCard extends StatelessWidget {
   final String menuLabel;
   final String? hppLabel;
   final String? priceLabel;
+  final String? servingsLabel;
   final VoidCallback? onTap;
   final VoidCallback? onDelete;
 
@@ -466,6 +468,12 @@ class InventoryRecipeCard extends StatelessWidget {
                               _IngredientChip(line: line),
                             if (lineCount > 3) _CountChip(count: lineCount - 3),
                           ],
+                        ),
+                      if (servingsLabel != null)
+                        _InfoLine(
+                          icon: Icons.local_cafe_outlined,
+                          label: 'Stok',
+                          value: servingsLabel!,
                         ),
                       if (hppLabel != null || priceLabel != null) ...[
                         const Padding(

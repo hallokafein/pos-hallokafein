@@ -404,6 +404,14 @@ class PosApiClient {
     return response.data!;
   }
 
+  Future<Map<String, dynamic>> fetchRestockSuggestions() async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/analytics/restock-suggestions',
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
   Future<List<Map<String, dynamic>>> fetchInventoryItems() async {
     final response = await _dio.get<List<dynamic>>(
       '/api/v1/inventory/items',

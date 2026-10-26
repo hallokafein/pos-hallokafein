@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../shared/app_theme.dart';
 import 'pos_api_client.dart';
+import 'pos_models.dart';
 import 'pos_session.dart';
 
 class InventoryStockReportTab extends ConsumerStatefulWidget {
@@ -25,6 +26,7 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
   List<Map<String, dynamic>> movements = const [];
   List<Map<String, dynamic>> stocktakes = const [];
   Map<String, dynamic>? cogsReport;
+  Map<String, dynamic>? restockReport;
   String selectedPeriod =
       '${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}';
   String? stocktakeError;
@@ -97,6 +99,12 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
             )
           : movements;
       final loadedStocktakes = await api.fetchMonthlyStocktakes();
+      Map<String, dynamic>? loadedRestock;
+      try {
+        loadedRestock = await api.fetchRestockSuggestions();
+      } catch (_) {
+        loadedRestock = null;
+      }
       Map<String, dynamic>? loadedCogs;
       if (loadedStocktakes.any((row) =>
           row['periodKey'] == selectedPeriod && row['status'] == 'APPROVED')) {
@@ -112,6 +120,7 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
         movements = loadedMovements;
         stocktakes = loadedStocktakes;
         cogsReport = loadedCogs;
+        restockReport = loadedRestock;
       });
     } catch (exception) {
       if (mounted && revision == requestRevision) {
@@ -614,6 +623,8 @@ class _InventoryStockReportTabState
                 const Text('Jumlah dihitung dari isi kemasan yang diatur.',
                     style: TextStyle(fontSize: 11, color: AppPalette.inkFaint)),
                 const SizedBox(height: 12),
+                _restockSection(),
+                const SizedBox(height: 12),
                 if (items.isEmpty)
                   _reportMessage(Icons.inventory_2_outlined,
                       'Belum ada bahan baku di outlet ini.'),
@@ -636,6 +647,79 @@ class _InventoryStockReportTabState
           ),
         ),
       );
+
+  Widget _restockSection() {
+    final suggestions = (restockReport?['suggestions'] as List? ?? const [])
+        .cast<Map>()
+        .where((row) => number(row['suggestedQuantity']) > 0)
+        .toList(growable: false);
+    final totalCost = suggestions.fold<double>(
+      0,
+      (sum, row) => sum + number(row['estimatedCost']),
+    );
+    return Card(
+      key: const ValueKey('restock-section'),
+      margin: const EdgeInsets.only(bottom: 9),
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.zero,
+        side: const BorderSide(color: AppPalette.line),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(13),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Rekomendasi restock',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 3),
+            const Text(
+                'Target 1 bulan (30 hari) pemakaian. Saran saja, tidak membuat pembelian.',
+                style: TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
+            const SizedBox(height: 10),
+            if (restockReport == null)
+              const Text('Saran restock belum dapat dimuat.',
+                  style: TextStyle(fontSize: 11, color: AppPalette.inkFaint))
+            else if (suggestions.isEmpty)
+              const Text('Tidak ada bahan yang perlu di-restock.',
+                  style: TextStyle(fontSize: 11, color: AppPalette.inkFaint))
+            else ...[
+              for (final row in suggestions)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(children: [
+                    Expanded(
+                      child: Text(
+                        '${row['name']} · beli ${quantity(row['suggestedQuantity'])} ${unitLabel(row['baseUnit'])}',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                    Text(formatRupiah(number(row['estimatedCost']).round()),
+                        style: const TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.w800)),
+                  ]),
+                ),
+              const Divider(height: 16),
+              Row(children: [
+                const Expanded(
+                  child: Text('Estimasi total belanja',
+                      style:
+                          TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                ),
+                Text(
+                  key: const ValueKey('restock-total-cost'),
+                  formatRupiah(totalCost.round()),
+                  style: const TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w800),
+                ),
+              ]),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _stockCard(Map<String, dynamic> item) {
     final onHand = number(item['onHand']);

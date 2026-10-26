@@ -93,6 +93,7 @@ export class MenuService {
       return {
         ...client,
         stockShortages: this.oneServingShortages(item),
+        maxServings: this.maxServings(item),
       };
     });
   }
@@ -664,7 +665,7 @@ export class MenuService {
    * (no size) or first active size, mirroring how an order deducts stock.
    * Quantities for the same ingredient are summed before comparing.
    */
-  private oneServingShortages(item: {
+  private servingNeeds(item: {
     inventoryRecipes?: Array<{
       lines: Array<{
         quantity: Prisma.Decimal;
@@ -722,8 +723,11 @@ export class MenuService {
       add(sizeLine);
     }
 
-    return [...needs.values()]
-      .filter(({ item: inventory }) => inventory.isActive)
+    return [...needs.values()].filter(({ item: inventory }) => inventory.isActive);
+  }
+
+  private oneServingShortages(item: Parameters<MenuService['servingNeeds']>[0]) {
+    return this.servingNeeds(item)
       .map(({ item: inventory, quantity }) => {
         const available = inventory.onHand.sub(inventory.reservedQuantity);
         return {
@@ -735,6 +739,23 @@ export class MenuService {
         };
       })
       .filter((line) => line.availableQuantity < line.requiredQuantity);
+  }
+
+  /**
+   * Full servings the tightest ingredient can still cover. Null when the item
+   * has no tracked recipe, so the menu can show that it is not tracked.
+   */
+  private maxServings(item: Parameters<MenuService['servingNeeds']>[0]): number | null {
+    const needs = this.servingNeeds(item);
+    if (needs.length === 0) return null;
+    let max = Infinity;
+    for (const { item: inventory, quantity } of needs) {
+      const perServing = quantity.toNumber();
+      if (perServing <= 0) continue;
+      const available = inventory.onHand.sub(inventory.reservedQuantity).toNumber();
+      max = Math.min(max, Math.floor(available / perServing));
+    }
+    return Number.isFinite(max) ? Math.max(0, max) : null;
   }
 
   private isUniqueConstraintError(error: unknown): boolean {

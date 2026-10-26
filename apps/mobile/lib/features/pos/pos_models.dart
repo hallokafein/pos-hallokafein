@@ -145,6 +145,7 @@ class Product {
     this.manualHpp,
     this.sizeVariants = const [],
     this.stockShortages = const [],
+    this.maxServings,
   });
 
   final String id;
@@ -166,6 +167,10 @@ class Product {
   /// Empty for demo menus and for items whose stock is sufficient.
   final List<StockShortage> stockShortages;
 
+  /// Full servings the tightest ingredient can still cover. Null when the item
+  /// has no tracked recipe.
+  final int? maxServings;
+
   bool get hasStockShortage => stockShortages.isNotEmpty;
 
   factory Product.fromCatalogJson(Map<String, dynamic> json) => Product(
@@ -176,6 +181,7 @@ class Product {
         price: json['price'] as int,
         accent: json['accent'] as int? ?? 0xffb8865a,
         available: json['active'] as bool,
+        maxServings: json['maxServings'] as int?,
         targetMarginPercent: json['targetMarginPercent'] as int? ?? 60,
         manualHpp: json['manualHpp'] as int?,
         modifierGroups: (json['modifierGroups'] as List<dynamic>? ?? const [])
@@ -196,6 +202,7 @@ class Product {
         'id': id,
         'active': available,
         'stockShortages': [for (final s in stockShortages) s.toJson()],
+        'maxServings': maxServings,
       };
 
   Map<String, Object?> toMenuJson() => {

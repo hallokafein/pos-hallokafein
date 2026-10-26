@@ -28,9 +28,9 @@ describe('buildRestockSuggestions', () => {
     ]);
     expect(suggestion.status).toBe('URGENT');
     expect(suggestion.coverDays).toBe(5);
-    // target 14 days * 1000 = 14000, minus available 5000 => 9000
-    expect(suggestion.suggestedQuantity).toBe(9000);
-    expect(suggestion.estimatedCost).toBe(180);
+    // target 30 days * 1000 = 30000, minus available 5000 => 25000
+    expect(suggestion.suggestedQuantity).toBe(25000);
+    expect(suggestion.estimatedCost).toBe(500); // 25000 * 0.02
   });
 
   it('flags REORDER when available stock is at or below reorder level without usage', () => {
@@ -72,8 +72,8 @@ describe('buildRestockSuggestions', () => {
         consumedInWindow: 28,
       },
     ]);
-    // usage 1/day, target 14, available 1 => 13 exactly
-    expect(suggestion.suggestedQuantity).toBe(13);
+    // usage 1/day, target 30, available 1 => 29 exactly
+    expect(suggestion.suggestedQuantity).toBe(29);
     expect(Number.isInteger(suggestion.suggestedQuantity)).toBe(true);
   });
 

@@ -991,6 +991,14 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
     );
   }
 
+  String? _servingsLabel(String? menuCode) {
+    if (menuCode == null) return null;
+    final product = _menuItems.where((p) => p.id == menuCode).firstOrNull;
+    final servings = product?.maxServings;
+    if (servings == null) return null;
+    return 'Bisa dibuat $servings porsi';
+  }
+
   InventoryRecipeCard _recipeCard(Map<String, dynamic> recipe) {
     final lines = (recipe['lines'] as List<dynamic>? ?? const []).map((line) {
       final item = line['inventoryItem'] as Map?;
@@ -1032,6 +1040,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
               : ''),
       hppLabel:
           _canManageInventory && hpp > 0 ? formatRupiah(hpp.round()) : null,
+      servingsLabel: _servingsLabel(recipe['menuCode'] as String?),
       priceLabel: recipe['menuCode'] == null
           ? null
           : _canManageInventory

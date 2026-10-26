@@ -160,6 +160,44 @@ describe('MenuService', () => {
     ]);
   });
 
+  it('reports how many full servings the tightest ingredient covers', async () => {
+    const ingredient = (id: string, name: string, onHand: string) => ({
+      id,
+      name,
+      baseUnit: 'g',
+      isActive: true,
+      onHand: new Prisma.Decimal(onHand),
+      reservedQuantity: new Prisma.Decimal(0),
+    });
+    findMany.mockResolvedValueOnce([
+      {
+        ...item,
+        inventoryRecipes: [
+          {
+            lines: [
+              {
+                quantity: new Prisma.Decimal(18),
+                inventoryItem: ingredient('coffee', 'Kopi', '100'),
+              },
+              {
+                quantity: new Prisma.Decimal(200),
+                inventoryItem: ingredient('milk', 'Susu', '500'),
+              },
+            ],
+            components: [],
+          },
+        ],
+        recipeSizeVariants: [],
+      },
+    ]);
+
+    const [listed] = await service.list('outlet-1');
+
+    // Coffee covers 100 / 18 = 5 servings, milk covers 500 / 200 = 2. Milk limits it.
+    expect(listed.maxServings).toBe(2);
+    expect(listed.stockShortages).toEqual([]);
+  });
+
   it('flags sub-recipe and size-variant ingredients that are short', async () => {
     const ingredient = (
       id: string,

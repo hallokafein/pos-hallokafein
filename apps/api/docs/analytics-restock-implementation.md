@@ -63,7 +63,7 @@ Aturan dievaluasi berurutan untuk setiap bahan aktif:
 3. `coverDays = available / averageDailyUsage` (null jika tidak ada pemakaian)
 4. **URGENT** jika `coverDays < lead time (7 hari)`.
 5. **REORDER** jika `available ≤ reorderLevel`. Jika kedua aturan cocok, status tetap URGENT dan alasan keduanya ditampilkan.
-6. `suggestedQuantity` menaikkan stok ke target cover 14 hari. Jika tidak ada pemakaian, targetnya reorder level. Item `EACH` dibulatkan ke atas.
+6. `suggestedQuantity` menaikkan stok ke target cover 30 hari (1 bulan). Jika tidak ada pemakaian, targetnya reorder level. Item `EACH` dibulatkan ke atas.
 7. `estimatedCost = suggestedQuantity × averageUnitCost`.
 
 Pembacaan konsumsi dilakukan langsung dari `stock_movements` (bukan dari warehouse), sehingga saran selalu terkini tanpa menunggu ETL.
