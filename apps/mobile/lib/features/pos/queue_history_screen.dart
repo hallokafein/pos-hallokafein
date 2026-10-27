@@ -1663,19 +1663,43 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
     final historyUnits = (history['units'] as List? ?? const [])
         .map(_number)
         .toList(growable: false);
+    final historyDayLabels = (history['days'] as List? ?? const [])
+        .map((day) => day.toString())
+        .toList(growable: false);
     const historyWindow = 28;
     final historyStart = historyUnits.length > historyWindow
         ? historyUnits.length - historyWindow
         : 0;
     final chartHistory = historyUnits.sublist(historyStart);
-    final peak =
+    final chartHistoryDays = historyDayLabels.length > chartHistory.length
+        ? historyDayLabels.sublist(
+            historyDayLabels.length - chartHistory.length,
+            historyDayLabels.length,
+          )
+        : historyDayLabels;
+    final forecastDayLabels =
+        days.map((day) => day.toString()).toList(growable: false);
+    final forecastPeak =
         units.fold<double>(0, (value, next) => next > value ? next : value);
-    final range =
+    final actualPeak = chartHistory.fold<double>(
+        0, (value, next) => next > value ? next : value);
+    final forecastRange =
         days.isEmpty ? '${units.length} hari' : '${days.first} – ${days.last}';
-    final caption = chartHistory.isEmpty
-        ? '$range · puncak ${_formatQuantity(peak)} unit/hari'
-        : '${chartHistory.length} hari aktual + ${units.length} hari prediksi · '
-            'puncak ${_formatQuantity(peak)} unit/hari';
+    final actualRange = chartHistoryDays.isEmpty
+        ? '${chartHistory.length} hari'
+        : '${chartHistory.length} hari · '
+            '${chartHistoryDays.first} – ${chartHistoryDays.last}';
+    final captions = chartHistory.isEmpty
+        ? [
+            'Prediksi $forecastRange · '
+                'puncak ${_formatQuantity(forecastPeak)} unit/hari',
+          ]
+        : [
+            'Aktual $actualRange · '
+                'puncak ${_formatQuantity(actualPeak)} unit/hari',
+            'Prediksi $forecastRange · '
+                'puncak ${_formatQuantity(forecastPeak)} unit/hari',
+          ];
 
     return Container(
       key: ValueKey('forecast-sales-menu-$code'),
@@ -1715,14 +1739,19 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
         ]),
         if (units.isNotEmpty) ...[
           const SizedBox(height: 6),
-          Text(caption,
-              style: const TextStyle(fontSize: 9, color: AppPalette.inkFaint)),
+          for (final caption in captions)
+            Text(caption,
+                style:
+                    const TextStyle(fontSize: 9, color: AppPalette.inkFaint)),
           const SizedBox(height: 4),
           Semantics(
-            label: 'Grafik prediksi penjualan $name, ${units.length} hari',
+            label: 'Grafik penjualan $name, ${chartHistory.length} hari aktual '
+                'dan ${units.length} hari prediksi',
             child: MenuForecastChart(
               key: ValueKey('forecast-sales-chart-$code'),
               history: chartHistory,
+              historyDays: chartHistoryDays,
+              forecastDays: forecastDayLabels,
               units: units,
               movingAverage7: ma7,
               movingAverage28: ma28,

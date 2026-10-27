@@ -208,7 +208,7 @@ Baseline, ekstraksi deret, evaluasi historis, prediksi 14 hari mendatang, endpoi
 - `forecast.service.spec.ts`: 10 tes (deret padat, history, pola mingguan, anomali, proyeksi stok, 404 bahan, validasi, pemetaan error). `sales-forecast.service.spec.ts`: 2 tes (pemilihan menu terlaris dan aturan skip). `forecast_rf.py` punya batas evaluasi historis `LONG_WINDOW + 1 + folds * horizon` (71 hari) dan batas prediksi 29 hari, dengan tes batas untuk masing-masing.
 
 **Tampilan Flutter**
-- `forecast_chart.dart`: painter garis aktual 28 hari terakhir (area) + Random Forest putus-putus + MA-7/MA-28, legenda dan satuan; tanpa library chart tambahan.
+- `forecast_chart.dart`: painter garis aktual 28 hari terakhir (area) + Random Forest putus-putus + MA-7/MA-28, legenda dan satuan, label sumbu tanggal (hari pertama, hari terakhir riwayat, hari terakhir prediksi) serta skala unit minimum/maksimum untuk grafik per menu; tanpa library chart tambahan. Caption tiap menu menyebut rentang tanggal dan puncak aktual maupun prediksi secara terpisah.
 - Tab Forecast menampilkan grafik, total prediksi 14 hari dan rata-rata harian dengan satuan, kartu stok/pola/anomali, prediksi penjualan menu (setiap menu punya grafik aktual 28 hari + prediksi 14 hari, MA-7, MA-28), lalu tabel 14 hari dan metrik evaluasi.
 
 **Belum ada**
@@ -291,7 +291,7 @@ Dua baseline dibuat dengan riwayat terpisah dan masing-masing memasukkan prediks
 Evaluasi historis mengukur error pada data lampau, sedangkan forecast adalah estimasi masa depan; hasil evaluasi bukan jaminan kebutuhan aktual.
 
 **Batasan yang harus disebutkan saat menjelaskan:**
-- Fitur hari libur dan promo belum ada, karena belum tercatat di sistem.
+- Kalender hari libur sudah dicatat lewat `/owner/forecasting-data/holidays`, tetapi belum dipakai sebagai fitur model. Promo belum dicatat sebagai fitur.
 - Endpoint Python mengevaluasi Random Forest dan baseline 7/28 hari pada tanggal uji yang sama. Helper baseline TypeScript terpisah (`evaluateMovingAverage`) tidak dipakai untuk metrik tersebut.
 - Estimasi hari stok habis belum diimplementasikan. Endpoint mengembalikan prediksi pemakaian harian 14 hari, bukan tanggal stok habis.
 - Layanan Python sudah dihubungkan ke API lewat HTTP (lihat bagian 12), tetapi belum diuji end-to-end dengan database nyata.

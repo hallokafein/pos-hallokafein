@@ -186,7 +186,11 @@ void main() {
     expect(find.byKey(const ValueKey('forecast-sales')), findsOneWidget);
     expect(find.byKey(const ValueKey('forecast-sales-chart-LATTE')),
         findsOneWidget);
-    expect(find.text('28 hari aktual + 14 hari prediksi · puncak 6 unit/hari'),
+    expect(
+        find.text('Aktual 28 hari · 2026-09-28 – 2026-10-25 · '
+            'puncak 3 unit/hari'),
+        findsOneWidget);
+    expect(find.text('Prediksi 2026-10-26 – 2026-11-08 · puncak 6 unit/hari'),
         findsOneWidget);
     expect(find.text('Aktual (unit)'), findsOneWidget);
     expect(find.text('Grafik pemakaian'), findsOneWidget);

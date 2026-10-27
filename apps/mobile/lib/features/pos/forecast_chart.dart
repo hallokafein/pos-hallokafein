@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../shared/app_theme.dart';
@@ -15,6 +17,10 @@ class ForecastChartPainter extends CustomPainter {
     required this.movingAverage7,
     required this.movingAverage28,
     required this.gridColor,
+    this.historyDays = const [],
+    this.forecastDays = const [],
+    this.showValueScale = false,
+    this.axisColor = AppPalette.inkFaint,
   });
 
   /// Nilai aktual yang sudah padat (hari tanpa pemakaian = 0).
@@ -23,6 +29,14 @@ class ForecastChartPainter extends CustomPainter {
   final List<double> movingAverage7;
   final List<double> movingAverage28;
   final Color gridColor;
+
+  /// Tanggal ISO untuk [history] dan [randomForest], dipakai sebagai label sumbu.
+  final List<String> historyDays;
+  final List<String> forecastDays;
+
+  /// Angka minimum dan maksimum di sisi kiri grafik.
+  final bool showValueScale;
+  final Color axisColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -33,13 +47,18 @@ class ForecastChartPainter extends CustomPainter {
       ...movingAverage28,
     ];
     if (all.isEmpty || size.isEmpty) return;
-    const left = 6.0;
+    final maximum = all.reduce((a, b) => a > b ? a : b);
+    final maxLabel = _axisText(_axisValue(maximum));
+    final zeroLabel = _axisText('0');
     const right = 6.0;
     const top = 10.0;
-    const bottom = 8.0;
+    final left =
+        showValueScale ? math.max(maxLabel.width, zeroLabel.width) + 10 : 6.0;
+    final hasDateAxis = historyDays.isNotEmpty || forecastDays.isNotEmpty;
+    final bottom = hasDateAxis ? 20.0 : 8.0;
     final chart =
         Rect.fromLTRB(left, top, size.width - right, size.height - bottom);
-    final maximum = all.reduce((a, b) => a > b ? a : b);
+    if (chart.height <= 0 || chart.width <= 0) return;
     final total = history.length + randomForest.length;
 
     double xAt(int index) => total <= 1
@@ -122,6 +141,67 @@ class ForecastChartPainter extends CustomPainter {
     drawSeries(movingAverage28, forecastMovingAverage28Color, 1.4);
     drawSeries(movingAverage7, forecastMovingAverage7Color, 1.4);
     drawSeries(randomForest, forecastRandomForestColor, 2, dashed: true);
+
+    if (showValueScale) {
+      _paintLabel(canvas, maxLabel,
+          Offset(left - maxLabel.width - 4, chart.top - maxLabel.height / 2));
+      _paintLabel(
+          canvas,
+          zeroLabel,
+          Offset(
+              left - zeroLabel.width - 4, chart.bottom - zeroLabel.height / 2));
+    }
+    if (hasDateAxis) {
+      _paintDateAxis(canvas, chart, xAt(history.length - 1));
+    }
+  }
+
+  /// Tanggal pertama, hari terakhir riwayat, dan hari terakhir prediksi.
+  void _paintDateAxis(Canvas canvas, Rect chart, double boundaryX) {
+    final y = chart.bottom + 6;
+    var lastRight = chart.left - 8;
+    final firstDay =
+        historyDays.isNotEmpty ? historyDays.first : forecastDays.first;
+    final first = _axisText(_shortDay(firstDay));
+    _paintLabel(canvas, first, Offset(chart.left, y));
+    lastRight = chart.left + first.width;
+
+    if (historyDays.isNotEmpty && history.isNotEmpty) {
+      final boundary = _axisText(_shortDay(historyDays.last));
+      final boundaryLeft = boundaryX - boundary.width / 2;
+      if (boundaryLeft > lastRight + 6) {
+        _paintLabel(canvas, boundary, Offset(boundaryLeft, y));
+        lastRight = boundaryLeft + boundary.width;
+      }
+    }
+
+    if (forecastDays.isNotEmpty) {
+      final last = _axisText(_shortDay(forecastDays.last));
+      final lastLeft = chart.right - last.width;
+      if (lastLeft > lastRight + 6) {
+        _paintLabel(canvas, last, Offset(lastLeft, y));
+      }
+    }
+  }
+
+  TextPainter _axisText(String text) => TextPainter(
+        text: TextSpan(
+          text: text,
+          style: TextStyle(fontSize: 8, color: axisColor),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+
+  void _paintLabel(Canvas canvas, TextPainter painter, Offset offset) =>
+      painter.paint(canvas, offset);
+
+  String _axisValue(double value) => value == value.roundToDouble()
+      ? value.toStringAsFixed(0)
+      : value.toStringAsFixed(1);
+
+  String _shortDay(String iso) {
+    final parts = iso.split('-');
+    return parts.length == 3 ? '${parts[2]}/${parts[1]}' : iso;
   }
 
   Paint _linePaint(Color color, double width) => Paint()
@@ -171,7 +251,11 @@ class ForecastChartPainter extends CustomPainter {
       randomForest != oldDelegate.randomForest ||
       movingAverage7 != oldDelegate.movingAverage7 ||
       movingAverage28 != oldDelegate.movingAverage28 ||
-      gridColor != oldDelegate.gridColor;
+      historyDays != oldDelegate.historyDays ||
+      forecastDays != oldDelegate.forecastDays ||
+      showValueScale != oldDelegate.showValueScale ||
+      gridColor != oldDelegate.gridColor ||
+      axisColor != oldDelegate.axisColor;
 }
 
 class MenuForecastChart extends StatelessWidget {
@@ -181,10 +265,14 @@ class MenuForecastChart extends StatelessWidget {
     required this.movingAverage7,
     required this.movingAverage28,
     this.history = const [],
-    this.height = 92,
+    this.historyDays = const [],
+    this.forecastDays = const [],
+    this.height = 110,
   });
 
   final List<double> history;
+  final List<String> historyDays;
+  final List<String> forecastDays;
   final List<double> units;
   final List<double> movingAverage7;
   final List<double> movingAverage28;
@@ -204,6 +292,9 @@ class MenuForecastChart extends StatelessWidget {
               randomForest: units,
               movingAverage7: movingAverage7,
               movingAverage28: movingAverage28,
+              historyDays: historyDays,
+              forecastDays: forecastDays,
+              showValueScale: true,
               gridColor: AppPalette.line,
             ),
           ),
