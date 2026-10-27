@@ -89,9 +89,12 @@ kotlin {
 }
 
 val copyBrandedReleaseApk = tasks.register<Copy>("copyBrandedReleaseApk") {
-    from(layout.buildDirectory.file("outputs/apk/release/app-release.apk"))
     into(layout.buildDirectory.dir("outputs/flutter-apk"))
-    rename { "Hallo-Kafein.apk" }
+    // `flutter build apk` only reports success when app-release.apk is present, so keep both names.
+    from(layout.buildDirectory.file("outputs/apk/release/app-release.apk"))
+    from(layout.buildDirectory.file("outputs/apk/release/app-release.apk")) {
+        rename { "Hallo-Kafein.apk" }
+    }
 }
 
 tasks.configureEach {
