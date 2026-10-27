@@ -233,7 +233,6 @@ const SCHEMAS_V7 = {
   ...SCHEMAS_WITH_PRESETS,
   Inventory: SCHEMAS.Inventory.filter((column) => column !== 'type'),
 };
-const SHEET_NAMES_V7 = [...Object.keys(SCHEMAS_V7), '_meta'];
 const SCHEMAS_V6 = Object.fromEntries(
   Object.entries(SCHEMAS_V7).map(([name, columns]) => [
     name,
