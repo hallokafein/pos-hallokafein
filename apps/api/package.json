@@ -12,6 +12,7 @@
     "start:prod": "node dist/main.js",
     "outlet:create": "tsx src/cli/create-outlet.ts",
     "user:deactivate:test": "tsx src/cli/deactivate-test-user.ts",
+    "outlet:delete:test": "tsx src/cli/delete-test-outlet.ts",
     "analytics:etl": "tsx src/cli/analytics-etl.ts",
     "forecast:seed": "tsx src/cli/forecast-test-seed.ts",
     "forecast:scenario": "tsx src/cli/forecast-scenario-seed.ts",

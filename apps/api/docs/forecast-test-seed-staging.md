@@ -287,6 +287,25 @@ Cleanup **membatalkan diri tanpa perubahan** bila menemukan data lain yang memak
 
 Selesaikan referensi tersebut secara manual (atau pakai `--outlet`/`--seed` untuk mempersempit cakupan), lalu jalankan ulang. Pesan blokir menyebutkan jenis dan jumlahnya, sehingga tidak ada penghapusan sebagian.
 
+### 6b. Menghapus outlet demo beserta akunnya
+
+Cleanup di atas hanya menghapus baris fixture; outlet dan akun Owner test tetap ada. Bila tujuannya membuang seluruh outlet demo, gunakan CLI `delete-test-outlet.js`.
+
+CLI ini hanya mau menghapus outlet yang seluruh order, bahan, dan menunya bertanda fixture demo (`forecast-scenario-v1:`/`forecast-demo-v1:` untuk order, `DEMO-SCN-`/`FORECAST-DEMO-` untuk kode). Outlet yang punya satu saja data lain ditolak tanpa perubahan. Pola pemakaian: dry run dulu, lalu `--apply`.
+
+```bash
+sudo docker compose exec api \
+  -e OUTLET_DELETE_ALLOWED_DATABASE='hallo_kafein_staging' \
+  node /workspace/apps/api/dist/cli/delete-test-outlet.js \
+  --outlet '<OUTLET_UUID_TEST>' \
+  --confirm-outlet-name '<NAMA_OUTLET_PERSIS>' \
+  --confirm-database 'hallo_kafein_staging'
+```
+
+Untuk database dengan suffix `_staging`/`_stage`/`_test`/`_dev`, env `OUTLET_DELETE_ALLOWED_DATABASE` tidak diperlukan. Untuk nama lain, env itu wajib dan nilainya harus sama dengan nama database — ini yang mencegah penghapusan di database produksi menjadi perintah sekali jalan.
+
+Setiap penghapusan berjalan dalam satu transaksi: outlet, pengguna dan sesinya, menu/resep/varian, bahan dan ledger stok, order beserta komponen dan event, supplier/PO/penerimaan, stocktake, biaya, kalender libur, dan baris `analytics.*` outlet itu. Sebelum baris outlet dihapus, CLI memindai ulang setiap tabel yang punya kolom `outlet_id`; bila ada sisa, transaksi dibatalkan. Backup database lebih dulu.
+
 ## Catatan penting
 
 - Jangan gunakan database produksi. CLI menolak nama database yang tidak berakhiran suffix aman kecuali diizinkan lewat `DEPLOYMENT_ENVIRONMENT=staging` + allowlist, dan menuntut konfirmasi nama database. Tetap pastikan Anda berada di server dan compose staging yang benar.
