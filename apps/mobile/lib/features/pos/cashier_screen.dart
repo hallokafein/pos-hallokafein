@@ -890,24 +890,26 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
                         const SizedBox(height: 8),
                         Material(
                           type: MaterialType.transparency,
-                          child: Column(children: [
-                            for (final size in product.sizeVariants)
-                              RadioListTile<String>(
-                                key: ValueKey('cashier-size-${size.id}'),
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(size.name),
-                                subtitle: Text(size.priceAdjustment > 0
-                                    ? '+${formatRupiah(size.priceAdjustment)}'
-                                    : 'Harga dasar'),
-                                value: size.id,
-                                groupValue: selectedSize?.id,
-                                onChanged: (id) => setSheetState(() {
-                                  selectedSize = product.sizeVariants
-                                      .where((candidate) => candidate.id == id)
-                                      .firstOrNull;
-                                }),
-                              ),
-                          ]),
+                          child: RadioGroup<String>(
+                            groupValue: selectedSize?.id,
+                            onChanged: (id) => setSheetState(() {
+                              selectedSize = product.sizeVariants
+                                  .where((candidate) => candidate.id == id)
+                                  .firstOrNull;
+                            }),
+                            child: Column(children: [
+                              for (final size in product.sizeVariants)
+                                RadioListTile<String>(
+                                  key: ValueKey('cashier-size-${size.id}'),
+                                  contentPadding: EdgeInsets.zero,
+                                  title: Text(size.name),
+                                  subtitle: Text(size.priceAdjustment > 0
+                                      ? '+${formatRupiah(size.priceAdjustment)}'
+                                      : 'Harga dasar'),
+                                  value: size.id,
+                                ),
+                            ]),
+                          ),
                         ),
                         const SizedBox(height: 12),
                       ],
