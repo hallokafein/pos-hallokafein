@@ -15,13 +15,17 @@ Foundation for the mobile POS project. The previous standalone concept remains a
 | Validation | class-validator + class-transformer |
 | Relational database | PostgreSQL 18 |
 | ORM and migrations | Prisma ORM 7 + PostgreSQL driver adapter |
-| Local database runtime | Docker Compose (optional; Docker is not installed in the current environment) |
+| Analytics warehouse | PostgreSQL schema `analytics` (fact/dim tables) filled by an incremental ETL in the API |
+| Forecasting service | Python 3 + scikit-learn Random Forest (`apps/ml-forecast`, HTTP on port 8001) |
+| Local database runtime | Docker Compose (PostgreSQL only) |
 
 Panduan jenis testing, cakupan skenario, contoh kode, alasan pemilihan, dan perintah menjalankan test tersedia di [docs/testing.md](docs/testing.md).
 
 **Chosen Prisma version:** Prisma 7 is pinned intentionally. Prisma 8 is currently a release candidate and its query API / feature set is still evolving. Revisit the upgrade after Prisma 8 is generally available and the missing POS-critical features have been evaluated.
 
-The application folders are deliberately separate: `apps/mobile` is the Flutter app, while `apps/api` is the NestJS API. PostgreSQL is the server source of truth; SQLite on the client stores outlet-scoped cache/server copies and legacy recovery data. Server-backed checkout is sent directly to the API; if offline, no new accepted/pending order is created locally. Legacy unsent orders are retained for explicit recovery and never blindly replayed. Mobile order IDs are idempotency keys, and the API persists immutable order snapshots with outlet-scoped reads and fulfillment updates. Bootstrap the first Owner using `BOOTSTRAP_SECRET`; after setup, trusted operators register additional outlets and their first Owner locally with `npm run outlet:create --workspace @hallo-kafein/api`, which writes directly to PostgreSQL. Owners sign in through the existing app, and each session is scoped to one outlet. Provisioning is CLI-only: no outlet-provisioning secret or route is included in the Android client. The implemented backend tables, routes, invariants, operational setup, and v1 limitations are documented in [apps/api/docs/database-design.md](apps/api/docs/database-design.md).
+The application folders are deliberately separate: `apps/mobile` is the Flutter app, `apps/api` is the NestJS API, and `apps/ml-forecast` is the Python forecasting service.
+
+Analytics runs in two layers. The API copies orders, financial events and stock movements into the PostgreSQL `analytics` schema with a per-outlet watermark and a 48-hour lookback, then serves `/api/v1/analytics/*` from those fact tables. `/analytics/restock-suggestions` is rule-based only (lead time, cover time, reorder level) and never writes stock or purchase orders. `/analytics/forecast` and `/analytics/sales-forecast` call the Python service through `ML_FORECAST_URL` (default `http://127.0.0.1:8001`) with a 15-second timeout; if the service is unreachable the API answers 503 instead of inventing numbers. Set `ANALYTICS_ETL_SCHEDULE_ENABLED=true` to run the ETL every 30 minutes (a PostgreSQL advisory lock keeps only one API instance running it); otherwise run `npm run analytics:etl --workspace @hallo-kafein/api` manually. PostgreSQL is the server source of truth (including the derived `analytics` schema); SQLite on the client stores outlet-scoped cache/server copies and legacy recovery data. Server-backed checkout is sent directly to the API; if offline, no new accepted/pending order is created locally. Legacy unsent orders are retained for explicit recovery and never blindly replayed. Mobile order IDs are idempotency keys, and the API persists immutable order snapshots with outlet-scoped reads and fulfillment updates. Bootstrap the first Owner using `BOOTSTRAP_SECRET`; after setup, trusted operators register additional outlets and their first Owner locally with `npm run outlet:create --workspace @hallo-kafein/api`, which writes directly to PostgreSQL. Owners sign in through the existing app, and each session is scoped to one outlet. Provisioning is CLI-only: no outlet-provisioning secret or route is included in the Android client. The implemented backend tables, routes, invariants, operational setup, and v1 limitations are documented in [apps/api/docs/database-design.md](apps/api/docs/database-design.md).
 
 ## Versions in this workspace
 
@@ -86,7 +90,7 @@ $env:POSTGRES_TEST_DATABASE_URL = "postgresql://pos_test:local_test_only@localho
 npm run test:integration:postgres
 ```
 
-The dedicated PostgreSQL command requires `POSTGRES_TEST_DATABASE_URL` and fails fast if it is missing; the PostgreSQL suite is skipped when running the broader `npm run test:api` command without that variable. The legacy-order recovery integration test uses a temporary on-disk SQLite database and a fake API transport to simulate restart, ensuring an unsent legacy order is retained and not blindly submitted, while server orders are reconciled:
+The forecasting service has its own test file (`apps/ml-forecast/test_forecast_rf.py`, run with `pytest` or `python -m unittest`). The dedicated PostgreSQL command requires `POSTGRES_TEST_DATABASE_URL` and fails fast if it is missing; the PostgreSQL suite is skipped when running the broader `npm run test:api` command without that variable. The legacy-order recovery integration test uses a temporary on-disk SQLite database and a fake API transport to simulate restart, ensuring an unsent legacy order is retained and not blindly submitted, while server orders are reconciled:
 
 ```bash
 cd apps/mobile
