@@ -1,0 +1,78 @@
+# Stack demo terpisah untuk merekam video produk.
+#
+# Isolasi: project Compose sendiri (`hallo-kafein-demo`), volume database sendiri,
+# jaringan sendiri, container sendiri. Tidak berbagi database, .env, atau network
+# dengan produksi (`/opt/hallo-kafein`) maupun staging (`/opt/hallo-kafein-staging`).
+#
+# Salin ke /opt/hallo-kafein-demo/compose.yml, isi /opt/hallo-kafein-demo/.env,
+# lalu jalankan semua perintah dari folder itu. Panduan lengkap:
+# docs/demo-video-runbook.md
+#
+# Konteks build menunjuk ke clone repo yang sudah ada di server. Ganti path bila
+# repo berada di tempat lain. Jangan menambahkan `ports:` pada `db` atau `ml`.
+
+name: hallo-kafein-demo
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hallo_kafein_demo_test}
+      POSTGRES_USER: ${POSTGRES_USER:-demo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi pada .env}
+    volumes:
+      - demo_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Tahap `build` dipakai karena Prisma CLI ada di devDependencies dan tidak ikut
+  # terpasang pada image runtime. Service ini berjalan sekali lalu berhenti.
+  migrate:
+    build:
+      context: /opt/hallo-kafein/app
+      target: build
+    command: ["npm", "run", "db:deploy", "--workspace", "@hallo-kafein/api"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-demo}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi pada .env}@db:5432/${POSTGRES_DB:-hallo_kafein_demo_test}?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: /opt/hallo-kafein/app
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-demo}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi pada .env}@db:5432/${POSTGRES_DB:-hallo_kafein_demo_test}?schema=public
+      ML_FORECAST_URL: http://ml:8001
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      ml:
+        condition: service_started
+    ports:
+      # Hanya untuk host ini; akses publik lewat reverse proxy (nginx) di langkah 7.
+      - "127.0.0.1:3002:3000"
+
+  ml:
+    build:
+      context: /opt/hallo-kafein/app/apps/ml-forecast
+    restart: unless-stopped
+    environment:
+      ML_FORECAST_HOST: 0.0.0.0
+      ML_FORECAST_PORT: "8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket;socket.create_connection(('127.0.0.1',8001),2).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  demo_pgdata:
