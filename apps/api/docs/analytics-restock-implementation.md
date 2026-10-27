@@ -6,8 +6,8 @@ Dokumen ini merangkum apa yang diimplementasikan, cara verifikasinya, batasan ya
 
 | Lapisan | Isi | Status |
 | --- | --- | --- |
-| 2. Analytics warehouse | Schema `analytics` (dimensi, fakta, watermark, view OLAP), ETL SQL idempoten per outlet, endpoint OLAP khusus Owner, CLI `analytics:etl` | Terimplementasi; tes unit lulus; migrasi, ETL, dan view diuji di PostgreSQL 18 lokal (data uji), termasuk run ulang idempoten. Belum diuji di staging/VPS |
-| 4. Saran restock | Aturan berbasis stok, reorder level, dan pemakaian resep 28 hari; endpoint read-only khusus Owner | Terimplementasi; 9 tes unit lulus |
+| 2. Analytics warehouse | Schema `analytics` (dimensi, fakta, watermark, view OLAP), ETL SQL idempoten per outlet, endpoint OLAP khusus Owner, CLI `analytics:etl`, ETL terjadwal 30 menit (nonaktif default, dengan advisory lock) | Terimplementasi; tes unit lulus; migrasi, ETL, dan view diuji di PostgreSQL 18 lokal (data uji), termasuk run ulang idempoten. Belum diuji di staging/VPS |
+| 4. Saran restock | Aturan berbasis stok, reorder level, dan pemakaian resep 28 hari; endpoint read-only khusus Owner | Terimplementasi; termasuk dalam 26/26 tes analytics yang lulus |
 
 Saran restock bersifat **advisory**. Endpoint tidak membuat purchase order dan tidak mengubah stok.
 
@@ -21,14 +21,15 @@ Modul analytics (`apps/api/src/analytics/`):
 - `analytics.service.ts`: query OLAP ke view analytics dan validasi rentang tanggal
 - `analytics.controller.ts`: endpoint `/api/v1/analytics/*` (Owner)
 - `analytics.module.ts`, `analytics.dto.ts`
+- `analytics-etl.scheduler.ts`: ETL terjadwal setiap 30 menit (`@nestjs/schedule`), dengan advisory lock PostgreSQL antar-instance
 - `restock-rules.ts`: aturan murni (tanpa I/O)
 - `restock.service.ts`: mengumpulkan stok dan pemakaian, lalu memanggil aturan
-- `restock-rules.spec.ts`: 9 tes unit
+- Tes: `restock-rules.spec.ts`, `analytics.service.spec.ts`, `analytics.controller.spec.ts`, `analytics-etl.scheduler.spec.ts`
 
 Lainnya:
 - `apps/api/src/cli/analytics-etl.ts`: CLI ETL
 - `apps/api/package.json`: script `analytics:etl`
-- `apps/api/src/app.module.ts`: mendaftarkan `AnalyticsModule`
+- `apps/api/src/app.module.ts`: mendaftarkan `ScheduleModule` dan `AnalyticsModule`
 
 ## 3. Desain Lapisan 2
 
@@ -48,6 +49,7 @@ Lainnya:
 
 **ETL:**
 - Setiap outlet diproses dalam satu transaksi (timeout 120 detik).
+- Scheduler berjalan setiap 30 menit, hanya jika `ANALYTICS_ETL_SCHEDULE_ENABLED=true`. Ia memakai advisory lock `pg_try_advisory_xact_lock` sehingga hanya satu instance API yang menjalankan ETL pada satu waktu. Jadwal yang bertabrakan dilewati dan dicatat di log.
 - Batas bawah = watermark − 2 hari. Lookback ini menangkap order yang di-commit terlambat.
 - Batas atas = waktu run. Watermark diperbarui di transaksi yang sama.
 - Parameter waktu dikirim sebagai ISO string dengan cast `::timestamptz`. Sebelumnya `Date` dikirim langsung, dan uji lokal menunjukkan batas atas bergeser beberapa jam. Akibatnya order baru terlewat dan watermark tersimpan salah. Bug ini sudah diperbaiki dan diuji ulang.
@@ -84,7 +86,7 @@ Semua endpoint memakai `AuthGuard` + `OwnerGuard` dan membaca outlet dari sesi. 
 
 - `npx tsc --noEmit -p tsconfig.json`: **lulus**
 - `npx eslint src/analytics src/cli/analytics-etl.ts`: **lulus**
-- `npm test -- src/analytics`: **9/9 tes lulus** (aturan restock dan validasi rentang)
+- `npm test -- src/analytics`: **26/26 tes lulus** dalam 4 suite (aturan restock, validasi rentang, controller, dan scheduler)
 
 **Uji PostgreSQL (PostgreSQL 18 lokal, database uji `kafein_test`, bukan database kerja):**
 - Semua migrasi Prisma diterapkan tanpa error, termasuk `bi_analytics_warehouse`.
@@ -101,6 +103,7 @@ Uji ini memakai skrip di luar repo dan tidak menyentuh database yang sudah ada. 
 - `dim_inventory_item` tidak menghapus baris bahan yang sudah dihapus dari sumber. Bahan yang nonaktif tetap ada dengan `is_active = false`.
 - Run pertama memuat seluruh riwayat dalam satu transaksi per outlet. Untuk data besar, jalankan sekali di luar jam sibuk.
 - Restock memakai pemakaian 28 hari. Outlet baru dengan riwayat pendek akan menghasilkan saran yang kurang akurat.
+- ETL terjadwal dinonaktifkan secara default. Aktifkan dengan `ANALYTICS_ETL_SCHEDULE_ENABLED=true` setelah verifikasi di staging.
 - Saran hanya berlaku untuk bahan dengan `reorderLevel` atau pemakaian yang tercatat.
 
 ## 8. Langkah di VPS
@@ -156,19 +159,18 @@ npm run analytics:etl
 
 Output berupa satu baris per outlet dengan jumlah baris yang dimuat. Jalankan ulang untuk memastikan hasilnya tidak berubah (idempoten).
 
-### 8.6 Jadwalkan ETL (cron, setiap 15 menit)
+### 8.6 Jadwalkan ETL
 
-```bash
-crontab -e
-```
+Ada dua pilihan. Pilih salah satu, jangan keduanya:
 
-Tambahkan baris berikut (sesuaikan path Node jika perlu, misalnya hasil `which node`):
+- **Terjadwal oleh API (disarankan):** set `ANALYTICS_ETL_SCHEDULE_ENABLED=true` di `apps/api/.env`, lalu restart API di 8.7. ETL berjalan setiap 30 menit.
+- **Cron sistem:** biarkan `ANALYTICS_ETL_SCHEDULE_ENABLED` kosong atau `false`, lalu jalankan `crontab -e` dan tambahkan:
 
 ```cron
 */15 * * * * cd /opt/hallo-kafein/Apps/apps/api && /usr/bin/npm run analytics:etl >> /var/log/kafein-analytics-etl.log 2>&1
 ```
 
-Pastikan file log bisa ditulis:
+Jika memakai cron, pastikan file log bisa ditulis:
 
 ```bash
 sudo touch /var/log/kafein-analytics-etl.log && sudo chown "$USER" /var/log/kafein-analytics-etl.log
