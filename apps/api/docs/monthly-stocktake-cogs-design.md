@@ -3,7 +3,7 @@
 - **Status:** Draf untuk review pemilik produk (termasuk cakupan kemasan cup/sedotan)
 - **Bahasa:** Indonesia
 - **Cakupan:** Inventory, stok opname, valuasi persediaan, dan laporan COGS/HPP
-- **Tahap:** Spesifikasi; belum diimplementasikan
+- **Tahap:** Diimplementasikan per 27 Oktober 2026 (model `MonthlyStocktake`, endpoint `/inventory/stocktakes`, dan tab Inventory). Dokumen ini tetap menjadi rujukan desain; perubahan perilaku harus memperbarui bagian terkait.
 
 ## 1. Ringkasan
 
