@@ -11,6 +11,7 @@ import 'package:hallo_kafein_pos/features/pos/pos_order_repository.dart';
 import 'package:hallo_kafein_pos/features/pos/pos_session.dart';
 import 'package:hallo_kafein_pos/features/pos/queue_history_screen.dart';
 import 'package:hallo_kafein_pos/main.dart' show posOrderRepositoryProvider;
+import 'package:hallo_kafein_pos/shared/app_theme.dart';
 
 void main() {
   testWidgets(
@@ -114,6 +115,48 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Owner hour and weekday bars scale with gross sales', (tester) async {
+    final api = _TimeBucketReportApi();
+    final container = _container(api, owner: true);
+    addTearDown(container.dispose);
+    addTearDown(api.close);
+
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 2400);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: BusinessIntelligenceScreen(isOwner: true)),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Penjualan'));
+    await tester.tap(find.text('Penjualan'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Jam ramai'));
+    await tester.pumpAndSettle();
+
+    expect(_timeBucketBar(tester, '10:00').value, closeTo(1, 0.0001),
+        reason: 'The busiest hour must fill the whole bar.');
+    expect(_timeBucketBar(tester, '09:00').value, closeTo(0.25, 0.0001),
+        reason: 'Hour bars scale by gross, not by the empty track.');
+    expect(_timeBucketBar(tester, 'Thu').value, closeTo(1, 0.0001),
+        reason: 'The busiest weekday must fill the whole bar.');
+    expect(_timeBucketBar(tester, 'Wed').value, closeTo(0.4, 0.0001),
+        reason: 'Weekday bars must carry the gross total the server sends.');
+    for (final label in const ['10:00', '09:00', 'Thu', 'Wed']) {
+      expect(_timeBucketBar(tester, label).color, AppPalette.turquoise,
+          reason: '$label must paint the filled bar, not only the track.');
+    }
+    expect(find.text('Rp400.000'), findsOneWidget,
+        reason: 'Weekday rows show the net amount for that weekday.');
+    expect(tester.takeException(), isNull);
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
   testWidgets('Owner sees daily analytics and stock consumption in Penjualan',
       (tester) async {
     final api = _SalesReportApi(owner: true);
@@ -205,6 +248,15 @@ void main() {
   });
 }
 
+LinearProgressIndicator _timeBucketBar(WidgetTester tester, String label) {
+  final row = find
+      .ancestor(of: find.text(label), matching: find.byType(Expanded))
+      .first;
+  return tester.widget<LinearProgressIndicator>(
+    find.descendant(of: row, matching: find.byType(LinearProgressIndicator)),
+  );
+}
+
 String _today() {
   final today = DateTime.now();
   return '${today.year.toString().padLeft(4, '0')}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
@@ -244,6 +296,55 @@ class _SessionNotifier extends PosSessionNotifier {
 class _EmptyOrdersController extends PosController {
   @override
   Future<PosState> build() async => const PosState();
+}
+
+class _TimeBucketReportApi extends _SalesReportApi {
+  _TimeBucketReportApi() : super(owner: true);
+
+  @override
+  Future<Map<String, dynamic>> fetchSalesReport({
+    String? from,
+    String? to,
+    bool allHistory = false,
+    bool ownerAnalysis = false,
+  }) async {
+    final payload = _SalesReportApi._sampleResponse(owner: true);
+    final owner = Map<String, dynamic>.from(payload['owner'] as Map);
+    owner['hours'] = [
+      {
+        'hour': 10,
+        'transactions': 2,
+        'units': 3,
+        'gross': 1000000,
+        'net': 990000,
+      },
+      {
+        'hour': 9,
+        'transactions': 1,
+        'units': 1,
+        'gross': 250000,
+        'net': 250000,
+      },
+    ];
+    owner['weekdays'] = [
+      {
+        'weekday': 'Thu',
+        'transactions': 2,
+        'units': 3,
+        'gross': 1000000,
+        'net': 990000,
+      },
+      {
+        'weekday': 'Wed',
+        'transactions': 1,
+        'units': 1,
+        'gross': 400000,
+        'net': 400000,
+      },
+    ];
+    payload['owner'] = owner;
+    return payload;
+  }
 }
 
 class _SalesReportApi extends PosApiClient {

@@ -34,6 +34,36 @@ const newTrendBucket = () => ({
   units: 0,
 });
 
+type OrderTotals = {
+  transactions: number;
+  units: number;
+  gross: number;
+  net: number;
+};
+
+const newOrderTotals = (): OrderTotals => ({
+  transactions: 0,
+  units: 0,
+  gross: 0,
+  net: 0,
+});
+
+/**
+ * Adds one order to a time bucket (hour, weekday, day, or trend).
+ * Every bucket goes through this helper so their money totals cannot drift.
+ */
+const addOrderTotals = (
+  totals: OrderTotals,
+  order: { totalAmount: number },
+  orderRefunds: number,
+  units: number,
+): void => {
+  totals.transactions += 1;
+  totals.gross += order.totalAmount;
+  totals.net += order.totalAmount - orderRefunds;
+  totals.units += units;
+};
+
 const compareBucketDate = (a: string, b: string) => a.localeCompare(b);
 const addDays = (value: Date, days: number): Date =>
   new Date(value.getTime() + days * DAY_MS);
@@ -282,26 +312,9 @@ export class SalesReportService {
         hppCovered: number;
       }
     >();
-    const hourGroups = Array.from({ length: 24 }, () => ({
-      transactions: 0,
-      units: 0,
-      gross: 0,
-      net: 0,
-    }));
-    const weekdayGroups = new Map<
-      string,
-      { transactions: number; units: number; gross: number; net: number }
-    >();
-    const daily = new Map<
-      string,
-      {
-        gross: number;
-        refunds: number;
-        net: number;
-        transactions: number;
-        units: number;
-      }
-    >();
+    const hourGroups = Array.from({ length: 24 }, newOrderTotals);
+    const weekdayGroups = new Map<string, OrderTotals>();
+    const daily = new Map<string, OrderTotals & { refunds: number }>();
     const trendBuckets = new Map<
       string,
       ReturnType<typeof newTrendBucket> & { label: string }
@@ -339,37 +352,6 @@ export class SalesReportService {
           ...newTrendBucket(),
           label: bucketKey.label,
         };
-        bucket.gross += order.totalAmount;
-        bucket.refunds += orderRefunds;
-        bucket.net += order.totalAmount - orderRefunds;
-        bucket.transactions += 1;
-        trendBuckets.set(bucketKey.date, bucket);
-        const day = (trendInterval === 'day'
-          ? daily.get(eventDate.day)
-          : null) ?? {
-          gross: 0,
-          refunds: 0,
-          net: 0,
-          transactions: 0,
-          units: 0,
-        };
-        day.gross += order.totalAmount;
-        day.refunds += orderRefunds;
-        day.net += order.totalAmount - orderRefunds;
-        day.transactions += 1;
-        const weekday = weekdayGroups.get(eventDate.weekday) ?? {
-          transactions: 0,
-          units: 0,
-          gross: 0,
-          net: 0,
-        };
-        weekday.transactions += 1;
-        hourGroups[eventDate.hour].transactions += 1;
-        hourGroups[eventDate.hour].gross += order.totalAmount;
-        hourGroups[eventDate.hour].net += order.totalAmount - orderRefunds;
-        if (trendInterval === 'day') daily.set(eventDate.day, day);
-        weekdayGroups.set(eventDate.weekday, weekday);
-
         const allocatedRefunds = new Map<
           string,
           { gross: number; discount: number; net: number; quantity: number }
@@ -400,6 +382,7 @@ export class SalesReportService {
           }
         }
 
+        let orderUnits = 0;
         for (const line of order.lines) {
           lineCount += 1;
           const refundsForLine = allocatedRefunds.get(line.id);
@@ -446,14 +429,30 @@ export class SalesReportService {
           categoryRow.net += lineNet;
           categoryGroups.set(category, categoryRow);
           const netUnits = line.quantity - (refundsForLine?.quantity ?? 0);
-          day.units += netUnits;
-          weekday.units += netUnits;
-          hourGroups[eventDate.hour].units += netUnits;
-          bucket.units += netUnits;
+          orderUnits += netUnits;
           productGroups.set(line.productId, product);
         }
-        if (trendInterval === 'day') daily.set(eventDate.day, day);
+        addOrderTotals(bucket, order, orderRefunds, orderUnits);
+        bucket.refunds += orderRefunds;
+        trendBuckets.set(bucketKey.date, bucket);
+        const weekday = weekdayGroups.get(eventDate.weekday) ?? newOrderTotals();
+        addOrderTotals(weekday, order, orderRefunds, orderUnits);
         weekdayGroups.set(eventDate.weekday, weekday);
+        addOrderTotals(
+          hourGroups[eventDate.hour],
+          order,
+          orderRefunds,
+          orderUnits,
+        );
+        if (trendInterval === 'day') {
+          const day = daily.get(eventDate.day) ?? {
+            ...newOrderTotals(),
+            refunds: 0,
+          };
+          addOrderTotals(day, order, orderRefunds, orderUnits);
+          day.refunds += orderRefunds;
+          daily.set(eventDate.day, day);
+        }
       }
     };
 

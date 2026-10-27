@@ -199,6 +199,8 @@ describe('SalesReportService', () => {
           growth: { percent: number | null };
           categories: Array<Record<string, unknown>>;
           products: Array<Record<string, unknown>>;
+          hours: Array<Record<string, unknown>>;
+          weekdays: Array<Record<string, unknown>>;
           inventoryVsSales: Array<Record<string, unknown>>;
         };
       }
@@ -227,6 +229,12 @@ describe('SalesReportService', () => {
       marginPercent: expect.any(Number),
     });
     expect(owner.products[0]?.hppCoverage).toBe(1);
+    expect(
+      owner.hours.filter((row) => (row['transactions'] as number) > 0),
+    ).toEqual([{ hour: 11, transactions: 1, units: 2, gross: 1000, net: 1000 }]);
+    expect(owner.weekdays).toEqual([
+      { weekday: 'Fri', transactions: 1, units: 2, gross: 1000, net: 1000 },
+    ]);
     expect(owner.inventoryVsSales).toEqual([]);
     expect(orderFindMany).toHaveBeenCalledTimes(2);
     expect(movementFindMany).toHaveBeenCalledTimes(1);
