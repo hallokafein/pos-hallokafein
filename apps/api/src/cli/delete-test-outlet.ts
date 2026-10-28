@@ -6,6 +6,8 @@ import {
   assertDatabaseConfirmation,
   assertDeletionDatabaseAllowed,
   assertOutletNameConfirmation,
+  isSafeDatabaseSuffix,
+  productionApplyWarning,
   applyOutletDeletion,
   countOutletRows,
   deleteOutletHelp,
@@ -146,6 +148,16 @@ async function run(): Promise<void> {
         '\nDRY RUN: tidak ada yang dihapus. Jalankan ulang dengan --apply (backup database lebih dulu).',
       );
       return;
+    }
+
+    if (!isSafeDatabaseSuffix(target.databaseName)) {
+      console.warn(`\n${productionApplyWarning(target, outlet.name)}\n`);
+      if (!parsed.confirmProduction) {
+        throw new OutletDeletionError(
+          'PRODUCTION_CONFIRMATION_REQUIRED',
+          'Penghapusan dibatalkan: database produksi memerlukan --confirm-production. Tidak ada perubahan.',
+        );
+      }
     }
 
     const deleted = await applyOutletDeletion(prisma, outlet.id);

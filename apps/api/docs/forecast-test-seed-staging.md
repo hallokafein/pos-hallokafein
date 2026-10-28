@@ -302,7 +302,7 @@ sudo docker compose exec api \
   --confirm-database 'hallo_kafein_staging'
 ```
 
-Untuk database dengan suffix `_staging`/`_stage`/`_test`/`_dev`, env `OUTLET_DELETE_ALLOWED_DATABASE` tidak diperlukan. Untuk nama lain, env itu wajib dan nilainya harus sama dengan nama database — ini yang mencegah penghapusan di database produksi menjadi perintah sekali jalan.
+Untuk database dengan suffix `_staging`/`_stage`/`_test`/`_dev`, env `OUTLET_DELETE_ALLOWED_DATABASE` tidak diperlukan. Untuk nama lain, env itu wajib dan nilainya harus sama dengan nama database — ini yang mencegah penghapusan di database produksi menjadi perintah sekali jalan. Pada database tanpa suffix aman, `--apply` juga mencetak `PERINGATAN` ke stderr dan baru berjalan bila `--confirm-production` ditambahkan.
 
 Setiap penghapusan berjalan dalam satu transaksi: outlet, pengguna dan sesinya, menu/resep/varian, bahan dan ledger stok, order beserta komponen dan event, supplier/PO/penerimaan, stocktake, biaya, kalender libur, dan baris `analytics.*` outlet itu. Sebelum baris outlet dihapus, CLI memindai ulang setiap tabel yang punya kolom `outlet_id`; bila ada sisa, transaksi dibatalkan. Backup database lebih dulu.
 

@@ -21,6 +21,7 @@ import {
   OutletDeletionError,
   parseDatabaseTarget,
   parseDeleteOutletArgs,
+  productionApplyWarning,
   residualCountSql,
 } from './delete-test-outlet.service.js';
 
@@ -43,6 +44,7 @@ describe('delete test outlet arguments', () => {
       outletNameConfirmation: 'Hallo.Kafein Demo',
       confirmation: 'hallo_kafein',
       apply: false,
+      confirmProduction: false,
     });
   });
 
@@ -57,10 +59,23 @@ describe('delete test outlet arguments', () => {
         '--confirm-database',
         'hallo_test',
       ]),
-    ).toMatchObject({ apply: true });
+    ).toMatchObject({ apply: true, confirmProduction: false });
+    expect(
+      parseDeleteOutletArgs([
+        '--apply',
+        '--confirm-production',
+        '--outlet',
+        OUTLET_ID,
+        '--confirm-outlet-name',
+        'Demo',
+        '--confirm-database',
+        'hallo_kafein',
+      ]),
+    ).toMatchObject({ apply: true, confirmProduction: true });
     expect(parseDeleteOutletArgs(['--help'])).toEqual({ help: true });
     expect(deleteOutletHelp()).toContain('--confirm-outlet-name');
     expect(deleteOutletHelp()).toContain(OUTLET_DELETE_ALLOWED_DATABASE_ENV);
+    expect(deleteOutletHelp()).toContain('--confirm-production');
   });
 
   it('rejects incomplete, repeated, or malformed arguments', () => {
@@ -85,6 +100,14 @@ describe('delete test outlet arguments', () => {
     ).toThrow('UUID');
     expect(() =>
       parseDeleteOutletArgs(['--outlet', OUTLET_ID, '--apply', '--apply']),
+    ).toThrow('tidak boleh diulang');
+    expect(() =>
+      parseDeleteOutletArgs([
+        '--outlet',
+        OUTLET_ID,
+        '--confirm-production',
+        '--confirm-production',
+      ]),
     ).toThrow('tidak boleh diulang');
     expect(() =>
       parseDeleteOutletArgs(['--outlet', OUTLET_ID, '--outlet', OUTLET_ID]),
@@ -167,6 +190,24 @@ describe('database target guards', () => {
     expect(() =>
       assertOutletNameConfirmation('Hallo Kafein', 'Hallo.Kafein Demo'),
     ).toThrow('tidak sama');
+  });
+});
+
+describe('production apply warning', () => {
+  const target = {
+    databaseName: 'hallo_kafein',
+    host: 'db',
+    schema: 'public',
+  };
+
+  it('names the database, outlet, and the flag that unblocks the deletion', () => {
+    const warning = productionApplyWarning(target, 'Hallo.Kafein Demo');
+    expect(warning).toContain('PERINGATAN');
+    expect(warning).toContain('"hallo_kafein"');
+    expect(warning).toContain('"Hallo.Kafein Demo"');
+    expect(warning).toContain('produksi');
+    expect(warning).toContain('pg_dump');
+    expect(warning).toContain('--confirm-production');
   });
 });
 

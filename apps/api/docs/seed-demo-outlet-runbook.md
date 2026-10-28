@@ -203,8 +203,14 @@ sudo docker compose exec \
   --outlet '<OUTLET_ID>' \
   --confirm-outlet-name '<NAMA_OUTLET_PERSIS>' \
   --confirm-database '<NAMA_DATABASE>' \
-  --apply
+  --apply \
+  --confirm-production
 ```
+
+Pada database tanpa suffix aman, `--apply` mencetak blok `PERINGATAN` ke stderr
+(nama database, nama outlet, host, dan pengingat backup) lalu **menolak berjalan**
+sampai `--confirm-production` ikut diisi. Ini hanya pengaman tambahan, bukan
+pengganti backup langkah 2.
 
 Penghapusan berjalan dalam satu transaksi: outlet, akun Owner demo beserta sesinya,
 menu/resep/varian, bahan dan ledger stok, order beserta komponen dan event, serta
@@ -219,6 +225,7 @@ seluruh baris `analytics.*` outlet itu. Setelah `--apply`, outlet demo tidak ada
 | Seed menyebut fixture sudah ada | Outlet itu sudah pernah di-seed. Pakai outlet baru, atau bersihkan dengan `forecast-seed-cleanup.js --apply --outlet <UUID>` untuk fixture lama. |
 | Forecast `503` | Service `ml` belum siap: `sudo docker compose ps ml`, lalu periksa log-nya. |
 | Dry run melaporkan pelanggaran | Ada data non-demo di outlet itu. Jangan gunakan `--apply`; pindahkan/hapus data tersebut lebih dulu. |
+| `--confirm-production` diminta | Perintah `--apply` diarahkan ke database tanpa suffix aman. Periksa lagi nama database dan outlet, pastikan backup sudah ada, lalu ulangi dengan flag itu. |
 | Salah database | Hentikan. Jangan jalankan `--apply`. Jika seed sudah terlanjur jalan, hapus hanya outlet demo yang baru dibuat, atau pulihkan dari backup langkah 2. |
 
 ## 9. Menjalankan tes CLI tanpa menyentuh server

@@ -61,7 +61,8 @@ export class OutletDeletionError extends Error {
       | 'CONFIRMATION_MISMATCH'
       | 'OUTLET_NOT_FOUND'
       | 'NOT_A_DEMO_OUTLET'
-      | 'INCOMPLETE_DELETION',
+      | 'INCOMPLETE_DELETION'
+      | 'PRODUCTION_CONFIRMATION_REQUIRED',
     message: string,
   ) {
     super(message);
@@ -77,11 +78,13 @@ export type DeleteOutletArgs =
       outletNameConfirmation: string;
       confirmation: string;
       apply: boolean;
+      confirmProduction: boolean;
     };
 
 export function parseDeleteOutletArgs(args: string[]): DeleteOutletArgs {
   const values: Record<string, string> = {};
   let apply = false;
+  let confirmProduction = false;
   const supported = new Set([
     '--outlet',
     '--confirm-outlet-name',
@@ -99,6 +102,16 @@ export function parseDeleteOutletArgs(args: string[]): DeleteOutletArgs {
         );
       }
       apply = true;
+      continue;
+    }
+    if (name === '--confirm-production') {
+      if (confirmProduction) {
+        throw new OutletDeletionError(
+          'INVALID_ARGUMENT',
+          'Argumen --confirm-production tidak boleh diulang.',
+        );
+      }
+      confirmProduction = true;
       continue;
     }
     if (
@@ -146,6 +159,7 @@ export function parseDeleteOutletArgs(args: string[]): DeleteOutletArgs {
     outletNameConfirmation: values['--confirm-outlet-name'],
     confirmation: values['--confirm-database'],
     apply,
+    confirmProduction,
   };
 }
 
@@ -162,6 +176,8 @@ export function deleteOutletHelp(): string {
     '  - --confirm-outlet-name harus sama persis dengan nama outlet di database.',
     '  - Nama database tanpa suffix _staging/_stage/_test/_dev hanya diterima bila',
     `    tercantum pada ${OUTLET_DELETE_ALLOWED_DATABASE_ENV} (dipisah koma).`,
+    '  - Pada database produksi (nama tanpa suffix aman), --apply mencetak peringatan',
+    '    dan baru berjalan bila --confirm-production ikut diisi.',
     '  - Setiap tabel yang ikut dihapus diperiksa, bukan hanya order/bahan/menu:',
     '    order, order line, gerakan stok, resep, dan baris analytics harus dapat',
     '    dilacak ke marker demo (order: forecast-scenario-v1:/forecast-demo-v1:,',
@@ -180,7 +196,7 @@ export function deleteOutletHelp(): string {
     '  node apps/api/dist/cli/delete-test-outlet.js --help',
     '  node apps/api/dist/cli/delete-test-outlet.js \\',
     '    --outlet <UUID> --confirm-outlet-name "<nama outlet>" \\',
-    '    --confirm-database <nama_database> [--apply]',
+    '    --confirm-database <nama_database> [--apply] [--confirm-production]',
     '',
     'Untuk database produksi, tambahkan env pada perintah (nilainya nama database):',
     `  -e ${OUTLET_DELETE_ALLOWED_DATABASE_ENV}=<nama_database>`,
@@ -252,6 +268,24 @@ export function parseDatabaseTarget(connectionString: string): DatabaseTarget {
 
 export function isSafeDatabaseSuffix(databaseName: string): boolean {
   return /(?:_|-)(staging|stage|test|dev)$/i.test(databaseName);
+}
+
+/**
+ * Peringatan yang dicetak ke stderr saat `--apply` menyentuh database dengan
+ * nama tanpa suffix staging/test/dev. Penghapusan tetap diblokir sampai operator
+ * menambahkan `--confirm-production`, sehingga peringatan bukan sekadar teks.
+ */
+export function productionApplyWarning(
+  target: DatabaseTarget,
+  outletName: string,
+): string {
+  return [
+    `PERINGATAN: "${target.databaseName}" bukan database staging/test/dev.`,
+    `--apply akan menghapus seluruh data outlet "${outletName}" secara permanen`,
+    `dari database produksi di ${target.host}.`,
+    'Backup tidak dibuat otomatis; jalankan pg_dump lebih dulu.',
+    'Tambahkan --confirm-production pada perintah yang sama untuk melanjutkan.',
+  ].join('\n');
 }
 
 /**
