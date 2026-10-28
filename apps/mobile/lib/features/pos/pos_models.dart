@@ -483,7 +483,6 @@ class PosBillBreakdown {
     required this.total,
   });
 
-  static const discountPercent = 0;
   static const taxPercent = 11;
 
   final int subtotal;

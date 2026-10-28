@@ -12,6 +12,7 @@ import 'data/local/app_database.dart';
 import 'features/pos/auth_screen.dart';
 import 'features/pos/cashier_screen.dart';
 import 'features/pos/checkout_screen.dart';
+import 'features/pos/discount_provider.dart';
 import 'features/pos/pos_controller.dart';
 import 'features/pos/owner_inventory_screen.dart';
 import 'features/pos/pos_models.dart';
@@ -116,12 +117,6 @@ class _HalloKafeinAppState extends ConsumerState<HalloKafeinApp> {
   final _scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
   void _selectSession(Map<String, dynamic> payload) {
-    if (payload['offline'] == true ||
-        ref.read(posApiClientProvider).isOfflineSession) {
-      ref.read(posApiClientProvider).clearSession();
-      setState(() => _sessionError = 'Akun POS wajib terhubung ke server.');
-      return;
-    }
     _ownerIdleTimer?.cancel();
     _router?.dispose();
     ref.read(posSessionProvider.notifier).setSession(payload);
@@ -171,13 +166,6 @@ class _HalloKafeinAppState extends ConsumerState<HalloKafeinApp> {
   Future<void> _toggleOwnerMode(BuildContext context) async {
     final session = ref.read(posSessionProvider);
     if (session == null || session.accountRole != 'OWNER') return;
-    if (ref.read(posApiClientProvider).isOfflineSession) {
-      _scaffoldMessengerKey.currentState?.showSnackBar(
-        const SnackBar(
-            content: Text('Mode Owner memerlukan koneksi ke server.')),
-      );
-      return;
-    }
     if (_role == AppRole.owner) {
       await _lockOwnerMode();
       return;
@@ -945,21 +933,10 @@ class _CashierRouteState extends ConsumerState<CashierRoute> {
     String? discountPresetId;
     var discountAmount = 0;
     if (pos.usesServerCatalog) {
-      final quote = await ref.read(posApiClientProvider).quoteDiscount(
-            pos.cart
-                .map((line) => <String, Object?>{
-                      'productId': line.product.id,
-                      'quantity': line.quantity,
-                      'modifierIds':
-                          line.options.map((option) => option.id).toList(),
-                      if (line.sizeVariant != null)
-                        'sizeVariantId': line.sizeVariant!.id,
-                    })
-                .toList(growable: false),
-          );
+      final quote = await ref.read(discountQuoteProvider.future);
       if (!mounted) return null;
       discountPresetId = 'automatic';
-      discountAmount = quote['discount'] as int? ?? 0;
+      discountAmount = quote?.discount ?? 0;
     }
     final order = await completeOrderAndShowReceipt(
       context: context,
@@ -1129,6 +1106,34 @@ class PosShell extends ConsumerWidget {
               onPressed: () =>
                   ref.read(posControllerProvider.notifier).checkConnection(),
               child: const Text('Coba lagi'),
+            ),
+          ]),
+        ),
+      if (pos.syncingOrders)
+        Container(
+          key: const ValueKey('orders-sync-banner'),
+          width: double.infinity,
+          margin: const EdgeInsets.fromLTRB(16, 5, 16, 0),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: const BoxDecoration(color: AppPalette.surfaceSoft),
+          child: Row(children: [
+            const SizedBox(
+              width: 12,
+              height: 12,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                pos.syncedOrderCount == 0
+                    ? 'Menyinkronkan riwayat transaksi…'
+                    : 'Menyinkronkan riwayat transaksi… ${pos.syncedOrderCount} dimuat',
+                style: const TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: AppPalette.inkSoft,
+                ),
+              ),
             ),
           ]),
         ),

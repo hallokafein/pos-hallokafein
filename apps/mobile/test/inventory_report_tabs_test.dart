@@ -260,9 +260,6 @@ class _InventoryReportApi extends PosApiClient {
     ..httpClientAdapter = _adapter;
 
   @override
-  bool get isOfflineSession => false;
-
-  @override
   Future<Map<String, dynamic>> fetchForecast(String inventoryItemId) async => {
         'inventoryItemId': inventoryItemId,
         'range': {'from': '2026-06-28', 'to': '2026-10-25'},

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 
 import '../../shared/app_theme.dart';
+import '../../shared/skeleton.dart';
 import 'inventory_cards.dart';
 import 'inventory_recipe_editor.dart';
 import 'pos_api_client.dart';
@@ -43,9 +44,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
 
   bool get _canManageInventory {
     final session = ref.read(posSessionProvider);
-    return session != null &&
-        const ['OWNER', 'BARISTA'].contains(session.role) &&
-        !ref.read(posApiClientProvider).isOfflineSession;
+    return session != null && const ['OWNER', 'BARISTA'].contains(session.role);
   }
 
   double _number(Object? value) => value is num
@@ -242,9 +241,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
     final revision = ++_requestRevision;
     final session = ref.read(posSessionProvider);
     final api = ref.read(posApiClientProvider);
-    if (session == null ||
-        !const ['OWNER', 'BARISTA'].contains(session.role) ||
-        api.isOfflineSession) {
+    if (session == null || !const ['OWNER', 'BARISTA'].contains(session.role)) {
       if (mounted) {
         setState(() =>
             _error = 'Inventory hanya tersedia saat terhubung ke server.');
@@ -305,8 +302,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
     final session = ref.read(posSessionProvider);
     if (_busy ||
         session == null ||
-        !const ['OWNER', 'BARISTA'].contains(session.role) ||
-        ref.read(posApiClientProvider).isOfflineSession) {
+        !const ['OWNER', 'BARISTA'].contains(session.role)) {
       return;
     }
     final revision = ++_requestRevision;
@@ -818,10 +814,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(posSessionProvider);
-    final api = ref.watch(posApiClientProvider);
-    if (session == null ||
-        !const ['OWNER', 'BARISTA'].contains(session.role) ||
-        api.isOfflineSession) {
+    if (session == null || !const ['OWNER', 'BARISTA'].contains(session.role)) {
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(24),
@@ -1195,7 +1188,14 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
                           ),
                         ],
                       ),
-                    if (_busy)
+                    if (_busy && _items.isEmpty)
+                      const SkeletonList(
+                        rows: 3,
+                        rowHeight: 84,
+                        label: 'Memuat bahan baku',
+                        padding: EdgeInsets.fromLTRB(0, 14, 0, 20),
+                      )
+                    else if (_busy)
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 14),
                         child: Center(child: CircularProgressIndicator()),
@@ -1358,7 +1358,14 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
                           ),
                         ],
                       ),
-                    if (_busy)
+                    if (_busy && _recipes.isEmpty)
+                      const SkeletonList(
+                        rows: 3,
+                        rowHeight: 84,
+                        label: 'Memuat resep',
+                        padding: EdgeInsets.fromLTRB(0, 14, 0, 20),
+                      )
+                    else if (_busy)
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 14),
                         child: Center(child: CircularProgressIndicator()),

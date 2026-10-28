@@ -123,26 +123,6 @@ void main() {
     );
   });
 
-  testWidgets('rejects cached offline restoration before opening the POS',
-      (tester) async {
-    final api = _FakeOfflineRestoreApi();
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [posApiClientProvider.overrideWithValue(api)],
-        child: const HalloKafeinApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(api.clearSessionCalls, 1);
-    expect(find.text('Masuk ke POS'), findsOneWidget);
-    expect(find.text('Akun POS wajib terhubung ke server.'), findsOneWidget);
-    expect(find.text('Katalog menu'), findsNothing);
-    expect(
-        find.byKey(const ValueKey('server-connection-required')), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('respects reduced-motion preferences for animated feedback',
       (tester) async {
     await tester.pumpWidget(
@@ -1590,7 +1570,7 @@ void main() {
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text,
         '1.000.000');
     expect(find.text('Subtotal'), findsOneWidget);
-    expect(find.text('Diskon (0%)'), findsOneWidget);
+    expect(find.text('Diskon'), findsOneWidget);
     expect(find.text('Biaya layanan (5%)'), findsNothing);
     expect(find.text('Pajak (11%)'), findsOneWidget);
     expect(find.text('Total tagihan'), findsOneWidget);
@@ -1774,43 +1754,6 @@ void main() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
-}
-
-class _FakeOfflineRestoreApi extends PosApiClient {
-  _FakeOfflineRestoreApi() : super(baseUrl: 'https://pos.example.test');
-
-  int clearSessionCalls = 0;
-
-  @override
-  Future<bool> checkConnection() async => true;
-
-  @override
-  bool get isOfflineSession => true;
-
-  @override
-  Future<Map<String, dynamic>?> restoreSession() async => {
-        'accessToken': 'cached-token',
-        'expiresAt': DateTime.now()
-            .add(const Duration(days: 1))
-            .toUtc()
-            .toIso8601String(),
-        'offline': true,
-        'ownerModeExpiresAt': null,
-        'user': {
-          'id': 'owner-id',
-          'email': 'owner@example.test',
-          'name': 'Cached Owner',
-          'role': 'BARISTA',
-          'accountRole': 'OWNER',
-          'outletId': 'outlet-id',
-          'outletName': 'Test Outlet',
-        },
-      };
-
-  @override
-  Future<void> clearSession() async {
-    clearSessionCalls += 1;
-  }
 }
 
 class _FakeBaristaInventoryApi extends PosApiClient {
@@ -2032,9 +1975,6 @@ base class _OwnerPickedWorkbook extends PlatformFile {
 
 class _WidgetOwnerReportApi extends PosApiClient {
   _WidgetOwnerReportApi() : super(baseUrl: 'https://pos.example.test');
-
-  @override
-  bool get isOfflineSession => false;
 
   @override
   Future<Map<String, dynamic>> fetchSalesReport({
@@ -2269,9 +2209,6 @@ class _CheckoutAckApi extends PosApiClient {
         );
 
   int createOrderCalls = 0;
-
-  @override
-  bool get isOfflineSession => false;
 
   @override
   Future<PosOrder> createOrder(PosOrder order) async {

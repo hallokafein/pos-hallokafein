@@ -145,9 +145,6 @@ class _TransferApi extends PosApiClient {
   List<String> conflicts = [];
 
   @override
-  bool get isOfflineSession => false;
-
-  @override
   Future<Uint8List> exportOutletWorkbook() async =>
       Uint8List.fromList([80, 75]);
 

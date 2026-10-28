@@ -250,7 +250,6 @@ void main() {
     await expectLater(client.restoreSession(), throwsA(isA<DioException>()));
 
     expect(client.isAuthenticated, isFalse);
-    expect(client.isOfflineSession, isFalse);
     expect(storage.values['pos_access_token'], 'saved-token');
     expect(storage.values['pos_cached_session'], isNotNull);
   });
@@ -279,7 +278,6 @@ void main() {
 
     await expectLater(client.restoreSession(), throwsA(isA<DioException>()));
     expect(client.isAuthenticated, isFalse);
-    expect(client.isOfflineSession, isFalse);
     expect(storage.values['pos_access_token'], 'saved-token');
     expect(storage.values['pos_cached_session'], isNotNull);
   });
@@ -294,7 +292,6 @@ void main() {
 
     await expectLater(client.restoreSession(), throwsA(isA<DioException>()));
     expect(client.isAuthenticated, isFalse);
-    expect(client.isOfflineSession, isFalse);
     expect(storage.values['pos_access_token'], 'saved-token');
     expect(storage.values['pos_cached_session'], '{invalid-json');
   });
@@ -323,7 +320,6 @@ void main() {
 
     await expectLater(client.restoreSession(), throwsA(isA<DioException>()));
     expect(client.isAuthenticated, isTrue);
-    expect(client.isOfflineSession, isFalse);
     expect(storage.values['pos_cached_session'], isNotNull);
   });
 

@@ -39,8 +39,7 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
   bool get canManage {
     final session = ref.read(posSessionProvider);
     return session != null &&
-        const ['OWNER', 'BARISTA'].contains(session.role) &&
-        !ref.read(posApiClientProvider).isOfflineSession;
+        const ['OWNER', 'BARISTA'].contains(session.role);
   }
 
   double number(Object? value) => value is num
@@ -75,7 +74,7 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
     if (!mounted) return;
     final session = ref.read(posSessionProvider);
     final api = ref.read(posApiClientProvider);
-    if (session == null || api.isOfflineSession) {
+    if (session == null) {
       setState(() {
         items = const [];
         movements = const [];
@@ -499,8 +498,7 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
 
   Widget loadingOrError({required Widget child}) {
     final session = ref.watch(posSessionProvider);
-    final api = ref.watch(posApiClientProvider);
-    if (session == null || api.isOfflineSession) {
+    if (session == null) {
       return _reportMessage(Icons.cloud_off_outlined,
           'Hubungkan akun server untuk melihat laporan stok.');
     }

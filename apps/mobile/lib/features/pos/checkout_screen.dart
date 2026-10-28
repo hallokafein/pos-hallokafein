@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../shared/app_theme.dart';
 import '../../shared/motion.dart';
+import 'discount_provider.dart';
 import 'pos_controller.dart';
-import 'pos_api_client.dart';
 import 'pos_models.dart';
 import 'rupiah_input_formatter.dart';
 
@@ -21,13 +21,6 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   PaymentMethod _method = PaymentMethod.cash;
   bool _saving = false;
   String? _error;
-  Map<String, dynamic>? _discountQuote;
-  int? _quotedSubtotal;
-  String? _quotedCartFingerprint;
-  int _quoteRevision = 0;
-  bool _quoteLoading = false;
-  String? _scheduledQuoteFingerprint;
-  String? _failedQuoteFingerprint;
 
   @override
   void dispose() {
@@ -37,38 +30,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<AsyncValue<PosState>>(posControllerProvider, (previous, next) {
-      final nextPos = next.value;
-      if (nextPos?.isOnline == true && previous?.value?.isOnline != true) {
-        _failedQuoteFingerprint = null;
-      }
-      final fingerprint = nextPos == null ? null : _cartFingerprint(nextPos);
-      if (nextPos != null &&
-          nextPos.usesServerCatalog &&
-          fingerprint != _quotedCartFingerprint &&
-          !_quoteLoading) {
-        _scheduleDiscountQuote(nextPos);
-      }
-    });
     final pos = ref.watch(posControllerProvider).value ?? const PosState();
-    _scheduleDiscountQuote(pos);
+    final quoteState = ref.watch(discountQuoteProvider);
+    final quote = quoteState.value;
     final amountReceived = parseRupiahInput(_amountController.text) ?? 0;
-    final quote = _discountQuote;
-    final quoteMatchesCart = quote != null &&
-        _quotedCartFingerprint == _cartFingerprint(pos) &&
-        quote['subtotal'] == pos.subtotal &&
-        quote['appliedPresets'] is List;
     final discountReady = !pos.usesServerCatalog ||
-        (quoteMatchesCart && !_quoteLoading && pos.isOnline);
-    final bill = pos.usesServerCatalog && quoteMatchesCart
-        ? PosBillBreakdown.fromQuote(
-            subtotal: quote['subtotal'] as int,
-            discount: quote['discount'] as int,
-            serviceCharge: quote['serviceCharge'] as int,
-            tax: quote['tax'] as int,
-            roundingAdjustment: quote['roundingAdjustment'] as int,
-            total: quote['total'] as int,
-          )
+        (pos.isOnline && !quoteState.isLoading && quote != null);
+    final bill = pos.usesServerCatalog && quote != null && !quoteState.isLoading
+        ? quote.bill
         : pos.bill;
     final total = bill.total;
     final change = amountReceived - total;
@@ -136,16 +105,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _receiptCard(
-                            pos,
-                            bill: bill,
-                            quoteMatchesCart: quoteMatchesCart,
-                          ),
+                          _receiptCard(pos, bill: bill),
                           const SizedBox(height: 10),
-                          _automaticDiscountSummary(
-                            pos,
-                            quoteMatchesCart: quoteMatchesCart,
-                          ),
+                          _automaticDiscountSummary(pos, quoteState),
                           const SizedBox(height: 17),
                           const Text('PILIH METODE',
                               style: TextStyle(
@@ -354,26 +316,26 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   Widget _automaticDiscountSummary(
-    PosState pos, {
-    required bool quoteMatchesCart,
-  }) {
+    PosState pos,
+    AsyncValue<DiscountQuote?> quoteState,
+  ) {
     if (!pos.usesServerCatalog) return const SizedBox.shrink();
     if (!pos.isOnline) {
       return const Text('Diskon otomatis perlu koneksi ke server.',
           key: ValueKey('discount-online-required'),
           style: TextStyle(fontSize: 11, color: AppPalette.inkFaint));
     }
-    if (_quoteLoading) {
+    if (quoteState.isLoading) {
       return const LinearProgressIndicator(
           key: ValueKey('automatic-discount-loading'));
     }
-    if (!quoteMatchesCart || _discountQuote == null) {
-      return const Text('Menghitung diskon produk…',
-          key: ValueKey('automatic-discount-pending'),
-          style: TextStyle(fontSize: 11, color: AppPalette.inkFaint));
+    if (quoteState.hasError) {
+      return Text(
+          'Diskon otomatis tidak tersedia; pesanan belum dikirim. ${quoteState.error}',
+          key: const ValueKey('automatic-discount-error'),
+          style: const TextStyle(fontSize: 11, color: AppPalette.danger));
     }
-    final presets = (_discountQuote!['appliedPresets'] as List<dynamic>)
-        .cast<Map<String, dynamic>>();
+    final presets = quoteState.value?.presets ?? const <Map<String, dynamic>>[];
     if (presets.isEmpty) {
       return const Text('Tidak ada diskon aktif untuk produk di keranjang.',
           key: ValueKey('automatic-discount-none'),
@@ -391,7 +353,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         const SizedBox(height: 5),
         for (final preset in presets)
           Text(
-            '${preset['name']} · potongan ${formatRupiah(preset['amount'] as int)}',
+            '${preset['name']} · potongan ${formatRupiah((preset['amount'] as num?)?.toInt() ?? 0)}',
             key: ValueKey('automatic-discount-${preset['id']}'),
             style: const TextStyle(fontSize: 11, color: AppPalette.success),
           ),
@@ -402,7 +364,6 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Widget _receiptCard(
     PosState pos, {
     required PosBillBreakdown bill,
-    required bool quoteMatchesCart,
   }) =>
       Container(
         padding: const EdgeInsets.all(14),
@@ -435,8 +396,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         Text('${line.quantity}× ${line.product.name}',
                             style: const TextStyle(
                                 fontSize: 11, fontWeight: FontWeight.w600)),
-                        if (line.sizeVariant != null ||
-                            line.options.isNotEmpty)
+                        if (line.sizeVariant != null || line.options.isNotEmpty)
                           Text(
                             [
                               if (line.sizeVariant != null)
@@ -511,9 +471,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           _BillRow(label: 'Subtotal', value: formatRupiah(bill.subtotal)),
           const SizedBox(height: 6),
           _BillRow(
-              label: pos.usesServerCatalog
-                  ? 'Diskon otomatis'
-                  : 'Diskon (${PosBillBreakdown.discountPercent}%)',
+              label: pos.usesServerCatalog ? 'Diskon otomatis' : 'Diskon',
               value: formatRupiah(-bill.discount)),
           const SizedBox(height: 6),
           _BillRow(
@@ -631,12 +589,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     try {
       final latestPos =
           ref.read(posControllerProvider).value ?? const PosState();
+      final latestQuote = ref.read(discountQuoteProvider);
       if (latestPos.usesServerCatalog &&
-          (ref.read(posApiClientProvider).isOfflineSession ||
-              !latestPos.isOnline ||
-              _quotedSubtotal != latestPos.subtotal ||
-              _quotedCartFingerprint != _cartFingerprint(latestPos) ||
-              _discountQuote == null)) {
+          (!latestPos.isOnline ||
+              latestQuote.isLoading ||
+              latestQuote.hasError ||
+              latestQuote.value == null)) {
         throw StateError(
             'Diskon otomatis perlu koneksi dan hitung ulang sebelum checkout.');
       }
@@ -645,7 +603,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         method: _method,
         amountReceived: _method == PaymentMethod.cash ? amount : null,
         discountPresetId: latestPos.usesServerCatalog ? 'automatic' : null,
-        discountAmount: _discountQuote?['discount'] as int? ?? 0,
+        discountAmount: latestQuote.value?.discount ?? 0,
       );
       if (!mounted || order == null) return;
       await showDialog<void>(
@@ -670,98 +628,6 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       }
     } finally {
       if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  String _cartFingerprint(PosState pos) => pos.cart
-      .map((line) =>
-          '${line.product.id}:${line.sizeVariant?.id ?? ''}:${line.quantity}:${(line.options.map((option) => option.id).toList()..sort()).join(',')}')
-      .join('|');
-
-  void _scheduleDiscountQuote(PosState pos) {
-    if (!pos.usesServerCatalog || !pos.isOnline || _quoteLoading) {
-      return;
-    }
-    final fingerprint = _cartFingerprint(pos);
-    if (_failedQuoteFingerprint != null &&
-        _failedQuoteFingerprint != fingerprint) {
-      _failedQuoteFingerprint = null;
-    }
-    if (fingerprint == _quotedCartFingerprint ||
-        fingerprint == _scheduledQuoteFingerprint ||
-        fingerprint == _failedQuoteFingerprint) {
-      return;
-    }
-    _scheduledQuoteFingerprint = fingerprint;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (_scheduledQuoteFingerprint == fingerprint) {
-        _scheduledQuoteFingerprint = null;
-      }
-      final currentPos = ref.read(posControllerProvider).value;
-      if (currentPos == null) return;
-      if (_cartFingerprint(currentPos) != fingerprint) {
-        _scheduleDiscountQuote(currentPos);
-        return;
-      }
-      if (currentPos.usesServerCatalog &&
-          currentPos.isOnline &&
-          !_quoteLoading &&
-          _quotedCartFingerprint != fingerprint) {
-        _requestDiscountQuote(currentPos);
-      }
-    });
-  }
-
-  Future<void> _requestDiscountQuote(PosState pos) async {
-    final subtotal = pos.subtotal;
-    final fingerprint = _cartFingerprint(pos);
-    final lines = pos.cart
-        .map((line) => <String, Object?>{
-              'productId': line.product.id,
-              'quantity': line.quantity,
-              'modifierIds': line.options.map((option) => option.id).toList(),
-              if (line.sizeVariant != null)
-                'sizeVariantId': line.sizeVariant!.id,
-            })
-        .toList(growable: false);
-    final revision = ++_quoteRevision;
-    _scheduledQuoteFingerprint = null;
-    setState(() {
-      _quoteLoading = true;
-      _discountQuote = null;
-      _quotedSubtotal = null;
-      _quotedCartFingerprint = null;
-    });
-    try {
-      final quote = await ref.read(posApiClientProvider).quoteDiscount(lines);
-      if (!mounted || revision != _quoteRevision) return;
-      final currentPos = ref.read(posControllerProvider).value;
-      if (currentPos == null || _cartFingerprint(currentPos) != fingerprint) {
-        if (mounted) {
-          setState(() => _quoteLoading = false);
-          if (currentPos != null) _scheduleDiscountQuote(currentPos);
-        }
-        return;
-      }
-      _failedQuoteFingerprint = null;
-      setState(() {
-        _discountQuote = quote;
-        _quotedSubtotal = subtotal;
-        _quotedCartFingerprint = fingerprint;
-        _quoteLoading = false;
-      });
-    } catch (error) {
-      if (!mounted || revision != _quoteRevision) return;
-      _failedQuoteFingerprint = fingerprint;
-      setState(() {
-        _discountQuote = null;
-        _quotedSubtotal = null;
-        _quotedCartFingerprint = null;
-        _quoteLoading = false;
-        _error =
-            'Diskon otomatis tidak tersedia; pesanan belum dikirim. $error';
-      });
     }
   }
 

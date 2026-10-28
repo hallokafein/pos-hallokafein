@@ -8,6 +8,7 @@ import 'package:dio/dio.dart';
 
 import '../../shared/app_theme.dart';
 import '../../shared/motion.dart';
+import '../../shared/skeleton.dart';
 import 'forecast_chart.dart';
 import 'inventory_report_tabs.dart';
 import 'pos_api_client.dart';
@@ -30,7 +31,12 @@ class QueueScreen extends ConsumerWidget {
       eyebrow: 'BAR · SAAT INI',
       title: 'Antrean racik',
       child: orders.isEmpty
-          ? const SizedBox.expand()
+          ? (pos.syncingOrders
+              ? const SkeletonList(
+                  rows: 3,
+                  label: 'Memuat transaksi dari server',
+                )
+              : const SizedBox.expand())
           : ListView.separated(
               key: const PageStorageKey<String>('queue-orders'),
               physics: const AlwaysScrollableScrollPhysics(),
@@ -266,8 +272,7 @@ class _OutletDataTransferTabState
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(posSessionProvider);
-    final ownerUnlocked = session?.role == 'OWNER' &&
-        !ref.watch(posApiClientProvider).isOfflineSession;
+    final ownerUnlocked = session?.role == 'OWNER';
     if (!ownerUnlocked) {
       return const Padding(
         padding: EdgeInsets.all(22),
@@ -510,8 +515,7 @@ class _BusinessIntelligenceScreenState
     final ownerModeActive = widget.isOwner &&
         session?.role == 'OWNER' &&
         session!.ownerModeExpiresAt != null &&
-        session.ownerModeExpiresAt!.isAfter(DateTime.now()) &&
-        !ref.watch(posApiClientProvider).isOfflineSession;
+        session.ownerModeExpiresAt!.isAfter(DateTime.now());
     final reportBounds = _selectedDateBounds();
     final shouldLoadSalesReport = tabs[selectedIndex] == 'Penjualan';
     final ownerAnalysisRequest = ownerModeActive && shouldLoadSalesReport;
@@ -1237,7 +1241,7 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
     final api = ref.read(posApiClientProvider);
     final session = ref.read(posSessionProvider);
     _itemsFuture = api.fetchInventoryItems();
-    if (widget.available && session != null && !api.isOfflineSession) {
+    if (widget.available && session != null) {
       _salesFuture = api.fetchSalesForecast();
     }
   }
@@ -1253,8 +1257,7 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(posSessionProvider);
-    final api = ref.watch(posApiClientProvider);
-    if (!widget.available || session == null || api.isOfflineSession) {
+    if (!widget.available || session == null) {
       return const Padding(
         padding: EdgeInsets.all(20),
         child: _EmptyPanel(
@@ -1887,6 +1890,15 @@ class _SalesReportTab extends StatelessWidget {
       future: reportRequest,
       builder: (context, snapshot) {
         final payload = snapshot.data;
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            payload == null) {
+          return const SkeletonList(
+            rows: 4,
+            rowHeight: 96,
+            label: 'Memuat ringkasan penjualan',
+            padding: EdgeInsets.fromLTRB(20, 22, 20, 20),
+          );
+        }
         final summary = payload?['summary'] is Map
             ? Map<String, dynamic>.from(payload!['summary'] as Map)
             : null;
@@ -2064,7 +2076,7 @@ class _SalesReportTab extends StatelessWidget {
                       ),
                       const SizedBox(height: 16),
                       const Text(
-                          'Hanya transaksi outlet ini yang tersinkron. Data tertunda tetap tampil lokal.',
+                          'Hanya transaksi outlet ini yang dimuat dari server.',
                           style: TextStyle(
                               fontSize: 10,
                               height: 1.4,
@@ -3510,11 +3522,6 @@ class _OrderCard extends StatelessWidget {
     final method = order.paymentMethod == PaymentMethod.cash
         ? 'Tunai'
         : 'QRIS dicatat manual (belum diverifikasi)';
-    final syncLabel = switch (order.syncStatus) {
-      SyncStatus.pending => 'Belum tersinkron',
-      SyncStatus.synced => 'Tersinkron',
-      SyncStatus.failed => 'Belum tersinkron · periksa koneksi',
-    };
     final statusColor = processing ? AppPalette.warning : AppPalette.success;
     final card = AnimatedContainer(
       duration: MotionDuration.resolve(context, MotionDuration.state),
@@ -3583,28 +3590,6 @@ class _OrderCard extends StatelessWidget {
           Text(formatRupiah(order.total),
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800))
         ]),
-        const SizedBox(height: 7),
-        Row(children: [
-          Icon(
-              order.syncStatus == SyncStatus.synced
-                  ? Icons.cloud_done_outlined
-                  : Icons.cloud_upload_outlined,
-              size: 12,
-              color: AppPalette.inkFaint),
-          const SizedBox(width: 5),
-          Expanded(
-              child: Text(syncLabel,
-                  style: const TextStyle(
-                      fontSize: 9, color: AppPalette.inkFaint))),
-          if (order.syncStatus != SyncStatus.synced)
-            TextButton(
-                onPressed: () => _retry(context),
-                style: TextButton.styleFrom(
-                    minimumSize: const Size(0, 28),
-                    padding: const EdgeInsets.symmetric(horizontal: 8)),
-                child:
-                    const Text('Coba sinkron', style: TextStyle(fontSize: 9)))
-        ]),
         if (onTap != null) ...[
           const SizedBox(height: 7),
           const Text('Ketuk untuk melihat rincian transaksi',
@@ -3646,14 +3631,6 @@ class _OrderCard extends StatelessWidget {
     final hour = local.hour.toString().padLeft(2, '0');
     final minute = local.minute.toString().padLeft(2, '0');
     return '${local.day}/${local.month}/${local.year} · $hour:$minute';
-  }
-
-  void _retry(BuildContext context) {
-    final container = ProviderScope.containerOf(context, listen: false);
-    container.read(posControllerProvider.notifier).retrySync(order);
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('Mencoba menyinkronkan transaksi dengan server.'),
-    ));
   }
 }
 
@@ -3727,11 +3704,6 @@ class _OrderDetailsDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCash = order.paymentMethod == PaymentMethod.cash;
-    final syncLabel = switch (order.syncStatus) {
-      SyncStatus.pending => 'Menunggu sinkronisasi server',
-      SyncStatus.synced => 'Tersinkron',
-      SyncStatus.failed => 'Belum tersinkron · periksa koneksi',
-    };
     return AlertDialog(
       title: Text('Transaksi #${order.id}',
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -3762,7 +3734,6 @@ class _OrderDetailsDialog extends StatelessWidget {
                             : 'Selesai')),
               ]),
               const SizedBox(height: 10),
-              _DetailValue(label: 'Status sinkronisasi', value: syncLabel),
               const Divider(height: 22),
               const Text('Item pesanan',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),

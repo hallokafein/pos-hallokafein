@@ -49,7 +49,8 @@ class PosState {
     this.ingredients = const [],
     this.recipeLines = const [],
     this.isOnline = true,
-    this.isSimulatingSync = false,
+    this.syncingOrders = false,
+    this.syncedOrderCount = 0,
   });
 
   final List<CartLine> cart;
@@ -60,14 +61,13 @@ class PosState {
   final List<Ingredient> ingredients;
   final List<RecipeLine> recipeLines;
   final bool isOnline;
-  final bool isSimulatingSync;
+  final bool syncingOrders;
+  final int syncedOrderCount;
 
   int get subtotal => cart.fold(0, (sum, line) => sum + line.lineTotal);
   PosBillBreakdown get bill => PosBillBreakdown.fromSubtotal(subtotal);
   int get total => bill.total;
   int get itemCount => cart.fold(0, (sum, line) => sum + line.quantity);
-  int get pendingSyncCount =>
-      orders.where((order) => order.syncStatus != SyncStatus.synced).length;
 
   PosState copyWith({
     List<CartLine>? cart,
@@ -78,7 +78,8 @@ class PosState {
     List<Ingredient>? ingredients,
     List<RecipeLine>? recipeLines,
     bool? isOnline,
-    bool? isSimulatingSync,
+    bool? syncingOrders,
+    int? syncedOrderCount,
   }) =>
       PosState(
         cart: cart ?? this.cart,
@@ -89,7 +90,8 @@ class PosState {
         ingredients: ingredients ?? this.ingredients,
         recipeLines: recipeLines ?? this.recipeLines,
         isOnline: isOnline ?? this.isOnline,
-        isSimulatingSync: isSimulatingSync ?? this.isSimulatingSync,
+        syncingOrders: syncingOrders ?? this.syncingOrders,
+        syncedOrderCount: syncedOrderCount ?? this.syncedOrderCount,
       );
 }
 
@@ -146,8 +148,24 @@ class PosController extends AsyncNotifier<PosState> {
 
   PosState get current => state.value ?? const PosState();
 
-  Future<void> refreshServerOrders() =>
-      current.isOnline ? _orders.refreshServerOrders() : Future<void>.value();
+  Future<void> refreshServerOrders() async {
+    if (!current.isOnline || current.syncingOrders) return;
+    state = AsyncData(
+      current.copyWith(syncingOrders: true, syncedOrderCount: 0),
+    );
+    try {
+      await _orders.refreshServerOrders(onProgress: (loaded) {
+        final latest = state.value;
+        if (latest == null) return;
+        state = AsyncData(latest.copyWith(syncedOrderCount: loaded));
+      });
+    } finally {
+      final latest = state.value;
+      if (latest != null) {
+        state = AsyncData(latest.copyWith(syncingOrders: false));
+      }
+    }
+  }
 
   Future<void> checkConnection() async {
     final api = ref.read(posApiClientProvider);
@@ -210,7 +228,7 @@ class PosController extends AsyncNotifier<PosState> {
   Future<void> setOnline(bool isOnline) async {
     _orders.setOnline(isOnline);
     state = AsyncData(current.copyWith(isOnline: isOnline));
-    if (isOnline) await _orders.refreshServerOrders();
+    if (isOnline) await refreshServerOrders();
   }
 
   Future<void> saveIngredient(Ingredient ingredient) async {
@@ -408,23 +426,5 @@ class PosController extends AsyncNotifier<PosState> {
 
   Future<void> markCompleted(PosOrder order) async {
     await _orders.updateFulfillment(order.id, FulfillmentStatus.completed);
-  }
-
-  Future<void> retrySync(PosOrder order) async {
-    if (!current.isOnline ||
-        current.usesServerCatalog ||
-        current.isSimulatingSync) {
-      return;
-    }
-    state = AsyncData(current.copyWith(isSimulatingSync: true));
-    try {
-      if (order.syncStatus == SyncStatus.failed) {
-        await _orders.updateSyncStatus(order.id, SyncStatus.pending);
-      }
-      await _orders.syncPendingOrders();
-      if (current.isOnline) await _orders.refreshServerOrders();
-    } finally {
-      state = AsyncData(current.copyWith(isSimulatingSync: false));
-    }
   }
 }

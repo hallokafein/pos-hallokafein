@@ -1,5 +1,5 @@
 name: hallo_kafein_pos
-description: Offline-capable POS for Hallo.Kafein.
+description: Server-backed POS for Hallo.Kafein; the local database holds a read cache and legacy-order recovery data.
 publish_to: 'none'
 version: 0.1.0+1
 

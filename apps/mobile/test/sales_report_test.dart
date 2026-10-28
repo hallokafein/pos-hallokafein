@@ -367,9 +367,6 @@ class _SalesReportApi extends PosApiClient {
   }
 
   @override
-  bool get isOfflineSession => false;
-
-  @override
   Future<Map<String, dynamic>> fetchSalesReport({
     String? from,
     String? to,

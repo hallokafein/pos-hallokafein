@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../shared/app_theme.dart';
 import '../../shared/motion.dart';
+import 'discount_provider.dart';
 import 'pos_controller.dart';
 import 'pos_models.dart';
 import 'pos_repository.dart';
@@ -44,10 +45,10 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
     super.dispose();
   }
 
-  Future<void> _completeOrder(PosState pos) async {
+  Future<void> _completeOrder(int total) async {
     final amount = parseRupiahInput(_cashReceivedController.text);
     if (_paymentMethod == PaymentMethod.cash &&
-        (amount == null || amount < pos.total)) {
+        (amount == null || amount < total)) {
       setState(() => _checkoutError =
           'Nominal tunai harus sama dengan atau lebih besar dari total.');
       return;
@@ -83,6 +84,11 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
   @override
   Widget build(BuildContext context) {
     final pos = ref.watch(posControllerProvider).value ?? const PosState();
+    final quoteState = ref.watch(discountQuoteProvider);
+    final quote = quoteState.value;
+    final bill = pos.usesServerCatalog && quote != null && !quoteState.isLoading
+        ? quote.bill
+        : pos.bill;
     final catalogProducts = ref.watch(menuProvider);
     final products = catalogProducts.where((product) {
       final matchesCategory =
@@ -114,7 +120,8 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
                 ),
                 if (wide) ...[
                   const SizedBox(width: 18),
-                  SizedBox(width: 355, child: _buildCart(pos)),
+                  SizedBox(
+                      width: 355, child: _buildCart(pos, bill, quoteState)),
                 ],
               ],
             ),
@@ -133,7 +140,7 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
                 ),
               ),
               child: pos.cart.isNotEmpty
-                  ? _mobileCartBar(pos)
+                  ? _mobileCartBar(pos, bill)
                   : const SizedBox.shrink(),
             ),
         ],
@@ -431,7 +438,7 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
         ),
       );
 
-  Widget _mobileCartBar(PosState pos) => SafeArea(
+  Widget _mobileCartBar(PosState pos, PosBillBreakdown bill) => SafeArea(
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 7),
@@ -495,8 +502,8 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
                         ),
                       ),
                       child: Text(
-                        formatRupiah(pos.total),
-                        key: ValueKey(pos.total),
+                        formatRupiah(bill.total),
+                        key: ValueKey(bill.total),
                         style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w800,
@@ -514,7 +521,11 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
         ),
       );
 
-  Widget _buildCart(PosState pos) {
+  Widget _buildCart(
+    PosState pos,
+    PosBillBreakdown bill,
+    AsyncValue<DiscountQuote?> quoteState,
+  ) {
     if (pos.cart.isEmpty) {
       return AnimatedSwitcher(
         duration: MotionDuration.resolve(context, MotionDuration.enter),
@@ -615,16 +626,42 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
             ),
             if (!pos.usesServerCatalog) _demoNote(),
             const SizedBox(height: 10),
-            _TotalRow(
-                label: 'Subtotal', value: formatRupiah(pos.bill.subtotal)),
+            _TotalRow(label: 'Subtotal', value: formatRupiah(bill.subtotal)),
             const SizedBox(height: 6),
-            _TotalRow(
-                label: 'Diskon (${PosBillBreakdown.discountPercent}%)',
-                value: formatRupiah(-pos.bill.discount)),
+            _TotalRow(label: 'Diskon', value: formatRupiah(-bill.discount)),
+            if (pos.usesServerCatalog && quoteState.isLoading)
+              const Padding(
+                padding: EdgeInsets.only(top: 4),
+                child: LinearProgressIndicator(
+                    key: ValueKey('cashier-discount-loading'), minHeight: 2),
+              )
+            else if (pos.usesServerCatalog && quoteState.hasError)
+              const Padding(
+                padding: EdgeInsets.only(top: 4),
+                child: Text(
+                  'Diskon otomatis tidak tersedia. Coba lagi sebelum menagih.',
+                  key: ValueKey('cashier-discount-error'),
+                  style: TextStyle(fontSize: 10, color: AppPalette.danger),
+                ),
+              )
+            else if (pos.usesServerCatalog &&
+                (quoteState.value?.presets.isNotEmpty ?? false))
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  quoteState.value!.presets
+                      .map((preset) =>
+                          '${preset['name']} · potongan ${formatRupiah((preset['amount'] as num?)?.toInt() ?? 0)}')
+                      .join('\n'),
+                  key: const ValueKey('cashier-discount-applied'),
+                  style:
+                      const TextStyle(fontSize: 10, color: AppPalette.success),
+                ),
+              ),
             const SizedBox(height: 6),
             _TotalRow(
                 label: 'Pajak (${PosBillBreakdown.taxPercent}%)',
-                value: formatRupiah(pos.bill.tax)),
+                value: formatRupiah(bill.tax)),
             const Divider(height: 23),
             AnimatedSwitcher(
               duration: MotionDuration.resolve(context, MotionDuration.state),
@@ -639,9 +676,9 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
                 ),
               ),
               child: _TotalRow(
-                key: ValueKey(pos.total),
+                key: ValueKey(bill.total),
                 label: 'Total tagihan',
-                value: formatRupiah(pos.total),
+                value: formatRupiah(bill.total),
                 large: true,
               ),
             ),
@@ -705,7 +742,7 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
                   labelText: 'Uang diterima',
                   isDense: true,
                   suffixIcon: TextButton(
-                    onPressed: () => _setCashReceived(pos.total),
+                    onPressed: () => _setCashReceived(bill.total),
                     child: const Text('Uang pas'),
                   ),
                 ),
@@ -727,7 +764,7 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
               child: FilledButton.icon(
                 onPressed: _completingOrder || pos.cart.isEmpty
                     ? null
-                    : () => _completeOrder(pos),
+                    : () => _completeOrder(bill.total),
                 icon: _completingOrder
                     ? const SizedBox(
                         width: 16,
@@ -815,11 +852,9 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
         final price = product.price +
             (selectedSize?.priceAdjustment ?? 0) +
             allSelected.fold<int>(0, (sum, item) => sum + item.priceAdjustment);
-        final canAdd =
-            (product.sizeVariants.isEmpty || selectedSize != null) &&
-                product.modifierGroups.every((group) =>
-                    (selected[group.id] ?? []).length >=
-                    group.minimumSelections);
+        final canAdd = (product.sizeVariants.isEmpty || selectedSize != null) &&
+            product.modifierGroups.every((group) =>
+                (selected[group.id] ?? []).length >= group.minimumSelections);
         return Padding(
           padding: EdgeInsets.fromLTRB(10, 12, 10, 12 + bottomInset),
           child: Container(
@@ -1030,7 +1065,8 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                           child: SizedBox(
-                              height: 48,                                  child: FilledButton(
+                              height: 48,
+                              child: FilledButton(
                                   onPressed: canAdd
                                       ? () => Navigator.pop(
                                             sheetContext,

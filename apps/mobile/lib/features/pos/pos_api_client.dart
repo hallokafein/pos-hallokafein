@@ -75,10 +75,8 @@ class PosApiClient {
   static const _cachedSessionKey = 'pos_cached_session';
 
   String? _token;
-  bool _isOfflineSession = false;
 
   bool get isAuthenticated => _token != null;
-  bool get isOfflineSession => _isOfflineSession;
 
   Future<bool> checkConnection() async {
     try {
@@ -109,7 +107,6 @@ class PosApiClient {
         return null;
       }
       await _storeCachedSession(data);
-      _isOfflineSession = false;
       return {...data, 'accessToken': token};
     } on DioException catch (error) {
       if (error.response?.statusCode == 401) {
@@ -120,7 +117,6 @@ class PosApiClient {
         // Retain the saved bearer token while offline, but do not trust cached
         // identity: callers stay at login until the server validates it.
         _token = null;
-        _isOfflineSession = false;
       }
       rethrow;
     } on FormatException {
@@ -175,14 +171,10 @@ class PosApiClient {
     }
     await setSessionToken(token);
     await _storeCachedSession(data);
-    _isOfflineSession = false;
     return data;
   }
 
   Future<Map<String, dynamic>> unlockOwnerMode(String pin) async {
-    if (_isOfflineSession) {
-      throw StateError('Owner mode is unavailable while offline');
-    }
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/auth/owner-mode/unlock',
       data: {'pin': pin},
@@ -200,9 +192,6 @@ class PosApiClient {
   }
 
   Future<Map<String, dynamic>> recordOwnerActivity() async {
-    if (_isOfflineSession) {
-      throw StateError('Owner mode is unavailable while offline');
-    }
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/auth/owner-mode/activity',
       options: _authOptions(),
@@ -728,9 +717,6 @@ class PosApiClient {
     bool allHistory = false,
     bool ownerAnalysis = false,
   }) async {
-    if (_isOfflineSession) {
-      throw StateError('Laporan penjualan memerlukan koneksi server');
-    }
     if ((from == null) != (to == null)) {
       throw ArgumentError('Tanggal mulai dan akhir harus diisi bersamaan');
     }
@@ -758,9 +744,6 @@ class PosApiClient {
     required String from,
     required String to,
   }) async {
-    if (_isOfflineSession) {
-      throw StateError('Analisis BI memerlukan koneksi server');
-    }
     final query = {'from': from, 'to': to};
     final responses = await Future.wait([
       _dio.get<Map<String, dynamic>>(
@@ -786,9 +769,6 @@ class PosApiClient {
   }
 
   Future<Uint8List> exportOutletWorkbook() async {
-    if (_isOfflineSession) {
-      throw StateError('Ekspor data outlet memerlukan koneksi server');
-    }
     final response = await _dio.get<List<int>>(
       '/api/v1/data-transfer/outlet/export',
       options: _authOptions().copyWith(responseType: ResponseType.bytes),
@@ -804,9 +784,6 @@ class PosApiClient {
     String? from,
     String? to,
   }) async {
-    if (_isOfflineSession) {
-      throw StateError('Laporan memerlukan koneksi server');
-    }
     if ((from == null) != (to == null)) {
       throw ArgumentError('Tanggal mulai dan akhir harus diisi bersamaan');
     }
@@ -833,9 +810,6 @@ class PosApiClient {
 
   Future<Map<String, dynamic>> _uploadOutletWorkbook(
       String path, Uint8List bytes) async {
-    if (_isOfflineSession) {
-      throw StateError('Transfer data outlet memerlukan koneksi server');
-    }
     final response = await _dio.post<Map<String, dynamic>>(
       path,
       data: FormData.fromMap({
@@ -903,8 +877,13 @@ class PosApiClient {
     return _decodeOrder(response.data!);
   }
 
-  Future<List<PosOrder>> fetchOrders({DateTime? from, DateTime? to}) async {
-    final result = <PosOrder>[];
+  /// Mengalirkan riwayat server halaman demi halaman supaya pemanggil dapat
+  /// menyimpannya bertahap tanpa menahan seluruh riwayat di memori.
+  Future<void> forEachOrderPage({
+    DateTime? from,
+    DateTime? to,
+    required Future<void> Function(List<PosOrder> orders) onPage,
+  }) async {
     final seenCursors = <String>{};
     String? cursor;
     do {
@@ -919,14 +898,25 @@ class PosApiClient {
         options: _authOptions(),
       );
       final body = response.data!;
-      result.addAll((body['orders'] as List<dynamic>)
-          .map((order) => _decodeOrder(order as Map<String, dynamic>)));
+      final page = (body['orders'] as List<dynamic>)
+          .map((order) => _decodeOrder(order as Map<String, dynamic>))
+          .toList(growable: false);
+      await onPage(page);
       final nextCursor = body['nextCursor'] as String?;
       if (nextCursor != null && !seenCursors.add(nextCursor)) {
         throw const FormatException('Orders API returned a repeated cursor');
       }
       cursor = nextCursor;
     } while (cursor != null);
+  }
+
+  Future<List<PosOrder>> fetchOrders({DateTime? from, DateTime? to}) async {
+    final result = <PosOrder>[];
+    await forEachOrderPage(
+      from: from,
+      to: to,
+      onPage: (orders) async => result.addAll(orders),
+    );
     return result;
   }
 
@@ -977,13 +967,11 @@ class PosApiClient {
 
   Future<void> setSessionToken(String token) async {
     _token = token;
-    _isOfflineSession = false;
     await _storage.write(_accessTokenKey, token);
   }
 
   Future<void> clearSession() async {
     _token = null;
-    _isOfflineSession = false;
     await Future.wait([
       _storage.delete(_accessTokenKey),
       _storage.delete(_cachedSessionKey),

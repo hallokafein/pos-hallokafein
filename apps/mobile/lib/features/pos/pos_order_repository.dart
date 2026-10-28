@@ -28,7 +28,7 @@ abstract interface class PosOrderRepository {
   Future<void> updateSyncStatus(String id, SyncStatus status);
   void setOnline(bool isOnline);
   Future<void> syncPendingOrders();
-  Future<void> refreshServerOrders();
+  Future<void> refreshServerOrders({void Function(int loaded)? onProgress});
   Future<List<Product>> refreshMenu();
   Future<void> saveServerMenuItem(Product product);
   Future<void> close();
@@ -121,10 +121,7 @@ class DriftPosOrderRepository implements PosOrderRepository {
   @override
   Future<PosOrder> createDirectOrder(PosOrder order) async {
     final client = api;
-    if (!_isOnline ||
-        client == null ||
-        !client.isAuthenticated ||
-        client.isOfflineSession) {
+    if (!_isOnline || client == null || !client.isAuthenticated) {
       throw StateError('Checkout memerlukan koneksi server aktif.');
     }
     final created = await client.createOrder(order);
@@ -268,37 +265,25 @@ class DriftPosOrderRepository implements PosOrderRepository {
   }
 
   @override
-  Future<void> refreshServerOrders() async {
+  Future<void> refreshServerOrders(
+      {void Function(int loaded)? onProgress}) async {
     final client = api;
     if (!_isOnline || client == null || !client.isAuthenticated) return;
     try {
-      final remoteOrders = await client.fetchOrders();
-      for (final order in remoteOrders) {
-        final existing = await database.orderById(order.id);
-        if (existing == null) {
-          await database.cacheServerOrder(
-            order.id,
-            order.encode(),
-            order.createdAt,
-            fulfillmentStatus: order.fulfillmentStatus.name,
-            cashAmountReceived: order.amountReceived,
-            cashChange: order.change,
-          );
-        } else if (existing.hasServerCopy &&
-            !existing.needsFulfillmentSync &&
-            existing.syncStatus == SyncStatus.synced.name &&
-            (existing.fulfillmentStatus != order.fulfillmentStatus.name ||
-                existing.payloadJson != order.encode())) {
-          await database.cacheServerOrder(
-            order.id,
-            order.encode(),
-            order.createdAt,
-            fulfillmentStatus: order.fulfillmentStatus.name,
-            cashAmountReceived: order.amountReceived,
-            cashChange: order.change,
-          );
-        }
-      }
+      // Setelah sinkron pertama, cukup tarik transaksi yang lebih baru dari
+      // yang tersimpan. Overlap kecil menutup order yang sempat terlewat.
+      final newest = await database.latestServerOrderCreatedAt();
+      final from = newest?.subtract(const Duration(minutes: 5));
+      var loaded = 0;
+      await client.forEachOrderPage(
+          from: from,
+          onPage: (orders) async {
+            await database.cacheServerOrders(orders);
+            loaded += orders.length;
+            onProgress?.call(loaded);
+            // Beri kesempatan UI merender di antara halaman.
+            await Future<void>.delayed(Duration.zero);
+          });
       await syncPendingOrders();
     } on DioException {
       if (_isOnline) rethrow;
@@ -456,10 +441,7 @@ class MemoryPosOrderRepository implements PosOrderRepository {
   @override
   Future<PosOrder> createDirectOrder(PosOrder order) async {
     final api = _api;
-    if (!_isOnline ||
-        api == null ||
-        !api.isAuthenticated ||
-        api.isOfflineSession) {
+    if (!_isOnline || api == null || !api.isAuthenticated) {
       throw StateError('Checkout memerlukan koneksi server aktif.');
     }
     final created = await api.createOrder(order);
@@ -566,11 +548,13 @@ class MemoryPosOrderRepository implements PosOrderRepository {
   }
 
   @override
-  Future<void> refreshServerOrders() async {
+  Future<void> refreshServerOrders(
+      {void Function(int loaded)? onProgress}) async {
     final api = _api;
     if (!_isOnline || api == null || !api.isAuthenticated) return;
     try {
       final remote = await api.fetchOrders();
+      onProgress?.call(remote.length);
       _serverOrderIds.addAll(remote.map((order) => order.id));
       final remoteById = {for (final order in remote) order.id: order};
       for (var index = 0; index < _orders.length; index++) {

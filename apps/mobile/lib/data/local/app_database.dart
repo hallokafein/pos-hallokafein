@@ -168,6 +168,76 @@ class AppDatabase extends _$AppDatabase {
             ..where((row) => row.idempotencyKey.equals(id)))
           .getSingleOrNull();
 
+  /// Waktu order server terbaru yang tersimpan. Dipakai untuk menarik hanya
+  /// transaksi baru saat menyegarkan riwayat.
+  Future<DateTime?> latestServerOrderCreatedAt() async {
+    final row = await (selectOnly(pendingOrderOutbox)
+          ..addColumns([pendingOrderOutbox.createdAt.max()])
+          ..where(pendingOrderOutbox.hasServerCopy.equals(true)))
+        .getSingle();
+    return row.read(pendingOrderOutbox.createdAt.max());
+  }
+
+  /// Menyimpan satu halaman riwayat server dalam satu transaksi supaya stream
+  /// [watchOrders] memancarkan daftar sekali per halaman, bukan sekali per
+  /// order. Baris yang tidak berubah dilewati agar tidak memicu render ulang.
+  Future<int> cacheServerOrders(List<PosOrder> orders) async {
+    if (orders.isEmpty) return 0;
+    final ids = orders.map((order) => order.id).toList(growable: false);
+    final existingRows = await (select(pendingOrderOutbox)
+          ..where((row) => row.idempotencyKey.isIn(ids)))
+        .get();
+    final existing = {
+      for (final row in existingRows) row.idempotencyKey: row,
+    };
+    final pending = <PendingOrderOutboxCompanion>[];
+    for (final order in orders) {
+      final payload = order.encode();
+      final row = existing[order.id];
+      if (row == null) {
+        pending.add(PendingOrderOutboxCompanion.insert(
+          idempotencyKey: order.id,
+          payloadJson: payload,
+          createdAt: order.createdAt,
+          fulfillmentStatus: Value(order.fulfillmentStatus.name),
+          syncStatus: const Value('synced'),
+          hasServerCopy: const Value(true),
+          cashAmountReceived: Value(order.amountReceived),
+          cashChange: Value(order.change),
+        ));
+        continue;
+      }
+      // Jangan timpa order lokal yang belum terkirim atau sedang diubah.
+      if (!row.hasServerCopy ||
+          row.needsFulfillmentSync ||
+          row.syncStatus != 'synced') {
+        continue;
+      }
+      if (row.payloadJson == payload &&
+          row.fulfillmentStatus == order.fulfillmentStatus.name) {
+        continue;
+      }
+      pending.add(PendingOrderOutboxCompanion.insert(
+        idempotencyKey: order.id,
+        payloadJson: payload,
+        createdAt: order.createdAt,
+        fulfillmentStatus: Value(order.fulfillmentStatus.name),
+        syncStatus: const Value('synced'),
+        hasServerCopy: const Value(true),
+        cashAmountReceived:
+            Value(order.amountReceived ?? row.cashAmountReceived),
+        cashChange: Value(order.change ?? row.cashChange),
+      ));
+    }
+    if (pending.isEmpty) return 0;
+    await transaction(() async {
+      await batch((batch) {
+        batch.insertAllOnConflictUpdate(pendingOrderOutbox, pending);
+      });
+    });
+    return pending.length;
+  }
+
   Stream<List<MenuPricingEntry>> watchMenuPricing() =>
       select(menuPricingEntries).watch();
 

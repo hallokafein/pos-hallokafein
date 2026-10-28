@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hallo_kafein_pos/features/pos/cashier_screen.dart';
 import 'package:hallo_kafein_pos/features/pos/checkout_screen.dart';
 import 'package:hallo_kafein_pos/features/pos/pos_api_client.dart';
 import 'package:hallo_kafein_pos/features/pos/pos_controller.dart';
@@ -43,9 +44,47 @@ void main() {
         find.textContaining('Diskon otomatis tidak tersedia'), findsOneWidget);
     expect(
         find.byKey(const ValueKey('discount-online-required')), findsNothing);
-    expect(find.byKey(const ValueKey('automatic-discount-pending')),
-        findsOneWidget);
+    expect(
+        find.byKey(const ValueKey('automatic-discount-error')), findsOneWidget);
     expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('cashier panel shows the automatic discount and discounted total',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1200, 1400);
+    final container = ProviderContainer(
+      overrides: [
+        posControllerProvider
+            .overrideWith(_ServerCatalogCheckoutController.new),
+        posApiClientProvider.overrideWithValue(_ImmediateQuoteApi()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(posControllerProvider.future);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        home: Scaffold(
+          body: CashierScreen(
+            onCheckout: () {},
+            onCompleteOrder: (method, amountReceived) async => null,
+          ),
+        ),
+      ),
+    ));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('- Rp5.000'), findsOneWidget);
+    expect(find.text('Promo Latte · potongan Rp5.000'), findsOneWidget);
+    expect(find.text('Rp26.000'), findsWidgets,
+        reason: 'the payable total must use the discounted quote');
 
     await tester.pumpWidget(const SizedBox.shrink());
     tester.view.resetPhysicalSize();
@@ -158,11 +197,18 @@ Map<String, dynamic> _quote({
   };
 }
 
-class _QueuedDiscountQuoteApi extends PosApiClient {
-  _QueuedDiscountQuoteApi() : super(baseUrl: 'https://pos.example.test');
+class _ImmediateQuoteApi extends PosApiClient {
+  _ImmediateQuoteApi() : super(baseUrl: 'https://pos.example.test');
 
   @override
-  bool get isOfflineSession => false;
+  Future<Map<String, dynamic>> quoteDiscount(
+    List<Map<String, Object?>> lines,
+  ) async =>
+      _quote(subtotal: 28000, discount: 5000);
+}
+
+class _QueuedDiscountQuoteApi extends PosApiClient {
+  _QueuedDiscountQuoteApi() : super(baseUrl: 'https://pos.example.test');
 
   final requests = <List<Map<String, Object?>>>[];
   final _responses = <Completer<Map<String, dynamic>>>[];

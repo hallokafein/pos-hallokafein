@@ -17,9 +17,11 @@ void main() {
   late DriftPosOrderRepository repository;
   late PosOrder pendingOrder;
   var createCalls = 0;
+  final orderListFrom = <String?>[];
 
   setUp(() async {
     createCalls = 0;
+    orderListFrom.clear();
     tempDirectory = await Directory.systemTemp.createTemp('pos-offline-it-');
     final databaseFile = File('${tempDirectory.path}/pos.sqlite');
     database = AppDatabase(NativeDatabase(databaseFile));
@@ -36,6 +38,7 @@ void main() {
           );
         }
         if (request.path == '/api/v1/orders' && request.method == 'GET') {
+          orderListFrom.add(request.uri.queryParameters['from']);
           return _jsonResponse({
             'orders': [_serverOrderJson('server-only-order')],
             'nextCursor': null,
@@ -107,6 +110,22 @@ void main() {
       createCalls,
       0,
       reason: 'legacy unsent order requires manual key lookup/recovery',
+    );
+  });
+
+  test('refreshes only orders newer than the newest cached server order',
+      () async {
+    await repository.refreshServerOrders();
+    expect(orderListFrom, [null]);
+
+    await repository.refreshServerOrders();
+    final from = orderListFrom.last;
+    expect(from, isNotNull);
+    expect(
+      DateTime.parse(from!).isBefore(DateTime.utc(2026, 10, 2, 10)),
+      isTrue,
+      reason: 'the overlapping window must start shortly before the newest '
+          'cached order',
     );
   });
 
