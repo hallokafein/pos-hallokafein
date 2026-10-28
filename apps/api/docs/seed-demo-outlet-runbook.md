@@ -1,5 +1,8 @@
 # Seed outlet demo setelah pull di server
 
+Versi perintah copy-paste ada di
+[seed-demo-outlet-commands.md](seed-demo-outlet-commands.md).
+
 Panduan ini dijalankan **setelah** kode terbaru di-pull di server. Isinya: rebuild
 image API, membuat satu outlet demo + akun Owner, mengisi 120 hari data sintetis
 dengan `forecast-scenario-seed`, memverifikasinya, lalu menghapusnya kembali dengan
