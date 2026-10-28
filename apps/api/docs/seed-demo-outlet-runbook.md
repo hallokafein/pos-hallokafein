@@ -17,6 +17,11 @@ panduan ini untuk kasus ketika seed memang harus masuk ke database server.
 
 ## 0. Prasyarat
 
+Saat menjalankan panduan ini di staging, ganti `/opt/hallo-kafein` dengan folder
+staging (mis. `/opt/hallo-kafein-staging`) dan ganti nama container
+`hallo-kafein-db-1`/`hallo-kafein-api-1` dengan nama yang tercetak pada
+`sudo docker compose ps`. Semua perintah lain tetap sama.
+
 - [ ] Perubahan lokal di server sudah di-commit atau tidak ada (`git status --short` kosong).
 - [ ] Waktu dipilih saat kasir tidak sedang melayani; rebuild + restart API memutus koneksi beberapa detik.
 - [ ] Ruang disk cukup untuk backup: `df -h /`.
