@@ -472,8 +472,8 @@ void main() {
     await tester.tap(find.text('Latte').last);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('beans:')), findsNothing);
-    await tester.ensureVisible(
-        find.byKey(const ValueKey('recipe-add-ingredient-')));
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('recipe-add-ingredient-')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('recipe-add-ingredient-')));
     await tester.pumpAndSettle();
@@ -1284,7 +1284,7 @@ void main() {
     final savedOrders = await repository.watchOrders().first;
     expect(savedOrders, hasLength(1));
     expect(savedOrders.single.paymentMethod, PaymentMethod.cash);
-    expect(savedOrders.single.fulfillmentStatus, FulfillmentStatus.completed);
+    expect(savedOrders.single.fulfillmentStatus, FulfillmentStatus.processing);
     expect(savedOrders.single.amountReceived, savedOrders.single.total);
     expect(savedOrders.single.change, 0);
     expect(container.read(posControllerProvider).requireValue.cart, isEmpty);
@@ -1369,7 +1369,7 @@ void main() {
     expect(api.createOrderCalls, 1);
     expect(checkoutResponse?.paymentMethod, PaymentMethod.qris);
     expect(saved.paymentMethod, PaymentMethod.qris);
-    expect(saved.fulfillmentStatus, FulfillmentStatus.completed);
+    expect(saved.fulfillmentStatus, FulfillmentStatus.processing);
     expect(saved.amountReceived, isNull);
     expect(tester.takeException(), isNull);
 
@@ -1492,7 +1492,7 @@ void main() {
     final saved = (await repository.watchOrders().first).single;
     expect(completedOrder?.lines.single.quantity, 2);
     expect(saved.paymentMethod, PaymentMethod.qris);
-    expect(saved.fulfillmentStatus, FulfillmentStatus.completed);
+    expect(saved.fulfillmentStatus, FulfillmentStatus.processing);
     expect(saved.amountReceived, isNull);
     expect(saved.change, isNull);
     expect(tester.takeException(), isNull);
@@ -2273,9 +2273,12 @@ const sizedLatteForTest = Product(
   accent: 0xff315b49,
   modifierGroups: [],
   sizeVariants: [
-    MenuSizeVariant(id: 'regular', name: 'Regular', hpp: 4000, priceAdjustment: 0),
-    MenuSizeVariant(id: 'medium', name: 'Medium', hpp: 5000, priceAdjustment: 3000),
-    MenuSizeVariant(id: 'large', name: 'Large', hpp: 9000, priceAdjustment: 6000),
+    MenuSizeVariant(
+        id: 'regular', name: 'Regular', hpp: 4000, priceAdjustment: 0),
+    MenuSizeVariant(
+        id: 'medium', name: 'Medium', hpp: 5000, priceAdjustment: 3000),
+    MenuSizeVariant(
+        id: 'large', name: 'Large', hpp: 9000, priceAdjustment: 6000),
   ],
 );
 

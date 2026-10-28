@@ -948,7 +948,8 @@ class _CashierRouteState extends ConsumerState<CashierRoute> {
     );
     if (order != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Pesanan #${order.id} selesai dan tersimpan.')),
+        SnackBar(
+            content: Text('Pesanan #${order.id} tercatat dan masuk antrean.')),
       );
       context.go('/queue');
     }
@@ -968,7 +969,8 @@ class _CashierRouteState extends ConsumerState<CashierRoute> {
     );
     if (order != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Pesanan #${order.id} selesai dan tersimpan.')),
+        SnackBar(
+            content: Text('Pesanan #${order.id} tercatat dan masuk antrean.')),
       );
       context.go('/queue');
     }

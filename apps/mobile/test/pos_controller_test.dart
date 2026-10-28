@@ -138,6 +138,8 @@ void main() {
     expect(order.total, 31000);
     expect(order.amountReceived, 50000);
     expect(order.change, 19000);
+    expect(order.fulfillmentStatus, FulfillmentStatus.processing,
+        reason: 'a new order must reach the queue before it is completed');
     expect(container.read(posControllerProvider).requireValue.cart, isEmpty);
     await controller.markCompleted(order);
 

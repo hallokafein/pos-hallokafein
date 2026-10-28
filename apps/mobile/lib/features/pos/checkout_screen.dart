@@ -682,7 +682,8 @@ Future<PosOrder?> completeOrder({
   if (order == null) {
     throw StateError('Order could not be saved after receipt confirmation.');
   }
-  await controller.markCompleted(order);
+  // Pesanan dibiarkan PROCESSING supaya masuk antrean racik; barista yang
+  // menandainya selesai lewat layar Antrean.
   return order;
 }
 
