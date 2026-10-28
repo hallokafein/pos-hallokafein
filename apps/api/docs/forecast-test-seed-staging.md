@@ -291,7 +291,7 @@ Selesaikan referensi tersebut secara manual (atau pakai `--outlet`/`--seed` untu
 
 Cleanup di atas hanya menghapus baris fixture; outlet dan akun Owner test tetap ada. Bila tujuannya membuang seluruh outlet demo, gunakan CLI `delete-test-outlet.js`.
 
-CLI ini hanya mau menghapus outlet yang seluruh order, bahan, dan menunya bertanda fixture demo (`forecast-scenario-v1:`/`forecast-demo-v1:` untuk order, `DEMO-SCN-`/`FORECAST-DEMO-` untuk kode). Outlet yang punya satu saja data lain ditolak tanpa perubahan. Pola pemakaian: dry run dulu, lalu `--apply`.
+CLI ini memeriksa setiap tabel yang akan dihapus. Tabel berfixture harus dapat dilacak ke penanda demo (`forecast-scenario-v1:`/`forecast-demo-v1:` untuk order, `DEMO-SCN-`/`FORECAST-DEMO-` untuk kode bahan, `DEMO-`/`FORECAST-DEMO-` untuk kode menu; order line, gerakan stok, resep, dan baris `analytics.*` diperiksa lewat relasi ke order/bahan/menu itu). Tabel yang tidak pernah diisi seed — supplier, purchase order, goods receipt, stocktake, kemasan, biaya operasional, hari libur, diskon, modifier, varian/versi resep — harus kosong. Satu baris non-demo pada tabel mana pun membatalkan seluruh transaksi. Hanya `users`, `auth_sessions`, dan `analytics.etl_watermark` yang dikecualikan karena merupakan baris turunan outlet tanpa penanda. Pola pemakaian: dry run dulu, lalu `--apply`.
 
 ```bash
 sudo docker compose exec api \

@@ -64,32 +64,6 @@ function printSummary(label: string, counts: RowCounts): void {
   console.log(`Total baris: ${totalOf(counts)} (belum termasuk baris outlet)`);
 }
 
-async function collectSample(
-  prisma: PrismaClient,
-  outletId: string,
-): Promise<{
-  orderIdempotencyKeys: string[];
-  inventoryItemCodes: string[];
-  menuItemCodes: string[];
-}> {
-  const [orders, items, menus] = await Promise.all([
-    prisma.order.findMany({
-      where: { outletId },
-      select: { idempotencyKey: true },
-    }),
-    prisma.inventoryItem.findMany({
-      where: { outletId },
-      select: { code: true },
-    }),
-    prisma.menuItem.findMany({ where: { outletId }, select: { code: true } }),
-  ]);
-  return {
-    orderIdempotencyKeys: orders.map((order) => order.idempotencyKey),
-    inventoryItemCodes: items.map((item) => item.code),
-    menuItemCodes: menus.map((menu) => menu.code),
-  };
-}
-
 async function run(): Promise<void> {
   const parsed = parseDeleteOutletArgs(process.argv.slice(2));
   if (parsed.help) {
@@ -117,7 +91,13 @@ async function run(): Promise<void> {
   assertDatabaseConfirmation(parsed.confirmation, target.databaseName);
 
   const prisma = new PrismaClient({
-    adapter: new PrismaPg({ connectionString }),
+    adapter: new PrismaPg(
+      {
+        connectionString,
+        options: `-c search_path=${target.schema}`,
+      },
+      { schema: target.schema },
+    ),
   });
   try {
     await prisma.$connect();
@@ -134,14 +114,15 @@ async function run(): Promise<void> {
     }
     assertOutletNameConfirmation(parsed.outletNameConfirmation, outlet.name);
 
-    const sample = await collectSample(prisma, outlet.id);
-    const violations = findDemoViolations(sample);
+    const violations = await findDemoViolations(prisma, outlet.id);
     const counts = await countOutletRows(prisma, outlet.id);
 
     console.log(
       parsed.apply ? 'Mode       : HAPUS (--apply)' : 'Mode       : DRY RUN',
     );
-    console.log(`Database   : ${target.databaseName} @ ${target.host}`);
+    console.log(
+      `Database   : ${target.databaseName} @ ${target.host}${target.schema === 'public' ? '' : ` (schema ${target.schema})`}`,
+    );
     console.log(
       `Outlet     : ${outlet.name} (${outlet.id}, ${outlet.timezone})`,
     );
@@ -152,9 +133,7 @@ async function run(): Promise<void> {
         '\nOutlet ini berisi data yang bukan fixture demo, jadi TIDAK dihapus:',
       );
       for (const violation of violations) {
-        console.log(
-          `  - ${violation.label}: ${violation.examples.join(', ')}${violation.examples.length === 5 ? ', ...' : ''}`,
-        );
+        console.log(`  - ${violation.table}: ${violation.count} baris`);
       }
       throw new OutletDeletionError(
         'NOT_A_DEMO_OUTLET',

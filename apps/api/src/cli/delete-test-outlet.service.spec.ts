@@ -6,9 +6,14 @@ import {
   assertOutletNameConfirmation,
   buildDeletionOrderIndex,
   countSql,
+  DEMO_INVENTORY_CODE_PREFIXES,
+  DEMO_MENU_CODE_PREFIXES,
+  DEMO_TABLE_RULES,
   deleteOutletHelp,
   deletionSql,
-  findDemoViolations,
+  demoRuleCoverageGaps,
+  demoRuleKey,
+  demoTableViolationSql,
   isSafeDatabaseSuffix,
   OUTLET_DELETE_ALLOWED_DATABASE_ENV,
   OUTLET_TABLE_DELETE_ORDER,
@@ -93,7 +98,29 @@ describe('database target guards', () => {
       parseDatabaseTarget(
         'postgresql://demo:secret@db:5432/hallo_kafein_demo_test?schema=public',
       ),
-    ).toEqual({ databaseName: 'hallo_kafein_demo_test', host: 'db' });
+    ).toEqual({
+      databaseName: 'hallo_kafein_demo_test',
+      host: 'db',
+      schema: 'public',
+    });
+  });
+
+  it('reads the schema from the URL and defaults to public', () => {
+    expect(
+      parseDatabaseTarget(
+        'postgresql://demo:secret@db:5432/hallo_kafein_demo_test?schema=pos_it_123',
+      ).schema,
+    ).toBe('pos_it_123');
+    expect(
+      parseDatabaseTarget(
+        'postgresql://demo:secret@db:5432/hallo_kafein_demo_test',
+      ).schema,
+    ).toBe('public');
+    expect(() =>
+      parseDatabaseTarget(
+        'postgresql://demo:secret@db:5432/hallo_kafein_demo_test?schema=pos%3Bdrop',
+      ),
+    ).toThrow(OutletDeletionError);
   });
 
   it('rejects non-postgres and empty database names', () => {
@@ -143,51 +170,126 @@ describe('database target guards', () => {
   });
 });
 
-describe('demo fixture guard', () => {
-  it('accepts an outlet whose rows all carry demo markers', () => {
+describe('demo fixture rules', () => {
+  const ruleFor = (table: string, schema?: 'analytics') => {
+    const rule = DEMO_TABLE_RULES.find(
+      (candidate) => candidate.table === table && candidate.schema === schema,
+    );
+    expect(rule).toBeDefined();
+    return rule!;
+  };
+
+  it('covers every table in the deletion plan exactly once', () => {
+    expect(demoRuleCoverageGaps()).toEqual([]);
+    const keys = DEMO_TABLE_RULES.map(demoRuleKey);
+    expect(new Set(keys).size).toBe(OUTLET_TABLE_DELETE_ORDER.length);
+  });
+
+  it('traces every fixture table to the demo markers', () => {
+    expect(demoTableViolationSql(ruleFor('orders'))).toContain(
+      "idempotency_key LIKE 'forecast-scenario-v1:%'",
+    );
+    expect(demoTableViolationSql(ruleFor('orders'))).toContain(
+      "idempotency_key LIKE 'forecast-demo-v1:%'",
+    );
+    expect(demoTableViolationSql(ruleFor('orders'))).toContain('AND NOT (');
+    expect(demoTableViolationSql(ruleFor('menu_items'))).toContain(
+      "code LIKE 'DEMO-%'",
+    );
+    expect(demoTableViolationSql(ruleFor('inventory_items'))).toContain(
+      "code LIKE 'DEMO-SCN-%'",
+    );
+    expect(demoTableViolationSql(ruleFor('inventory_items'))).toContain(
+      "code LIKE 'FORECAST-DEMO-%'",
+    );
+    expect(demoTableViolationSql(ruleFor('order_lines'))).toContain(
+      'order_id IN (SELECT id FROM orders',
+    );
+    expect(demoTableViolationSql(ruleFor('stock_movements'))).toContain(
+      "idempotency_key LIKE 'forecast-scenario-v1:%'",
+    );
     expect(
-      findDemoViolations({
-        orderIdempotencyKeys: [
-          'forecast-scenario-v1:outlet:item:order:2026-10-01',
-          'forecast-demo-v1:outlet:item:order:2026-10-02',
-        ],
-        inventoryItemCodes: ['DEMO-SCN-BEANS', 'FORECAST-DEMO-BEANS'],
-        menuItemCodes: ['DEMO-SCN-ESPRESSO', 'FORECAST-DEMO-1-DRINK'],
-      }),
-    ).toEqual([]);
-  });
-
-  it('accepts an outlet that has no sales or catalog yet', () => {
+      demoTableViolationSql(ruleFor('fact_stock_movement', 'analytics')),
+    ).toContain('movement_id IN (SELECT id FROM stock_movements');
+    expect(demoTableViolationSql(ruleFor('inventory_recipes'))).toContain(
+      'menu_item_id IN (SELECT id FROM menu_items',
+    );
+    expect(demoTableViolationSql(ruleFor('recipe_lines'))).toContain(
+      'recipe_id IN (SELECT id FROM inventory_recipes',
+    );
     expect(
-      findDemoViolations({
-        orderIdempotencyKeys: [],
-        inventoryItemCodes: [],
-        menuItemCodes: [],
-      }),
-    ).toEqual([]);
+      demoTableViolationSql(ruleFor('fact_sale_line', 'analytics')),
+    ).toContain(
+      'FROM analytics.fact_sale_line WHERE outlet_id = $1::uuid AND NOT (order_id IN (SELECT id FROM orders',
+    );
+    expect(
+      demoTableViolationSql(ruleFor('dim_inventory_item', 'analytics')),
+    ).toContain('inventory_item_id IN (SELECT id FROM inventory_items');
   });
 
-  it('blocks real data on any of the three markers', () => {
-    const violations = findDemoViolations({
-      orderIdempotencyKeys: ['kasir-1730000000-abcd'],
-      inventoryItemCodes: ['SUSU-FRESH'],
-      menuItemCodes: ['LATTE'],
-    });
-    expect(violations.map((violation) => violation.label)).toEqual([
-      'order dengan idempotency key non-demo',
-      'bahan dengan kode non-demo',
-      'menu dengan kode non-demo',
-    ]);
-    expect(violations[0].examples).toEqual(['kasir-1730000000-abcd']);
+  it('accepts the codes the scenario and legacy seeds actually write', () => {
+    const matches = (prefixes: readonly string[], code: string) =>
+      prefixes.some((prefix) => code.startsWith(prefix));
+
+    for (const code of ['DEMO-ESP', 'DEMO-LAT', 'DEMO-EKS']) {
+      expect(matches(DEMO_MENU_CODE_PREFIXES, code)).toBe(true);
+    }
+    for (const code of ['DEMO-SCN-BEANS', 'DEMO-SCN-CUP']) {
+      expect(matches(DEMO_INVENTORY_CODE_PREFIXES, code)).toBe(true);
+    }
+    for (const code of ['FORECAST-DEMO-1-DRINK', 'FORECAST-DEMO-BEANS']) {
+      expect(matches(DEMO_MENU_CODE_PREFIXES, code)).toBe(true);
+      expect(matches(DEMO_INVENTORY_CODE_PREFIXES, code)).toBe(true);
+    }
+    for (const code of ['LATTE', 'SUSU-FRESH']) {
+      expect(matches(DEMO_MENU_CODE_PREFIXES, code)).toBe(false);
+      expect(matches(DEMO_INVENTORY_CODE_PREFIXES, code)).toBe(false);
+    }
   });
 
-  it('keeps at most five examples per violation', () => {
-    const violations = findDemoViolations({
-      orderIdempotencyKeys: ['a', 'b', 'c', 'd', 'e', 'f', 'g'],
-      inventoryItemCodes: [],
-      menuItemCodes: [],
-    });
-    expect(violations[0].examples).toHaveLength(5);
+  it('requires tables the seed never writes to be empty', () => {
+    for (const table of [
+      'suppliers',
+      'purchase_orders',
+      'purchase_order_items',
+      'goods_receipts',
+      'goods_receipt_lines',
+      'monthly_stocktakes',
+      'monthly_stocktake_lines',
+      'monthly_stocktake_events',
+      'operating_expenses',
+      'holiday_calendar',
+      'discount_presets',
+      'discount_preset_menus',
+      'modifier_groups',
+      'modifier_options',
+      'menu_modifier_groups',
+      'menu_modifier_group_options',
+      'recipe_size_variants',
+      'recipe_size_variant_lines',
+      'recipe_versions',
+      'recipe_version_components',
+      'recipe_components',
+      'inventory_package_lots',
+      'opened_inventory_packages',
+      'menu_availability_events',
+      'menu_price_history',
+    ]) {
+      expect(ruleFor(table).kind).toBe('never-seeded');
+      expect(demoTableViolationSql(ruleFor(table))).toBe(
+        `SELECT count(*)::bigint AS count FROM ${table} WHERE outlet_id = $1::uuid`,
+      );
+    }
+  });
+
+  it('skips only derived rows that cannot carry a fixture marker', () => {
+    expect(ruleFor('users').kind).toBe('derived');
+    expect(ruleFor('auth_sessions').kind).toBe('derived');
+    expect(ruleFor('etl_watermark', 'analytics').kind).toBe('derived');
+    expect(demoTableViolationSql(ruleFor('users'))).toBeNull();
+    expect(
+      demoTableViolationSql(ruleFor('etl_watermark', 'analytics')),
+    ).toBeNull();
   });
 });
 
@@ -259,9 +361,9 @@ describe('SQL builders', () => {
   it('builds counting queries for each scope', () => {
     expect(countSql({ table: 'orders' })).toContain('FROM orders');
     expect(countSql({ table: 'auth_sessions' })).toContain('JOIN users u');
-    expect(countSql({ table: 'fact_sale_line', schema: 'analytics' })).toContain(
-      'FROM analytics.fact_sale_line',
-    );
+    expect(
+      countSql({ table: 'fact_sale_line', schema: 'analytics' }),
+    ).toContain('FROM analytics.fact_sale_line');
     expect(AUTH_SESSION_RESIDUAL_SQL).toContain('JOIN users u');
   });
 

@@ -15,15 +15,33 @@ import {
  * 3. Nama database tanpa suffix aman hanya diterima bila namanya tercantum pada
  *    `OUTLET_DELETE_ALLOWED_DATABASE` (dipisah koma). Jadi penghapusan di
  *    produksi tidak pernah menjadi perintah sekali jalan yang tidak disengaja.
- * 4. Semua order, bahan, dan menu pada outlet harus bertanda fixture demo;
- *    satu baris lain saja membatalkan penghapusan.
+ * 4. Setiap tabel yang dihapus diperiksa, bukan hanya order/bahan/menu:
+ *    - tabel berfixture (`orders`, `order_lines`, `stock_movements`,
+ *      `inventory_items`, `menu_items`, resep, dan baris `analytics.*`) harus
+ *      seluruhnya dapat dilacak ke marker demo: `forecast-scenario-v1:` /
+ *      `forecast-demo-v1:` untuk order, `DEMO-SCN-` / `FORECAST-DEMO-` untuk
+ *      bahan, `DEMO-` / `FORECAST-DEMO-` untuk menu;
+ *    - tabel yang tidak pernah diisi seed harus kosong, sehingga satu supplier,
+ *      purchase order, stocktake, biaya, atau hari libur buatan tangan sudah
+ *      cukup untuk membatalkan penghapusan;
+ *    - `users`, `auth_sessions`, dan `analytics.etl_watermark` adalah baris
+ *      turunan outlet tanpa marker, jadi tidak dapat diperiksa dengan cara itu.
  * 5. Default DRY RUN. Penghapusan nyata hanya dengan `--apply`.
  */
 
-export const OUTLET_DELETE_ALLOWED_DATABASE_ENV = 'OUTLET_DELETE_ALLOWED_DATABASE';
+export const OUTLET_DELETE_ALLOWED_DATABASE_ENV =
+  'OUTLET_DELETE_ALLOWED_DATABASE';
 
-/** Prefix kode bahan/menu milik fixture seed Forecast. */
-export const DEMO_CODE_PREFIXES = ['DEMO-SCN-', 'FORECAST-DEMO-'] as const;
+/**
+ * Prefix kode milik fixture seed. Bahan skenario memakai `DEMO-SCN-*`, sedangkan
+ * menunya `DEMO-ESP`, `DEMO-LAT`, dan seterusnya; fixture lama memakai
+ * `FORECAST-DEMO-*` untuk keduanya.
+ */
+export const DEMO_INVENTORY_CODE_PREFIXES = [
+  'DEMO-SCN-',
+  'FORECAST-DEMO-',
+] as const;
+export const DEMO_MENU_CODE_PREFIXES = ['DEMO-', 'FORECAST-DEMO-'] as const;
 
 /** Prefix idempotency key order milik fixture seed Forecast. */
 export const DEMO_ORDER_KEY_PREFIXES = [
@@ -83,7 +101,11 @@ export function parseDeleteOutletArgs(args: string[]): DeleteOutletArgs {
       apply = true;
       continue;
     }
-    if (!supported.has(name) || !args[index + 1] || args[index + 1].startsWith('--')) {
+    if (
+      !supported.has(name) ||
+      !args[index + 1] ||
+      args[index + 1].startsWith('--')
+    ) {
       throw new OutletDeletionError(
         'INVALID_ARGUMENT',
         'Argumen tidak valid. Jalankan perintah dengan --help untuk petunjuk.',
@@ -140,9 +162,15 @@ export function deleteOutletHelp(): string {
     '  - --confirm-outlet-name harus sama persis dengan nama outlet di database.',
     '  - Nama database tanpa suffix _staging/_stage/_test/_dev hanya diterima bila',
     `    tercantum pada ${OUTLET_DELETE_ALLOWED_DATABASE_ENV} (dipisah koma).`,
-    '  - Outlet hanya dihapus bila seluruh order, bahan, dan menunya bertanda fixture',
-    '    demo (order: forecast-scenario-v1:/forecast-demo-v1:, kode: DEMO-SCN-/FORECAST-DEMO-).',
-    '    Satu baris lain saja membatalkan penghapusan.',
+    '  - Setiap tabel yang ikut dihapus diperiksa, bukan hanya order/bahan/menu:',
+    '    order, order line, gerakan stok, resep, dan baris analytics harus dapat',
+    '    dilacak ke marker demo (order: forecast-scenario-v1:/forecast-demo-v1:,',
+    '    bahan: DEMO-SCN-/FORECAST-DEMO-, menu: DEMO-/FORECAST-DEMO-).',
+    '    Tabel yang tidak pernah diisi seed (supplier,',
+    '    purchase order, goods receipt, stocktake, biaya, hari libur, diskon,',
+    '    modifier, varian/versi resep) harus kosong; satu baris saja membatalkan.',
+    '    Pengecualian: users, auth_sessions, dan analytics.etl_watermark adalah',
+    '    baris turunan outlet sehingga tidak punya marker sendiri.',
     '',
     'Yang dihapus: outlet, pengguna dan sesinya, menu/resep/varian, bahan dan seluruh',
     'ledger stok, order beserta komponen dan event, supplier/purchase order/goods receipt,',
@@ -159,7 +187,30 @@ export function deleteOutletHelp(): string {
   ].join('\n');
 }
 
-export type DatabaseTarget = { databaseName: string; host: string };
+export type DatabaseTarget = {
+  databaseName: string;
+  host: string;
+  schema: string;
+};
+
+const SCHEMA_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+/**
+ * Schema diambil dari `?schema=` pada DATABASE_URL, sama seperti prisma.config.
+ * Lihat `PrismaPgOptions.schema`; tanpa ini CLI selalu menulis ke schema default
+ * koneksi sehingga suite integrasi tidak bisa memakai schema sementara.
+ */
+export function parseSchema(connectionString: string): string {
+  const schema =
+    new URL(connectionString).searchParams.get('schema') ?? 'public';
+  if (!SCHEMA_PATTERN.test(schema)) {
+    throw new OutletDeletionError(
+      'DATABASE_NOT_ALLOWED',
+      'Nama schema pada DATABASE_URL tidak valid.',
+    );
+  }
+  return schema;
+}
 
 export function parseDatabaseTarget(connectionString: string): DatabaseTarget {
   let url: URL;
@@ -192,7 +243,11 @@ export function parseDatabaseTarget(connectionString: string): DatabaseTarget {
       'Nama database pada DATABASE_URL kosong.',
     );
   }
-  return { databaseName, host: url.hostname };
+  return {
+    databaseName,
+    host: url.hostname,
+    schema: parseSchema(connectionString),
+  };
 }
 
 export function isSafeDatabaseSuffix(databaseName: string): boolean {
@@ -240,55 +295,29 @@ export function assertOutletNameConfirmation(
   }
 }
 
-export type OutletContentSample = {
-  orderIdempotencyKeys: string[];
-  inventoryItemCodes: string[];
-  menuItemCodes: string[];
-};
+export type DemoViolation = { table: string; count: number };
 
-export type DemoViolation = { label: string; examples: string[] };
-
-function isDemoCode(code: string): boolean {
-  return DEMO_CODE_PREFIXES.some((prefix) => code.startsWith(prefix));
+function likeAny(column: string, prefixes: readonly string[]): string {
+  return `(${prefixes.map((prefix) => `${column} LIKE '${prefix}%'`).join(' OR ')})`;
 }
 
-function isDemoOrderKey(key: string): boolean {
-  return DEMO_ORDER_KEY_PREFIXES.some((prefix) => key.startsWith(prefix));
-}
-
-function collectViolations(
-  label: string,
-  values: string[],
-  isDemo: (value: string) => boolean,
-): DemoViolation[] {
-  const offending = values.filter((value) => !isDemo(value));
-  if (offending.length === 0) return [];
-  return [{ label, examples: [...new Set(offending)].slice(0, 5) }];
-}
-
-/**
- * Menolak outlet yang punya data di luar fixture demo. Ini yang mencegah
- * perintah ini dipakai untuk menghapus outlet sungguhan secara tidak sengaja.
- */
-export function findDemoViolations(sample: OutletContentSample): DemoViolation[] {
-  return [
-    ...collectViolations(
-      'order dengan idempotency key non-demo',
-      sample.orderIdempotencyKeys,
-      isDemoOrderKey,
-    ),
-    ...collectViolations(
-      'bahan dengan kode non-demo',
-      sample.inventoryItemCodes,
-      isDemoCode,
-    ),
-    ...collectViolations(
-      'menu dengan kode non-demo',
-      sample.menuItemCodes,
-      isDemoCode,
-    ),
-  ];
-}
+const DEMO_ORDER_CONDITION = likeAny(
+  'idempotency_key',
+  DEMO_ORDER_KEY_PREFIXES,
+);
+const DEMO_ITEM_CONDITION = likeAny('code', DEMO_INVENTORY_CODE_PREFIXES);
+const DEMO_MENU_CONDITION = likeAny('code', DEMO_MENU_CODE_PREFIXES);
+const DEMO_ORDER_SUBQUERY = `SELECT id FROM orders WHERE ${DEMO_ORDER_CONDITION}`;
+const DEMO_ORDER_LINE_SUBQUERY = `SELECT id FROM order_lines WHERE order_id IN (${DEMO_ORDER_SUBQUERY})`;
+const DEMO_MENU_SUBQUERY = `SELECT id FROM menu_items WHERE ${DEMO_MENU_CONDITION}`;
+const DEMO_ITEM_SUBQUERY = `SELECT id FROM inventory_items WHERE ${DEMO_ITEM_CONDITION}`;
+const DEMO_RECIPE_SUBQUERY = `SELECT id FROM inventory_recipes WHERE menu_item_id IN (${DEMO_MENU_SUBQUERY})`; // Seed menulis gerakan stok "opening" tanpa order_line_id, jadi penandanya adalah
+// idempotency key milik fixture (`...:opening:<bahan>`, `...:movement:...`).
+const DEMO_STOCK_MOVEMENT_CONDITION = likeAny(
+  'idempotency_key',
+  DEMO_ORDER_KEY_PREFIXES,
+);
+const DEMO_STOCK_MOVEMENT_SUBQUERY = `SELECT id FROM stock_movements WHERE ${DEMO_STOCK_MOVEMENT_CONDITION}`;
 
 export type OutletTableEntry = { table: string; schema?: 'analytics' };
 
@@ -344,12 +373,154 @@ export const OUTLET_TABLE_DELETE_ORDER: readonly OutletTableEntry[] = [
 ];
 
 /**
+ * Cara memverifikasi bahwa seluruh isi outlet berasal dari fixture demo, untuk
+ * setiap tabel yang ikut dihapus. `fixture` memakai predikat SQL yang dapat
+ * dilacak ke marker seed; `never-seeded` berarti seed tidak pernah menulis tabel
+ * itu sehingga baris apa pun dianggap data non-demo; `derived` adalah baris
+ * turunan outlet yang tidak punya marker sendiri.
+ */
+export type DemoTableRule = OutletTableEntry &
+  (
+    | { kind: 'fixture'; condition: string }
+    | { kind: 'derived' }
+    | { kind: 'never-seeded' }
+  );
+
+export const DEMO_TABLE_RULES: readonly DemoTableRule[] = [
+  { table: 'auth_sessions', kind: 'derived' },
+  {
+    table: 'fact_financial_event',
+    schema: 'analytics',
+    kind: 'fixture',
+    condition: `order_id IN (${DEMO_ORDER_SUBQUERY})`,
+  },
+  {
+    table: 'fact_sale_line',
+    schema: 'analytics',
+    kind: 'fixture',
+    condition: `order_id IN (${DEMO_ORDER_SUBQUERY})`,
+  },
+  {
+    table: 'fact_stock_movement',
+    schema: 'analytics',
+    kind: 'fixture',
+    condition: `movement_id IN (${DEMO_STOCK_MOVEMENT_SUBQUERY})`,
+  },
+  {
+    table: 'dim_inventory_item',
+    schema: 'analytics',
+    kind: 'fixture',
+    condition: `inventory_item_id IN (${DEMO_ITEM_SUBQUERY})`,
+  },
+  { table: 'etl_watermark', schema: 'analytics', kind: 'derived' },
+  {
+    table: 'transaction_item_components',
+    kind: 'fixture',
+    condition: `order_line_id IN (${DEMO_ORDER_LINE_SUBQUERY})`,
+  },
+  {
+    table: 'inventory_reservations',
+    kind: 'fixture',
+    condition: `order_line_id IN (${DEMO_ORDER_LINE_SUBQUERY})`,
+  },
+  {
+    table: 'stock_movements',
+    kind: 'fixture',
+    condition: DEMO_STOCK_MOVEMENT_CONDITION,
+  },
+  { table: 'monthly_stocktake_lines', kind: 'never-seeded' },
+  { table: 'monthly_stocktake_events', kind: 'never-seeded' },
+  { table: 'monthly_stocktakes', kind: 'never-seeded' },
+  { table: 'opened_inventory_packages', kind: 'never-seeded' },
+  { table: 'inventory_package_lots', kind: 'never-seeded' },
+  { table: 'goods_receipt_lines', kind: 'never-seeded' },
+  { table: 'goods_receipts', kind: 'never-seeded' },
+  { table: 'purchase_order_items', kind: 'never-seeded' },
+  { table: 'purchase_orders', kind: 'never-seeded' },
+  {
+    table: 'order_financial_events',
+    kind: 'fixture',
+    condition: `order_id IN (${DEMO_ORDER_SUBQUERY})`,
+  },
+  {
+    table: 'order_status_events',
+    kind: 'fixture',
+    condition: `order_id IN (${DEMO_ORDER_SUBQUERY})`,
+  },
+  {
+    table: 'order_lines',
+    kind: 'fixture',
+    condition: `order_id IN (${DEMO_ORDER_SUBQUERY})`,
+  },
+  { table: 'orders', kind: 'fixture', condition: DEMO_ORDER_CONDITION },
+  { table: 'discount_preset_menus', kind: 'never-seeded' },
+  { table: 'discount_presets', kind: 'never-seeded' },
+  { table: 'recipe_size_variant_lines', kind: 'never-seeded' },
+  { table: 'recipe_size_variants', kind: 'never-seeded' },
+  { table: 'recipe_components', kind: 'never-seeded' },
+  {
+    table: 'recipe_lines',
+    kind: 'fixture',
+    condition: `recipe_id IN (${DEMO_RECIPE_SUBQUERY})`,
+  },
+  {
+    table: 'inventory_recipes',
+    kind: 'fixture',
+    condition: `menu_item_id IN (${DEMO_MENU_SUBQUERY})`,
+  },
+  { table: 'recipe_version_components', kind: 'never-seeded' },
+  { table: 'recipe_versions', kind: 'never-seeded' },
+  { table: 'menu_modifier_group_options', kind: 'never-seeded' },
+  { table: 'menu_modifier_groups', kind: 'never-seeded' },
+  { table: 'modifier_options', kind: 'never-seeded' },
+  { table: 'modifier_groups', kind: 'never-seeded' },
+  { table: 'menu_availability_events', kind: 'never-seeded' },
+  { table: 'menu_price_history', kind: 'never-seeded' },
+  { table: 'menu_items', kind: 'fixture', condition: DEMO_MENU_CONDITION },
+  { table: 'inventory_items', kind: 'fixture', condition: DEMO_ITEM_CONDITION },
+  { table: 'holiday_calendar', kind: 'never-seeded' },
+  { table: 'operating_expenses', kind: 'never-seeded' },
+  { table: 'suppliers', kind: 'never-seeded' },
+  { table: 'users', kind: 'derived' },
+];
+
+export function demoRuleKey(rule: OutletTableEntry): string {
+  return rule.schema ? `${rule.schema}.${rule.table}` : rule.table;
+}
+
+/**
+ * Tabel yang masuk rencana hapus tetapi belum punya aturan verifikasi (atau
+ * sebaliknya). Harus kosong; dijaga oleh unit test.
+ */
+export function demoRuleCoverageGaps(): string[] {
+  const planned = new Set(OUTLET_TABLE_DELETE_ORDER.map(demoRuleKey));
+  const ruled = new Set(DEMO_TABLE_RULES.map(demoRuleKey));
+  return [
+    ...[...planned].filter((key) => !ruled.has(key)),
+    ...[...ruled].filter((key) => !planned.has(key)),
+  ];
+}
+
+/**
+ * Query jumlah baris non-demo untuk satu tabel. `null` berarti tabel turunan
+ * yang tidak punya marker sehingga tidak diperiksa dengan cara ini.
+ */
+export function demoTableViolationSql(rule: DemoTableRule): string | null {
+  if (rule.kind === 'derived') return null;
+  const condition =
+    rule.kind === 'fixture' ? ` AND NOT (${rule.condition})` : '';
+  return `SELECT count(*)::bigint AS count FROM ${qualifyTable(rule)} WHERE outlet_id = $1::uuid${condition}`;
+}
+
+/**
  * Peta dependensi FK (anak -> induk) untuk tabel di atas. Dipakai tes untuk
  * memastikan urutan hapus tidak pernah melanggar constraint.
  * `monthly_stocktakes.previous_stocktake_id` menunjuk dirinya sendiri dan aman
  * karena seluruh baris outlet dihapus dalam satu pernyataan.
  */
-export const OUTLET_TABLE_DEPENDENCIES: Readonly<Record<string, readonly string[]>> = {
+export const OUTLET_TABLE_DEPENDENCIES: Readonly<
+  Record<string, readonly string[]>
+> = {
   auth_sessions: ['users'],
   transaction_item_components: ['order_lines', 'inventory_items'],
   inventory_reservations: ['order_lines', 'inventory_items'],
@@ -435,13 +606,13 @@ export function countSql(entry: OutletTableEntry): string {
 
 /** Semua tabel nyata yang menyimpan outlet_id; dipakai sebagai jaring verifikasi. */
 export const OUTLET_TABLE_DISCOVERY_SQL = `
-  SELECT c.table_schema AS schema, c.table_name AS table
+  SELECT c.table_schema AS schema, c.table_name AS table_name
   FROM information_schema.columns c
   JOIN information_schema.tables t
     ON t.table_schema = c.table_schema AND t.table_name = c.table_name
   WHERE c.column_name = 'outlet_id'
     AND t.table_type = 'BASE TABLE'
-    AND c.table_schema IN ('public', 'analytics')
+    AND c.table_schema IN (current_schema(), 'analytics')
   ORDER BY c.table_schema, c.table_name`;
 
 export function residualCountSql(schema: string, table: string): string {
@@ -491,49 +662,58 @@ export async function countOutletRows(
   return counts;
 }
 
-/** Baris order/bahan/menu yang bukan milik fixture demo. */
-export async function countNonDemoRows(
-  tx: Prisma.TransactionClient,
+async function listOutletScopedTables(
+  client: RawQueryClient,
+): Promise<Set<string>> {
+  const rows = await client.$queryRawUnsafe<
+    { schema: string; table_name: string }[]
+  >(OUTLET_TABLE_DISCOVERY_SQL);
+  return new Set(
+    rows.map((row) =>
+      row.schema === 'analytics'
+        ? `analytics.${row.table_name}`
+        : row.table_name,
+    ),
+  );
+}
+
+/**
+ * Memindai setiap tabel yang akan dihapus dan mengembalikan baris yang tidak
+ * dapat dibuktikan sebagai fixture demo. Dipanggil sebelum `--apply` dan diulang
+ * di dalam transaksi, sehingga data yang masuk di antara keduanya tetap tertolak.
+ */
+export async function findDemoViolations(
+  client: RawQueryClient,
   outletId: string,
-): Promise<number> {
-  const orderKeys = DEMO_ORDER_KEY_PREFIXES.map(
-    (prefix) =>
-      Prisma.sql`idempotency_key LIKE ${`${prefix}%`}`,
-  );
-  const codePrefixes = DEMO_CODE_PREFIXES.map(
-    (prefix) => Prisma.sql`code LIKE ${`${prefix}%`}`,
-  );
-  const [orders] = await tx.$queryRaw<{ count: bigint }[]>(Prisma.sql`
-    SELECT count(*)::bigint AS count FROM orders
-    WHERE outlet_id = ${outletId}::uuid AND NOT (${Prisma.join(orderKeys, ' OR ')})`);
-  const [items] = await tx.$queryRaw<{ count: bigint }[]>(Prisma.sql`
-    SELECT count(*)::bigint AS count FROM inventory_items
-    WHERE outlet_id = ${outletId}::uuid AND NOT (${Prisma.join(codePrefixes, ' OR ')})`);
-  const [menus] = await tx.$queryRaw<{ count: bigint }[]>(Prisma.sql`
-    SELECT count(*)::bigint AS count FROM menu_items
-    WHERE outlet_id = ${outletId}::uuid AND NOT (${Prisma.join(codePrefixes, ' OR ')})`);
-  return (
-    Number(orders?.count ?? 0) +
-    Number(items?.count ?? 0) +
-    Number(menus?.count ?? 0)
-  );
+): Promise<DemoViolation[]> {
+  const existing = await listOutletScopedTables(client);
+  const violations: DemoViolation[] = [];
+  for (const rule of DEMO_TABLE_RULES) {
+    const sql = demoTableViolationSql(rule);
+    if (!sql) continue;
+    const key = demoRuleKey(rule);
+    if (!existing.has(key)) continue;
+    const count = await readCount(client, sql, outletId);
+    if (count > 0) violations.push({ table: key, count });
+  }
+  return violations;
 }
 
 async function findResidualTables(
   tx: Prisma.TransactionClient,
   outletId: string,
 ): Promise<string[]> {
-  const tables = await tx.$queryRawUnsafe<{ schema: string; table: string }[]>(
-    OUTLET_TABLE_DISCOVERY_SQL,
-  );
+  const tables = await tx.$queryRawUnsafe<
+    { schema: string; table_name: string }[]
+  >(OUTLET_TABLE_DISCOVERY_SQL);
   const residuals: string[] = [];
   for (const entry of tables) {
     const count = await readCount(
       tx,
-      residualCountSql(entry.schema, entry.table),
+      residualCountSql(entry.schema, entry.table_name),
       outletId,
     );
-    if (count > 0) residuals.push(`${entry.schema}.${entry.table}`);
+    if (count > 0) residuals.push(`${entry.schema}.${entry.table_name}`);
   }
   if ((await readCount(tx, AUTH_SESSION_RESIDUAL_SQL, outletId)) > 0) {
     residuals.push('auth_sessions');
@@ -552,10 +732,13 @@ export async function applyOutletDeletion(
 ): Promise<RowCounts> {
   return prisma.$transaction(
     async (tx) => {
-      if ((await countNonDemoRows(tx, outletId)) > 0) {
+      const violations = await findDemoViolations(tx, outletId);
+      if (violations.length > 0) {
         throw new OutletDeletionError(
           'NOT_A_DEMO_OUTLET',
-          'Penghapusan dibatalkan: data non-demo muncul saat proses berjalan. Tidak ada perubahan.',
+          `Penghapusan dibatalkan: data non-demo muncul saat proses berjalan (${violations
+            .map((violation) => `${violation.table} ${violation.count} baris`)
+            .join(', ')}). Tidak ada perubahan.`,
         );
       }
 
