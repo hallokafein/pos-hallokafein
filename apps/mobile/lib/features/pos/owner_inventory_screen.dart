@@ -1523,7 +1523,15 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
         ),
         if (_error != null) Text('Tidak dapat memuat preset diskon: $_error'),
-        if (_busy) const Center(child: CircularProgressIndicator()),
+        if (_busy && presets.isEmpty)
+          const SkeletonList(
+            rows: 3,
+            rowHeight: 72,
+            label: 'Memuat preset diskon',
+            padding: EdgeInsets.fromLTRB(0, 14, 0, 20),
+          )
+        else if (_busy)
+          const Center(child: CircularProgressIndicator()),
         for (final preset in presets)
           Card(
             key: ValueKey('discount-preset-${preset['id']}'),
