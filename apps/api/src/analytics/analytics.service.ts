@@ -1,6 +1,12 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SALES_WAREHOUSE_JOB } from './analytics-etl.js';
+import {
+  addIsoDays,
+  DEFAULT_OUTLET_TIMEZONE,
+  localIsoDay,
+  resolveTimeZone,
+} from './local-day.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const ANALYTICS_MAX_RANGE_DAYS = 366;
@@ -47,15 +53,13 @@ export type StockConsumptionRow = {
   consumedValue: number;
 };
 
-const toIsoDay = (date: Date) => date.toISOString().slice(0, 10);
-
 export function resolveAnalyticsRange(
   query: { from?: string; to?: string },
   now: Date = new Date(),
+  timeZone: string = DEFAULT_OUTLET_TIMEZONE,
 ): AnalyticsRange {
-  const to = query.to ?? toIsoDay(now);
-  const from =
-    query.from ?? toIsoDay(new Date(Date.parse(to) - (DEFAULT_RANGE_DAYS - 1) * DAY_MS));
+  const to = query.to ?? localIsoDay(now, timeZone);
+  const from = query.from ?? addIsoDays(to, -(DEFAULT_RANGE_DAYS - 1));
 
   const fromMs = Date.parse(from);
   const toMs = Date.parse(to);
@@ -78,7 +82,18 @@ export function resolveAnalyticsRange(
 export class AnalyticsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Timezone outlet dipakai untuk menentukan batas hari pada semua rentang. */
+  async getOutletTimeZone(outletId: string): Promise<string> {
+    const outlet = await this.prisma.outlet.findUnique({
+      where: { id: outletId },
+      select: { timezone: true },
+    });
+    return resolveTimeZone(outlet?.timezone);
+  }
+
   async getSalesDaily(outletId: string, range: AnalyticsRange): Promise<SalesDailyRow[]> {
+    // Filter per sisi sebelum join: FULL OUTER JOIN dengan rentang di COALESCE membuat
+    // Postgres mengagregasi seluruh view dulu (terukur ~385x lebih lambat di 2 juta baris).
     const rows = await this.prisma.$queryRaw<
       {
         day: string;
@@ -92,6 +107,18 @@ export class AnalyticsService {
         refund_count: number | null;
       }[]
     >`
+      WITH s AS (
+        SELECT v.*
+        FROM analytics.v_sales_daily v
+        WHERE v.outlet_id = ${outletId}::uuid
+          AND v.local_day BETWEEN ${range.from}::date AND ${range.to}::date
+      ),
+      r AS (
+        SELECT v.*
+        FROM analytics.v_refund_daily v
+        WHERE v.outlet_id = ${outletId}::uuid
+          AND v.local_day BETWEEN ${range.from}::date AND ${range.to}::date
+      )
       SELECT
         to_char(COALESCE(s.local_day, r.local_day), 'YYYY-MM-DD') AS day,
         COALESCE(s.transactions, 0)::int AS transactions,
@@ -102,11 +129,9 @@ export class AnalyticsService {
         COALESCE(s.lines_without_hpp, 0)::int AS lines_without_hpp,
         r.refund_amount::float8 AS refund_amount,
         r.refund_count::int AS refund_count
-      FROM analytics.v_sales_daily s
-      FULL OUTER JOIN analytics.v_refund_daily r
+      FROM s
+      FULL OUTER JOIN r
         ON r.outlet_id = s.outlet_id AND r.local_day = s.local_day
-      WHERE COALESCE(s.outlet_id, r.outlet_id) = ${outletId}::uuid
-        AND COALESCE(s.local_day, r.local_day) BETWEEN ${range.from}::date AND ${range.to}::date
       ORDER BY COALESCE(s.local_day, r.local_day)`;
 
     return rows.map((row) => ({
@@ -248,6 +273,13 @@ export class AnalyticsService {
       FROM analytics.fact_sale_line f
       WHERE f.outlet_id = ${outletId}::uuid
         AND f.local_day BETWEEN ${range.from}::date AND ${range.to}::date
+        AND NOT EXISTS (
+          SELECT 1
+          FROM analytics.fact_financial_event e
+          WHERE e.outlet_id = f.outlet_id
+            AND e.order_id = f.order_id
+            AND e.event_type = 'VOID'
+        )
       GROUP BY f.local_day, f.product_id
       ORDER BY f.local_day, f.product_id`;
 

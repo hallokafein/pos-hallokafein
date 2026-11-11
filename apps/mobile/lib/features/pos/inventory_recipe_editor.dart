@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../shared/app_theme.dart';
+import 'inventory_format.dart';
 import 'pos_models.dart';
 
 class InventoryRecipeDraft {
@@ -232,9 +233,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
     super.dispose();
   }
 
-  double _number(Object? value) => value is num
-      ? value.toDouble()
-      : double.tryParse(value?.toString() ?? '') ?? 0;
+  double _number(Object? value) => inventoryNumber(value);
 
   String _quantityText(double value) =>
       value % 1 == 0 ? value.toStringAsFixed(0) : value.toString();
@@ -1151,12 +1150,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
     );
   }
 
-  String _formatQuantity(double value) => value == value.roundToDouble()
-      ? value.toStringAsFixed(0)
-      : value
-          .toStringAsFixed(3)
-          .replaceFirst(RegExp(r'0+$'), '')
-          .replaceFirst(RegExp(r'\.$'), '');
+  String _formatQuantity(double value) => inventoryQuantity(value);
 
   @override
   Widget build(BuildContext context) {

@@ -62,3 +62,6 @@ Thumbs.db
 # Mobile local secrets
 apps/mobile/android/app/src/main/java/**/local.properties
 apps/mobile/android/local.properties
+
+# Python cache
+__pycache__/

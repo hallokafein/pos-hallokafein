@@ -30,5 +30,5 @@ npm run analytics:etl -- --outlet <id>   # satu outlet
 
 ### Catatan deployment
 
-- Jadwal berjalan di setiap instance API. Jika API berjalan lebih dari satu instance, ETL akan berjalan ganda. Jalankan dengan satu instance, atau tunggu penambahan lock database.
+- Jadwal berjalan di setiap instance API, tetapi setiap tick mengambil advisory lock PostgreSQL (`pg_try_advisory_xact_lock` di `src/analytics/analytics-etl.scheduler.ts`), jadi hanya satu instance yang menjalankan ETL dan instance lain melewati tick tersebut.
 - ETL bersifat idempotent (upsert berdasarkan ID sumber), sehingga run ganda tidak merusak data, hanya membuang kerja.

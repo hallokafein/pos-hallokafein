@@ -5,6 +5,7 @@ import {
   ForecastSeedError,
   localNoonUtc,
 } from './forecast-test-seed.service.js';
+import { round3 } from '../analytics/rounding.js';
 
 export const SCENARIO_SEED_DAYS = 120;
 export const SCENARIO_SEED_PREFIX = 'forecast-scenario-v1';
@@ -315,8 +316,6 @@ export function createScenarioRandom(seed: string): () => number {
     return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
   };
 }
-
-const round3 = (value: number) => Math.round(value * 1000) / 1000;
 
 function pickWeighted<T extends { weight: number }>(
   entries: T[],

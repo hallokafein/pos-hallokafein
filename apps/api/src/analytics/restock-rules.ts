@@ -42,15 +42,15 @@ export type RestockOptions = {
   targetCoverDays?: number;
 };
 
-const round3 = (value: number) => Math.round(value * 1000) / 1000;
-const round2 = (value: number) => Math.round(value * 100) / 100;
+import { round2, round3 } from './rounding.js';
 
 /**
  * Suggests what to restock. Rules, in order:
  * 1. Inactive items are skipped.
  * 2. URGENT when projected cover (available / average daily usage) is shorter
  *    than the lead time, so stock is likely to run out before a delivery lands.
- * 3. REORDER when available quantity is at or below the configured reorder level.
+ * 3. REORDER when a reorder level is configured and available quantity is at
+ *    or below it.
  * Items that match neither rule produce no suggestion.
  * suggestedQuantity tops stock up to the target cover, or to the reorder level
  * when there is no recorded usage.
@@ -83,7 +83,9 @@ export function buildRestockSuggestions(
         `Stok cukup sekitar ${round2(coverDays)} hari, lebih pendek dari lead time ${leadTimeDays} hari`,
       );
     }
-    if (availableQuantity <= item.reorderLevel) {
+    // Tanpa reorder level, ambang stok tidak dikonfigurasi; jangan mengarang
+    // saran hanya karena stoknya nol.
+    if (item.reorderLevel > 0 && availableQuantity <= item.reorderLevel) {
       status = status ?? 'REORDER';
       reasons.push(
         `Stok tersedia ${round3(availableQuantity)} ${item.baseUnit} sudah sampai reorder level ${round3(item.reorderLevel)}`,

@@ -10,12 +10,18 @@ import {
 const OUTLET_ID = '11111111-1111-4111-8111-111111111111';
 const RANGE = { from: '2026-10-01', to: '2026-10-31' };
 
-function fakePrisma(rows: unknown[]) {
+function fakePrisma(rows: unknown[], timezone = 'Asia/Jakarta') {
   const queryRaw = jest.fn<(...args: unknown[]) => Promise<unknown[]>>();
   queryRaw.mockResolvedValue(rows);
+  const findUnique = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+  findUnique.mockResolvedValue({ timezone });
   return {
-    prisma: { $queryRaw: queryRaw } as unknown as PrismaService,
+    prisma: {
+      $queryRaw: queryRaw,
+      outlet: { findUnique },
+    } as unknown as PrismaService,
     queryRaw,
+    findUnique,
   };
 }
 
@@ -27,6 +33,14 @@ describe('resolveAnalyticsRange', () => {
       from: '2026-09-26',
       to: '2026-10-25',
     });
+  });
+
+  it('uses the outlet timezone so the default range ends on the local day', () => {
+    // 25 Oktober 01:30 WIB, tetapi masih 24 Oktober di UTC.
+    const justAfterMidnight = new Date('2026-10-24T18:30:00Z');
+    expect(
+      resolveAnalyticsRange({}, justAfterMidnight, 'Asia/Jakarta'),
+    ).toEqual({ from: '2026-09-26', to: '2026-10-25' });
   });
 
   it('keeps explicit from and to values', () => {
@@ -57,6 +71,50 @@ describe('resolveAnalyticsRange', () => {
 });
 
 describe('AnalyticsService', () => {
+  it('reads the outlet timezone for range boundaries', async () => {
+    const { prisma } = fakePrisma([]);
+    const service = new AnalyticsService(prisma);
+
+    await expect(service.getOutletTimeZone(OUTLET_ID)).resolves.toBe(
+      'Asia/Jakarta',
+    );
+  });
+
+  it('falls back to the default timezone when the outlet zone is invalid', async () => {
+    const { prisma } = fakePrisma([], 'Mars/Phobos');
+    const service = new AnalyticsService(prisma);
+
+    await expect(service.getOutletTimeZone(OUTLET_ID)).resolves.toBe(
+      'Asia/Jakarta',
+    );
+  });
+
+  it('filters each side of the sales-daily join before aggregating', async () => {
+    const { prisma, queryRaw } = fakePrisma([]);
+    const service = new AnalyticsService(prisma);
+
+    await service.getSalesDaily(OUTLET_ID, RANGE);
+
+    const [strings] = queryRaw.mock.calls[0] as unknown as [string[]];
+    const sql = strings.join(' ');
+    // Satu filter per sisi (sales + refund); filter di hasil join mematikan pushdown.
+    expect(sql.match(/local_day BETWEEN/g)).toHaveLength(2);
+    expect(sql).not.toContain('COALESCE(s.local_day, r.local_day) BETWEEN');
+  });
+
+  it('excludes voided orders from the menu daily series used by sales forecast', async () => {
+    const { prisma, queryRaw } = fakePrisma([]);
+    const service = new AnalyticsService(prisma);
+
+    await service.getMenuDailySeries(OUTLET_ID, RANGE);
+
+    const [strings] = queryRaw.mock.calls[0] as unknown as [string[]];
+    const sql = strings.join(' ');
+    expect(sql).toContain('analytics.fact_sale_line');
+    expect(sql).toContain('NOT EXISTS');
+    expect(sql).toContain("e.event_type = 'VOID'");
+  });
+
   it('maps sales-daily rows and defaults missing refunds to zero', async () => {
     const { prisma, queryRaw } = fakePrisma([
       {

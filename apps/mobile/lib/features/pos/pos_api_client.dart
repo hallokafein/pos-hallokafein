@@ -411,6 +411,14 @@ class PosApiClient {
     return response.data!;
   }
 
+  Future<Map<String, dynamic>> fetchItemUsage() async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/analytics/item-usage',
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
   Future<Map<String, dynamic>> fetchRestockSuggestions() async {
     final response = await _dio.get<Map<String, dynamic>>(
       '/api/v1/analytics/restock-suggestions',
@@ -756,15 +764,30 @@ class PosApiClient {
         queryParameters: query,
         options: _authOptions(),
       ),
+      _dio.get<Map<String, dynamic>>(
+        '/api/v1/analytics/menu-monthly',
+        queryParameters: query,
+        options: _authOptions(),
+      ),
+      _dio.get<Map<String, dynamic>>(
+        '/api/v1/analytics/freshness',
+        options: _authOptions(),
+      ),
     ]);
     final daily = responses[0].data;
     final consumption = responses[1].data;
-    if (daily?['rows'] is! List || consumption?['rows'] is! List) {
+    final menuMonthly = responses[2].data;
+    final freshness = responses[3].data;
+    if (daily?['rows'] is! List ||
+        consumption?['rows'] is! List ||
+        menuMonthly?['rows'] is! List) {
       throw const FormatException('Server mengirim data analisis tidak valid');
     }
     return {
       'salesDaily': daily!['rows'],
       'stockConsumption': consumption!['rows'],
+      'menuMonthly': menuMonthly!['rows'],
+      'freshness': freshness ?? const <String, dynamic>{},
     };
   }
 

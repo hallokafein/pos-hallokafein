@@ -61,6 +61,14 @@ describe('buildRestockSuggestions', () => {
     ).toEqual([]);
   });
 
+  it('does not flag items without a reorder level or recorded usage', () => {
+    expect(
+      buildRestockSuggestions([
+        { ...base, onHand: 0, reorderLevel: 0, consumedInWindow: 0 },
+      ]),
+    ).toEqual([]);
+  });
+
   it('rounds EACH items up to whole units', () => {
     const [suggestion] = buildRestockSuggestions([
       {

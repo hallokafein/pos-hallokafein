@@ -134,6 +134,20 @@ void main() {
     await tester.tap(find.text('Forecast'));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Muat prediksi penjualan'));
+    await tester.pumpAndSettle();
+
+    expect(api.salesForecastCalls, 1,
+        reason: 'prediksi menu hanya dimuat saat diminta');
+    expect(find.byKey(const ValueKey('forecast-chart')), findsNothing,
+        reason: 'detail baru dimuat setelah bahan dibuka');
+    expect(find.text('Belum ada pemakaian tercatat'), findsOneWidget);
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('forecast-item-milk-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('forecast-item-milk-1')));
+    await tester.pumpAndSettle();
+
     expect(find.text('Total prediksi 14 hari: 56 g · rata-rata 4 g/hari'),
         findsOneWidget);
     expect(find.text('Stok tersedia'), findsOneWidget);
@@ -178,7 +192,15 @@ void main() {
     await tester.ensureVisible(find.text('Forecast'));
     await tester.tap(find.text('Forecast'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Muat prediksi penjualan'));
+    await tester.pumpAndSettle();
     expect(find.text('Forecast pemakaian'), findsOneWidget);
+    expect(find.byKey(const ValueKey('forecast-prediction')), findsNothing);
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('forecast-item-milk-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('forecast-item-milk-1')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('forecast-prediction')), findsOneWidget);
     expect(find.byKey(const ValueKey('forecast-evaluation')), findsOneWidget);
     expect(find.byKey(const ValueKey('forecast-chart')), findsOneWidget);
@@ -199,6 +221,10 @@ void main() {
     expect(find.text('Pemakaian yang diperkirakan · 14 hari'), findsOneWidget);
     expect(find.text('Evaluasi historis · 3 × 14 hari'), findsOneWidget);
 
+    // Detail yang terbuka membuat halaman panjang; kembali ke atas dulu agar
+    // tab bar kembali terjangkau.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 1200));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Penjualan'));
     await tester.tap(find.text('Penjualan'));
     await tester.pumpAndSettle();
@@ -207,6 +233,80 @@ void main() {
     expect(find.byKey(const ValueKey('sales-metric-neto')), findsOneWidget);
     expect(find.byKey(const ValueKey('sales-inventory-milk')), findsNothing);
     expect(find.textContaining('prediksi'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('forecast isolates one failed item and retries it on demand',
+      (tester) async {
+    final api = _InventoryReportApi(failFirstForecast: true);
+    final container = _container(api);
+    addTearDown(container.dispose);
+    addTearDown(api.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: BusinessIntelligenceScreen(isOwner: true)),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Forecast'));
+    await tester.tap(find.text('Forecast'));
+    await tester.pumpAndSettle();
+
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('forecast-item-milk-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('forecast-item-milk-1')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Riwayat pemakaian belum cukup untuk bahan ini.'),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('forecast-chart')), findsNothing,
+        reason: 'detail tidak boleh tampil setengah jadi saat gagal');
+    expect(find.byKey(const ValueKey('forecast-item-beans-1')), findsOneWidget,
+        reason: 'kegagalan satu bahan tidak menghapus bahan lain');
+    expect(api.forecastCalls, 1);
+
+    await tester.ensureVisible(find.text('Coba lagi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Coba lagi'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Riwayat pemakaian belum cukup untuk bahan ini.'),
+        findsNothing);
+    expect(find.byKey(const ValueKey('forecast-chart')), findsOneWidget);
+    expect(find.byKey(const ValueKey('forecast-evaluation')), findsOneWidget);
+    expect(api.forecastCalls, 2);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('forecast keeps the list when usage numbers are unavailable',
+      (tester) async {
+    final api = _InventoryReportApi(usageUnavailable: true);
+    final container = _container(api);
+    addTearDown(container.dispose);
+    addTearDown(api.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: BusinessIntelligenceScreen(isOwner: true)),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Forecast'));
+    await tester.tap(find.text('Forecast'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Angka pemakaian belum tersedia.'), findsOneWidget);
+    expect(api.salesForecastCalls, 0,
+        reason: 'membuka tab tidak boleh memicu pelatihan model');
+    expect(find.text('Data pemakaian tidak tersedia'), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('forecast-item-milk-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('forecast-item-beans-1')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
@@ -249,18 +349,67 @@ class _InventoryReportApi extends PosApiClient {
     this.emptyMovements = false,
     this.wasteMovement = false,
     this.linkedSaleMovement = false,
+    this.failFirstForecast = false,
+    this.usageUnavailable = false,
   }) : super(baseUrl: 'https://pos.example.test', dio: _dio());
 
   final bool emptyMovements;
   final bool wasteMovement;
   final bool linkedSaleMovement;
+  final bool failFirstForecast;
+  final bool usageUnavailable;
+  int forecastCalls = 0;
+  int salesForecastCalls = 0;
 
   static final _adapter = _ReportAdapter();
   static Dio _dio() => Dio(BaseOptions(baseUrl: 'https://pos.example.test'))
     ..httpClientAdapter = _adapter;
 
   @override
-  Future<Map<String, dynamic>> fetchForecast(String inventoryItemId) async => {
+  @override
+  Future<Map<String, dynamic>> fetchItemUsage() async => {
+        'generatedAt': '2026-10-25T08:00:00.000Z',
+        'demandWindowDays': 28,
+        'usageAvailable': !usageUnavailable,
+        'items': [
+          {
+            'inventoryItemId': 'milk-1',
+            'code': 'milk',
+            'name': 'Susu full cream',
+            'baseUnit': 'MILLILITER',
+            'availableQuantity': 9800,
+            'averageDailyUsage': 350,
+            'coverDays': 28,
+          },
+          {
+            'inventoryItemId': 'beans-1',
+            'code': 'beans',
+            'name': 'Biji kopi',
+            'baseUnit': 'GRAM',
+            'availableQuantity': 1000,
+            'averageDailyUsage': 0,
+            'coverDays': null,
+          },
+        ],
+      };
+
+  @override
+  Future<Map<String, dynamic>> fetchForecast(String inventoryItemId) async {
+    forecastCalls += 1;
+    if (failFirstForecast && forecastCalls == 1) {
+      final options = RequestOptions(path: '/api/v1/analytics/forecast');
+      throw DioException(
+        requestOptions: options,
+        response: Response<Map<String, dynamic>>(
+          requestOptions: options,
+          statusCode: 400,
+          data: const {
+            'message': 'Riwayat pemakaian belum cukup untuk bahan ini.',
+          },
+        ),
+      );
+    }
+    return {
         'inventoryItemId': inventoryItemId,
         'range': {'from': '2026-06-28', 'to': '2026-10-25'},
         'historyDays': 120,
@@ -346,9 +495,12 @@ class _InventoryReportApi extends PosApiClient {
               'Estimasi dari forecast pemakaian bahan. Bukan purchase order.',
         },
       };
+  }
 
   @override
-  Future<Map<String, dynamic>> fetchSalesForecast({int limit = 3}) async => {
+  Future<Map<String, dynamic>> fetchSalesForecast({int limit = 3}) async {
+    salesForecastCalls += 1;
+    return {
         'range': {'from': '2026-06-28', 'to': '2026-10-25'},
         'historyDays': 120,
         'limit': limit,
@@ -390,6 +542,7 @@ class _InventoryReportApi extends PosApiClient {
         ],
         'skipped': const [],
       };
+  }
 
   @override
   Future<Map<String, dynamic>> fetchSalesReport({

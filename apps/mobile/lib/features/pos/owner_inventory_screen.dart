@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import '../../shared/app_theme.dart';
 import '../../shared/skeleton.dart';
 import 'inventory_cards.dart';
+import 'inventory_format.dart';
 import 'inventory_recipe_editor.dart';
 import 'pos_api_client.dart';
 import 'pos_controller.dart';
@@ -47,9 +48,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
     return session != null && const ['OWNER', 'BARISTA'].contains(session.role);
   }
 
-  double _number(Object? value) => value is num
-      ? value.toDouble()
-      : double.tryParse(value?.toString() ?? '') ?? 0;
+  double _number(Object? value) => inventoryNumber(value);
 
   String? _inventoryFieldError(Object error) {
     if (error is DioException) {
@@ -64,24 +63,10 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
     return null;
   }
 
-  String _unitLabel(Object? unit) =>
-      {
-        'GRAM': 'g',
-        'MILLILITER': 'ml',
-        'EACH': 'pcs',
-      }[unit] ??
-      unit?.toString() ??
-      '';
+  String _unitLabel(Object? unit) => inventoryUnitLabel(unit);
 
-  String _quantity(Object? value) {
-    final number = _number(value);
-    return number == number.roundToDouble()
-        ? number.toStringAsFixed(0)
-        : number
-            .toStringAsFixed(3)
-            .replaceFirst(RegExp(r'0+$'), '')
-            .replaceFirst(RegExp(r'\.$'), '');
-  }
+  String _quantity(Object? value) =>
+      inventoryQuantity(value, fractionDigits: 3);
 
   double _recipeHpp(Map<String, dynamic> recipe) {
     final direct = (recipe['lines'] as List<dynamic>? ?? const []).fold<double>(
@@ -2368,9 +2353,7 @@ class _InventoryItemDetailsDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tracksShelfLife = item['openedShelfLifeDays'] is num;
-    double number(Object? value) => value is num
-        ? value.toDouble()
-        : double.tryParse(value?.toString() ?? '') ?? 0;
+    double number(Object? value) => inventoryNumber(value);
     final packageLots = item['packageLots'] as List<dynamic>? ?? const [];
     final openedPackages = item['openedPackages'] as List<dynamic>? ?? const [];
     final hasPackage = packageLabel != null &&
@@ -4062,18 +4045,9 @@ class _PackageReceiptDialogState extends State<_PackageReceiptDialog> {
   double? get _unitCost =>
       _packageQuantity <= 0 || _cost == null ? null : _cost! / _packageQuantity;
 
-  double _number(Object? value) => value is num
-      ? value.toDouble()
-      : double.tryParse(value?.toString() ?? '') ?? 0;
+  double _number(Object? value) => inventoryNumber(value);
 
-  String _unitLabel(Object? value) =>
-      {
-        'GRAM': 'g',
-        'MILLILITER': 'ml',
-        'EACH': 'pcs',
-      }[value] ??
-      value?.toString() ??
-      '';
+  String _unitLabel(Object? value) => inventoryUnitLabel(value);
 
   String _formattedUnitCost(double amount) => formatRupiahDecimal(amount);
 

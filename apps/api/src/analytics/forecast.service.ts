@@ -5,13 +5,15 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AnalyticsService, type AnalyticsRange } from './analytics.service.js';
-import { toDailySeries } from './forecast-baseline.js';
+import { isoDaysBetween, toDailySeries } from './forecast-baseline.js';
 import {
   callForecastService,
   type ForecastEvaluation,
   type ForecastFuture,
 } from './forecast-client.js';
+import { addIsoDays, localIsoDay, resolveTimeZone } from './local-day.js';
 import { RESTOCK_TARGET_COVER_DAYS } from './restock-rules.js';
+import { round3 } from './rounding.js';
 
 export type {
   ForecastEvaluation,
@@ -19,7 +21,6 @@ export type {
   ForecastMetrics,
 } from './forecast-client.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 export const FORECAST_HISTORY_DAYS = 120;
 export const FORECAST_PATTERN_DAYS = 28;
 const ANOMALY_LIMIT = 5;
@@ -83,8 +84,6 @@ export type ForecastResponse = {
   insights: ForecastInsights;
 };
 
-const round3 = (value: number) => Math.round(value * 1000) / 1000;
-const toIsoDay = (date: Date) => date.toISOString().slice(0, 10);
 const mean = (values: number[]) =>
   values.length === 0 ? 0 : values.reduce((sum, value) => sum + value, 0) / values.length;
 /** Senin = 0 sampai Minggu = 6, sama seperti fitur `weekday` di layanan Python. */
@@ -103,20 +102,30 @@ export class ForecastService {
     inventoryItemId: string,
     now: Date = new Date(),
   ): Promise<ForecastResponse> {
+    const [item, outlet] = await Promise.all([
+      this.prisma.inventoryItem.findFirst({
+        where: { id: inventoryItemId, outletId },
+        select: {
+          baseUnit: true,
+          onHand: true,
+          reservedQuantity: true,
+          reorderLevel: true,
+          averageUnitCost: true,
+        },
+      }),
+      this.prisma.outlet.findUnique({
+        where: { id: outletId },
+        select: { timezone: true },
+      }),
+    ]);
+    const timeZone = resolveTimeZone(outlet?.timezone);
+    // Hari berjalan belum lengkap: riwayat berakhir di hari lokal terakhir yang
+    // utuh supaya model tidak belajar dari pemakaian setengah hari.
+    const historyEnd = addIsoDays(localIsoDay(now, timeZone), -1);
     const range: AnalyticsRange = {
-      from: toIsoDay(new Date(now.getTime() - (FORECAST_HISTORY_DAYS - 1) * DAY_MS)),
-      to: toIsoDay(now),
+      from: addIsoDays(historyEnd, -(FORECAST_HISTORY_DAYS - 1)),
+      to: historyEnd,
     };
-    const item = await this.prisma.inventoryItem.findFirst({
-      where: { id: inventoryItemId, outletId },
-      select: {
-        baseUnit: true,
-        onHand: true,
-        reservedQuantity: true,
-        reorderLevel: true,
-        averageUnitCost: true,
-      },
-    });
     if (!item) {
       throw new NotFoundException('Bahan tidak ditemukan pada outlet ini.');
     }
@@ -126,13 +135,7 @@ export class ForecastService {
       inventoryItemId,
       range,
     );
-    const days: string[] = [];
-    const cursor = new Date(`${range.from}T00:00:00Z`);
-    const end = new Date(`${range.to}T00:00:00Z`);
-    while (cursor <= end) {
-      days.push(toIsoDay(cursor));
-      cursor.setUTCDate(cursor.getUTCDate() + 1);
-    }
+    const days = isoDaysBetween(range.from, range.to);
     const quantities = toDailySeries(
       rows.map((row) => ({ day: row.day, quantity: row.quantity })),
       range.from,
@@ -164,6 +167,7 @@ export class ForecastService {
           item,
           result.forecast.randomForest,
           now,
+          timeZone,
         ),
         advisory:
           'Estimasi dari forecast pemakaian bahan. Bukan purchase order dan tidak mengubah stok.',
@@ -253,6 +257,7 @@ export class ForecastService {
     },
     forecast: number[],
     now: Date,
+    timeZone: string,
   ): ForecastStockInsight {
     const onHand = Number(item.onHand.toString());
     const reservedQuantity = Number(item.reservedQuantity.toString());
@@ -267,7 +272,7 @@ export class ForecastService {
     const stockoutDay =
       coverDays === null
         ? null
-        : toIsoDay(new Date(now.getTime() + Math.floor(coverDays) * DAY_MS));
+        : addIsoDays(localIsoDay(now, timeZone), Math.floor(coverDays));
     const targetQuantity = averageDailyForecast * RESTOCK_TARGET_COVER_DAYS;
     const rawPurchase = Math.max(0, targetQuantity - availableQuantity);
     const suggestedPurchaseQuantity =

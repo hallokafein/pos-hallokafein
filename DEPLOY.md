@@ -1,18 +1,18 @@
 # Deploy produksi (VPS)
 
-Panduan ini hanya dijalankan **setelah staging lulus** dan Anda menyetujui deploy. Commit yang dideploy: `e14fe25`. Commit ini membawa perbaikan nama ukuran, migrasi Prisma yang tertunda, modul analytics/ETL, dan perubahan inventory.
+Panduan ini hanya dijalankan **setelah staging lulus** dan Anda menyetujui deploy. Commit yang dideploy: `3521240` (rilis 27 Oktober 2026, `origin/main`). Isinya: perbaikan agregasi per hari pada laporan Owner (`3106599`), 8 commit yang dirapikan per topik (termasuk perbaikan nama ukuran, migrasi varian ukuran, modul analytics/ETL, dan perubahan inventory dari `e14fe25`), serta dua perbaikan gate — pembersihan `SHEET_NAMES_V7` (`9812500`) dan migrasi `RadioListTile` ke `RadioGroup` (`3521240`).
 
-## Kondisi server (dicatat 2026-10-26)
+## Kondisi server (diperbarui 2026-10-27)
 
 - Compose produksi: `/opt/hallo-kafein/compose.yml`, project `hallo-kafein`. Konfigurasi dan secret ada di `/opt/hallo-kafein/.env`. Jangan tampilkan isinya.
 - Service: `db` (container `hallo-kafein-db-1`, tidak membuka port ke host), `migrate` (menjalankan `db:deploy` lalu berhenti), dan `api` (port `127.0.0.1:3000`).
-- Kode berada di `/opt/hallo-kafein/app`, saat ini di commit `5705081`.
+- Kode berada di `/opt/hallo-kafein/app`, saat ini di commit `3521240` (rilis 27 Oktober 2026). Commit produksi sebelumnya adalah `5705081`.
 - Container `hallo-kafein-api-1` adalah satu-satunya API yang berjalan. Proses `node apps/api/dist/main.js` yang terlihat di `ps` adalah proses di dalam container itu, bukan API kedua.
 - Staging (`/opt/hallo-kafein-staging`) memakai database di `127.0.0.1:5434` dan tidak menyentuh produksi.
 
 ## Prasyarat
 
-- [ ] Staging dengan commit `e14fe25` lulus: migrasi selesai, API staging merespons, pesanan uji berhasil.
+- [ ] Staging dengan commit `3521240` lulus: migrasi selesai, API staging merespons, pesanan uji berhasil.
 - [ ] Anda sudah menyetujui deploy produksi.
 - [ ] Ruang disk cukup untuk backup: `df -h /`.
 - [ ] Waktu deploy dipilih saat kasir tidak sedang melayani. API akan restart dan terputus beberapa detik.
@@ -30,17 +30,17 @@ ls -lh ~/backup-pre-deploy-*.sql.gz
 
 Jangan lanjut jika `gzip -t` tidak menampilkan `OK` atau ukuran file terlalu kecil.
 
-## 2. Ambil kode commit e14fe25
+## 2. Ambil kode commit 3521240
 
 ```bash
 cd /opt/hallo-kafein/app
 git status --short
 git fetch origin
-git checkout e14fe25
+git checkout 3521240
 git log --oneline -1
 ```
 
-Hasil yang benar: `e14fe25 Persist order size names...`.
+Hasil yang benar: `3521240 Let a RadioGroup own cashier size selection...`.
 
 Jika `git status --short` menampilkan perubahan lokal, berhenti dan periksa dulu. Jangan menimpa perubahan yang tidak dikenal.
 
@@ -93,7 +93,7 @@ Lalu dari aplikasi kasir:
 
 ## 6. Jika gagal
 
-1. Kembalikan kode dan API ke commit sebelumnya (`5705081`):
+1. Kembalikan kode dan API ke commit produksi sebelumnya (`5705081`, rilis 14 Oktober 2026):
    ```bash
    cd /opt/hallo-kafein/app
    git checkout 5705081
@@ -106,4 +106,5 @@ Lalu dari aplikasi kasir:
 ## Catatan
 
 - Langkah 2 sampai 4 mengubah produksi. Jalankan hanya setelah staging lulus dan Anda menyetujuinya.
+- Rilis `3521240` sudah di-deploy pada 27 Oktober 2026 (lihat `docs/progress-2026-10-27.md`). Untuk rilis berikutnya, ganti nomor commit di judul, prasyarat, dan langkah 2 dengan commit yang benar-benar diuji di staging.
 - Pesanan lama tetap tanpa nama ukuran, karena datanya sudah tersimpan seperti itu. Yang baru akan memakai nama ukuran.

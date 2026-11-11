@@ -16,21 +16,28 @@ function setup() {
     getSalesDaily: jest.fn<(...args: unknown[]) => Promise<unknown[]>>(),
     getMenuMonthly: jest.fn<(...args: unknown[]) => Promise<unknown[]>>(),
     getStockConsumption: jest.fn<(...args: unknown[]) => Promise<unknown[]>>(),
+    getOutletTimeZone: jest.fn<(...args: unknown[]) => Promise<string>>(),
   };
   analytics.getSalesDaily.mockResolvedValue([{ day: '2026-10-03' }]);
   analytics.getMenuMonthly.mockResolvedValue([{ productId: 'p-1' }]);
   analytics.getStockConsumption.mockResolvedValue([{ day: '2026-10-05' }]);
+  analytics.getOutletTimeZone.mockResolvedValue('Asia/Jakarta');
   const salesForecast = {
     evaluateTopMenus: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
   };
   salesForecast.evaluateTopMenus.mockResolvedValue({ menus: [], skipped: [] });
+  const restock = {
+    getSuggestions: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+    getItemUsage: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+  };
+  restock.getItemUsage.mockResolvedValue({ demandWindowDays: 28, items: [] });
   const controller = new AnalyticsController(
     analytics as unknown as AnalyticsService,
-    {} as RestockService,
+    restock as unknown as RestockService,
     {} as ForecastService,
     salesForecast as unknown as SalesForecastService,
   );
-  return { controller, analytics, salesForecast };
+  return { controller, analytics, salesForecast, restock };
 }
 
 describe('AnalyticsController', () => {
@@ -46,6 +53,7 @@ describe('AnalyticsController', () => {
       from: '2026-10-01',
       to: '2026-10-31',
     });
+    expect(analytics.getOutletTimeZone).toHaveBeenCalledWith(OUTLET_ID);
     expect(result).toEqual({
       range: { from: '2026-10-01', to: '2026-10-31' },
       rows: [{ day: '2026-10-03' }],
@@ -81,6 +89,15 @@ describe('AnalyticsController', () => {
       to: '2026-10-05',
     });
     expect(result.rows).toEqual([{ day: '2026-10-05' }]);
+  });
+
+  it('scopes item-usage to the caller outlet', async () => {
+    const { controller, restock } = setup();
+
+    const result = await controller.itemUsage(request);
+
+    expect(restock.getItemUsage).toHaveBeenCalledWith(OUTLET_ID);
+    expect(result).toEqual({ demandWindowDays: 28, items: [] });
   });
 
   it('scopes sales-forecast to the caller outlet and forwards the limit', async () => {

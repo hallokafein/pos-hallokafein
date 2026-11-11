@@ -10,7 +10,7 @@ Foundation for the mobile POS project. The previous standalone concept remains a
 | State and dependency management | Riverpod |
 | Routing | go_router |
 | API networking | Dio |
-| Offline/local database | Drift + SQLite |
+| Local database (read cache, legacy-order recovery) | Drift + SQLite |
 | Backend | NestJS 12 + TypeScript, REST API |
 | Validation | class-validator + class-transformer |
 | Relational database | PostgreSQL 18 |
@@ -29,10 +29,10 @@ Analytics runs in two layers. The API copies orders, financial events and stock 
 
 ## Versions in this workspace
 
-- Flutter 3.44.4 / Dart 3.12.2 are installed. Flutter dependencies are resolved and app code is analyzed/tested.
+- Flutter 3.47.5 / Dart 3.13.4 are installed. Flutter dependencies are resolved and app code is analyzed/tested.
 - Node.js 24.14.1 / npm 11.12.1 are installed. API dependency tree resolves and API build/lint/tests pass. `npm install` may show an engine warning from transitive Nest CLI tooling requiring Node 24.15+; the installed runtime works for current checks.
-- Docker is not installed. Install Docker Desktop before starting the local PostgreSQL service with Compose.
-- Flutter Doctor reports missing Android command-line tools and unknown/unaccepted Android SDK licenses. Despite the Doctor warning, a debug Android APK build succeeded with the currently installed toolchain; complete the Android SDK setup before relying on repeatable builds.
+- Docker 29.8.1 with Compose v5.5.1 is installed, but the Docker Desktop daemon was not running during the last check. Start Docker Desktop before `docker compose up -d postgres`.
+- Flutter Doctor finds Android SDK 36.1.0 and the SDK command-line tools installed; its only warning is that some Android licenses are not accepted (`flutter doctor --android-licenses`). A debug Android APK build succeeded with this toolchain.
 - Flutter dependencies are installed and Drift database code is generated. NestJS dependencies and Prisma Client are installed/generated; API build, lint and all automated tests pass.
 
 ## Local setup
@@ -73,7 +73,7 @@ npm run dev:api
 
 The development-only database credentials in Compose are not suitable for staging or production. Configure unique secrets and least-privilege users outside local development. Production deploys should use `npm run db:deploy`, not `migrate dev`.
 
-#### Integration tests (PostgreSQL + offline SQLite recovery)
+#### Integration tests (PostgreSQL + legacy-order recovery)
 
 The API's PostgreSQL integration suite creates a uniquely named temporary schema, applies the complete Prisma migration history, verifies persisted server-priced orders/idempotent retries, and drops the schema afterward. Use a dedicated test database account with permission to create/drop schemas; do not point this at production:
 
@@ -101,10 +101,10 @@ The test PostgreSQL URL must refer to a disposable test database and a role allo
 
 The tracked schema migrations initialize the POS, forecasting inputs, immutable recipe snapshots/versions, reason-tagged stock ledger and source-tagged non-overlapping menu availability intervals. Stock reconciliation reports theoretical usage against actual sale movements, with unknown legacy snapshots left explicitly unpriced; seed/test data is not included.
 
-## Scope intentionally left for the next step
+## Implementation status, deployment and open scope
 
 - Implemented NestJS authentication/bootstrap/session restoration/logout, outlet-scoped POS order API, persistent PostgreSQL Prisma models/migration, idempotent order snapshots, validation, pagination, and fulfillment PATCH.
 - Implemented Flutter secure token session handling, outlet-keyed Drift databases, direct server-backed checkout, cache of server orders, legacy recovery protection, fulfillment update queue, and BI/CSV backed by outlet orders. Demo mode remains separate and local.
 - Prisma Client generation, API lint/build/unit tests, and PostgreSQL CLI provisioning/isolation integration tests pass. `flutter build windows --debug` requires Visual Studio C++ ATL (`atlstr.h` missing in the current machine); install the ATL component to build Windows. (Mobile tests are platform independent.)
 - Prisma schema/migrations and `.env.example` are ready. The owner-PIN migration and local PostgreSQL provisioning CLI are verified against a disposable test database. Configure your own `DATABASE_URL` and initial `BOOTSTRAP_SECRET`, apply migrations with `npm run db:deploy`, then use `npm run outlet:create --workspace @hallo-kafein/api` for each additional outlet; the ignored local `.env` is not production configuration.
-- Production database security and secrets are required; payment-provider integration, CI/CD and deployment remain out of scope. Outlet/first-Owner provisioning is available as a trusted local CLI; staff management remains API-only. The shared Flutter Inventory UI lets both authenticated outlet roles manage materials, stock receipts/adjustments, recipes, suppliers, packages, and costs/HPP. Recipe saves can link or create a menu item; price recommendation uses HPP and a default 60% target margin, while menu price/margin editing remains Owner-only. Order prices are calculated from the server catalog; QRIS is recorded manually, not provider-verified. See [operator CLI instructions](apps/api/docs/database-design.md#operator-cli-register-an-outlet-and-its-first-owner).
+- Production is deployed: the API runs on a VPS from Docker Compose images and is reachable over HTTPS at `https://api.example.com` (`GET /api/v1/health` answers `200`), and release APKs are built from `apps/mobile` and installed manually on devices. The last deployed commit (`3521240`) and the deploy runbook are recorded in [docs/progress-2026-10-27.md](docs/progress-2026-10-27.md) and [docs/deploy-prod-runbook.md](docs/deploy-prod-runbook.md); [DEPLOY.md](DEPLOY.md) documents the first deploy procedure and is now pinned to the same release (`3521240`). CI/CD is still manual (builds and deploys are run from a workstation, not a pipeline), and production database security and secrets remain an operator responsibility. Payment-provider integration is out of scope: there is no acquirer integration and no settlement reconciliation. Outlet/first-Owner provisioning is available as a trusted local CLI; staff management remains API-only. The shared Flutter Inventory UI lets both authenticated outlet roles manage materials, stock receipts/adjustments, recipes, packages, and costs/HPP; suppliers are not managed in the Flutter UI yet — the API only exposes `GET`/`POST /api/v1/suppliers` and a stock receipt may reference one, so supplier records are currently API/seed-level. Recipe saves can link or create a menu item; price recommendation uses HPP and a default 60% target margin, while menu price/margin editing remains Owner-only. Order prices are calculated from the server catalog; QRIS is recorded manually, not provider-verified. See [operator CLI instructions](apps/api/docs/database-design.md#operator-cli-register-an-outlet-and-its-first-owner).

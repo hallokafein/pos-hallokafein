@@ -945,6 +945,7 @@ model StockMovement {
 
   @@unique([outletId, idempotencyKey])
   @@index([outletId, inventoryItemId, createdAt])
+  @@index([outletId, createdAt])
   @@map("stock_movements")
 }
 

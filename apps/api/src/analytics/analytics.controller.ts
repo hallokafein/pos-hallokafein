@@ -30,7 +30,11 @@ export class AnalyticsController {
     @Req() request: AuthenticatedRequest,
     @Query() query: AnalyticsRangeQueryDto,
   ) {
-    const range = resolveAnalyticsRange(query);
+    const range = resolveAnalyticsRange(
+      query,
+      new Date(),
+      await this.analytics.getOutletTimeZone(request.identity.outletId),
+    );
     return {
       range,
       rows: await this.analytics.getSalesDaily(request.identity.outletId, range),
@@ -42,7 +46,11 @@ export class AnalyticsController {
     @Req() request: AuthenticatedRequest,
     @Query() query: AnalyticsRangeQueryDto,
   ) {
-    const range = resolveAnalyticsRange(query);
+    const range = resolveAnalyticsRange(
+      query,
+      new Date(),
+      await this.analytics.getOutletTimeZone(request.identity.outletId),
+    );
     return {
       range,
       rows: await this.analytics.getMenuMonthly(request.identity.outletId, range),
@@ -54,7 +62,11 @@ export class AnalyticsController {
     @Req() request: AuthenticatedRequest,
     @Query() query: AnalyticsRangeQueryDto,
   ) {
-    const range = resolveAnalyticsRange(query);
+    const range = resolveAnalyticsRange(
+      query,
+      new Date(),
+      await this.analytics.getOutletTimeZone(request.identity.outletId),
+    );
     return {
       range,
       rows: await this.analytics.getStockConsumption(
@@ -72,6 +84,11 @@ export class AnalyticsController {
   @Get('restock-suggestions')
   restockSuggestions(@Req() request: AuthenticatedRequest) {
     return this.restock.getSuggestions(request.identity.outletId);
+  }
+
+  @Get('item-usage')
+  itemUsage(@Req() request: AuthenticatedRequest) {
+    return this.restock.getItemUsage(request.identity.outletId);
   }
 
   @Get('sales-forecast')

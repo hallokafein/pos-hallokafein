@@ -47,12 +47,18 @@ function setup(rows: { day: string; quantity: number }[] = makeRows(14), item: u
   getConsumptionSeries.mockResolvedValue(rows);
   const findFirst = jest.fn<(...args: unknown[]) => Promise<unknown>>();
   findFirst.mockResolvedValue(item);
+  const findUnique = jest.fn<(...args: unknown[]) => Promise<unknown>>();
+  findUnique.mockResolvedValue({ timezone: 'Asia/Jakarta' });
   const analytics = { getConsumptionSeries } as unknown as AnalyticsService;
-  const prisma = { inventoryItem: { findFirst } } as unknown as PrismaService;
+  const prisma = {
+    inventoryItem: { findFirst },
+    outlet: { findUnique },
+  } as unknown as PrismaService;
   return {
     service: new ForecastService(analytics, prisma),
     getConsumptionSeries,
     findFirst,
+    findUnique,
   };
 }
 
@@ -74,15 +80,15 @@ describe('ForecastService', () => {
     globalThis.fetch = originalFetch;
   });
 
-  it('requests a 120-day history ending today for the given item', async () => {
+  it('requests a 120-day history ending yesterday, the last complete local day', async () => {
     const { service, getConsumptionSeries } = setup();
     mockFetch(200, EVALUATION);
 
     await service.evaluateItem(OUTLET_ID, ITEM_ID, NOW);
 
     expect(getConsumptionSeries).toHaveBeenCalledWith(OUTLET_ID, ITEM_ID, {
-      from: '2026-06-28',
-      to: '2026-10-25',
+      from: '2026-06-27',
+      to: '2026-10-24',
     });
   });
 
@@ -103,9 +109,9 @@ describe('ForecastService', () => {
     };
     expect(sent.days).toHaveLength(120);
     expect(sent.quantities).toHaveLength(120);
-    expect(sent.days[0]).toBe('2026-06-28');
-    expect(sent.days[119]).toBe('2026-10-25');
-    expect(sent.quantities.slice(-3)).toEqual([5, 0, 2]);
+    expect(sent.days[0]).toBe('2026-06-27');
+    expect(sent.days[119]).toBe('2026-10-24');
+    expect(sent.quantities.slice(-3)).toEqual([1, 5, 0]);
     expect(result.historyDays).toBe(120);
     expect(result.evaluation).toEqual({
       randomForest: EVALUATION.randomForest,
@@ -127,12 +133,27 @@ describe('ForecastService', () => {
     expect(result.history.days).toHaveLength(120);
     expect(result.history.quantities).toHaveLength(120);
     expect(result.history.unit).toBe('GRAM');
-    expect(result.history.days[119]).toBe('2026-10-25');
-    expect(result.history.quantities[119]).toBe(1);
+    expect(result.history.days[119]).toBe('2026-10-24');
+    expect(result.history.quantities[119]).toBe(2);
+  });
+
+  it("excludes today's incomplete usage from the history", async () => {
+    const { service } = setup(
+      makeRows(29, 25, (index) => (index === 0 ? 999 : 7)),
+    );
+    const fetchMock = mockFetch(200, EVALUATION);
+
+    const result = await service.evaluateItem(OUTLET_ID, ITEM_ID, NOW);
+
+    expect(result.history.days[119]).toBe('2026-10-24');
+    expect(result.history.quantities[119]).toBe(7);
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const sent = JSON.parse(String(init.body)) as { quantities: number[] };
+    expect(sent.quantities[119]).toBe(7);
   });
 
   it('summarises the weekday pattern from the last 28 days', async () => {
-    const { service } = setup(makeRows(28, 25, () => 7));
+    const { service } = setup(makeRows(29, 25, () => 7));
     mockFetch(200, EVALUATION);
 
     const result = await service.evaluateItem(OUTLET_ID, ITEM_ID, NOW);
@@ -151,7 +172,7 @@ describe('ForecastService', () => {
 
   it('flags a day that spikes well above its trailing average', async () => {
     const { service } = setup(
-      makeRows(28, 25, (index) => (index === 0 ? 21 : 7)),
+      makeRows(30, 25, (index) => (index === 1 ? 21 : 7)),
     );
     mockFetch(200, EVALUATION);
 
@@ -159,9 +180,9 @@ describe('ForecastService', () => {
 
     expect(result.insights.anomalies).toHaveLength(1);
     expect(result.insights.anomalies[0]).toMatchObject({
-      day: '2026-10-25',
+      day: '2026-10-24',
       actual: 21,
-      expected: 6.75,
+      expected: 7,
       direction: 'SPIKE',
     });
   });

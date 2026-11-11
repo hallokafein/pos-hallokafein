@@ -1,15 +1,16 @@
 import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { AnalyticsService, type AnalyticsRange } from './analytics.service.js';
-import { toDailySeries } from './forecast-baseline.js';
+import { isoDaysBetween, toDailySeries } from './forecast-baseline.js';
 import {
   callForecastService,
   type ForecastEvaluation,
 } from './forecast-client.js';
+import { addIsoDays, localIsoDay, resolveTimeZone } from './local-day.js';
+import { round2, round3 } from './rounding.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 export const SALES_FORECAST_HISTORY_DAYS = 120;
 export const SALES_FORECAST_DEFAULT_LIMIT = 3;
-export const SALES_FORECAST_MAX_LIMIT = 5;
 /** Menu dengan riwayat lebih pendek dari ini dilewati, bukan dipaksa diprediksi. */
 export const SALES_FORECAST_MIN_ACTIVE_DAYS = 14;
 const RECENT_WINDOW_DAYS = 28;
@@ -48,13 +49,12 @@ export type SalesForecastResponse = {
   skipped: SkippedMenu[];
 };
 
-const round3 = (value: number) => Math.round(value * 1000) / 1000;
-const round2 = (value: number) => Math.round(value * 100) / 100;
-const toIsoDay = (date: Date) => date.toISOString().slice(0, 10);
-
 @Injectable()
 export class SalesForecastService {
-  constructor(private readonly analytics: AnalyticsService) {}
+  constructor(
+    private readonly analytics: AnalyticsService,
+    private readonly prisma: PrismaService,
+  ) {}
 
   /**
    * Prediksi unit menu per hari. Memakai layanan Python yang sama dengan
@@ -65,11 +65,17 @@ export class SalesForecastService {
     limit: number = SALES_FORECAST_DEFAULT_LIMIT,
     now: Date = new Date(),
   ): Promise<SalesForecastResponse> {
+    const outlet = await this.prisma.outlet.findUnique({
+      where: { id: outletId },
+      select: { timezone: true },
+    });
+    const timeZone = resolveTimeZone(outlet?.timezone);
+    // Hari berjalan belum lengkap: riwayat berakhir di hari lokal terakhir yang
+    // utuh, sehingga prediksi 14 hari mulai dari hari ini.
+    const historyEnd = addIsoDays(localIsoDay(now, timeZone), -1);
     const range: AnalyticsRange = {
-      from: toIsoDay(
-        new Date(now.getTime() - (SALES_FORECAST_HISTORY_DAYS - 1) * DAY_MS),
-      ),
-      to: toIsoDay(now),
+      from: addIsoDays(historyEnd, -(SALES_FORECAST_HISTORY_DAYS - 1)),
+      to: historyEnd,
     };
     const rows = await this.analytics.getMenuDailySeries(outletId, range);
 
@@ -95,14 +101,12 @@ export class SalesForecastService {
       byMenu.set(row.menuCode, existing);
     }
 
-    const recentCutoff = toIsoDay(
-      new Date(now.getTime() - (RECENT_WINDOW_DAYS - 1) * DAY_MS),
-    );
+    const recentCutoff = addIsoDays(historyEnd, -(RECENT_WINDOW_DAYS - 1));
     const series = [...byMenu.values()]
       .map((entry) => ({
         ...entry,
         unitsLast28Days: [...entry.unitsByDay.entries()]
-          .filter(([day]) => day >= recentCutoff)
+          .filter(([day]) => day >= recentCutoff && day <= historyEnd)
           .reduce((sum, [, units]) => sum + units, 0),
       }))
       .sort(
@@ -122,15 +126,9 @@ export class SalesForecastService {
         reason: `Riwayat menu kurang dari ${SALES_FORECAST_MIN_ACTIVE_DAYS} hari penjualan.`,
       }));
 
+    const days = isoDaysBetween(range.from, range.to);
     const menus: SalesForecastMenu[] = [];
     for (const entry of eligible.slice(0, limit)) {
-      const days: string[] = [];
-      const cursor = new Date(`${range.from}T00:00:00Z`);
-      const end = new Date(`${range.to}T00:00:00Z`);
-      while (cursor <= end) {
-        days.push(toIsoDay(cursor));
-        cursor.setUTCDate(cursor.getUTCDate() + 1);
-      }
       const quantities = toDailySeries(
         [...entry.unitsByDay.entries()].map(([day, quantity]) => ({
           day,

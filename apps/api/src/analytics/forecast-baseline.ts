@@ -30,15 +30,19 @@ export function toDailySeries(
   for (const row of rows) {
     byDay.set(row.day, (byDay.get(row.day) ?? 0) + row.quantity);
   }
-  const series: number[] = [];
+  return isoDaysBetween(fromDay, toDay).map((day) => byDay.get(day) ?? 0);
+}
+
+/** Daftar tanggal ISO (YYYY-MM-DD) inklusif dari `fromDay` sampai `toDay`. */
+export function isoDaysBetween(fromDay: string, toDay: string): string[] {
+  const days: string[] = [];
   const cursor = new Date(`${fromDay}T00:00:00Z`);
   const end = new Date(`${toDay}T00:00:00Z`);
   while (cursor <= end) {
-    const key = cursor.toISOString().slice(0, 10);
-    series.push(byDay.get(key) ?? 0);
+    days.push(cursor.toISOString().slice(0, 10));
     cursor.setUTCDate(cursor.getUTCDate() + 1);
   }
-  return series;
+  return days;
 }
 
 /**

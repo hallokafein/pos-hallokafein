@@ -183,6 +183,10 @@ void main() {
     expect(find.text('2026-10-01 · 2 trx · Rp110.000'), findsOneWidget);
     expect(find.text('Konsumsi bahan · Rp4.500'), findsOneWidget);
     expect(find.text('Susu · 50 ml'), findsOneWidget);
+    expect(find.text('Menu bulanan · analitik server'), findsOneWidget);
+    expect(find.textContaining('Kopi Susu'), findsOneWidget);
+    expect(find.textContaining('Kesegaran data · ETL termuat sampai'),
+        findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -401,6 +405,15 @@ class _SalesReportApi extends PosApiClient {
           'consumedValue': 4500,
         },
       ],
+      'menuMonthly': [
+        {
+          'monthStart': '2026-10-01',
+          'productName': 'Kopi Susu',
+          'units': 3,
+          'grossAmount': 75000,
+        },
+      ],
+      'freshness': {'loadedThrough': '2026-10-01T03:00:00.000Z'},
     };
   }
 

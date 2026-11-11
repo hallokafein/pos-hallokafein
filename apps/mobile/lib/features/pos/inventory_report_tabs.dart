@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../shared/app_theme.dart';
+import 'inventory_format.dart';
 import 'pos_api_client.dart';
 import 'pos_models.dart';
 import 'pos_session.dart';
@@ -42,16 +43,9 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
         const ['OWNER', 'BARISTA'].contains(session.role);
   }
 
-  double number(Object? value) => value is num
-      ? value.toDouble()
-      : double.tryParse(value?.toString() ?? '') ?? 0;
+  double number(Object? value) => inventoryNumber(value);
 
-  String unitLabel(Object? unit) => switch (unit) {
-        'GRAM' => 'g',
-        'MILLILITER' => 'ml',
-        'EACH' => 'pcs',
-        _ => unit?.toString() ?? '',
-      };
+  String unitLabel(Object? unit) => inventoryUnitLabel(unit);
 
   String quantity(Object? value) {
     final amount = number(value);
