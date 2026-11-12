@@ -296,13 +296,13 @@ class PosController extends AsyncNotifier<PosState> {
     required int targetMarginPercent,
     int? manualHpp,
   }) async {
-    if (hpp <= 0) throw ArgumentError('HPP harus lebih dari nol.');
+    if (hpp <= 0) throw ArgumentError('Harga pokok harus lebih dari nol.');
     final salePrice = recommendedSalePrice(
       hpp: hpp,
       targetMarginPercent: targetMarginPercent,
     );
     if (salePrice == null) {
-      throw ArgumentError('HPP dan target margin tidak valid.');
+      throw ArgumentError('Harga pokok dan target margin tidak valid.');
     }
     final recipeLines = current.recipeLines
         .where((line) => line.productId == product.id)
@@ -332,7 +332,7 @@ class PosController extends AsyncNotifier<PosState> {
     if (cart.isEmpty) return null;
     if (current.usesServerCatalog &&
         (!current.isOnline || !_orders.serverCatalogMode)) {
-      throw StateError('Checkout memerlukan koneksi server aktif.');
+      throw StateError('Checkout memerlukan koneksi internet aktif.');
     }
     if (current.usesServerCatalog &&
         (current.serverMenu.isEmpty ||

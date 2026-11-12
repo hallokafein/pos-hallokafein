@@ -35,7 +35,7 @@ class QueueScreen extends ConsumerWidget {
           ? (pos.syncingOrders
               ? const SkeletonList(
                   rows: 3,
-                  label: 'Memuat transaksi dari server',
+                  label: 'Memuat transaksi',
                 )
               : const SizedBox.expand())
           : ListView.separated(
@@ -132,7 +132,7 @@ class _OutletDataTransferTabState
     if (_busy) return;
     try {
       final files = await FilePicker.pickFiles(
-        dialogTitle: 'Pilih workbook outlet',
+        dialogTitle: 'Pilih file Excel',
         type: FileType.custom,
         allowedExtensions: const ['xlsx'],
       );
@@ -140,11 +140,11 @@ class _OutletDataTransferTabState
       final file = files.single;
       final size = await file.length();
       if (size != null && size > 20 * 1024 * 1024) {
-        throw const FormatException('Ukuran workbook maksimal 20 MB.');
+        throw const FormatException('Ukuran file maksimal 20 MB.');
       }
       final bytes = await file.readAsBytes();
       if (bytes.length > 20 * 1024 * 1024) {
-        throw const FormatException('Ukuran workbook maksimal 20 MB.');
+        throw const FormatException('Ukuran file maksimal 20 MB.');
       }
       setState(() {
         _workbookBytes = bytes;
@@ -197,7 +197,7 @@ class _OutletDataTransferTabState
       builder: (dialogContext) => AlertDialog(
         title: const Text('Terapkan ke outlet ini?'),
         content: Text(
-            'Workbook “${_fileName ?? 'outlet.xlsx'}” akan digabung ke ${session.outletName}. Data yang cocok dapat diperbarui; data dan transaksi yang tidak ada di workbook tidak dihapus. Stok saat ini tetap mengikuti snapshot yang telah divalidasi.'),
+            'File “${_fileName ?? 'outlet.xlsx'}” akan digabung ke ${session.outletName}. Data yang cocok dapat diperbarui; data dan transaksi yang tidak ada di file tidak dihapus. Stok saat ini tetap mengikuti data yang sudah diperiksa.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
@@ -245,7 +245,7 @@ class _OutletDataTransferTabState
     }
     if (error is FormatException) return error.message;
     if (error is StateError) return error.message;
-    return 'Transfer gagal. Periksa koneksi, hak akses Owner, dan format workbook.';
+    return 'Transfer gagal. Periksa koneksi, hak akses Owner, dan format file Excel.';
   }
 
   void _showMessage(String text) =>
@@ -281,7 +281,7 @@ class _OutletDataTransferTabState
           icon: Icons.lock_outline,
           title: 'Buka mode Owner',
           detail:
-              'Transfer data memerlukan koneksi server dan Owner mode yang aktif.',
+              'Transfer data memerlukan koneksi internet dan mode Owner yang aktif.',
         ),
       );
     }
@@ -326,7 +326,7 @@ class _OutletDataTransferTabState
                 child: FilledButton.icon(
                     onPressed: _busy ? null : _chooseWorkbook,
                     icon: const Icon(Icons.upload_file_outlined),
-                    label: const Text('Pilih workbook'))),
+                    label: const Text('Pilih file Excel'))),
           ]),
           if (_busy)
             const Padding(
@@ -435,7 +435,7 @@ class _BusinessIntelligenceScreenState
       builder: (dialogContext) => AlertDialog(
         title: const Text('Periode laporan'),
         content: const Text(
-          'Waktu transaksi, pemakaian bahan, dan refund/void memakai UTC. Stok dan resep selalu snapshot terkini.',
+          'Waktu transaksi memakai UTC (waktu standar). Stok dan resep selalu memakai data terbaru.',
         ),
         actions: [
           TextButton(
@@ -457,7 +457,7 @@ class _BusinessIntelligenceScreenState
         context: context,
         firstDate: DateTime.utc(2000),
         lastDate: DateTime.utc(2100),
-        helpText: 'Pilih rentang tanggal UTC',
+        helpText: 'Pilih rentang tanggal',
         saveText: 'Gunakan rentang',
       );
       if (range == null || !mounted) return;
@@ -3702,7 +3702,7 @@ class _TransactionsTab extends StatelessWidget {
             eyebrow: 'TRANSAKSI · OUTLET INI',
             title: 'Riwayat transaksi',
             subtitle:
-                'Rincian transaksi lokal dan tersinkron untuk outlet ini.',
+                'Rincian transaksi tersimpan untuk outlet ini.',
           ),
         if (sortedOrders.isEmpty)
           const Padding(
@@ -3758,13 +3758,13 @@ String _ordersToCsv(List<PosOrder> orders) {
     [
       'ID transaksi',
       'Waktu transaksi (UTC)',
-      'Waktu server diterima UTC',
+      'Waktu diterima sistem (UTC)',
       'Preset diskon ID',
       'Preset diskon',
       'Kategori produk',
       'Harga pokok per unit (Rp)',
       'Alokasi refund IDR',
-      'Event finansial JSON',
+      'Riwayat pembayaran',
       'Pembayaran',
       'Status pesanan',
       'Item',
@@ -3779,7 +3779,7 @@ String _ordersToCsv(List<PosOrder> orders) {
       'Total transaksi',
       'Uang diterima',
       'Kembalian',
-      'Status sinkronisasi',
+      'Status pengiriman',
     ],
   ];
   for (final order in orders) {
@@ -3816,7 +3816,7 @@ String _ordersToCsv(List<PosOrder> orders) {
         order.change?.toString() ?? '',
         switch (order.syncStatus) {
           SyncStatus.pending => 'Menunggu',
-          SyncStatus.synced => 'Tersinkron',
+          SyncStatus.synced => 'Terkirim',
           SyncStatus.failed => 'Gagal',
         },
       ]);

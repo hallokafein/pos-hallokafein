@@ -484,7 +484,7 @@ class InventoryRecipeCard extends StatelessWidget {
                         if (hppLabel != null)
                           _InfoLine(
                             icon: Icons.calculate_outlined,
-                            label: 'HPP per porsi',
+                            label: 'Harga pokok per porsi',
                             value: hppLabel!,
                           ),
                         if (priceLabel != null) ...[

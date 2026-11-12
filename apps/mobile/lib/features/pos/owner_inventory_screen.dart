@@ -229,7 +229,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
     if (session == null || !const ['OWNER', 'BARISTA'].contains(session.role)) {
       if (mounted) {
         setState(() =>
-            _error = 'Inventory hanya tersedia saat terhubung ke server.');
+            _error = 'Inventory hanya tersedia setelah masuk ke akun.');
       }
       return;
     }
@@ -277,7 +277,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
   }
 
   String _message(Object error) => error is Exception
-      ? 'Tidak dapat memuat data server. Periksa koneksi dan akses akun.'
+      ? 'Tidak dapat memuat data. Periksa koneksi dan akses akun.'
       : 'Terjadi kesalahan saat memuat data.';
 
   Future<void> _run(
@@ -336,7 +336,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
       // Opening quantity, average cost, and its first stock-movement record
       // are created together by the API request.
       if (created['id'] == null) {
-        throw StateError('Server tidak mengembalikan bahan yang dibuat.');
+        throw StateError('Bahan baru tidak tersimpan. Coba lagi.');
       }
     });
   }
@@ -803,7 +803,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(24),
-          child: Text('Inventory tersedia saat akun terhubung ke server.'),
+          child: Text('Inventory tersedia setelah masuk ke akun.'),
         ),
       );
     }

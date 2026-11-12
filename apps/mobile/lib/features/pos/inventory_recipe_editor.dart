@@ -715,7 +715,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
           const SizedBox(height: 5),
           const Text(
-            'Setiap ukuran menambahkan HPP penuh bahan ukuran di atas harga menu dasar. Kasir wajib memilih ukuran.',
+            'Setiap ukuran menambahkan harga pokok penuh bahan ukuran di atas harga menu dasar. Kasir wajib memilih ukuran.',
             style: TextStyle(color: AppPalette.inkFaint, fontSize: 10),
           ),
           const SizedBox(height: 8),
@@ -771,7 +771,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                     onChanged: (_) => setState(() {}),
                     keyboardType: const TextInputType.numberWithOptions(),
                     decoration: const InputDecoration(
-                      labelText: 'HPP manual (Rp, opsional)',
+                      labelText: 'Harga pokok manual (Rp, opsional)',
                       helperText:
                           'Kosongkan untuk hitung otomatis dari bahan.',
                       isDense: true,
@@ -940,7 +940,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'HPP bahan ukuran: ${formatRupiah(_sizeHpp(entry.key).round())}${(_sizeManualHpp[entry.key]?.text.trim().isNotEmpty ?? false) ? ' (HPP manual)' : ''}',
+                    'Harga pokok bahan ukuran: ${formatRupiah(_sizeHpp(entry.key).round())}${(_sizeManualHpp[entry.key]?.text.trim().isNotEmpty ?? false) ? ' (manual)' : ''}',
                     style: const TextStyle(
                         color: AppPalette.roast,
                         fontSize: 11,
@@ -1210,8 +1210,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                         ? 'Menu terkait (opsional)'
                         : 'Menu terkait',
                     helperText: _menuCode == null && !_createMenu
-                        ? 'Resep ini hanya dipakai sebagai komponen, tidak tampil sebagai item kasir.'
-                        : 'Pilih menu yang sudah ada atau buat item kasir otomatis dari HPP.',
+                        ? 'Resep ini hanya dipakai sebagai komponen, tidak tampil sebagai item kasir.': 'Pilih menu yang sudah ada atau buat item kasir otomatis dari harga pokok.',
                   ),
                   items: [
                     DropdownMenuItem<String?>(
@@ -1292,7 +1291,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                             fontSize: 12, fontWeight: FontWeight.w700)),
                     subtitle: Text(
                       _createMenu
-                          ? 'Buat item menu dengan harga dari HPP.'
+                          ? 'Buat item menu dengan harga dari harga pokok.'
                           : 'Jadikan subresep; resep ini tidak tampil di kasir.',
                       style: const TextStyle(
                           fontSize: 10, color: AppPalette.inkFaint),
@@ -1325,7 +1324,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                   const Padding(
                     padding: EdgeInsets.only(top: 6),
                     child: Text(
-                      'Menu baru memakai harga otomatis dari HPP dengan margin tetap 60%.',
+                      'Menu baru memakai harga otomatis dari harga pokok dengan margin tetap 60%.',
                       style:
                           TextStyle(color: AppPalette.inkFaint, fontSize: 10),
                     ),
@@ -1351,7 +1350,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700)),
                               Text(
-                                  'HPP ${formatRupiah(_number(subrecipe['hpp']).round())} per porsi',
+                                  'Harga pokok ${formatRupiah(_number(subrecipe['hpp']).round())} per porsi',
                                   style: const TextStyle(
                                       color: AppPalette.inkFaint,
                                       fontSize: 10)),
@@ -1452,7 +1451,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                         Row(
                           children: [
                             const Expanded(
-                              child: Text('HPP per porsi',
+                              child: Text('Harga pokok per porsi',
                                   style: TextStyle(
                                       color: AppPalette.roast,
                                       fontSize: 12,
@@ -1482,7 +1481,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                           decoration: const InputDecoration(
                             labelText: 'Harga jual (opsional)',
                             helperText:
-                                'Isi untuk menghitung margin kotor dari HPP per porsi.',
+                                'Isi untuk menghitung margin kotor dari harga pokok per porsi.',
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -1548,8 +1547,8 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                             _menuCode == null && !_createMenu
                                 ? 'Resep ini dapat dipakai sebagai komponen resep lain dan tidak dijual langsung.'
                                 : _menuCode == null
-                                    ? 'Menu baru akan dibuat saat resep disimpan dengan harga berdasarkan HPP dan margin.'
-                                    : 'Harga rekomendasi dihitung dari HPP resep dan margin target.',
+                                    ? 'Menu baru akan dibuat saat resep disimpan dengan harga berdasarkan harga pokok dan margin.'
+                                    : 'Harga rekomendasi dihitung dari harga pokok resep dan margin target.',
                             style: TextStyle(
                                 color: AppPalette.inkFaint, fontSize: 10)),
                       ],
@@ -1569,7 +1568,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                   const Padding(
                     padding: EdgeInsets.only(top: 6),
                     child: Text(
-                      'Isi harga beli bahan di Inventory untuk menghitung HPP.',
+                      'Isi harga beli bahan di Inventory untuk menghitung harga pokok.',
                       style:
                           TextStyle(color: AppPalette.inkFaint, fontSize: 10),
                     ),

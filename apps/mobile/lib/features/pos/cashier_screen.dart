@@ -415,7 +415,7 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
             Text('Katalog belum tersedia',
                 style: TextStyle(fontWeight: FontWeight.w700)),
             SizedBox(height: 4),
-            Text('Minta Owner menambahkan menu di katalog server.',
+            Text('Minta Owner menambahkan menu ke katalog.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppPalette.inkFaint, fontSize: 12)),
           ],
@@ -819,7 +819,7 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
           Icon(Icons.science_outlined, size: 14, color: AppPalette.warning),
           SizedBox(width: 7),
           Expanded(
-              child: Text('Data menu demo · belum dari server',
+              child: Text('Data menu contoh · belum tersambung ke katalog',
                   style: TextStyle(
                       color: AppPalette.warning,
                       fontSize: 10,

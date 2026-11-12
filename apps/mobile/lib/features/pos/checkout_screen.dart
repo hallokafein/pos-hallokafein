@@ -321,7 +321,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   ) {
     if (!pos.usesServerCatalog) return const SizedBox.shrink();
     if (!pos.isOnline) {
-      return const Text('Diskon otomatis perlu koneksi ke server.',
+      return const Text('Diskon otomatis perlu koneksi internet.',
           key: ValueKey('discount-online-required'),
           style: TextStyle(fontSize: 11, color: AppPalette.inkFaint));
     }
@@ -514,8 +514,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 Expanded(
                     child: Text(
                         pos.isOnline
-                            ? 'Checkout dikirim langsung ke server'
-                            : 'Checkout terkunci · koneksi server wajib',
+                            ? 'Checkout langsung dikirim'
+                            : 'Checkout terkunci · butuh koneksi',
                         style: const TextStyle(
                             color: AppPalette.inkFaint, fontSize: 10))),
                 const Icon(Icons.storage_rounded,
@@ -559,8 +559,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     _saving
                         ? 'Mengirim…'
                         : _method == PaymentMethod.qris
-                            ? 'Kirim QRIS ke server'
-                            : 'Selesaikan di server',
+                            ? 'Kirim QRIS'
+                            : 'Selesaikan pesanan',
                     key: ValueKey('$_saving-${_method.name}'),
                     style: const TextStyle(
                         fontSize: 12, fontWeight: FontWeight.w700),
@@ -616,15 +616,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       if (mounted) {
         final code = error.response?.statusCode;
         setState(() => _error = code == null
-            ? 'Status pesanan belum diketahui. Keranjang tetap aman; coba ulang agar server memeriksa kunci yang sama.'
+            ? 'Status pesanan belum diketahui. Keranjang tetap aman; coba kirim ulang.'
             : code == 409
                 ? stockConflictMessage(error.response?.data)
-                : 'Server menolak pesanan (HTTP $code). Keranjang tetap aman.');
+                : 'Pesanan ditolak (kode $code). Keranjang tetap aman.');
       }
     } catch (error) {
       if (mounted) {
         setState(() => _error =
-            'Pesanan belum dikonfirmasi server. Keranjang tetap aman. $error');
+            'Pesanan belum terkonfirmasi. Keranjang tetap aman. $error');
       }
     } finally {
       if (mounted) setState(() => _saving = false);

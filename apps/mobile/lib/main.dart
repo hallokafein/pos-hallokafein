@@ -192,8 +192,8 @@ class _HalloKafeinAppState extends ConsumerState<HalloKafeinApp> {
           : status == 401
               ? 'PIN Owner salah atau sesi ini bukan akun Owner.'
               : status == 404
-                  ? 'Endpoint Owner mode tidak ditemukan. Restart API terbaru dan periksa alamat server.'
-                  : 'Tidak dapat mengaktifkan mode Owner. Periksa koneksi server.';
+                  ? 'Mode Owner belum tersedia di aplikasi versi ini. Perbarui aplikasi lalu coba lagi.'
+                  : 'Tidak dapat mengaktifkan mode Owner. Periksa koneksi internet.';
       _scaffoldMessengerKey.currentState?.showSnackBar(
         SnackBar(content: Text(message)),
       );
@@ -313,12 +313,12 @@ class _HalloKafeinAppState extends ConsumerState<HalloKafeinApp> {
         } else if (mounted && api.isAuthenticated) {
           await api.clearSession();
           setState(() => _sessionError =
-              'Tidak dapat memverifikasi sesi ke server. Silakan masuk kembali.');
+              'Sesi tidak dapat diperiksa. Silakan masuk kembali.');
         }
       } on DioException {
         if (mounted) {
           setState(() => _sessionError =
-              'Server tidak dapat dijangkau. Periksa koneksi lalu masuk kembali.');
+              'Tidak dapat terhubung. Periksa koneksi lalu masuk kembali.');
         }
       }
     });
@@ -379,7 +379,7 @@ class _HalloKafeinAppState extends ConsumerState<HalloKafeinApp> {
                             const Icon(Icons.cloud_off_rounded, size: 42),
                             const SizedBox(height: 14),
                             const Text(
-                              'Koneksi server terputus',
+                              'Koneksi terputus',
                               style: TextStyle(fontWeight: FontWeight.w700),
                               textAlign: TextAlign.center,
                             ),
@@ -1039,8 +1039,8 @@ class PosShell extends ConsumerWidget {
                   color: connectivity ? AppPalette.success : AppPalette.warning,
                 ),
                 tooltip: connectivity
-                    ? 'Terhubung ke server'
-                    : 'Server tidak terhubung',
+                    ? 'Tersambung'
+                    : 'Belum tersambung',
               )
             : TextButton.icon(
                 onPressed: () =>
@@ -1064,7 +1064,7 @@ class PosShell extends ConsumerWidget {
           key: const ValueKey('retry-server-connection'),
           onPressed: () =>
               ref.read(posControllerProvider.notifier).checkConnection(),
-          tooltip: 'Coba hubungkan ke server',
+          tooltip: 'Coba sambungkan',
           icon: const Icon(Icons.refresh_rounded),
         ),
       if (canUnlockOwner)
@@ -1097,7 +1097,7 @@ class PosShell extends ConsumerWidget {
             const SizedBox(width: 8),
             const Expanded(
               child: Text(
-                'Koneksi ke server wajib. Fitur POS dinonaktifkan sampai tersambung.',
+                'Kasir butuh koneksi internet. Fitur dinonaktifkan sampai tersambung.',
                 style: TextStyle(
                     color: AppPalette.warning,
                     fontSize: 10,
@@ -1128,8 +1128,8 @@ class PosShell extends ConsumerWidget {
             Expanded(
               child: Text(
                 pos.syncedOrderCount == 0
-                    ? 'Menyinkronkan riwayat transaksi…'
-                    : 'Menyinkronkan riwayat transaksi… ${pos.syncedOrderCount} dimuat',
+                    ? 'Memuat riwayat transaksi…'
+                    : 'Memuat riwayat transaksi… ${pos.syncedOrderCount} dimuat',
                 style: const TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,

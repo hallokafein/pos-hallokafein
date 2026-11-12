@@ -71,7 +71,7 @@ void main() {
     await pumpScreen(tester);
     expect(find.text('Outlet tujuan dari sesi aktif: Destination Cafe'),
         findsOneWidget);
-    await tester.tap(find.text('Pilih workbook'));
+    await tester.tap(find.text('Pilih file Excel'));
     await tester.pumpAndSettle();
     expect(api.previewCalls, 1);
     expect(find.textContaining('Supplier master excluded.'), findsOneWidget);
@@ -123,7 +123,7 @@ void main() {
       (tester) async {
     api.conflicts = ['Inventory beans snapshot changed.'];
     await pumpScreen(tester);
-    await tester.tap(find.text('Pilih workbook'));
+    await tester.tap(find.text('Pilih file Excel'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Inventory beans snapshot changed.'),
         findsOneWidget);

@@ -625,7 +625,7 @@ void main() {
     await tester.ensureVisible(find.text('Menu: Latte'));
     expect(find.text('Menu: Latte'), findsOneWidget);
     expect(find.text('Harga menu'), findsOneWidget);
-    expect(find.text('HPP per porsi'), findsOneWidget);
+    expect(find.text('Harga pokok per porsi'), findsOneWidget);
     expect(find.text('Tambah resep'), findsOneWidget);
     expect(find.text('Tambah bahan'), findsNothing);
     await tester.scrollUntilVisible(
@@ -685,7 +685,7 @@ void main() {
     await tester.pump();
     expect(find.text('Kopi · Rp3 / g'), findsOneWidget);
     expect(find.text('Susu · Rp35 / ml'), findsOneWidget);
-    expect(find.text('HPP per porsi'), findsNWidgets(2));
+    expect(find.text('Harga pokok per porsi'), findsNWidgets(2));
     await tester
         .ensureVisible(find.byKey(const ValueKey('recipe-target-margin')));
     expect(find.text('60%'), findsOneWidget);
@@ -2527,10 +2527,10 @@ void main() {
     await tester.ensureVisible(manualField);
     await tester.enterText(manualField, '9000');
     await tester.pumpAndSettle();
-    expect(find.text('HPP bahan ukuran: Rp9.000 (HPP manual)'), findsOneWidget);
+    expect(find.text('Harga pokok bahan ukuran: Rp9.000 (manual)'), findsOneWidget);
 
     // Large: left empty, so the auto HPP is used: 2 units x averageUnitCost 3 = Rp 6.
-    expect(find.text('HPP bahan ukuran: Rp6'), findsOneWidget);
+    expect(find.text('Harga pokok bahan ukuran: Rp6'), findsOneWidget);
 
     final saveRecipe = find.widgetWithText(FilledButton, 'Simpan resep');
     await tester.ensureVisible(saveRecipe);

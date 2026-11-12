@@ -58,7 +58,7 @@ class _OwnerPricingScreenState extends ConsumerState<OwnerPricingScreen> {
                     style: TextStyle(fontWeight: FontWeight.w700)),
                 SizedBox(height: 4),
                 Text(
-                  'Harga HPP dapat diatur setelah menu tersedia.',
+                  'Harga pokok dapat diatur setelah menu tersedia.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppPalette.inkFaint, fontSize: 11),
                 ),
@@ -123,7 +123,7 @@ class _OwnerPricingScreenState extends ConsumerState<OwnerPricingScreen> {
                         color: AppPalette.inkFaint,
                       )),
                   SizedBox(height: 6),
-                  Text('Harga dari HPP',
+                  Text('Harga dari harga pokok',
                       style: TextStyle(
                         fontSize: 23,
                         height: 1.1,
@@ -341,7 +341,7 @@ class _OwnerPricingScreenState extends ConsumerState<OwnerPricingScreen> {
           const Divider(height: 18),
           Row(children: [
             const Expanded(
-              child: Text('HPP hasil resep',
+              child: Text('Harga pokok resep',
                   style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800)),
             ),
             AnimatedSwitcher(
@@ -369,12 +369,12 @@ class _OwnerPricingScreenState extends ConsumerState<OwnerPricingScreen> {
         ] else if (recipeLines.isNotEmpty) ...[
           const SizedBox(height: 5),
           const Text(
-            'HPP = takaran resep × biaya per satuan (harga kemasan ÷ isi kemasan).',
+            'Harga pokok = takaran resep × biaya per satuan (harga kemasan ÷ isi kemasan).',
             style: TextStyle(color: AppPalette.inkFaint, fontSize: 9),
           ),
           const SizedBox(height: 3),
           Text(
-            '${pos.ingredients.length} bahan tercatat · harga bahan terbaru memperbarui HPP resep.',
+            '${pos.ingredients.length} bahan tercatat · harga bahan terbaru memperbarui harga pokok resep.',
             style: const TextStyle(color: AppPalette.inkFaint, fontSize: 9),
           ),
         ],
@@ -821,8 +821,8 @@ class _OwnerPricingScreenState extends ConsumerState<OwnerPricingScreen> {
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     onChanged: (_) => setState(() => _dirty = true),
                     decoration: const InputDecoration(
-                      labelText: 'HPP manual (opsional)',
-                      helperText: 'Kosongkan untuk memakai HPP dari resep.',
+                      labelText: 'Harga pokok manual (opsional)',
+                      helperText: 'Kosongkan untuk memakai harga pokok dari resep.',
                     ),
                   ),
                   const SizedBox(height: 17),
@@ -982,7 +982,7 @@ class _OwnerPricingScreenState extends ConsumerState<OwnerPricingScreen> {
         const SizedBox(height: 10),
         Wrap(spacing: 15, runSpacing: 7, children: [
           _Breakdown(
-              label: 'HPP resep',
+              label: 'Harga pokok',
               value: effectiveHpp == null ? '—' : formatRupiah(hpp)),
           _Breakdown(
               label: 'Selisih kotor/porsi',
@@ -995,7 +995,7 @@ class _OwnerPricingScreenState extends ConsumerState<OwnerPricingScreen> {
         Text(
             effectiveHpp == null
                 ? 'Harga tampil setelah resep per porsi dicatat.'
-                : 'Rumus: HPP resep ÷ (1 − margin). Belum termasuk biaya operasional.',
+                : 'Rumus: harga pokok resep ÷ (1 − margin). Belum termasuk biaya operasional.',
             style: const TextStyle(color: Colors.white70, fontSize: 9)),
       ]),
     );
@@ -1072,7 +1072,7 @@ class _OwnerPricingScreenState extends ConsumerState<OwnerPricingScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text(
-          'Penyimpanan harga belum dipastikan selesai. Periksa katalog dan HPP sebelum mencoba lagi.',
+          'Penyimpanan harga belum dipastikan selesai. Periksa katalog dan harga pokok sebelum mencoba lagi.',
         ),
       ));
     } finally {

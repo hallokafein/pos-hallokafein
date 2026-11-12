@@ -122,7 +122,7 @@ class DriftPosOrderRepository implements PosOrderRepository {
   Future<PosOrder> createDirectOrder(PosOrder order) async {
     final client = api;
     if (!_isOnline || client == null || !client.isAuthenticated) {
-      throw StateError('Checkout memerlukan koneksi server aktif.');
+      throw StateError('Checkout memerlukan koneksi internet aktif.');
     }
     final created = await client.createOrder(order);
     await database.acknowledgeServerOrder(
@@ -179,7 +179,7 @@ class DriftPosOrderRepository implements PosOrderRepository {
     if (!existing.hasServerCopy) {
       if (api != null) {
         throw StateError(
-          'Order lama belum ada di server; verifikasi idempotency key sebelum tindakan.',
+          'Pesanan lama belum ada di data tersimpan; periksa ulang sebelum melanjutkan.',
         );
       }
       await database.saveOrder(
@@ -325,7 +325,7 @@ class DriftPosOrderRepository implements PosOrderRepository {
   Future<void> saveServerMenuItem(Product product) async {
     final client = api;
     if (client == null || !client.isAuthenticated) {
-      throw StateError('Server session is required to save menu items');
+      throw StateError('Masuk ke akun untuk menyimpan menu.');
     }
     final saved = _serverMenu.containsKey(product.id)
         ? await client.updateMenuItem(product)
@@ -442,7 +442,7 @@ class MemoryPosOrderRepository implements PosOrderRepository {
   Future<PosOrder> createDirectOrder(PosOrder order) async {
     final api = _api;
     if (!_isOnline || api == null || !api.isAuthenticated) {
-      throw StateError('Checkout memerlukan koneksi server aktif.');
+      throw StateError('Checkout memerlukan koneksi internet aktif.');
     }
     final created = await api.createOrder(order);
     _serverOrderIds.add(created.id);
@@ -665,11 +665,11 @@ class MemoryPosOrderRepository implements PosOrderRepository {
   Future<void> saveServerMenuItem(Product product) async {
     final api = _api;
     if (api == null || !api.isAuthenticated) {
-      throw StateError('Server session is required to save menu items');
+      throw StateError('Masuk ke akun untuk menyimpan menu.');
     }
     if (!_menuLoaded) await refreshMenu();
     if (!api.isAuthenticated) {
-      throw StateError('Server session is required to save menu items');
+      throw StateError('Masuk ke akun untuk menyimpan menu.');
     }
     final saved = _serverMenu.containsKey(product.id)
         ? await api.updateMenuItem(product)

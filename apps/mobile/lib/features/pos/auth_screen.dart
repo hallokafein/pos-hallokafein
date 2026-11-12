@@ -64,7 +64,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final secret = value?.trim() ?? '';
     if (secret.isEmpty) return 'Wajib diisi';
     if (secret.length < 24) {
-      return 'Rahasia bootstrap harus minimal 24 karakter';
+      return 'Kode pendaftaran harus minimal 24 karakter';
     }
     return null;
   }
@@ -105,10 +105,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 ? 'sekitar ${(retryAfter / 60).ceil()} menit lagi'
                 : '$retryAfter detik lagi';
         setState(() => _error =
-            'Terlalu banyak percobaan. Coba lagi $waitText. Pastikan rahasia bootstrap benar.');
+            'Terlalu banyak percobaan. Coba lagi $waitText. Pastikan kode pendaftaran benar.');
       } else if (_isBootstrap && statusCode == 401) {
         setState(() => _error =
-            'Rahasia bootstrap tidak cocok. Gunakan nilai BOOTSTRAP_SECRET dari konfigurasi server.');
+            'Kode pendaftaran tidak cocok. Minta kode terbaru ke admin.');
       } else if (_isBootstrap && statusCode == 409 && message is String) {
         setState(() => _error = message.contains('closed')
             ? 'Owner pertama sudah dibuat. Silakan masuk dengan akun Owner.'
@@ -116,7 +116,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       } else {
         setState(() => _error = message is String
             ? message
-            : 'Tidak dapat terhubung. Periksa alamat server dan koneksi.');
+            : 'Tidak dapat terhubung. Periksa koneksi internet.');
       }
     } catch (_) {
       setState(() => _error = 'Gagal masuk. Periksa kembali data akun.');
@@ -167,7 +167,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           autocorrect: false,
                           enableSuggestions: false,
                           decoration: InputDecoration(
-                            labelText: 'Rahasia bootstrap (min. 24 karakter)',
+                            labelText: 'Kode pendaftaran (min. 24 karakter)',
                             border: const OutlineInputBorder(),
                             suffixIcon: IconButton(
                               tooltip: _obscureSecret
@@ -259,7 +259,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       ),
                       const SizedBox(height: 5),
                       const Text(
-                        'Akun Owner pertama dibuat oleh administrator melalui rahasia bootstrap server.',
+                        'Akun Owner pertama dibuat oleh admin dengan kode pendaftaran.',
                         style: TextStyle(
                           fontSize: 10,
                           height: 1.4,

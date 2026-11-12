@@ -743,7 +743,7 @@ class PosApiClient {
     final data = response.data;
     if (data == null || data['summary'] is! Map) {
       throw const FormatException(
-          'Server mengirim laporan penjualan tidak valid');
+          'Data laporan penjualan tidak sesuai');
     }
     return data;
   }
@@ -781,7 +781,7 @@ class PosApiClient {
     if (daily?['rows'] is! List ||
         consumption?['rows'] is! List ||
         menuMonthly?['rows'] is! List) {
-      throw const FormatException('Server mengirim data analisis tidak valid');
+      throw const FormatException('Data analisis tidak sesuai');
     }
     return {
       'salesDaily': daily!['rows'],
@@ -798,7 +798,7 @@ class PosApiClient {
     );
     final data = response.data;
     if (data == null || data.isEmpty) {
-      throw const FormatException('Server tidak mengirim workbook');
+      throw const FormatException('File backup tidak diterima');
     }
     return Uint8List.fromList(data);
   }
@@ -820,7 +820,7 @@ class PosApiClient {
     );
     final data = response.data;
     if (data == null || data.isEmpty) {
-      throw const FormatException('Server tidak mengirim laporan');
+      throw const FormatException('Laporan tidak diterima');
     }
     return Uint8List.fromList(data);
   }

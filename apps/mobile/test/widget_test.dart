@@ -606,13 +606,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Inventory'), findsWidgets);
     expect(find.text('Tambah bahan'), findsOneWidget);
-    expect(find.text('Inventory tersedia saat akun terhubung ke server.'),
+    expect(find.text('Inventory tersedia setelah masuk ke akun.'),
         findsNothing);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.text('Laporan').last);
     await tester.pumpAndSettle();
-    expect(find.text('Hubungkan akun server untuk melihat laporan stok.'),
+    expect(find.text('Masuk ke akun untuk melihat laporan stok.'),
         findsNothing);
     expect(find.text('HPP & Harga'), findsNothing,
         reason: 'price setting belongs to each recipe, not reporting');
@@ -630,7 +630,7 @@ void main() {
     expect(find.text('Backup dan pindah data outlet'), findsOneWidget);
     expect(find.text('Outlet tujuan dari sesi aktif: Test Outlet'),
         findsOneWidget);
-    await tester.tap(find.text('Pilih workbook'));
+    await tester.tap(find.text('Pilih file Excel'));
     await tester.pumpAndSettle();
     final importButton =
         find.text('Tinjau & impor ke Test Outlet', skipOffstage: false);
@@ -753,7 +753,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(
       find.text(
-        'Endpoint Owner mode tidak ditemukan. Restart API terbaru dan periksa alamat server.',
+        'Mode Owner belum tersedia di aplikasi versi ini. Perbarui aplikasi lalu coba lagi.',
       ),
       findsOneWidget,
     );
@@ -1130,7 +1130,7 @@ void main() {
         find.widgetWithText(TextField, 'Takaran per porsi'), '18');
     await tester.tap(find.text('Simpan takaran'));
     await tester.pumpAndSettle();
-    expect(find.text('HPP hasil resep'), findsOneWidget);
+    expect(find.text('Harga pokok resep'), findsOneWidget);
     expect(find.text('Rp1.530'), findsWidgets);
     expect(find.text('Selisih kotor/porsi'), findsOneWidget);
 
@@ -1349,8 +1349,8 @@ void main() {
 
     expect(
         find.byKey(const ValueKey('qris-manual-payment-note')), findsOneWidget);
-    expect(find.text('Kirim QRIS ke server'), findsOneWidget);
-    await tester.tap(find.text('Kirim QRIS ke server'));
+    expect(find.text('Kirim QRIS'), findsOneWidget);
+    await tester.tap(find.text('Kirim QRIS'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('BUKTI PENCATATAN PESANAN'), findsOneWidget);
@@ -1467,11 +1467,11 @@ void main() {
     await tester.ensureVisible(find.text('QRIS'));
     await tester.tap(find.text('QRIS'));
     await tester.pumpAndSettle();
-    expect(find.text('Kirim QRIS ke server'), findsOneWidget);
+    expect(find.text('Kirim QRIS'), findsOneWidget);
     expect(find.byKey(const ValueKey('cash-received-field')), findsNothing);
     expect(
         find.byKey(const ValueKey('qris-manual-payment-note')), findsOneWidget);
-    await tester.tap(find.text('Kirim QRIS ke server'));
+    await tester.tap(find.text('Kirim QRIS'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('BUKTI PENCATATAN PESANAN'), findsOneWidget);

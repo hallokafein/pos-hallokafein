@@ -15,7 +15,7 @@ void main() {
     await tester.tap(find.text('Buat outlet dan akun owner'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Rahasia bootstrap harus minimal 24 karakter'),
+    expect(find.text('Kode pendaftaran harus minimal 24 karakter'),
         findsOneWidget);
     expect(api.bootstrapCalls, 0);
   });
@@ -33,7 +33,7 @@ void main() {
     expect(
       find.text(
         'Terlalu banyak percobaan. Coba lagi sekitar 15 menit lagi. '
-        'Pastikan rahasia bootstrap benar.',
+        'Pastikan kode pendaftaran benar.',
       ),
       findsOneWidget,
     );

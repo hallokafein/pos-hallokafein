@@ -159,7 +159,7 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
       });
     } catch (_) {
       if (mounted) {
-        setState(() => stocktakeError = 'Gagal memuat opname dan COGS.');
+        setState(() => stocktakeError = 'Gagal memuat data opname dan biaya.');
       }
     } finally {
       if (mounted) setState(() => stocktakeBusy = false);
@@ -333,7 +333,7 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Opname & COGS bulanan',
+          const Text('Opname & biaya bulanan',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           Row(children: [
@@ -409,7 +409,7 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
             TextButton.icon(
                 onPressed: refreshStocktake,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Muat ulang laporan COGS')),
+                label: const Text('Muat ulang laporan biaya')),
           if (cogsReport != null) _cogsSummary(cogsReport!),
         ]),
       ),
@@ -427,7 +427,7 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
       contentPadding: EdgeInsets.zero,
       title: Text(line['itemNameSnapshot']?.toString() ?? 'Bahan'),
       subtitle: Text(
-          'Buku ${quantity(book)} ${unitLabel(line['baseUnitSnapshot'])}${variance == null ? ' · Belum dihitung' : ' · Selisih ${variance > 0 ? '+' : ''}${quantity(variance)}'}'),
+          'Tercatat ${quantity(book)} ${unitLabel(line['baseUnitSnapshot'])}${variance == null ? ' · Belum dihitung' : ' · Selisih ${variance > 0 ? '+' : ''}${quantity(variance)}'}'),
       trailing: editable
           ? TextButton(
               onPressed:
@@ -447,16 +447,16 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
       padding: const EdgeInsets.only(top: 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Divider(),
-        Text('COGS operasional ${report['periodKey'] ?? ''}',
+        Text('Biaya bahan ${report['periodKey'] ?? ''}',
             style: const TextStyle(fontWeight: FontWeight.w800)),
         Text(
-            'Stok awal ${totals['openingValue'] == null ? 'belum tersedia (baseline diperlukan)' : rupiah(totals['openingValue'])}'),
+            'Stok awal ${totals['openingValue'] == null ? 'belum tersedia (perlu data awal)' : rupiah(totals['openingValue'])}'),
         Text('Penerimaan ${rupiah(totals['receiptsValue'])}'),
         Text('Stok akhir ${rupiah(totals['closingValue'])}'),
         Text(
-            'COGS aktual ${totals['cogsActual'] == null ? 'belum final — cost/stock awal belum lengkap' : rupiah(totals['cogsActual'])}'),
+            'Biaya bahan aktual ${totals['cogsActual'] == null ? 'belum final — biaya/stok awal belum lengkap' : rupiah(totals['cogsActual'])}'),
         Text(
-            'HPP teoritis ${rupiah(totals['theoreticalHpp'])} · coverage ${coverage['hppLines'] ?? 0}/${coverage['salesLines'] ?? 0} baris'),
+            'Estimasi harga pokok ${rupiah(totals['theoreticalHpp'])} · tercatat ${coverage['hppLines'] ?? 0} dari ${coverage['salesLines'] ?? 0} baris'),
         Text(report['note']?.toString() ?? '',
             style: const TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
       ]),
@@ -500,7 +500,7 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
     final session = ref.watch(posSessionProvider);
     if (session == null) {
       return _reportMessage(Icons.cloud_off_outlined,
-          'Hubungkan akun server untuk melihat laporan stok.');
+          'Masuk ke akun untuk melihat laporan stok.');
     }
     if (error != null && items.isEmpty) {
       return Column(children: [
@@ -1112,7 +1112,7 @@ class _InventoryStockReportTabState
                     Text(
                       actualIngredientInRecipe
                           ? 'Terpakai per menu: ${quantity(actualUsagePerMenu)} ${unitLabel(item?['baseUnit'])} × ${quantity(menuQuantity)} menu'
-                          : 'Bahan keluar tidak tercantum pada snapshot resep; cek riwayat resep.',
+                          : 'Bahan ini tidak ada di resep saat transaksi; cek riwayat resep.',
                       style: const TextStyle(
                           fontSize: 10, color: AppPalette.inkSoft),
                     ),
