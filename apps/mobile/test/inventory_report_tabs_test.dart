@@ -309,12 +309,58 @@ void main() {
     expect(find.byKey(const ValueKey('forecast-item-beans-1')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('restock card lists what to buy for an unlocked owner',
+      (tester) async {
+    final api = _InventoryReportApi(restockSuggestions: true);
+    final container = _container(api);
+    addTearDown(container.dispose);
+    addTearDown(api.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: InventoryStockReportTab()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('restock-section')), findsOneWidget);
+    expect(find.byKey(const ValueKey('restock-row-milk')), findsOneWidget);
+    expect(find.text('MENDESAK'), findsOneWidget);
+    expect(find.text('1 bahan'), findsOneWidget);
+    expect(find.byKey(const ValueKey('restock-total-cost')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('restock card stays hidden for a cashier session',
+      (tester) async {
+    final api = _InventoryReportApi(restockSuggestions: true);
+    final container = _container(api, barista: true);
+    addTearDown(container.dispose);
+    addTearDown(api.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: InventoryStockReportTab()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('restock-section')), findsNothing);
+    expect(find.text('Rekomendasi restock'), findsNothing);
+    expect(api.restockCalls, 0,
+        reason: 'sesi kasir tidak boleh memanggil endpoint analytics');
+    expect(tester.takeException(), isNull);
+  });
 }
 
-ProviderContainer _container(_InventoryReportApi api) => ProviderContainer(
+ProviderContainer _container(_InventoryReportApi api, {bool barista = false}) =>
+    ProviderContainer(
       overrides: [
         posApiClientProvider.overrideWithValue(api),
-        posSessionProvider.overrideWith(_OwnerSessionNotifier.new),
+        posSessionProvider.overrideWith(
+            barista ? _BaristaSessionNotifier.new : _OwnerSessionNotifier.new),
         posControllerProvider.overrideWith(_EmptyOrdersController.new),
         posOrderRepositoryProvider.overrideWith((ref) {
           final repository = MemoryPosOrderRepository();
@@ -344,6 +390,21 @@ class _OwnerSessionNotifier extends PosSessionNotifier {
       );
 }
 
+class _BaristaSessionNotifier extends PosSessionNotifier {
+  @override
+  PosSession? build() => PosSession(
+        accessToken: 'cashier-token',
+        email: 'cashier@example.test',
+        name: 'Kasir',
+        role: 'BARISTA',
+        accountRole: 'BARISTA',
+        ownerModeExpiresAt: null,
+        outletId: 'outlet-1',
+        outletName: 'Outlet',
+        expiresAt: DateTime.now().add(const Duration(days: 1)),
+      );
+}
+
 class _InventoryReportApi extends PosApiClient {
   _InventoryReportApi({
     this.emptyMovements = false,
@@ -351,6 +412,7 @@ class _InventoryReportApi extends PosApiClient {
     this.linkedSaleMovement = false,
     this.failFirstForecast = false,
     this.usageUnavailable = false,
+    this.restockSuggestions = false,
   }) : super(baseUrl: 'https://pos.example.test', dio: _dio());
 
   final bool emptyMovements;
@@ -358,6 +420,8 @@ class _InventoryReportApi extends PosApiClient {
   final bool linkedSaleMovement;
   final bool failFirstForecast;
   final bool usageUnavailable;
+  final bool restockSuggestions;
+  int restockCalls = 0;
   int forecastCalls = 0;
   int salesForecastCalls = 0;
 
@@ -392,6 +456,36 @@ class _InventoryReportApi extends PosApiClient {
           },
         ],
       };
+
+  @override
+  Future<Map<String, dynamic>> fetchRestockSuggestions() async {
+    restockCalls += 1;
+    return {
+      'generatedAt': '2026-10-25T08:00:00.000Z',
+      'demandWindowDays': 28,
+      'leadTimeDays': 7,
+      'targetCoverDays': 30,
+      'advisory': 'Saran berbasis aturan.',
+      'suggestions': restockSuggestions
+          ? [
+              {
+                'inventoryItemId': 'milk-1',
+                'code': 'milk',
+                'name': 'Susu full cream',
+                'baseUnit': 'MILLILITER',
+                'status': 'URGENT',
+                'availableQuantity': 9800,
+                'reorderLevel': 10000,
+                'averageDailyUsage': 350,
+                'coverDays': 28,
+                'suggestedQuantity': 700,
+                'estimatedCost': 17500,
+                'reasons': const <String>[],
+              },
+            ]
+          : const <Map<String, dynamic>>[],
+    };
+  }
 
   @override
   Future<Map<String, dynamic>> fetchForecast(String inventoryItemId) async {

@@ -10,6 +10,11 @@ import 'pos_api_client.dart';
 import 'pos_models.dart';
 import 'pos_session.dart';
 
+/// Sesi Owner yang sudah membuka Owner Mode; endpoint analytics menolak selain ini.
+bool _ownerModeActive(PosSession? session) =>
+    session?.role == 'OWNER' &&
+    session?.ownerModeExpiresAt?.isAfter(DateTime.now()) == true;
+
 class InventoryStockReportTab extends ConsumerStatefulWidget {
   const InventoryStockReportTab({super.key});
 
@@ -39,8 +44,7 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
 
   bool get canManage {
     final session = ref.read(posSessionProvider);
-    return session != null &&
-        const ['OWNER', 'BARISTA'].contains(session.role);
+    return session != null && const ['OWNER', 'BARISTA'].contains(session.role);
   }
 
   double number(Object? value) => inventoryNumber(value);
@@ -92,11 +96,15 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
             )
           : movements;
       final loadedStocktakes = await api.fetchMonthlyStocktakes();
+      // Kasir tidak boleh memanggil endpoint analytics; kartunya juga tidak
+      // dirender untuk sesi itu.
       Map<String, dynamic>? loadedRestock;
-      try {
-        loadedRestock = await api.fetchRestockSuggestions();
-      } catch (_) {
-        loadedRestock = null;
+      if (_ownerModeActive(session)) {
+        try {
+          loadedRestock = await api.fetchRestockSuggestions();
+        } catch (_) {
+          loadedRestock = null;
+        }
       }
       Map<String, dynamic>? loadedCogs;
       if (loadedStocktakes.any((row) =>
@@ -304,9 +312,7 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
   String rupiah(Object? value) => 'Rp ${quantity(value).replaceAll('.', '.')}';
 
   Widget stocktakeSection() {
-    final session = ref.watch(posSessionProvider);
-    final ownerMode = session?.role == 'OWNER' &&
-        session?.ownerModeExpiresAt?.isAfter(DateTime.now()) == true;
+    final ownerMode = _ownerModeActive(ref.watch(posSessionProvider));
     final current = stocktakes
         .where((row) =>
             row['periodKey'] == selectedPeriod && row['status'] != 'SUPERSEDED')
@@ -614,8 +620,10 @@ class _InventoryStockReportTabState
                 const SizedBox(height: 4),
                 const Text('Jumlah dihitung dari isi kemasan yang diatur.',
                     style: TextStyle(fontSize: 11, color: AppPalette.inkFaint)),
-                const SizedBox(height: 12),
-                _restockSection(),
+                if (_ownerModeActive(ref.watch(posSessionProvider))) ...[
+                  const SizedBox(height: 12),
+                  _restockSection(),
+                ],
                 const SizedBox(height: 12),
                 if (items.isEmpty)
                   _reportMessage(Icons.inventory_2_outlined,
@@ -659,17 +667,34 @@ class _InventoryStockReportTabState
         side: const BorderSide(color: AppPalette.line),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(13),
+        padding: const EdgeInsets.fromLTRB(14, 13, 14, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Rekomendasi restock',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Expanded(
+                  child: Text('Rekomendasi restock',
+                      style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -.2)),
+                ),
+                if (suggestions.isNotEmpty)
+                  Text('${suggestions.length} bahan',
+                      style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          color: AppPalette.inkFaint)),
+              ],
+            ),
             const SizedBox(height: 3),
             const Text(
-                'Target 1 bulan (30 hari) pemakaian. Saran saja, tidak membuat pembelian.',
-                style: TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
-            const SizedBox(height: 10),
+                'Target 30 hari pemakaian · saran saja, tidak membuat pembelian.',
+                style: TextStyle(
+                    fontSize: 10, height: 1.35, color: AppPalette.inkFaint)),
+            const SizedBox(height: 12),
             if (restockReport == null)
               const Text('Saran restock belum dapat dimuat.',
                   style: TextStyle(fontSize: 11, color: AppPalette.inkFaint))
@@ -677,38 +702,90 @@ class _InventoryStockReportTabState
               const Text('Tidak ada bahan yang perlu di-restock.',
                   style: TextStyle(fontSize: 11, color: AppPalette.inkFaint))
             else ...[
-              for (final row in suggestions)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Row(children: [
-                    Expanded(
-                      child: Text(
-                        '${row['name']} · beli ${quantity(row['suggestedQuantity'])} ${unitLabel(row['baseUnit'])}',
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    ),
-                    Text(formatRupiah(number(row['estimatedCost']).round()),
-                        style: const TextStyle(
+              for (final row in suggestions) _restockRow(row),
+              Container(
+                  height: 1, width: double.infinity, color: AppPalette.line),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text('Estimasi total belanja',
+                        style: TextStyle(
                             fontSize: 12, fontWeight: FontWeight.w800)),
-                  ]),
-                ),
-              const Divider(height: 16),
-              Row(children: [
-                const Expanded(
-                  child: Text('Estimasi total belanja',
-                      style:
-                          TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-                ),
-                Text(
-                  key: const ValueKey('restock-total-cost'),
-                  formatRupiah(totalCost.round()),
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w800),
-                ),
-              ]),
+                  ),
+                  Text(
+                    formatRupiah(totalCost.round()),
+                    key: const ValueKey('restock-total-cost'),
+                    style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -.2,
+                        fontFeatures: [FontFeature.tabularFigures()]),
+                  ),
+                ],
+              ),
             ],
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _restockRow(Map row) {
+    final urgent = row['status']?.toString() == 'URGENT';
+    final coverDays = row['coverDays'];
+    final cover = coverDays == null
+        ? ''
+        : ' · cukup ${number(coverDays).toStringAsFixed(1).replaceAll('.', ',')} hari';
+    return Padding(
+      key: ValueKey('restock-row-${row['code']}'),
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 3,
+            height: 34,
+            margin: const EdgeInsets.only(right: 10),
+            color: urgent ? AppPalette.warning : AppPalette.blue,
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Flexible(
+                    child: Text(row['name']?.toString() ?? 'Bahan',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 13, fontWeight: FontWeight.w700)),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(urgent ? 'MENDESAK' : 'BELI ULANG',
+                      style: TextStyle(
+                          fontSize: 9,
+                          letterSpacing: .6,
+                          fontWeight: FontWeight.w800,
+                          color:
+                              urgent ? AppPalette.warning : AppPalette.blue)),
+                ]),
+                const SizedBox(height: 2),
+                Text(
+                  'Beli ${quantity(row['suggestedQuantity'])} ${unitLabel(row['baseUnit'])}$cover',
+                  style:
+                      const TextStyle(fontSize: 11, color: AppPalette.inkSoft),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text(formatRupiah(number(row['estimatedCost']).round()),
+              style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: [FontFeature.tabularFigures()])),
+        ],
       ),
     );
   }
