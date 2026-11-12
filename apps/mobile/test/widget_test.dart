@@ -404,14 +404,14 @@ void main() {
     expect(find.text('Biaya rata-rata / g'), findsNothing);
     expect(find.text('Stok masuk'), findsNothing);
     expect(find.text('Sesuaikan'), findsNothing);
-    expect(find.text('Batas restock'), findsNothing);
+    expect(find.text('Stok minimum'), findsNothing);
     expect(find.text('Tambah bahan'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('inventory-item-beans')));
     await tester.pumpAndSettle();
     expect(find.text('Biaya bahan rata-rata / g'), findsOneWidget);
     expect(find.text('Stok masuk'), findsOneWidget);
     expect(find.text('Sesuaikan'), findsOneWidget);
-    expect(find.text('Batas restock'), findsNWidgets(2));
+    expect(find.text('Stok minimum'), findsNWidgets(2));
     await tester.tap(find.text('Tutup'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bahan Baku'));

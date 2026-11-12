@@ -95,7 +95,7 @@ String stockConflictMessage(Object? responseData) {
       RegExp(r'Insufficient (?:available )?stock for ([^:]+?)[:.]?(?:\s|$)')
           .firstMatch(message);
   if (match != null) {
-    return 'Stok ${match.group(1)} tidak cukup untuk pesanan ini. Restock dulu, lalu coba lagi. Keranjang tetap aman.';
+    return 'Stok ${match.group(1)} tidak cukup untuk pesanan ini. Beli bahan dulu, lalu coba lagi. Keranjang tetap aman.';
   }
   return message;
 }

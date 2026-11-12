@@ -32,7 +32,7 @@ void main() {
 
     expect(find.text('10 box'), findsOneWidget,
         reason: '9800 ml / 980 ml per box is ten whole boxes');
-    expect(find.textContaining('Batas restock 10.000 ml'), findsOneWidget);
+    expect(find.textContaining('Stok minimum 10.000 ml'), findsOneWidget);
     expect(find.text('SEGERA RESTOCK'), findsOneWidget);
     expect(find.text('STOK TERSEDIA'), findsOneWidget);
     expect(find.text('9.800 ml total · 1 box = 980 ml'), findsOneWidget);
@@ -130,8 +130,8 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Forecast'));
-    await tester.tap(find.text('Forecast'));
+    await tester.ensureVisible(find.text('Prediksi'));
+    await tester.tap(find.text('Prediksi'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Muat prediksi penjualan'));
@@ -178,7 +178,7 @@ void main() {
     expect(find.text('Laporan'), findsOneWidget);
     expect(find.text('Bahan Baku'), findsOneWidget);
     expect(find.text('Penjualan'), findsOneWidget);
-    expect(find.text('Forecast'), findsOneWidget);
+    expect(find.text('Prediksi'), findsOneWidget);
     expect(find.text('Transaksi'), findsNothing,
         reason: 'transactions are embedded within the sales report, not a tab');
     expect(find.text('Analisis BI'), findsNothing);
@@ -189,12 +189,12 @@ void main() {
     expect(
         find.text('Bahan keluar: Susu full cream · 9.800 ml'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Forecast'));
-    await tester.tap(find.text('Forecast'));
+    await tester.ensureVisible(find.text('Prediksi'));
+    await tester.tap(find.text('Prediksi'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Muat prediksi penjualan'));
     await tester.pumpAndSettle();
-    expect(find.text('Forecast pemakaian'), findsOneWidget);
+    expect(find.text('Prediksi pemakaian'), findsOneWidget);
     expect(find.byKey(const ValueKey('forecast-prediction')), findsNothing);
     await tester
         .ensureVisible(find.byKey(const ValueKey('forecast-item-milk-1')));
@@ -251,8 +251,8 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Forecast'));
-    await tester.tap(find.text('Forecast'));
+    await tester.ensureVisible(find.text('Prediksi'));
+    await tester.tap(find.text('Prediksi'));
     await tester.pumpAndSettle();
 
     await tester
@@ -297,8 +297,8 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Forecast'));
-    await tester.tap(find.text('Forecast'));
+    await tester.ensureVisible(find.text('Prediksi'));
+    await tester.tap(find.text('Prediksi'));
     await tester.pumpAndSettle();
 
     expect(find.text('Angka pemakaian belum tersedia.'), findsOneWidget);
@@ -348,7 +348,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('restock-section')), findsNothing);
-    expect(find.text('Rekomendasi restock'), findsNothing);
+    expect(find.text('Saran belanja bahan'), findsNothing);
     expect(api.restockCalls, 0,
         reason: 'sesi kasir tidak boleh memanggil endpoint analytics');
     expect(tester.takeException(), isNull);

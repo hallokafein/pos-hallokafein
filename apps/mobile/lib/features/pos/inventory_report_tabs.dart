@@ -675,7 +675,7 @@ class _InventoryStockReportTabState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Expanded(
-                  child: Text('Rekomendasi restock',
+                  child: Text('Saran belanja bahan',
                       style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
@@ -696,10 +696,10 @@ class _InventoryStockReportTabState
                     fontSize: 10, height: 1.35, color: AppPalette.inkFaint)),
             const SizedBox(height: 12),
             if (restockReport == null)
-              const Text('Saran restock belum dapat dimuat.',
+              const Text('Saran belanja belum dapat dimuat.',
                   style: TextStyle(fontSize: 11, color: AppPalette.inkFaint))
             else if (suggestions.isEmpty)
-              const Text('Tidak ada bahan yang perlu di-restock.',
+              const Text('Semua bahan masih cukup.',
                   style: TextStyle(fontSize: 11, color: AppPalette.inkFaint))
             else ...[
               for (final row in suggestions) _restockRow(row),
@@ -891,7 +891,7 @@ class _InventoryStockReportTabState
               ],
               if (reorderLevel > 0) ...[
                 const SizedBox(height: 3),
-                Text('Batas restock ${quantity(reorderLevel)} $baseUnit',
+                Text('Stok minimum ${quantity(reorderLevel)} $baseUnit',
                     style: const TextStyle(
                         fontSize: 10, color: AppPalette.inkSoft)),
               ],

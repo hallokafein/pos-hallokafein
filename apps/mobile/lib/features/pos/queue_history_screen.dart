@@ -506,7 +506,7 @@ class _BusinessIntelligenceScreenState
   @override
   Widget build(BuildContext context) {
     final tabs = widget.isOwner
-        ? const ['Bahan Baku', 'Penjualan', 'Forecast', 'Data outlet']
+        ? const ['Bahan Baku', 'Penjualan', 'Prediksi', 'Data outlet']
         : const ['Bahan Baku', 'Penjualan'];
     final selectedIndex = _selectedTab.clamp(0, tabs.length - 1);
     final showPeriodFilter = tabs[selectedIndex] == 'Penjualan';
@@ -550,7 +550,7 @@ class _BusinessIntelligenceScreenState
     final analyticsRequest = _analyticsFuture;
     final selectedContent = switch (tabs[selectedIndex]) {
       'Bahan Baku' => const InventoryStockReportTab(),
-      'Forecast' => _ForecastReportTab(available: ownerModeActive),
+      'Prediksi' => _ForecastReportTab(available: ownerModeActive),
       'Data outlet' => const _OutletDataTransferTab(),
       _ => _SalesReportTab(
           orders: orders,
@@ -1355,7 +1355,7 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
         child: _EmptyPanel(
           icon: Icons.lock_outline,
           title: 'Buka mode Owner',
-          detail: 'Forecast hanya tersedia saat mode Owner aktif dan online.',
+          detail: 'Prediksi hanya tersedia saat mode Owner aktif dan online.',
         ),
       );
     }
@@ -1364,7 +1364,7 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Forecast pemakaian',
+          const Text('Prediksi pemakaian',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
           const Text(
@@ -1476,7 +1476,7 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
       child: Column(children: [
         Semantics(
           button: true,
-          label: 'Buka detail forecast ${item['name'] ?? 'bahan'}',
+          label: 'Buka detail prediksi ${item['name'] ?? 'bahan'}',
           child: MotionPressable(
             onTap: () => _toggleItem(itemId),
             child: Padding(
@@ -1593,10 +1593,10 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
         return message ?? 'Data belum cukup untuk evaluasi model.';
       }
       if (status == 503) {
-        return 'Layanan forecasting belum tersedia. Coba lagi nanti.';
+        return 'Fitur prediksi belum tersedia. Coba lagi nanti.';
       }
     }
-    return 'Forecast tidak dapat dimuat. Periksa koneksi dan akses Owner.';
+    return 'Prediksi tidak dapat dimuat. Periksa koneksi dan akses Owner.';
   }
 
   double _number(Object? value) => inventoryNumber(value);
@@ -1953,7 +1953,7 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
                   style: const TextStyle(
                       fontSize: 12, fontWeight: FontWeight.w700)),
               Text(
-                  'MAE ${_formatQuantity(_menuMae(menu))} unit · '
+                  'Selisih rata-rata ${_formatQuantity(_menuMae(menu))} unit · '
                   '${_formatQuantity(menu['averageDailyUnits'])} unit/hari',
                   style:
                       const TextStyle(fontSize: 9, color: AppPalette.inkFaint)),
@@ -2037,7 +2037,7 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
                         fontSize: 12, fontWeight: FontWeight.w800)),
                 const SizedBox(width: 10),
                 Text(
-                    '7h ${_formatQuantity(ma7.elementAtOrNull(index))} · 28h ${_formatQuantity(ma28.elementAtOrNull(index))}',
+                    '7 hari ${_formatQuantity(ma7.elementAtOrNull(index))} · 28 hari ${_formatQuantity(ma28.elementAtOrNull(index))}',
                     style: const TextStyle(
                         fontSize: 9, color: AppPalette.inkFaint)),
               ]),
@@ -2049,7 +2049,7 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
 
   Widget _forecastMetrics(Map evaluation) {
     final modelNames = {
-      'randomForest': 'Random Forest',
+      'randomForest': 'Model utama',
       'movingAverage7': 'Rata-rata 7 hari',
       'movingAverage28': 'Rata-rata 28 hari',
     };
@@ -2067,7 +2067,7 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
           const Text('Evaluasi historis · 3 × 14 hari',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
           const Text(
-              'MAE dan RMSE lebih kecil lebih baik. MAPE mengabaikan hari dengan pemakaian aktual nol.',
+              'Semakin kecil selisihnya, semakin akurat prediksinya. Hari tanpa pemakaian tidak dihitung.',
               style: TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
           const SizedBox(height: 8),
           for (final entry in modelNames.entries)
@@ -2085,7 +2085,7 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
               style:
                   const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
           Text(
-              'MAE ${_formatQuantity(metrics['mae'])} · RMSE ${_formatQuantity(metrics['rmse'])} · MAPE ${metrics['mape'] == null ? '—' : '${_formatQuantity(metrics['mape'])}%'} · ${metrics['forecastedDays'] ?? 0} hari uji',
+              'Selisih rata-rata ${_formatQuantity(metrics['mae'])} · selisih puncak ${_formatQuantity(metrics['rmse'])} · meleset ${metrics['mape'] == null ? '—' : '${_formatQuantity(metrics['mape'])}%'} · ${metrics['forecastedDays'] ?? 0} hari uji',
               style: const TextStyle(fontSize: 10, color: AppPalette.inkSoft)),
         ]),
       );
@@ -3759,8 +3759,8 @@ String _ordersToCsv(List<PosOrder> orders) {
       'ID transaksi',
       'Waktu transaksi (UTC)',
       'Waktu diterima sistem (UTC)',
-      'Preset diskon ID',
-      'Preset diskon',
+      'Diskon ID',
+      'Diskon',
       'Kategori produk',
       'Harga pokok per unit (Rp)',
       'Alokasi refund IDR',

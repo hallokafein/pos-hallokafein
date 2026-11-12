@@ -917,7 +917,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
                       text: 'Resep & Menu'),
                   Tab(
                       icon: Icon(Icons.tune_rounded, size: 18),
-                      text: 'Modifier'),
+                      text: 'Tambahan'),
                   Tab(
                       icon: Icon(Icons.discount_outlined, size: 18),
                       text: 'Diskon'),
@@ -1411,7 +1411,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
           padding: const EdgeInsets.only(top: 17, bottom: 10),
           child: Row(children: [
             const Expanded(
-              child: Text('Modifier / Additional',
+              child: Text('Tambahan / Opsi',
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
             ),
             Text('${_modifierGroups.length} grup',
@@ -1430,7 +1430,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
           Card(
             key: ValueKey('modifier-group-${group['id']}'),
             child: ListTile(
-              title: Text(group['title']?.toString() ?? 'Modifier'),
+              title: Text(group['title']?.toString() ?? 'Tambahan'),
               subtitle: Text(
                 (group['options'] as List<dynamic>? ?? const []).map((option) {
                       final item = (option as Map)['inventoryItem'] as Map?;
@@ -1455,10 +1455,10 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
             ),
           ),
         if (_modifierGroups.isEmpty && !_busy)
-          const _EmptyInventory(text: 'Belum ada grup modifier.'),
+          const _EmptyInventory(text: 'Belum ada grup tambahan.'),
         if (owner)
           _addActionTile(
-            label: 'Buat grup modifier',
+            label: 'Buat grup tambahan',
             icon: Icons.add_rounded,
             onTap: _busy ? null : _createModifierGroup,
           ),
@@ -1507,12 +1507,12 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
           child: Text('Diskon',
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
         ),
-        if (_error != null) Text('Tidak dapat memuat preset diskon: $_error'),
+        if (_error != null) Text('Tidak dapat memuat diskon: $_error'),
         if (_busy && presets.isEmpty)
           const SkeletonList(
             rows: 3,
             rowHeight: 72,
-            label: 'Memuat preset diskon',
+            label: 'Memuat diskon',
             padding: EdgeInsets.fromLTRB(0, 14, 0, 20),
           )
         else if (_busy)
@@ -1560,11 +1560,11 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
                     });
                   },
             icon: const Icon(Icons.add),
-            label: const Text('Tambah preset diskon'),
+            label: const Text('Tambah diskon'),
           ),
         if (!owner)
           const Text(
-              'Preset dikelola oleh Owner. Barista dapat menggunakannya saat checkout online.'),
+              'Diskon dikelola oleh Owner. Barista dapat memakainya saat checkout.'),
       ],
     );
   }
@@ -1909,7 +1909,7 @@ class _ModifierGroupDialogState extends State<_ModifierGroupDialog> {
                       const SizedBox(width: 12),
                       const Expanded(
                         child: Text(
-                          'Buat grup modifier',
+                          'Buat grup tambahan',
                           style: TextStyle(
                             color: AppPalette.ink,
                             fontSize: 20,
@@ -2424,7 +2424,7 @@ class _InventoryItemDetailsDialog extends StatelessWidget {
                   'PACKAGING' => 'Kemasan',
                   _ => 'Belum diklasifikasikan',
                 }),
-            _detailRow('Batas restock', '$reorderLabel $unitLabel'),
+            _detailRow('Stok minimum', '$reorderLabel $unitLabel'),
             if (hasPackage)
               _detailRow(
                   'Kemasan', '$packageLabel · $packageQuantity $unitLabel'),
@@ -2619,7 +2619,7 @@ class _InventoryItemDetailsDialog extends StatelessWidget {
                     onPressed: () => _runAction(context, onReorderLevel),
                     icon: const Icon(Icons.notifications_active_outlined,
                         size: 17),
-                    label: const Text('Batas restock'),
+                    label: const Text('Stok minimum'),
                   ),
                 ),
               ],
@@ -2718,7 +2718,7 @@ class _DiscountPresetDialogState extends State<_DiscountPresetDialog> {
         _endDate!.isBefore(_startDate!);
     return AlertDialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-      title: const Text('Preset diskon baru'),
+      title: const Text('Diskon baru'),
       content: SizedBox(
         width: size.width < 520 ? size.width * .88 : 440,
         child: ConstrainedBox(
@@ -3400,7 +3400,7 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
             const Padding(
               padding: EdgeInsets.only(top: 6),
               child: Text(
-                'Ukuran kemasan dan masa simpan yang sudah dilacak tidak dapat diubah dari form ini. Gunakan menu masa simpan untuk pengaturan yang aman.',
+                'Ukuran kemasan dan masa simpan yang sudah dilacak tidak dapat diubah dari form ini. Gunakan menu masa simpan untuk mengubahnya dengan aman.',
                 style: TextStyle(color: AppPalette.inkFaint, fontSize: 11),
               ),
             ),

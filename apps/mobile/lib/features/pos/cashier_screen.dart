@@ -194,7 +194,7 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
                   child: const Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(Icons.circle, size: 7, color: AppPalette.success),
                     SizedBox(width: 7),
-                    Text('Menu demo',
+                    Text('Menu contoh',
                         style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
@@ -318,7 +318,7 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(
-            '${product.name} tidak bisa dibuat: bahan kurang ($names). Restock dulu.'),
+            '${product.name} tidak bisa dibuat: bahan kurang ($names). Beli bahan dulu.'),
       ));
   }
 
@@ -1177,7 +1177,7 @@ class _ProductCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 3),
                 child: Text(
-                  'Bahan kurang: ${product.stockShortages.map((s) => s.name).join(', ')}. Restock dulu.',
+                  'Bahan kurang: ${product.stockShortages.map((s) => s.name).join(', ')}. Beli bahan dulu.',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -1207,7 +1207,7 @@ class _ProductCard extends StatelessWidget {
                   key: ValueKey('product-card-add-${product.id}'),
                   onPressed: onIncrease,
                   tooltip: product.hasStockShortage
-                      ? 'Bahan kurang, restock dulu'
+                      ? 'Bahan kurang, beli dulu'
                       : 'Tambah ${product.name}',
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,

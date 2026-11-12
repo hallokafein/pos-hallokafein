@@ -169,7 +169,7 @@ void main() {
       stockConflictMessage({
         'message': 'Insufficient stock for Kopi: 10 available, 18 required',
       }),
-      allOf(contains('Kopi'), contains('Restock dulu')),
+      allOf(contains('Kopi'), contains('Beli bahan dulu')),
     );
     expect(
       stockConflictMessage({'message': 'Order is already completed'}),

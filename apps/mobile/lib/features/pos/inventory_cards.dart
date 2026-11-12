@@ -316,7 +316,7 @@ class InventoryIngredientCard extends StatelessWidget {
                     if (onReorderLevel != null)
                       _CardAction(
                         icon: Icons.notifications_active_outlined,
-                        label: 'Batas restock',
+                        label: 'Stok minimum',
                         onPressed: onReorderLevel!,
                       ),
                   ];

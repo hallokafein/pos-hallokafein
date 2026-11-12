@@ -149,9 +149,9 @@ void main() {
       child: const MaterialApp(home: Scaffold(body: OwnerInventoryScreen())),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Modifier'));
+    await tester.tap(find.text('Tambahan'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Buat grup modifier'));
+    await tester.tap(find.text('Buat grup tambahan'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.byKey(const ValueKey('modifier-option-name-0')), findsNothing,
@@ -511,10 +511,10 @@ void main() {
             'Preset dikelola oleh Owner. Barista dapat menggunakannya saat checkout online.'),
         findsNothing);
     expect(find.byKey(const ValueKey('discount-create')), findsOneWidget);
-    expect(find.text('Tambah preset diskon'), findsOneWidget);
+    expect(find.text('Tambah diskon'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('discount-create')));
     await tester.pumpAndSettle();
-    expect(find.text('Preset diskon baru'), findsOneWidget);
+    expect(find.text('Diskon baru'), findsOneWidget);
     expect(find.byKey(const ValueKey('discount-start-date')), findsOneWidget);
     expect(find.byKey(const ValueKey('discount-end-date')), findsOneWidget);
     expect(find.byKey(const ValueKey('discount-menu-picker')), findsOneWidget);
@@ -554,12 +554,12 @@ void main() {
         reason: 'coffee beans get a recognizable visual when no photo is set');
     expect(find.byKey(const ValueKey('inventory-item-inventory-1')),
         findsOneWidget);
-    expect(find.text('Stok menipis · perlu restock'), findsNothing);
+    expect(find.text('Stok menipis · perlu dibeli'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('inventory-item-inventory-1')));
     await tester.pumpAndSettle();
     expect(find.text('Kategori'), findsOneWidget);
     expect(find.text('Biaya bahan rata-rata / g'), findsOneWidget);
-    expect(find.text('Batas restock'), findsNWidgets(2));
+    expect(find.text('Stok minimum'), findsNWidgets(2));
     expect(find.text('Stok masuk'), findsOneWidget);
     expect(find.text('Sesuaikan'), findsOneWidget);
     await tester.tap(find.text('Tutup'));
@@ -575,7 +575,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('inventory-item-inventory-1')));
     await tester.pumpAndSettle();
     expect(find.text('Kategori'), findsOneWidget);
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Batas restock'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Stok minimum'));
     await tester.pumpAndSettle();
     await tester.pumpAndSettle();
     expect(find.text('PENGINGAT PERSEDIAAN'), findsOneWidget);
@@ -591,7 +591,7 @@ void main() {
         request.method == 'PATCH' &&
         request.path.endsWith('/inventory/items/inventory-1'));
     expect(reorderUpdate.data, {'reorderLevel': 1500.0});
-    expect(find.text('Batas restock'), findsNothing);
+    expect(find.text('Stok minimum'), findsNothing);
     expect(find.text('STOK RENDAH'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('inventory-item-inventory-1')));
@@ -1641,7 +1641,7 @@ void main() {
     expect(find.text('Biaya bahan rata-rata / g'), findsNothing);
     expect(find.text('Stok masuk'), findsNothing);
     expect(find.text('Sesuaikan'), findsNothing);
-    expect(find.text('Batas restock'), findsNothing);
+    expect(find.text('Stok minimum'), findsNothing);
     expect(find.text('Resep & Menu'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('inventory-item-inventory-1')));
     await tester.pumpAndSettle();

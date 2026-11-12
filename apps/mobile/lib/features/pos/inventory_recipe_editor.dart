@@ -472,7 +472,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Divider(height: 24),
-        const Text('Step 3 · Modifier / Additional',
+        const Text('Langkah 3 · Pilihan tambahan',
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
         const Padding(
           padding: EdgeInsets.only(top: 4, bottom: 8),
@@ -481,7 +481,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
               style: TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
         ),
         if (groups.isEmpty)
-          const Text('Buat master modifier terlebih dahulu di tab Modifier.',
+          const Text('Buat grup tambahan dulu di tab Tambahan.',
               style: TextStyle(fontSize: 11, color: AppPalette.inkFaint)),
         for (final group in groups)
           Column(
@@ -489,7 +489,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
               CheckboxListTile(
                 key: ValueKey('recipe-modifier-group-${group['id']}'),
                 contentPadding: EdgeInsets.zero,
-                title: Text(group['title']?.toString() ?? 'Modifier'),
+                title: Text(group['title']?.toString() ?? 'Tambahan'),
                 subtitle: Text(
                     '${(group['options'] as List<dynamic>? ?? const []).length} opsi'),
                 value: _selectedGroupIds.contains(group['id']),
