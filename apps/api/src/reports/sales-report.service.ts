@@ -552,12 +552,7 @@ export class SalesReportService {
         trendInterval,
         trend: [...trendBuckets.entries()]
           .sort(([a], [b]) => compareBucketDate(a, b))
-          .map(([date, value]) => ({
-            date,
-            label: value.label,
-            transactions: value.transactions,
-            units: value.units,
-          })),
+          .map(([date, value]) => ({ date, ...value })),
         products: [...topMenuGroups.entries()]
           .map(([productId, product]) => ({ productId, ...product }))
           .sort((a, b) => b.units - a.units || a.name.localeCompare(b.name)),

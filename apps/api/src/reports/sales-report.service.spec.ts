@@ -143,6 +143,9 @@ describe('SalesReportService', () => {
       {
         date: '2026-10-09',
         label: '2026-10-09',
+        gross: 1600,
+        refunds: 0,
+        net: 1600,
         transactions: 2,
         units: 3,
       },

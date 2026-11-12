@@ -914,6 +914,13 @@ class _SalesTrend extends StatefulWidget {
 class _SalesTrendState extends State<_SalesTrend> {
   int _selectedIndex = 0;
 
+  void _select(int index, int length) {
+    final next = index.clamp(0, length - 1);
+    if (next == _selectedIndex) return;
+    HapticFeedback.selectionClick();
+    setState(() => _selectedIndex = next);
+  }
+
   @override
   Widget build(BuildContext context) {
     final rows = (widget.data['trend'] as List? ?? const []).cast<Map>();
@@ -934,6 +941,11 @@ class _SalesTrendState extends State<_SalesTrend> {
       'week' => 'mingguan',
       _ => 'harian',
     };
+    final valueLabel = selected == null
+        ? ''
+        : widget.owner
+            ? formatRupiah((selected['net'] as num? ?? 0).round())
+            : '${(selected['units'] as num? ?? 0).toInt()} unit';
     return Container(
       key: const ValueKey('sales-ledger-trend-section'),
       padding: const EdgeInsets.fromLTRB(16, 15, 16, 16),
@@ -973,29 +985,27 @@ class _SalesTrendState extends State<_SalesTrend> {
                     key: const ValueKey('sales-trend-interaction'),
                     label: 'Grafik tren penjualan $intervalLabel',
                     hint: 'Geser grafik untuk memilih periode',
-                    onIncrease: () => setState(() => _selectedIndex =
-                        (_selectedIndex + 1).clamp(0, rows.length - 1)),
-                    onDecrease: () => setState(() => _selectedIndex =
-                        (_selectedIndex - 1).clamp(0, rows.length - 1)),
+                    onIncrease: () => _select(_selectedIndex + 1, rows.length),
+                    onDecrease: () => _select(_selectedIndex - 1, rows.length),
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTapDown: (details) => setState(() => _selectedIndex =
+                      onTapDown: (details) => _select(
                           ((details.localPosition.dx / constraints.maxWidth) *
                                   rows.length)
-                              .floor()
-                              .clamp(0, rows.length - 1)),
-                      onHorizontalDragUpdate: (details) => setState(() =>
-                          _selectedIndex = ((details.localPosition.dx /
-                                      constraints.maxWidth) *
+                              .floor(),
+                          rows.length),
+                      onHorizontalDragUpdate: (details) => _select(
+                          ((details.localPosition.dx / constraints.maxWidth) *
                                   rows.length)
-                              .floor()
-                              .clamp(0, rows.length - 1)),
+                              .floor(),
+                          rows.length),
                       child: CustomPaint(
                         size: Size(constraints.maxWidth, constraints.maxHeight),
                         painter: _SalesTrendPainter(
                             values: values,
                             selectedIndex: safeIndex,
                             maximum: maximum,
+                            selectedValueLabel: valueLabel,
                             color: AppPalette.roast,
                             gridColor: AppPalette.line),
                       ),
@@ -1133,6 +1143,7 @@ class _SalesTrendPainter extends CustomPainter {
     required this.values,
     required this.selectedIndex,
     required this.maximum,
+    required this.selectedValueLabel,
     required this.color,
     required this.gridColor,
   });
@@ -1140,6 +1151,7 @@ class _SalesTrendPainter extends CustomPainter {
   final List<int> values;
   final int selectedIndex;
   final int maximum;
+  final String selectedValueLabel;
   final Color color;
   final Color gridColor;
 
@@ -1208,6 +1220,33 @@ class _SalesTrendPainter extends CustomPainter {
     );
     canvas.drawCircle(selected, 5, Paint()..color = color);
     canvas.drawCircle(selected, 2, Paint()..color = AppPalette.surface);
+    if (selectedValueLabel.isNotEmpty) {
+      final label = TextPainter(
+        text: TextSpan(
+          text: selectedValueLabel,
+          style: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: AppPalette.surface,
+              fontFeatures: [FontFeature.tabularFigures()]),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final width = label.width + 14;
+      final height = label.height + 8;
+      final left = (selected.dx - width / 2)
+          .clamp(chart.left, chart.right - width)
+          .toDouble();
+      final top = (selected.dy - height - 10)
+          .clamp(chart.top, chart.bottom - height)
+          .toDouble();
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(left, top, width, height), const Radius.circular(6)),
+        Paint()..color = color,
+      );
+      label.paint(canvas, Offset(left + 7, top + 4));
+    }
   }
 
   @override
@@ -1215,6 +1254,7 @@ class _SalesTrendPainter extends CustomPainter {
       values != oldDelegate.values ||
       selectedIndex != oldDelegate.selectedIndex ||
       maximum != oldDelegate.maximum ||
+      selectedValueLabel != oldDelegate.selectedValueLabel ||
       color != oldDelegate.color ||
       gridColor != oldDelegate.gridColor;
 }
@@ -2729,10 +2769,14 @@ class _OwnerSalesAnalysis extends StatelessWidget {
         (data['inventoryVsSales'] as List? ?? const []).cast<Map>();
     final coverage =
         Map<String, dynamic>.from(data['profitabilityCoverage'] as Map);
-    final sortedHours = [...hours]
-      ..sort((a, b) => (b['gross'] as num).compareTo(a['gross'] as num));
-    final sortedWeekdays = [...weekdays]
-      ..sort((a, b) => (b['gross'] as num).compareTo(a['gross'] as num));
+    final hourNet = {
+      for (final row in hours)
+        (row['hour'] as num).toInt(): (row['net'] as num?)?.toInt() ?? 0,
+    };
+    final weekdayNet = {
+      for (final row in weekdays)
+        row['weekday']?.toString() ?? '': (row['net'] as num?)?.toInt() ?? 0,
+    };
     final categoryMaximum = categories.fold<double>(
       0,
       (maximum, row) => (row['net'] as num).toDouble() > maximum
@@ -2863,16 +2907,18 @@ class _OwnerSalesAnalysis extends StatelessWidget {
         _AnalysisSectionTitle(
           icon: Icons.schedule_rounded,
           title: 'Jam ramai',
-          detail: '5 jam teratas menurut transaksi',
+          detail: 'Penjualan bersih per jam · geser untuk memilih',
         ),
         const SizedBox(height: 5),
-        _AnalysisTimeRows(
-          rows: sortedHours
-              .where((row) => (row['transactions'] as num) > 0)
-              .take(5)
-              .toList(growable: false),
-          titleFor: (row) =>
-              '${(row['hour'] as num).toInt().toString().padLeft(2, '0')}:00',
+        _TimePatternBars(
+          key: const ValueKey('sales-hour-chart'),
+          values: [for (var hour = 0; hour < 24; hour++) hourNet[hour] ?? 0],
+          labels: [
+            for (var hour = 0; hour < 24; hour++)
+              '${hour.toString().padLeft(2, '0')}:00',
+          ],
+          semanticsLabel: 'Grafik penjualan per jam',
+          hint: 'Geser grafik untuk memilih jam',
         ),
         const SizedBox(height: 17),
         _AnalysisSectionTitle(
@@ -2881,9 +2927,12 @@ class _OwnerSalesAnalysis extends StatelessWidget {
           detail: 'Transaksi dan penjualan bersih',
         ),
         const SizedBox(height: 5),
-        _AnalysisTimeRows(
-          rows: sortedWeekdays.take(7).toList(growable: false),
-          titleFor: (row) => row['weekday']?.toString() ?? 'Hari',
+        _TimePatternBars(
+          key: const ValueKey('sales-weekday-chart'),
+          values: [for (final day in _salesWeekdayOrder) weekdayNet[day] ?? 0],
+          labels: _salesWeekdayLabels,
+          semanticsLabel: 'Grafik penjualan per hari',
+          hint: 'Geser grafik untuk memilih hari',
         ),
         const SizedBox(height: 17),
         _InventoryAnalysisPanel(rows: inventory),
@@ -3090,36 +3139,184 @@ class _InlineReportValue extends StatelessWidget {
       );
 }
 
-class _AnalysisTimeRows extends StatelessWidget {
-  const _AnalysisTimeRows({required this.rows, required this.titleFor});
+const _salesWeekdayOrder = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const _salesWeekdayLabels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
-  final List<Map> rows;
-  final String Function(Map row) titleFor;
+class _TimePatternBars extends StatefulWidget {
+  const _TimePatternBars({
+    super.key,
+    required this.values,
+    required this.labels,
+    required this.semanticsLabel,
+    required this.hint,
+  });
+
+  final List<int> values;
+  final List<String> labels;
+  final String semanticsLabel;
+  final String hint;
+
+  @override
+  State<_TimePatternBars> createState() => _TimePatternBarsState();
+}
+
+class _TimePatternBarsState extends State<_TimePatternBars> {
+  int? _selected;
+
+  void _select(int index) {
+    final next = index.clamp(0, widget.values.length - 1);
+    if (next == _selected) return;
+    HapticFeedback.selectionClick();
+    setState(() => _selected = next);
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (rows.isEmpty) {
+    final values = widget.values;
+    if (values.isEmpty || values.every((value) => value <= 0)) {
       return const _ReportEmptyNote('Belum ada transaksi di periode ini.');
     }
-    final maximum = rows.fold<double>(
-      0,
-      (value, row) => (row['gross'] as num).toDouble() > value
-          ? (row['gross'] as num).toDouble()
-          : value,
-    );
+    final peak = values.indexOf(values.reduce((a, b) => a > b ? a : b));
+    final index = (_selected ?? peak).clamp(0, values.length - 1);
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final row in rows)
-          _AnalysisBarRow(
-            title: titleFor(row),
-            detail: '${row['transactions']} transaksi',
-            amount: formatRupiah((row['net'] as num).round()),
-            progress:
-                maximum == 0 ? 0 : (row['gross'] as num).toDouble() / maximum,
+        Container(
+          padding: const EdgeInsets.fromLTRB(4, 10, 4, 2),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: AppPalette.line)),
           ),
+          child: SizedBox(
+            height: 104,
+            width: double.infinity,
+            child: LayoutBuilder(builder: (context, constraints) {
+              return Semantics(
+                label: widget.semanticsLabel,
+                hint: widget.hint,
+                onIncrease: () => _select(index + 1),
+                onDecrease: () => _select(index - 1),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapDown: (details) => _select(
+                      ((details.localPosition.dx / constraints.maxWidth) *
+                              values.length)
+                          .floor()),
+                  onHorizontalDragUpdate: (details) => _select(
+                      ((details.localPosition.dx / constraints.maxWidth) *
+                              values.length)
+                          .floor()),
+                  child: CustomPaint(
+                    size: Size(constraints.maxWidth, constraints.maxHeight),
+                    painter: _TimePatternBarsPainter(
+                      values: values,
+                      labels: widget.labels,
+                      selectedIndex: index,
+                      color: AppPalette.roast,
+                      gridColor: AppPalette.line,
+                      faintColor: AppPalette.inkFaint,
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
+        Text(
+          '${widget.labels[index]} · ${formatRupiah(values[index])}',
+          style: _ledgerLabelStyle(fontSize: 11).copyWith(
+            fontWeight: FontWeight.w700,
+            color: AppPalette.ink,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
       ],
     );
   }
+}
+
+class _TimePatternBarsPainter extends CustomPainter {
+  const _TimePatternBarsPainter({
+    required this.values,
+    required this.labels,
+    required this.selectedIndex,
+    required this.color,
+    required this.gridColor,
+    required this.faintColor,
+  });
+
+  final List<int> values;
+  final List<String> labels;
+  final int selectedIndex;
+  final Color color;
+  final Color gridColor;
+  final Color faintColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (values.isEmpty || size.isEmpty) return;
+    final chart = Rect.fromLTRB(0, 4, size.width, size.height - 15);
+    canvas.drawLine(
+      Offset(chart.left, chart.bottom),
+      Offset(chart.right, chart.bottom),
+      Paint()
+        ..color = gridColor
+        ..strokeWidth = 1,
+    );
+    final maximum = values.reduce((a, b) => a > b ? a : b);
+    if (maximum <= 0) return;
+    final slot = chart.width / values.length;
+    final barWidth = (slot * .56).clamp(2.0, 14.0);
+    final topThree = <int>{};
+    for (var rank = 0; rank < 3; rank++) {
+      var best = -1;
+      for (var index = 0; index < values.length; index++) {
+        if (topThree.contains(index)) continue;
+        if (best < 0 || values[index] > values[best]) best = index;
+      }
+      if (best >= 0 && values[best] > 0) topThree.add(best);
+    }
+    for (var index = 0; index < values.length; index++) {
+      final height =
+          (chart.height * values[index] / maximum).clamp(0.0, chart.height);
+      final left = chart.left + slot * index + (slot - barWidth) / 2;
+      canvas.drawRRect(
+        RRect.fromRectAndCorners(
+          Rect.fromLTWH(left, chart.bottom - height, barWidth, height),
+          topLeft: const Radius.circular(2),
+          topRight: const Radius.circular(2),
+        ),
+        Paint()
+          ..color = index == selectedIndex
+              ? color
+              : color.withValues(alpha: topThree.contains(index) ? .45 : .2),
+      );
+      if ((values.length <= 7 || index % 6 == 0) && index < labels.length) {
+        final label = TextPainter(
+          text: TextSpan(
+              text: labels[index],
+              style: TextStyle(fontSize: 8, color: faintColor)),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        final center = chart.left + slot * index + slot / 2;
+        label.paint(
+          canvas,
+          Offset(
+            (center - label.width / 2)
+                .clamp(chart.left, chart.right - label.width),
+            chart.bottom + 3,
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TimePatternBarsPainter oldDelegate) =>
+      values != oldDelegate.values ||
+      labels != oldDelegate.labels ||
+      selectedIndex != oldDelegate.selectedIndex ||
+      color != oldDelegate.color ||
+      gridColor != oldDelegate.gridColor;
 }
 
 class _CoverageSummary extends StatelessWidget {

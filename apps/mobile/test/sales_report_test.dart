@@ -11,7 +11,6 @@ import 'package:hallo_kafein_pos/features/pos/pos_order_repository.dart';
 import 'package:hallo_kafein_pos/features/pos/pos_session.dart';
 import 'package:hallo_kafein_pos/features/pos/queue_history_screen.dart';
 import 'package:hallo_kafein_pos/main.dart' show posOrderRepositoryProvider;
-import 'package:hallo_kafein_pos/shared/app_theme.dart';
 
 void main() {
   testWidgets(
@@ -115,7 +114,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Owner hour and weekday bars scale with gross sales', (tester) async {
+  testWidgets('Owner hour and weekday charts show and select net values',
+      (tester) async {
     final api = _TimeBucketReportApi();
     final container = _container(api, owner: true);
     addTearDown(container.dispose);
@@ -123,6 +123,10 @@ void main() {
 
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(400, 2400);
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
     await tester.pumpWidget(UncontrolledProviderScope(
       container: container,
       child: const MaterialApp(
@@ -137,20 +141,20 @@ void main() {
     await tester.ensureVisible(find.text('Jam ramai'));
     await tester.pumpAndSettle();
 
-    expect(_timeBucketBar(tester, '10:00').value, closeTo(1, 0.0001),
-        reason: 'The busiest hour must fill the whole bar.');
-    expect(_timeBucketBar(tester, '09:00').value, closeTo(0.25, 0.0001),
-        reason: 'Hour bars scale by gross, not by the empty track.');
-    expect(_timeBucketBar(tester, 'Thu').value, closeTo(1, 0.0001),
-        reason: 'The busiest weekday must fill the whole bar.');
-    expect(_timeBucketBar(tester, 'Wed').value, closeTo(0.4, 0.0001),
-        reason: 'Weekday bars must carry the gross total the server sends.');
-    for (final label in const ['10:00', '09:00', 'Thu', 'Wed']) {
-      expect(_timeBucketBar(tester, label).color, AppPalette.turquoise,
-          reason: '$label must paint the filled bar, not only the track.');
-    }
-    expect(find.text('Rp400.000'), findsOneWidget,
-        reason: 'Weekday rows show the net amount for that weekday.');
+    final hourChart = find.byKey(const ValueKey('sales-hour-chart'));
+    final weekdayChart = find.byKey(const ValueKey('sales-weekday-chart'));
+    expect(hourChart, findsOneWidget);
+    expect(weekdayChart, findsOneWidget);
+    expect(find.text('10:00 · Rp990.000'), findsOneWidget,
+        reason: 'The hour chart opens on the busiest hour.');
+    expect(find.text('Kam · Rp990.000'), findsOneWidget,
+        reason: 'The weekday chart maps Thu to Kam and shows its net.');
+
+    final hourRect = tester.getRect(hourChart);
+    await tester.tapAt(Offset(hourRect.center.dx, hourRect.top + 40));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('12:00 · '), findsOneWidget,
+        reason: 'Tapping the middle of the hour chart moves the selection.');
     expect(tester.takeException(), isNull);
 
     tester.view.resetPhysicalSize();
@@ -250,15 +254,6 @@ void main() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
-}
-
-LinearProgressIndicator _timeBucketBar(WidgetTester tester, String label) {
-  final row = find
-      .ancestor(of: find.text(label), matching: find.byType(Expanded))
-      .first;
-  return tester.widget<LinearProgressIndicator>(
-    find.descendant(of: row, matching: find.byType(LinearProgressIndicator)),
-  );
 }
 
 String _today() {
