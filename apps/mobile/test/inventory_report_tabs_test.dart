@@ -228,8 +228,8 @@ void main() {
     await tester.ensureVisible(find.text('Penjualan'));
     await tester.tap(find.text('Penjualan'));
     await tester.pumpAndSettle();
-    expect(find.text('Ringkasan finansial server'), findsOneWidget);
-    expect(find.text('Margin produk · snapshot HPP'), findsOneWidget);
+    expect(find.text('Ringkasan keuangan'), findsOneWidget);
+    expect(find.text('Margin produk'), findsOneWidget);
     expect(find.byKey(const ValueKey('sales-metric-neto')), findsOneWidget);
     expect(find.byKey(const ValueKey('sales-inventory-milk')), findsNothing);
     expect(find.textContaining('prediksi'), findsNothing);

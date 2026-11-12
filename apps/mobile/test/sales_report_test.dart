@@ -32,7 +32,7 @@ void main() {
     await tester.tap(find.text('Penjualan'));
     await tester.pumpAndSettle();
 
-    expect(find.text('2 transaksi · data server tersinkron'), findsOneWidget);
+    expect(find.text('2 transaksi tercatat'), findsOneWidget);
     expect(
         find.text('QRIS dicatat manual — belum terverifikasi'), findsOneWidget);
     expect(find.byKey(const ValueKey('sales-menu-card-0')), findsOneWidget);
@@ -40,11 +40,11 @@ void main() {
     expect(find.byKey(const ValueKey('sales-ledger-report')), findsOneWidget);
     expect(find.byKey(const ValueKey('sales-ledger-summary')), findsOneWidget);
     expect(find.text('Catatan penjualan'), findsOneWidget);
-    expect(find.text('TOTAL PEMBAYARAN TERCATAT'), findsOneWidget);
+    expect(find.text('TOTAL PEMBAYARAN'), findsOneWidget);
     expect(find.byKey(const ValueKey('barista-total')), findsOneWidget);
     expect(find.text('Rp990.000'), findsOneWidget,
         reason: 'The Barista may see the approved combined payment total.');
-    expect(find.text('Ringkasan finansial server'), findsNothing);
+    expect(find.text('Ringkasan keuangan'), findsNothing);
     expect(find.byKey(const ValueKey('bi-export-transactions')), findsNothing);
     expect(find.byKey(const ValueKey('bi-export-report')), findsNothing);
     expect(find.byKey(const ValueKey('sales-trend-chart')), findsOneWidget);
@@ -80,10 +80,21 @@ void main() {
     expect(find.text('Catatan penjualan'), findsOneWidget);
     expect(find.byKey(const ValueKey('sales-ledger-trend-section')),
         findsOneWidget);
-    expect(find.text('Ringkasan finansial server'), findsOneWidget);
-    expect(find.text('Margin produk · snapshot HPP'), findsOneWidget);
+    expect(find.text('Ringkasan keuangan'), findsOneWidget);
+    expect(find.text('Margin produk'), findsOneWidget);
     expect(find.byKey(const ValueKey('owner-sales-analysis')), findsOneWidget);
     expect(find.byKey(const ValueKey('sales-metric-neto')), findsOneWidget);
+    expect(find.text('Penjualan bersih'), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('sales-metric-neto')),
+        matching: find.byType(FittedBox),
+      ),
+      findsOneWidget,
+      reason: 'Metric values scale down instead of being cut off.',
+    );
+    expect(find.byKey(const ValueKey('sales-trend-scale')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sales-trend-axis')), findsOneWidget);
     expect(find.byKey(const ValueKey('sales-category-Coffee')), findsOneWidget);
     expect(find.byKey(const ValueKey('sales-margin-Latte')), findsOneWidget);
     expect(find.byKey(const ValueKey('sales-inventory-milk')), findsNothing);
@@ -101,7 +112,7 @@ void main() {
     final periodToday = find.byKey(const ValueKey('bi-period-today'));
     await tester.drag(
         find.byKey(const PageStorageKey<String>('business-intelligence')),
-        const Offset(0, 1800));
+        const Offset(0, 4000));
     await tester.pumpAndSettle();
     expect(periodToday, findsOneWidget);
     await tester.tap(periodToday);
@@ -183,13 +194,13 @@ void main() {
 
     expect(api.analyticsCalls, greaterThan(0));
     expect(find.byKey(const ValueKey('analytics-section')), findsOneWidget);
-    expect(find.text('Tren harian · analitik server'), findsOneWidget);
-    expect(find.text('2026-10-01 · 2 trx · Rp110.000'), findsOneWidget);
+    expect(find.text('Tren harian'), findsOneWidget);
+    expect(find.text('2026-10-01 · 2 transaksi · Rp110.000'), findsOneWidget);
     expect(find.text('Konsumsi bahan · Rp4.500'), findsOneWidget);
     expect(find.text('Susu · 50 ml'), findsOneWidget);
-    expect(find.text('Menu bulanan · analitik server'), findsOneWidget);
+    expect(find.text('Menu bulanan'), findsOneWidget);
     expect(find.textContaining('Kopi Susu'), findsOneWidget);
-    expect(find.textContaining('Kesegaran data · ETL termuat sampai'),
+    expect(      find.textContaining('Kesegaran data · diperbarui sampai'),
         findsOneWidget);
     expect(tester.takeException(), isNull);
   });

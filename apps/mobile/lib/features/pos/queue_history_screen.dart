@@ -941,6 +941,17 @@ class _SalesTrendState extends State<_SalesTrend> {
       'week' => 'mingguan',
       _ => 'harian',
     };
+    final trendLabels = rows
+        .map((row) {
+          final date = row['date']?.toString() ?? '';
+          final short = _shortTrendLabel(date);
+          return short.isNotEmpty ? short : row['label']?.toString() ?? '';
+        })
+        .toList(growable: false);
+    String labelAt(int index) => index >= 0 && index < trendLabels.length
+        ? trendLabels[index]
+        : '';
+    final maxLabel = widget.owner ? formatRupiah(maximum) : '$maximum unit';
     final valueLabel = selected == null
         ? ''
         : widget.owner
@@ -961,7 +972,7 @@ class _SalesTrendState extends State<_SalesTrend> {
           const SizedBox(height: 3),
           Text(
               widget.owner
-                  ? 'Neto per periode · ketuk grafik untuk rincian.'
+                  ? 'Penjualan bersih per periode · ketuk grafik untuk rincian.'
                   : 'Unit terjual per periode · ketuk grafik untuk rincian.',
               style: _ledgerLabelStyle(fontSize: 10)),
           const SizedBox(height: 10),
@@ -973,6 +984,17 @@ class _SalesTrendState extends State<_SalesTrend> {
               border: Border(top: BorderSide(color: AppPalette.line)),
             ),
             child: Column(children: [
+              if (rows.isNotEmpty)
+                Row(
+                  key: const ValueKey('sales-trend-scale'),
+                  children: [
+                    Text('0', style: _ledgerLabelStyle(fontSize: 9)),
+                    const Spacer(),
+                    Text('Tertinggi $maxLabel',
+                        style: _ledgerLabelStyle(fontSize: 9)),
+                  ],
+                ),
+              const SizedBox(height: 2),
               SizedBox(
                 height: 152,
                 width: double.infinity,
@@ -1013,6 +1035,24 @@ class _SalesTrendState extends State<_SalesTrend> {
                   );
                 }),
               ),
+              if (rows.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Row(
+                  key: const ValueKey('sales-trend-axis'),
+                  children: [
+                    Text(labelAt(0), style: _ledgerLabelStyle(fontSize: 9)),
+                    if (rows.length > 2) ...[
+                      const Spacer(),
+                      Text(labelAt(rows.length ~/ 2),
+                          style: _ledgerLabelStyle(fontSize: 9)),
+                    ],
+                    const Spacer(),
+                    Text(labelAt(rows.length - 1),
+                        style: _ledgerLabelStyle(fontSize: 9)),
+                  ],
+                ),
+                const SizedBox(height: 4),
+              ],
               if (rows.isNotEmpty)
                 Text(
                     '${selected?['label'] ?? selected?['date']} · ${selected?['transactions']} transaksi · ${selected?['units']} unit${widget.owner ? ' · ${formatRupiah((selected?['net'] as num? ?? 0).round())}' : ''}',
@@ -2183,10 +2223,10 @@ class _SalesReportTab extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 5, 20, 0),
                 child: Text(
                     snapshot.connectionState == ConnectionState.waiting
-                        ? 'Memuat ringkasan server sesuai filter…'
+                        ? 'Memuat ringkasan penjualan…'
                         : snapshot.hasError
-                            ? 'Angka lokal dan server tidak digabungkan.'
-                            : 'Ringkasan tersinkron · $periodLabel · ${payload?['period'] is Map ? (payload!['period'] as Map)['timezone'] : ''}',
+                            ? 'Ringkasan tidak dapat dimuat untuk periode ini.'
+                            : 'Ringkasan · $periodLabel',
                     style: _ledgerLabelStyle(fontSize: 11)),
               ),
               Padding(
@@ -2271,7 +2311,7 @@ class _SalesReportTab extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                              '${orders.length} transaksi server dalam periode ini',
+                              '${orders.length} transaksi dalam periode ini',
                               style: const TextStyle(
                                   fontSize: 10, color: AppPalette.inkSoft)),
                         ),
@@ -2289,7 +2329,7 @@ class _SalesReportTab extends StatelessWidget {
                       ),
                       const SizedBox(height: 16),
                       const Text(
-                          'Hanya transaksi outlet ini yang dimuat dari server.',
+                          'Hanya transaksi outlet ini yang ditampilkan.',
                           style: TextStyle(
                               fontSize: 10,
                               height: 1.4,
@@ -2367,25 +2407,28 @@ class _LedgerSummaryPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('TOTAL PEMBAYARAN TERCATAT',
+          Text('TOTAL PEMBAYARAN',
               style: _ledgerLabelStyle(fontSize: 9).copyWith(
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1.05,
                 color: AppPalette.roast,
               )),
           const SizedBox(height: 5),
-          Text(
-            total == null ? '—' : formatRupiah(total),
-            key: const ValueKey('barista-total'),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: _ledgerFigureStyle(fontSize: 32),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              total == null ? '—' : formatRupiah(total),
+              key: const ValueKey('barista-total'),
+              maxLines: 1,
+              style: _ledgerFigureStyle(fontSize: 32),
+            ),
           ),
           const SizedBox(height: 7),
           Text(
             transactions == null
-                ? 'Menunggu ringkasan transaksi server'
-                : '${transactions.toInt()} transaksi · data server tersinkron',
+                ? 'Menunggu ringkasan transaksi'
+                : '${transactions.toInt()} transaksi tercatat',
             key: const ValueKey('sales-summary-server-count'),
             style: _ledgerLabelStyle(fontSize: 11).copyWith(
               fontWeight: FontWeight.w600,
@@ -2399,17 +2442,17 @@ class _LedgerSummaryPanel extends StatelessWidget {
             children: [
               _LedgerCountNote(
                 key: const ValueKey('barista-transaction-count'),
-                label: 'Jumlah transaksi server',
+                label: 'Jumlah transaksi',
                 value: transactions == null ? '—' : '${transactions.toInt()}',
               ),
               _LedgerCountNote(
                 key: const ValueKey('barista-cash-count'),
-                label: 'Transaksi tunai server',
+                label: 'Transaksi tunai',
                 value: '${(cash?['count'] as num?)?.toInt() ?? 0}',
               ),
               _LedgerCountNote(
                 key: const ValueKey('barista-qris-count'),
-                label: 'Transaksi QRIS server',
+                label: 'Transaksi QRIS',
                 value: '${(qris?['count'] as num?)?.toInt() ?? 0}',
               ),
             ],
@@ -2507,10 +2550,12 @@ class _LedgerPaymentLine extends StatelessWidget {
                 color: color,
               )),
           const SizedBox(height: 4),
-          Text(formatRupiah(total),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: _ledgerFigureStyle(fontSize: 16)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(formatRupiah(total),
+                maxLines: 1, style: _ledgerFigureStyle(fontSize: 16)),
+          ),
           const SizedBox(height: 2),
           Text('$count transaksi', style: _ledgerLabelStyle(fontSize: 9)),
         ],
@@ -2520,20 +2565,20 @@ class _LedgerPaymentLine extends StatelessWidget {
 (String, String) _salesReportFailure(Object? error, bool ownerMode) {
   if (error is StateError) {
     return (
-      'Perlu koneksi server',
-      'Hubungkan sesi server untuk memuat laporan tersinkron.'
+      'Belum terhubung',
+      'Masuk ke akun outlet untuk memuat laporan.'
     );
   }
   if (error is FormatException) {
     return (
-      'Data laporan tidak valid',
-      'Respons server tidak cocok dengan format laporan. Coba lagi atau hubungi dukungan.'
+      'Data laporan tidak sesuai',
+      'Format laporan tidak dikenali. Coba lagi atau hubungi dukungan.'
     );
   }
   if (error is DioException) {
     if (error.response?.statusCode == 401) {
       return (
-        'Sesi server berakhir',
+        'Sesi berakhir',
         'Masuk kembali untuk memuat laporan terbaru.'
       );
     }
@@ -2554,12 +2599,12 @@ class _LedgerPaymentLine extends StatelessWidget {
         error.type == DioExceptionType.connectionError) {
       return (
         'Tidak dapat terhubung',
-        'Periksa jaringan dan alamat server, lalu coba lagi.'
+        'Periksa koneksi internet, lalu coba lagi.'
       );
     }
     if ((error.response?.statusCode ?? 0) >= 500) {
       return (
-        'Server mengalami gangguan sementara',
+        'Laporan sedang tidak tersedia',
         'Laporan belum dimuat. Tunggu sebentar lalu coba lagi.'
       );
     }
@@ -2611,7 +2656,7 @@ class _OperationalReportCardsState extends State<_OperationalReportCards> {
           style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
         ),
         if (daily.isEmpty)
-          const Text('Belum ada data operasional pada periode server ini.'),
+          const Text('Belum ada data operasional pada periode ini.'),
         if (daily.isNotEmpty) ...[
           const SizedBox(height: 8),
           Wrap(
@@ -2620,7 +2665,8 @@ class _OperationalReportCardsState extends State<_OperationalReportCards> {
               for (final row in daily.take(14))
                 ChoiceChip(
                   key: ValueKey('sales-day-${row['date']}'),
-                  label: Text('${row['date']} · ${row['transactions']} trx'),
+                  label: Text(
+                      '${row['date']} · ${row['transactions']} transaksi'),
                   selected: selected?['date'] == row['date'],
                   onSelected: (_) => setState(
                     () => _selectedDate = row['date'] as String,
@@ -2708,13 +2754,13 @@ class _AnalyticsSection extends StatelessWidget {
           key: const ValueKey('analytics-section'),
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Tren harian · analitik server',
+            const Text('Tren harian',
                 style: TextStyle(fontWeight: FontWeight.w800)),
             if (salesDaily.isEmpty)
               const Text('Belum ada data harian pada periode ini.'),
             for (final row in salesDaily.take(14))
               Text(
-                '${row['day']} · ${row['transactions']} trx · ${formatRupiah((row['grossAmount'] as num).round())}',
+                '${row['day']} · ${row['transactions']} transaksi · ${formatRupiah((row['grossAmount'] as num).round())}',
               ),
             const SizedBox(height: 8),
             Text(
@@ -2727,7 +2773,7 @@ class _AnalyticsSection extends StatelessWidget {
               ),
             const SizedBox(height: 10),
             const Text(
-              'Menu bulanan · analitik server',
+              'Menu bulanan',
               style: TextStyle(fontWeight: FontWeight.w800),
             ),
             if (menuMonthly.isEmpty)
@@ -2741,8 +2787,8 @@ class _AnalyticsSection extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               loadedThrough == null
-                  ? 'Kesegaran data · watermark ETL belum tersedia'
-                  : 'Kesegaran data · ETL termuat sampai ${_freshnessLabel(loadedThrough)}',
+                  ? 'Kesegaran data · belum ada penanda pembaruan'
+                  : 'Kesegaran data · diperbarui sampai ${_freshnessLabel(loadedThrough)}',
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
           ],
@@ -2788,7 +2834,7 @@ class _OwnerSalesAnalysis extends StatelessWidget {
       key: const ValueKey('owner-sales-analysis'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Ringkasan finansial server',
+        const Text('Ringkasan keuangan',
             style: TextStyle(fontWeight: FontWeight.w800)),
         if (data['growth'] is Map) ...[
           const SizedBox(height: 9),
@@ -2805,28 +2851,38 @@ class _OwnerSalesAnalysis extends StatelessWidget {
             children: [
               _MetricPanel(
                 width: width,
-                label: 'Bruto',
+                metricId: 'bruto',
+                label: 'Penjualan kotor',
+                hint: 'Sebelum uang kembali',
                 value: formatRupiah((revenue['gross'] as num).round()),
               ),
               _MetricPanel(
                 width: width,
-                label: 'Refund tercatat',
+                metricId: 'refund',
+                label: 'Uang kembali',
+                hint: 'Refund yang tercatat',
                 value: formatRupiah((revenue['refunds'] as num).round()),
               ),
               _MetricPanel(
                 width: width,
-                label: 'Neto',
+                metricId: 'neto',
+                label: 'Penjualan bersih',
+                hint: 'Setelah dikurangi refund',
                 value: formatRupiah((revenue['net'] as num).round()),
                 emphasized: true,
               ),
               _MetricPanel(
                 width: width,
-                label: 'Void',
+                metricId: 'void',
+                label: 'Pesanan dibatalkan',
+                hint: 'Tidak dihitung sebagai penjualan',
                 value: formatRupiah((revenue['voided'] as num).round()),
               ),
               _MetricPanel(
                 width: width,
-                label: 'Rata-rata neto',
+                metricId: 'average',
+                label: 'Rata-rata per transaksi',
+                hint: 'Penjualan bersih ÷ jumlah transaksi',
                 value: data['averageOrderValue'] == null
                     ? 'Tidak tersedia'
                     : formatRupiah((data['averageOrderValue'] as num).round()),
@@ -2893,8 +2949,8 @@ class _OwnerSalesAnalysis extends StatelessWidget {
         const SizedBox(height: 17),
         _AnalysisSectionTitle(
           icon: Icons.insights_outlined,
-          title: 'Margin produk · snapshot HPP',
-          detail: 'Berdasarkan HPP pada saat penjualan',
+          title: 'Margin produk',
+          detail: 'Berdasarkan harga pokok saat penjualan',
         ),
         const SizedBox(height: 8),
         _CoverageSummary(coverage: coverage),
@@ -3139,6 +3195,30 @@ class _InlineReportValue extends StatelessWidget {
       );
 }
 
+String _shortTrendLabel(String date) {
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
+  ];
+  final monthly = RegExp(r'^(\d{4})-(\d{2})$').firstMatch(date);
+  if (monthly != null) {
+    return '${months[int.parse(monthly.group(2)!) - 1]} ${monthly.group(1)}';
+  }
+  final day = DateTime.tryParse(date);
+  if (day == null) return '';
+  return '${day.day} ${months[day.month - 1]}';
+}
+
 const _salesWeekdayOrder = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _salesWeekdayLabels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
@@ -3339,13 +3419,13 @@ class _CoverageSummary extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            'HPP tersedia pada $hppLines dari $lines baris ($ratio%)',
+            'Harga pokok tercatat untuk $hppLines dari $lines item ($ratio%)',
             style: const TextStyle(fontSize: 10, color: AppPalette.inkSoft),
           ),
         ),
         Tooltip(
           message:
-              'Margin dihitung dari (penjualan bersih − HPP) ÷ penjualan bersih.',
+              'Margin = (penjualan bersih − harga pokok) ÷ penjualan bersih.',
           child: Icon(Icons.info_outline_rounded,
               size: 16, color: AppPalette.inkFaint),
         ),
@@ -3379,7 +3459,7 @@ class _PaymentSummary extends StatelessWidget {
           Icon(icon, size: 16, color: AppPalette.roast),
           const SizedBox(width: 8),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('$label · $count trx',
+            Text('$label · $count transaksi',
                 style: const TextStyle(
                     fontSize: 10,
                     color: AppPalette.inkFaint,
@@ -3584,8 +3664,8 @@ class _GrowthSummary extends StatelessWidget {
         Expanded(
           child: Text(
             comparable
-                ? 'Pertumbuhan neto ${percent.toStringAsFixed(1)}% vs periode sebelumnya'
-                : 'Pertumbuhan belum bisa dibandingkan · ${growth['note'] ?? 'data dasar belum tersedia'}',
+                ? 'Penjualan bersih ${percent < 0 ? 'turun' : 'naik'} ${percent.abs().toStringAsFixed(1)}% dibanding periode sebelumnya'
+                : 'Belum bisa dibandingkan · ${growth['note'] ?? 'data pembanding belum tersedia'}',
             style: const TextStyle(
                 fontSize: 10,
                 color: AppPalette.inkSoft,
@@ -3681,8 +3761,8 @@ String _ordersToCsv(List<PosOrder> orders) {
       'Waktu server diterima UTC',
       'Preset diskon ID',
       'Preset diskon',
-      'Kategori snapshot',
-      'HPP snapshot IDR/unit',
+      'Kategori produk',
+      'Harga pokok per unit (Rp)',
       'Alokasi refund IDR',
       'Event finansial JSON',
       'Pembayaran',
@@ -3851,18 +3931,22 @@ class _MetricPanel extends StatelessWidget {
     required this.width,
     required this.label,
     required this.value,
+    this.metricId,
+    this.hint,
     this.emphasized = false,
   });
 
   final double width;
   final String label;
   final String value;
+  final String? metricId;
+  final String? hint;
   final bool emphasized;
 
   @override
   Widget build(BuildContext context) => Container(
         key: ValueKey(
-            'sales-metric-${label.toLowerCase().replaceAll(' ', '-')}'),
+            'sales-metric-${metricId ?? label.toLowerCase().replaceAll(' ', '-')}'),
         width: width,
         padding: const EdgeInsets.all(11),
         decoration: BoxDecoration(
@@ -3875,22 +3959,35 @@ class _MetricPanel extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
                 style: const TextStyle(
                     fontSize: 10,
+                    height: 1.2,
                     color: AppPalette.inkFaint,
                     fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
-            Text(value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -.35,
-                    color: emphasized ? AppPalette.roastDeep : AppPalette.ink,
-                    fontFeatures: const [FontFeature.tabularFigures()])),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(value,
+                  maxLines: 1,
+                  style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -.35,
+                      color:
+                          emphasized ? AppPalette.roastDeep : AppPalette.ink,
+                      fontFeatures: const [FontFeature.tabularFigures()])),
+            ),
+            if (hint != null) ...[
+              const SizedBox(height: 3),
+              Text(hint!,
+                  maxLines: 2,
+                  style: const TextStyle(
+                      fontSize: 9,
+                      height: 1.25,
+                      color: AppPalette.inkFaint)),
+            ],
           ],
         ),
       );

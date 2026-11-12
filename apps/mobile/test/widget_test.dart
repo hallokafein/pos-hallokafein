@@ -803,7 +803,7 @@ void main() {
     await tester.tap(find.text('Penjualan'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 20));
-    expect(find.text('Ringkasan finansial server'), findsOneWidget);
+    expect(find.text('Ringkasan keuangan'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('bi-period-last7Days')));
     await tester.pumpAndSettle();
     final exportButton = find.byKey(const ValueKey('bi-export-menu'));
@@ -958,20 +958,20 @@ void main() {
     expect(find.text('Analisis BI'), findsNothing);
     expect(find.text('HPP & Harga'), findsNothing);
     expect(find.text('Catatan penjualan'), findsOneWidget);
-    expect(find.text('TOTAL PEMBAYARAN TERCATAT'), findsOneWidget);
+    expect(find.text('TOTAL PEMBAYARAN'), findsOneWidget);
     expect(find.text('Tunai'), findsWidgets);
     expect(find.text('QRIS · manual'), findsOneWidget);
     expect(find.byKey(const ValueKey('barista-transaction-count')),
         findsOneWidget);
 
-    expect(find.text('18 transaksi server dalam periode ini'), findsOneWidget);
+    expect(find.text('18 transaksi dalam periode ini'), findsOneWidget);
     await tester
         .ensureVisible(find.byKey(const ValueKey('bi-period-last7Days')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('bi-period-last7Days')));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 20));
-    expect(find.text('7 transaksi server dalam periode ini'), findsOneWidget);
+    expect(find.text('7 transaksi dalam periode ini'), findsOneWidget);
     expect(api.salesReportRequests.last, {
       'from': _dateLabel(DateTime.now().subtract(const Duration(days: 6))),
       'to': _dateLabel(DateTime.now()),
@@ -979,7 +979,7 @@ void main() {
       'ownerAnalysis': false,
     });
     expect(find.byKey(const ValueKey('sales-trend-chart')), findsOneWidget);
-    expect(find.text('7 transaksi · data server tersinkron'), findsOneWidget);
+    expect(find.text('7 transaksi tercatat'), findsOneWidget);
     expect(find.textContaining('Tren penjualan harian'), findsOneWidget);
     expect(find.text('Menu terjual'), findsOneWidget);
     expect(find.text('Latte'), findsOneWidget);
@@ -1023,7 +1023,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const ValueKey('bi-period-today')));
     await tester.tap(find.byKey(const ValueKey('bi-period-today')));
     await tester.pumpAndSettle();
-    expect(find.text('1 transaksi server dalam periode ini'), findsOneWidget);
+    expect(find.text('1 transaksi dalam periode ini'), findsOneWidget);
     expect(api.salesReportRequests.last, {
       'from': _dateLabel(DateTime.now()),
       'to': _dateLabel(DateTime.now()),
@@ -1033,7 +1033,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const ValueKey('bi-period-all')));
     await tester.tap(find.byKey(const ValueKey('bi-period-all')));
     await tester.pumpAndSettle();
-    expect(find.text('18 transaksi server dalam periode ini'), findsOneWidget);
+    expect(find.text('18 transaksi dalam periode ini'), findsOneWidget);
 
     final biScrollState = tester.state<ScrollableState>(biScroll.first);
     final offsetBefore = biScrollState.position.pixels;
@@ -1044,7 +1044,7 @@ void main() {
 
     expect(find.text('Catatan penjualan'), findsOneWidget);
     expect(find.text('Transaksi'), findsOneWidget);
-    expect(find.text('18 transaksi server dalam periode ini'), findsOneWidget);
+    expect(find.text('18 transaksi dalam periode ini'), findsOneWidget);
 
     expect(api.salesReportRequests.last, containsPair('allHistory', true));
     expect(api.salesReportRequests.last, containsPair('ownerAnalysis', false));
