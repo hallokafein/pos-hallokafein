@@ -590,6 +590,31 @@ model OpenedInventoryPackage {
   @@map("opened_inventory_packages")
 }
 
+enum BrewMethod {
+  RISTRETTO
+  NORMALE
+  LUNGO
+}
+
+/// Base seduh espresso: biji, dosis, hasil, dan metode. Rasio (hasil ÷ dosis)
+/// dihitung saat dibaca, bukan disimpan, agar tidak bisa bertentangan.
+model BrewBase {
+  id              String     @id @default(uuid()) @db.Uuid
+  outletId        String     @map("outlet_id") @db.Uuid
+  name            String
+  inventoryItemId String     @map("inventory_item_id") @db.Uuid
+  doseGram        Decimal    @map("dose_gram") @db.Decimal(6, 1)
+  yieldMl         Decimal    @map("yield_ml") @db.Decimal(6, 1)
+  method          BrewMethod @default(NORMALE)
+  isActive        Boolean    @default(true) @map("is_active")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+
+  @@unique([outletId, name])
+  @@index([outletId, isActive])
+  @@map("brew_bases")
+}
+
 model InventoryRecipe {
   id         String            @id @default(uuid()) @db.Uuid
   outletId   String            @map("outlet_id") @db.Uuid
@@ -603,6 +628,7 @@ model InventoryRecipe {
   usedIn     RecipeComponent[] @relation("RecipeComponentChild")
   usedInSizes RecipeSizeVariantLine[] @relation("RecipeSizeComponentChild")
   targetYieldMl Decimal?        @map("target_yield_ml") @db.Decimal(6, 1)
+  brewBaseId String?            @map("brew_base_id") @db.Uuid
   createdAt  DateTime          @default(now()) @map("created_at")
   updatedAt  DateTime          @updatedAt @map("updated_at")
 

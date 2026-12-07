@@ -9,6 +9,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   Max,
   MaxLength,
@@ -19,6 +20,7 @@ import {
 import { Transform, Type } from 'class-transformer';
 import {
   BeanSpecies,
+  BrewMethod,
   DiscountPresetType,
   InventoryItemType,
   InventoryUnit,
@@ -717,6 +719,10 @@ export class SaveInventoryRecipeDto {
   targetYieldMl?: number | null;
 
   @IsOptional()
+  @IsUUID()
+  brewBaseId?: string | null;
+
+  @IsOptional()
   @IsInt()
   @Min(1)
   @Max(2147483647)
@@ -741,6 +747,66 @@ export class SaveInventoryRecipeDto {
   @ValidateNested({ each: true })
   @Type(() => RecipeComponentDto)
   components?: RecipeComponentDto[];
+}
+
+export class SaveBrewBaseDto {
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MinLength(1)
+  @MaxLength(80)
+  @Matches(/\S/)
+  name!: string;
+
+  @IsUUID()
+  inventoryItemId!: string;
+
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(0.1)
+  @Max(200)
+  doseGram!: number;
+
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(0.1)
+  @Max(500)
+  yieldMl!: number;
+
+  @IsOptional()
+  @IsEnum(BrewMethod)
+  method?: BrewMethod;
+}
+
+export class UpdateBrewBaseDto {
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MinLength(1)
+  @MaxLength(80)
+  @Matches(/\S/)
+  name?: string;
+
+  @IsOptional()
+  @IsUUID()
+  inventoryItemId?: string;
+
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(0.1)
+  @Max(200)
+  doseGram?: number;
+
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(0.1)
+  @Max(500)
+  yieldMl?: number;
+
+  @IsOptional()
+  @IsEnum(BrewMethod)
+  method?: BrewMethod;
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
 }
 
 export class ReplaceRecipeDto {

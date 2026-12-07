@@ -200,3 +200,12 @@ export const ProcessMethod = {
 } as const
 
 export type ProcessMethod = (typeof ProcessMethod)[keyof typeof ProcessMethod]
+
+
+export const BrewMethod = {
+  RISTRETTO: 'RISTRETTO',
+  NORMALE: 'NORMALE',
+  LUNGO: 'LUNGO'
+} as const
+
+export type BrewMethod = (typeof BrewMethod)[keyof typeof BrewMethod]

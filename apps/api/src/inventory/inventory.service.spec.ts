@@ -1790,6 +1790,7 @@ describe('InventoryService', () => {
         outletId: 'outlet-1',
         name: 'Latte vanilla',
         menuItemId: 'menu-id',
+        brewBaseId: null,
         targetYieldMl: null,
       },
     });
@@ -1961,6 +1962,7 @@ describe('InventoryService', () => {
         outletId: 'outlet-1',
         name: 'Café Susu',
         menuItemId: 'menu-new',
+        brewBaseId: null,
         targetYieldMl: null,
       },
     });
@@ -2330,6 +2332,7 @@ describe('InventoryService', () => {
         outletId: 'outlet-1',
         name: 'Barista Latte',
         menuItemId: 'barista-menu',
+        brewBaseId: null,
         targetYieldMl: null,
       },
     });

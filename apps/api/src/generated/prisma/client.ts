@@ -125,6 +125,12 @@ export type InventoryPackageLot = Prisma.InventoryPackageLotModel
  */
 export type OpenedInventoryPackage = Prisma.OpenedInventoryPackageModel
 /**
+ * Model BrewBase
+ * Base seduh espresso: biji, dosis, hasil, dan metode. Rasio (hasil ÷ dosis)
+ * dihitung saat dibaca, bukan disimpan, agar tidak bisa bertentangan.
+ */
+export type BrewBase = Prisma.BrewBaseModel
+/**
  * Model InventoryRecipe
  * 
  */

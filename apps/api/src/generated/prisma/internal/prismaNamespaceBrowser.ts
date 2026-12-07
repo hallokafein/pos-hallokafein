@@ -68,6 +68,7 @@ export const ModelName = {
   InventoryItem: 'InventoryItem',
   InventoryPackageLot: 'InventoryPackageLot',
   OpenedInventoryPackage: 'OpenedInventoryPackage',
+  BrewBase: 'BrewBase',
   InventoryRecipe: 'InventoryRecipe',
   RecipeLine: 'RecipeLine',
   RecipeSizeVariant: 'RecipeSizeVariant',
@@ -415,12 +416,29 @@ export const OpenedInventoryPackageScalarFieldEnum = {
 export type OpenedInventoryPackageScalarFieldEnum = (typeof OpenedInventoryPackageScalarFieldEnum)[keyof typeof OpenedInventoryPackageScalarFieldEnum]
 
 
+export const BrewBaseScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  name: 'name',
+  inventoryItemId: 'inventoryItemId',
+  doseGram: 'doseGram',
+  yieldMl: 'yieldMl',
+  method: 'method',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BrewBaseScalarFieldEnum = (typeof BrewBaseScalarFieldEnum)[keyof typeof BrewBaseScalarFieldEnum]
+
+
 export const InventoryRecipeScalarFieldEnum = {
   id: 'id',
   outletId: 'outletId',
   name: 'name',
   menuItemId: 'menuItemId',
   targetYieldMl: 'targetYieldMl',
+  brewBaseId: 'brewBaseId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

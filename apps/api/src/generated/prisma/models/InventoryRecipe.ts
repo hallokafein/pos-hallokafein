@@ -40,6 +40,7 @@ export type InventoryRecipeMinAggregateOutputType = {
   name: string | null
   menuItemId: string | null
   targetYieldMl: runtime.Decimal | null
+  brewBaseId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,6 +51,7 @@ export type InventoryRecipeMaxAggregateOutputType = {
   name: string | null
   menuItemId: string | null
   targetYieldMl: runtime.Decimal | null
+  brewBaseId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -60,6 +62,7 @@ export type InventoryRecipeCountAggregateOutputType = {
   name: number
   menuItemId: number
   targetYieldMl: number
+  brewBaseId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -80,6 +83,7 @@ export type InventoryRecipeMinAggregateInputType = {
   name?: true
   menuItemId?: true
   targetYieldMl?: true
+  brewBaseId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -90,6 +94,7 @@ export type InventoryRecipeMaxAggregateInputType = {
   name?: true
   menuItemId?: true
   targetYieldMl?: true
+  brewBaseId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,6 +105,7 @@ export type InventoryRecipeCountAggregateInputType = {
   name?: true
   menuItemId?: true
   targetYieldMl?: true
+  brewBaseId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -197,6 +203,7 @@ export type InventoryRecipeGroupByOutputType = {
   name: string
   menuItemId: string | null
   targetYieldMl: runtime.Decimal | null
+  brewBaseId: string | null
   createdAt: Date
   updatedAt: Date
   _count: InventoryRecipeCountAggregateOutputType | null
@@ -230,6 +237,7 @@ export type InventoryRecipeWhereInput = {
   name?: Prisma.StringFilter<"InventoryRecipe"> | string
   menuItemId?: Prisma.UuidNullableFilter<"InventoryRecipe"> | string | null
   targetYieldMl?: Prisma.DecimalNullableFilter<"InventoryRecipe"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.UuidNullableFilter<"InventoryRecipe"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InventoryRecipe"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InventoryRecipe"> | Date | string
   outlet?: Prisma.XOR<Prisma.OutletScalarRelationFilter, Prisma.OutletWhereInput>
@@ -247,6 +255,7 @@ export type InventoryRecipeOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   menuItemId?: Prisma.SortOrderInput | Prisma.SortOrder
   targetYieldMl?: Prisma.SortOrderInput | Prisma.SortOrder
+  brewBaseId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   outlet?: Prisma.OutletOrderByWithRelationInput
@@ -269,6 +278,7 @@ export type InventoryRecipeWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"InventoryRecipe"> | string
   menuItemId?: Prisma.UuidNullableFilter<"InventoryRecipe"> | string | null
   targetYieldMl?: Prisma.DecimalNullableFilter<"InventoryRecipe"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.UuidNullableFilter<"InventoryRecipe"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InventoryRecipe"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InventoryRecipe"> | Date | string
   outlet?: Prisma.XOR<Prisma.OutletScalarRelationFilter, Prisma.OutletWhereInput>
@@ -286,6 +296,7 @@ export type InventoryRecipeOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   menuItemId?: Prisma.SortOrderInput | Prisma.SortOrder
   targetYieldMl?: Prisma.SortOrderInput | Prisma.SortOrder
+  brewBaseId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.InventoryRecipeCountOrderByAggregateInput
@@ -304,6 +315,7 @@ export type InventoryRecipeScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"InventoryRecipe"> | string
   menuItemId?: Prisma.UuidNullableWithAggregatesFilter<"InventoryRecipe"> | string | null
   targetYieldMl?: Prisma.DecimalNullableWithAggregatesFilter<"InventoryRecipe"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.UuidNullableWithAggregatesFilter<"InventoryRecipe"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"InventoryRecipe"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"InventoryRecipe"> | Date | string
 }
@@ -312,6 +324,7 @@ export type InventoryRecipeCreateInput = {
   id?: string
   name: string
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutInventoryRecipesInput
@@ -329,6 +342,7 @@ export type InventoryRecipeUncheckedCreateInput = {
   name: string
   menuItemId?: string | null
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutRecipeInput
@@ -342,6 +356,7 @@ export type InventoryRecipeUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryRecipesNestedInput
@@ -359,6 +374,7 @@ export type InventoryRecipeUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   menuItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.RecipeLineUncheckedUpdateManyWithoutRecipeNestedInput
@@ -374,6 +390,7 @@ export type InventoryRecipeCreateManyInput = {
   name: string
   menuItemId?: string | null
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -382,6 +399,7 @@ export type InventoryRecipeUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -392,6 +410,7 @@ export type InventoryRecipeUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   menuItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -422,6 +441,7 @@ export type InventoryRecipeCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   menuItemId?: Prisma.SortOrder
   targetYieldMl?: Prisma.SortOrder
+  brewBaseId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -436,6 +456,7 @@ export type InventoryRecipeMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   menuItemId?: Prisma.SortOrder
   targetYieldMl?: Prisma.SortOrder
+  brewBaseId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -446,6 +467,7 @@ export type InventoryRecipeMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   menuItemId?: Prisma.SortOrder
   targetYieldMl?: Prisma.SortOrder
+  brewBaseId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -624,6 +646,7 @@ export type InventoryRecipeCreateWithoutOutletInput = {
   id?: string
   name: string
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   menuItem?: Prisma.MenuItemCreateNestedOneWithoutInventoryRecipesInput
@@ -639,6 +662,7 @@ export type InventoryRecipeUncheckedCreateWithoutOutletInput = {
   name: string
   menuItemId?: string | null
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutRecipeInput
@@ -683,6 +707,7 @@ export type InventoryRecipeScalarWhereInput = {
   name?: Prisma.StringFilter<"InventoryRecipe"> | string
   menuItemId?: Prisma.UuidNullableFilter<"InventoryRecipe"> | string | null
   targetYieldMl?: Prisma.DecimalNullableFilter<"InventoryRecipe"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.UuidNullableFilter<"InventoryRecipe"> | string | null
   createdAt?: Prisma.DateTimeFilter<"InventoryRecipe"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"InventoryRecipe"> | Date | string
 }
@@ -691,6 +716,7 @@ export type InventoryRecipeCreateWithoutMenuItemInput = {
   id?: string
   name: string
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutInventoryRecipesInput
@@ -705,6 +731,7 @@ export type InventoryRecipeUncheckedCreateWithoutMenuItemInput = {
   id?: string
   name: string
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutRecipeInput
@@ -744,6 +771,7 @@ export type InventoryRecipeCreateWithoutLinesInput = {
   id?: string
   name: string
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutInventoryRecipesInput
@@ -760,6 +788,7 @@ export type InventoryRecipeUncheckedCreateWithoutLinesInput = {
   name: string
   menuItemId?: string | null
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   components?: Prisma.RecipeComponentUncheckedCreateNestedManyWithoutRecipeInput
@@ -788,6 +817,7 @@ export type InventoryRecipeUpdateWithoutLinesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryRecipesNestedInput
@@ -804,6 +834,7 @@ export type InventoryRecipeUncheckedUpdateWithoutLinesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   menuItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   components?: Prisma.RecipeComponentUncheckedUpdateManyWithoutRecipeNestedInput
@@ -816,6 +847,7 @@ export type InventoryRecipeCreateWithoutSizesInput = {
   id?: string
   name: string
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutInventoryRecipesInput
@@ -832,6 +864,7 @@ export type InventoryRecipeUncheckedCreateWithoutSizesInput = {
   name: string
   menuItemId?: string | null
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutRecipeInput
@@ -860,6 +893,7 @@ export type InventoryRecipeUpdateWithoutSizesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryRecipesNestedInput
@@ -876,6 +910,7 @@ export type InventoryRecipeUncheckedUpdateWithoutSizesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   menuItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.RecipeLineUncheckedUpdateManyWithoutRecipeNestedInput
@@ -888,6 +923,7 @@ export type InventoryRecipeCreateWithoutUsedInSizesInput = {
   id?: string
   name: string
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutInventoryRecipesInput
@@ -904,6 +940,7 @@ export type InventoryRecipeUncheckedCreateWithoutUsedInSizesInput = {
   name: string
   menuItemId?: string | null
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutRecipeInput
@@ -932,6 +969,7 @@ export type InventoryRecipeUpdateWithoutUsedInSizesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryRecipesNestedInput
@@ -948,6 +986,7 @@ export type InventoryRecipeUncheckedUpdateWithoutUsedInSizesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   menuItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.RecipeLineUncheckedUpdateManyWithoutRecipeNestedInput
@@ -960,6 +999,7 @@ export type InventoryRecipeCreateWithoutComponentsInput = {
   id?: string
   name: string
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutInventoryRecipesInput
@@ -976,6 +1016,7 @@ export type InventoryRecipeUncheckedCreateWithoutComponentsInput = {
   name: string
   menuItemId?: string | null
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutRecipeInput
@@ -993,6 +1034,7 @@ export type InventoryRecipeCreateWithoutUsedInInput = {
   id?: string
   name: string
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutInventoryRecipesInput
@@ -1009,6 +1051,7 @@ export type InventoryRecipeUncheckedCreateWithoutUsedInInput = {
   name: string
   menuItemId?: string | null
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutRecipeInput
@@ -1037,6 +1080,7 @@ export type InventoryRecipeUpdateWithoutComponentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryRecipesNestedInput
@@ -1053,6 +1097,7 @@ export type InventoryRecipeUncheckedUpdateWithoutComponentsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   menuItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.RecipeLineUncheckedUpdateManyWithoutRecipeNestedInput
@@ -1076,6 +1121,7 @@ export type InventoryRecipeUpdateWithoutUsedInInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryRecipesNestedInput
@@ -1092,6 +1138,7 @@ export type InventoryRecipeUncheckedUpdateWithoutUsedInInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   menuItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.RecipeLineUncheckedUpdateManyWithoutRecipeNestedInput
@@ -1105,6 +1152,7 @@ export type InventoryRecipeCreateManyOutletInput = {
   name: string
   menuItemId?: string | null
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1113,6 +1161,7 @@ export type InventoryRecipeUpdateWithoutOutletInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   menuItem?: Prisma.MenuItemUpdateOneWithoutInventoryRecipesNestedInput
@@ -1128,6 +1177,7 @@ export type InventoryRecipeUncheckedUpdateWithoutOutletInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   menuItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.RecipeLineUncheckedUpdateManyWithoutRecipeNestedInput
@@ -1142,6 +1192,7 @@ export type InventoryRecipeUncheckedUpdateManyWithoutOutletInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   menuItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1150,6 +1201,7 @@ export type InventoryRecipeCreateManyMenuItemInput = {
   id?: string
   name: string
   targetYieldMl?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1158,6 +1210,7 @@ export type InventoryRecipeUpdateWithoutMenuItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryRecipesNestedInput
@@ -1172,6 +1225,7 @@ export type InventoryRecipeUncheckedUpdateWithoutMenuItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.RecipeLineUncheckedUpdateManyWithoutRecipeNestedInput
@@ -1185,6 +1239,7 @@ export type InventoryRecipeUncheckedUpdateManyWithoutMenuItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   targetYieldMl?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  brewBaseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1262,6 +1317,7 @@ export type InventoryRecipeSelect<ExtArgs extends runtime.Types.Extensions.Inter
   name?: boolean
   menuItemId?: boolean
   targetYieldMl?: boolean
+  brewBaseId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
@@ -1280,6 +1336,7 @@ export type InventoryRecipeSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   name?: boolean
   menuItemId?: boolean
   targetYieldMl?: boolean
+  brewBaseId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
@@ -1292,6 +1349,7 @@ export type InventoryRecipeSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   name?: boolean
   menuItemId?: boolean
   targetYieldMl?: boolean
+  brewBaseId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
@@ -1304,11 +1362,12 @@ export type InventoryRecipeSelectScalar = {
   name?: boolean
   menuItemId?: boolean
   targetYieldMl?: boolean
+  brewBaseId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type InventoryRecipeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "name" | "menuItemId" | "targetYieldMl" | "createdAt" | "updatedAt", ExtArgs["result"]["inventoryRecipe"]>
+export type InventoryRecipeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "name" | "menuItemId" | "targetYieldMl" | "brewBaseId" | "createdAt" | "updatedAt", ExtArgs["result"]["inventoryRecipe"]>
 export type InventoryRecipeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   menuItem?: boolean | Prisma.InventoryRecipe$menuItemArgs<ExtArgs>
@@ -1345,6 +1404,7 @@ export type $InventoryRecipePayload<ExtArgs extends runtime.Types.Extensions.Int
     name: string
     menuItemId: string | null
     targetYieldMl: runtime.Decimal | null
+    brewBaseId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["inventoryRecipe"]>
@@ -1782,6 +1842,7 @@ export interface InventoryRecipeFieldRefs {
   readonly name: Prisma.FieldRef<"InventoryRecipe", 'String'>
   readonly menuItemId: Prisma.FieldRef<"InventoryRecipe", 'String'>
   readonly targetYieldMl: Prisma.FieldRef<"InventoryRecipe", 'Decimal'>
+  readonly brewBaseId: Prisma.FieldRef<"InventoryRecipe", 'String'>
   readonly createdAt: Prisma.FieldRef<"InventoryRecipe", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"InventoryRecipe", 'DateTime'>
 }

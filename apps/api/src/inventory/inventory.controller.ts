@@ -24,8 +24,10 @@ import {
   OpenInventoryPackageDto,
   ReceiveInventoryPackagesDto,
   ReplaceRecipeDto,
+  SaveBrewBaseDto,
   SaveInventoryRecipeDto,
   StockAdjustmentDto,
+  UpdateBrewBaseDto,
   UpdateInventoryItemDto,
   SaveDiscountPresetDto,
   CreateMonthlyStocktakeDto,
@@ -94,6 +96,39 @@ export class InventoryController {
       request.identity.userId,
       input,
     );
+  }
+
+  @Get('inventory/brew-bases')
+  listBrewBases(@Req() request: AuthenticatedRequest) {
+    return this.inventory.listBrewBases(request.identity.outletId);
+  }
+
+  @Post('inventory/brew-bases')
+  @UseGuards(OwnerGuard)
+  createBrewBase(
+    @Req() request: AuthenticatedRequest,
+    @Body() input: SaveBrewBaseDto,
+  ) {
+    return this.inventory.createBrewBase(request.identity.outletId, input);
+  }
+
+  @Patch('inventory/brew-bases/:id')
+  @UseGuards(OwnerGuard)
+  updateBrewBase(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() input: UpdateBrewBaseDto,
+  ) {
+    return this.inventory.updateBrewBase(request.identity.outletId, id, input);
+  }
+
+  @Delete('inventory/brew-bases/:id')
+  @UseGuards(OwnerGuard)
+  deleteBrewBase(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+  ) {
+    return this.inventory.deleteBrewBase(request.identity.outletId, id);
   }
 
   @Get('inventory/recipes')

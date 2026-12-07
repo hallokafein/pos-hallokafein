@@ -18,6 +18,7 @@ class InventoryRecipeDraft {
     required this.createMenu,
     this.salePrice,
     this.targetYieldMl,
+    this.brewBaseId,
   });
 
   final String name;
@@ -26,6 +27,7 @@ class InventoryRecipeDraft {
   final int targetMarginPercent;
   final int? salePrice;
   final double? targetYieldMl;
+  final String? brewBaseId;
   final List<Map<String, Object?>> lines;
   final List<Map<String, Object?>> components;
   final List<Map<String, Object?>> modifierAttachments;
@@ -42,7 +44,18 @@ class InventoryRecipeEditor extends StatefulWidget {
     required this.canSetMenuPrice,
     required this.modifierGroups,
     this.recipe,
+    this.brewBases = const [],
+    this.onCreateBrewBase,
   });
+
+  final List<Map<String, dynamic>> brewBases;
+  final Future<Map<String, dynamic>?> Function({
+    required String name,
+    required String inventoryItemId,
+    required double doseGram,
+    required double yieldMl,
+    required String method,
+  })? onCreateBrewBase;
 
   final List<Map<String, dynamic>> items;
   final List<Product> menuItems;
@@ -83,6 +96,14 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
   late int _margin;
   late final TextEditingController _typedSalePriceController;
   late final TextEditingController _targetYieldMl;
+  late final TextEditingController _baseName;
+  late final TextEditingController _baseDose;
+  late List<Map<String, dynamic>> _brewBases;
+  String? _brewBaseId;
+  String? _baseBeanId;
+  String _baseMethod = 'NORMALE';
+  bool _baseBusy = false;
+  String? _baseError;
 
   @override
   void initState() {
@@ -99,6 +120,10 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
     _targetYieldMl = TextEditingController(
       text: widget.recipe?['targetYieldMl']?.toString() ?? '',
     );
+    _baseName = TextEditingController();
+    _baseDose = TextEditingController();
+    _brewBases = List<Map<String, dynamic>>.from(widget.brewBases);
+    _brewBaseId = widget.recipe?['brewBaseId'] as String?;
     _category = TextEditingController(
       text: (widget.recipe?['category'] as String?) ??
           linkedMenu?.category ??
@@ -400,6 +425,47 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
       _sizeIngredientIds[sizeId]?.remove(itemId);
       _sizeQuantities[sizeId]?.remove(itemId);
     });
+  }
+
+  Future<void> _saveBrewBase() async {
+    final handler = widget.onCreateBrewBase;
+    if (handler == null) return;
+    final name = _baseName.text.trim();
+    final dose = double.tryParse(_baseDose.text.trim());
+    final yieldMl = double.tryParse(_targetYieldMl.text.trim());
+    final beanId = _baseBeanId;
+    if (name.isEmpty || beanId == null || dose == null || yieldMl == null) {
+      setState(() => _baseError = 'Isi biji, dosis, hasil, dan nama base.');
+      return;
+    }
+    setState(() {
+      _baseBusy = true;
+      _baseError = null;
+    });
+    try {
+      final created = await handler(
+        name: name,
+        inventoryItemId: beanId,
+        doseGram: dose,
+        yieldMl: yieldMl,
+        method: _baseMethod,
+      );
+      if (!mounted) return;
+      setState(() {
+        if (created != null) {
+          _brewBases = [..._brewBases, created];
+          _brewBaseId = created['id'] as String?;
+        }
+        _baseName.clear();
+        _baseBusy = false;
+      });
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _baseBusy = false;
+        _baseError = error.toString();
+      });
+    }
   }
 
   List<Map<String, dynamic>> _itemsFor(String modifierId) {
@@ -1526,6 +1592,138 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                                 'Volume espresso yang ditargetkan per porsi. Dipakai menghitung rasio seduh.',
                           ),
                         ),
+                        const SizedBox(height: 12),
+                        const Text('Base seduh',
+                            style: TextStyle(
+                                fontSize: 11, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 6),
+                        DropdownButtonFormField<String>(
+                          key: const ValueKey('recipe-brew-base'),
+                          initialValue: _brewBaseId ?? '',
+                          decoration: const InputDecoration(
+                            labelText: 'Base seduh terpakai',
+                            helperText:
+                                'Memilih base mengisi target yield dari hasil seduhannya.',
+                          ),
+                          items: [
+                            const DropdownMenuItem(
+                                value: '', child: Text('Tanpa base')),
+                            for (final base in _brewBases)
+                              DropdownMenuItem(
+                                value: base['id'] as String,
+                                child: Text(
+                                    "${base['name']} · ${base['ratioLabel'] ?? '-'}"),
+                              ),
+                          ],
+                          onChanged: (value) {
+                            final id =
+                                (value == null || value.isEmpty) ? null : value;
+                            setState(() {
+                              _brewBaseId = id;
+                              final base = _brewBases
+                                  .where((item) => item['id'] == id)
+                                  .firstOrNull;
+                              if (base != null) {
+                                _targetYieldMl.text =
+                                    _number(base['yieldMl']).toStringAsFixed(1);
+                                _baseMethod =
+                                    base['method']?.toString() ?? 'NORMALE';
+                              }
+                            });
+                          },
+                        ),
+                        if (widget.onCreateBrewBase != null) ...[
+                          const SizedBox(height: 10),
+                          DropdownButtonFormField<String>(
+                            key: const ValueKey('recipe-brew-base-bean'),
+                            initialValue: _baseBeanId,
+                            decoration: const InputDecoration(
+                              labelText: 'Biji untuk base baru',
+                              helperText:
+                                  'Hanya bahan yang punya profil biji yang muncul.',
+                            ),
+                            items: [
+                              for (final item in widget.items)
+                                if ((item['beanSpecies'] as String?)
+                                        ?.isNotEmpty ==
+                                    true)
+                                  DropdownMenuItem(
+                                    value: item['id'] as String,
+                                    child: Text(item['name']?.toString() ?? ''),
+                                  ),
+                            ],
+                            onChanged: (value) =>
+                                setState(() => _baseBeanId = value),
+                          ),
+                          const SizedBox(height: 10),
+                          TextField(
+                            key: const ValueKey('recipe-brew-base-dose'),
+                            controller: _baseDose,
+                            keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true),
+                            decoration: const InputDecoration(
+                              labelText: 'Dosis biji (g)',
+                              helperText:
+                                  'Rasio mengisi target yield: hasil = rasio × dosis.',
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              for (final ratio in const <(String, double, String)>[
+                                ('1:1', 1.0, 'RISTRETTO'),
+                                ('1:2,1', 2.1, 'NORMALE'),
+                                ('1:3', 3.0, 'LUNGO'),
+                              ])
+                                ChoiceChip(
+                                  key: ValueKey(
+                                      'recipe-brew-base-ratio-${ratio.$1}'),
+                                  label: Text(ratio.$1),
+                                  selected: _baseMethod == ratio.$3,
+                                  onSelected: (_) {
+                                    final dose = double.tryParse(
+                                        _baseDose.text.trim());
+                                    setState(() {
+                                      _baseMethod = ratio.$3;
+                                      if (dose != null && dose > 0) {
+                                        _targetYieldMl.text =
+                                            (dose * ratio.$2).toStringAsFixed(1);
+                                      }
+                                    });
+                                  },
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  key: const ValueKey('recipe-brew-base-name'),
+                                  controller: _baseName,
+                                  decoration:
+                                      const InputDecoration(labelText: 'Nama base'),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              FilledButton.tonal(
+                                onPressed: _baseBusy ? null : _saveBrewBase,
+                                child: Text(
+                                    _baseBusy ? 'Menyimpan…' : 'Simpan base'),
+                              ),
+                            ],
+                          ),
+                          if (_baseError != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Text(_baseError!,
+                                  style: TextStyle(
+                                      fontSize: 10,
+                                      color:
+                                          Theme.of(context).colorScheme.error)),
+                            ),
+                        ],
                         const SizedBox(height: 10),
                         Row(
                           children: [
@@ -1753,6 +1951,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                       sizeVariants: sizeVariants,
                       targetYieldMl:
                           double.tryParse(_targetYieldMl.text.trim()),
+                      brewBaseId: _brewBaseId,
                       createMenu: _menuCode == null && _createMenu,
                     ),
                   );

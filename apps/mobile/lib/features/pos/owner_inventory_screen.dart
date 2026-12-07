@@ -34,6 +34,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
   List<Map<String, dynamic>> _items = const [];
   String? _selectedInventoryCategory;
   List<Map<String, dynamic>> _recipes = const [];
+  List<Map<String, dynamic>> _brewBases = const [];
   String? _selectedRecipeCategory;
   List<Product> _menuItems = const [];
   List<Map<String, dynamic>> _discountPresets = const [];
@@ -249,6 +250,9 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
         api.fetchModifierGroups().catchError(
               (_) => <Map<String, dynamic>>[],
             ),
+        api.listBrewBases().catchError(
+              (_) => <Map<String, dynamic>>[],
+            ),
       ]);
       if (!mounted || revision != _requestRevision) return;
       setState(() {
@@ -267,6 +271,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
         _menuItems = values[2] as List<Product>;
         _discountPresets = values[3] as List<Map<String, dynamic>>;
         _modifierGroups = values[4] as List<Map<String, dynamic>>;
+        _brewBases = values[5] as List<Map<String, dynamic>>;
       });
     } catch (error) {
       if (mounted && revision == _requestRevision) {
@@ -347,6 +352,8 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
         beanSpecies: draft.beanSpecies,
         roastLevel: draft.roastLevel,
         process: draft.process,
+        altitudeMaslMin: draft.altitudeMaslMin,
+        altitudeMaslMax: draft.altitudeMaslMax,
       );
       // Opening quantity, average cost, and its first stock-movement record
       // are created together by the API request.
@@ -388,6 +395,8 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
         'beanSpecies': draft.beanSpecies,
         'roastLevel': draft.roastLevel,
         'process': draft.process,
+        'altitudeMaslMin': draft.altitudeMaslMin,
+        'altitudeMaslMax': draft.altitudeMaslMax,
       };
       await ref.read(posApiClientProvider).updateInventoryItem(
             item['id'] as String,
@@ -761,6 +770,26 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
         modifierGroups: _modifierGroups,
         recipe: recipe,
         canSetMenuPrice: canSetMenuPrice,
+        brewBases: _brewBases,
+        onCreateBrewBase: ({
+          required String name,
+          required String inventoryItemId,
+          required double doseGram,
+          required double yieldMl,
+          required String method,
+        }) async {
+          final created = await ref.read(posApiClientProvider).createBrewBase(
+                name: name,
+                inventoryItemId: inventoryItemId,
+                doseGram: doseGram,
+                yieldMl: yieldMl,
+                method: method,
+              );
+          if (mounted) {
+            setState(() => _brewBases = [..._brewBases, created]);
+          }
+          return created;
+        },
       ),
     );
     if (draft == null || !mounted) return;
@@ -789,6 +818,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
               : null,
           salePrice: canSetMenuPrice ? draft.salePrice : null,
           targetYieldMl: draft.targetYieldMl,
+          brewBaseId: draft.brewBaseId,
           lines: draft.lines,
           components: draft.components,
           modifierGroups: draft.modifierAttachments,
@@ -806,6 +836,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
               : null,
           salePrice: canSetMenuPrice ? draft.salePrice : null,
           targetYieldMl: draft.targetYieldMl,
+          brewBaseId: draft.brewBaseId,
           lines: draft.lines,
           components: draft.components,
           modifierGroups: draft.modifierAttachments,
@@ -3026,6 +3057,8 @@ typedef _NewInventoryItem = ({
   String? beanSpecies,
   String? roastLevel,
   String? process,
+  int? altitudeMaslMin,
+  int? altitudeMaslMax,
 });
 
 class _InventoryItemDialog extends StatefulWidget {
@@ -3063,6 +3096,8 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
   final _servingSize = TextEditingController();
   final _initialCost = TextEditingController();
   final _process = TextEditingController();
+  final _altitudeMin = TextEditingController();
+  final _altitudeMax = TextEditingController();
   final _nutrition = <TextEditingController>[];
   String _unit = 'GRAM';
   bool _clearNutrition = false;
@@ -3089,6 +3124,8 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
     _beanSpecies = item['beanSpecies']?.toString();
     _roastLevel = item['roastLevel']?.toString();
     _process.text = item['process']?.toString() ?? '';
+    _altitudeMin.text = item['altitudeMaslMin']?.toString() ?? '';
+    _altitudeMax.text = item['altitudeMaslMax']?.toString() ?? '';
     final nutrition = item['nutrition'];
     if (nutrition is Map) {
       _servingSize.text = nutrition['takaranSaji']?.toString() ?? '';
@@ -3110,6 +3147,8 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
     _servingSize.dispose();
     _initialCost.dispose();
     _process.dispose();
+    _altitudeMin.dispose();
+    _altitudeMax.dispose();
     for (final controller in _nutrition) {
       controller.dispose();
     }
@@ -3748,6 +3787,35 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
                   helperText: 'Natural, washed, honey',
                 ),
               ),
+              const SizedBox(height: 9),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      key: const ValueKey('inventory-bean-altitude-min'),
+                      controller: _altitudeMin,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Ketinggian min',
+                        suffixText: 'mdpl',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: TextFormField(
+                      key: const ValueKey('inventory-bean-altitude-max'),
+                      controller: _altitudeMax,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Ketinggian maks',
+                        suffixText: 'mdpl',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
           if (_type != 'PACKAGING')
@@ -3887,6 +3955,8 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
             beanSpecies: _beanSpecies,
             roastLevel: _roastLevel,
             process: _process.text.trim(),
+            altitudeMaslMin: int.tryParse(_altitudeMin.text.trim()),
+            altitudeMaslMax: int.tryParse(_altitudeMax.text.trim()),
           );
           Navigator.pop(context, draft);
         },

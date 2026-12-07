@@ -27,6 +27,8 @@ import {
   StockAdjustmentDto,
   UpdateInventoryItemDto,
   SaveDiscountPresetDto,
+  SaveBrewBaseDto,
+  UpdateBrewBaseDto,
 } from './inventory.dto.js';
 
 @Injectable()
@@ -1332,6 +1334,152 @@ export class InventoryService {
     );
   }
 
+  async listBrewBases(outletId: string) {
+    const bases = await this.prisma.brewBase.findMany({
+      where: { outletId, isActive: true },
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    });
+    return bases.map((base) => this.serializeBrewBase(base));
+  }
+
+  async createBrewBase(outletId: string, input: SaveBrewBaseDto) {
+    await this.assertBeanItem(outletId, input.inventoryItemId);
+    const duplicate = await this.prisma.brewBase.findFirst({
+      where: { outletId, name: input.name },
+      select: { id: true },
+    });
+    if (duplicate) {
+      throw new ConflictException('Nama base seduh sudah dipakai.');
+    }
+    const created = await this.prisma.brewBase.create({
+      data: {
+        outletId,
+        name: input.name,
+        inventoryItemId: input.inventoryItemId,
+        doseGram: new Prisma.Decimal(input.doseGram),
+        yieldMl: new Prisma.Decimal(input.yieldMl),
+        method: input.method ?? 'NORMALE',
+      },
+    });
+    return this.serializeBrewBase(created);
+  }
+
+  async updateBrewBase(
+    outletId: string,
+    id: string,
+    input: UpdateBrewBaseDto,
+  ) {
+    const existing = await this.prisma.brewBase.findFirst({
+      where: { id, outletId },
+      select: { id: true, name: true },
+    });
+    if (!existing) {
+      throw new NotFoundException('Base seduh tidak ditemukan.');
+    }
+    if (input.inventoryItemId !== undefined) {
+      await this.assertBeanItem(outletId, input.inventoryItemId);
+    }
+    if (input.name !== undefined && input.name !== existing.name) {
+      const duplicate = await this.prisma.brewBase.findFirst({
+        where: { outletId, name: input.name, id: { not: id } },
+        select: { id: true },
+      });
+      if (duplicate) {
+        throw new ConflictException('Nama base seduh sudah dipakai.');
+      }
+    }
+    const updated = await this.prisma.brewBase.update({
+      where: { id },
+      data: {
+        ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.inventoryItemId !== undefined
+          ? { inventoryItemId: input.inventoryItemId }
+          : {}),
+        ...(input.doseGram !== undefined
+          ? { doseGram: new Prisma.Decimal(input.doseGram) }
+          : {}),
+        ...(input.yieldMl !== undefined
+          ? { yieldMl: new Prisma.Decimal(input.yieldMl) }
+          : {}),
+        ...(input.method !== undefined ? { method: input.method } : {}),
+        ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
+      },
+    });
+    return this.serializeBrewBase(updated);
+  }
+
+  async deleteBrewBase(outletId: string, id: string) {
+    const existing = await this.prisma.brewBase.findFirst({
+      where: { id, outletId },
+      select: { id: true },
+    });
+    if (!existing) {
+      throw new NotFoundException('Base seduh tidak ditemukan.');
+    }
+    await this.prisma.$transaction([
+      this.prisma.brewBase.update({
+        where: { id },
+        data: { isActive: false },
+      }),
+      this.prisma.inventoryRecipe.updateMany({
+        where: { outletId, brewBaseId: id },
+        data: { brewBaseId: null },
+      }),
+    ]);
+    return { id, isActive: false };
+  }
+
+  private async assertBeanItem(outletId: string, inventoryItemId: string) {
+    const item = await this.prisma.inventoryItem.findFirst({
+      where: { id: inventoryItemId, outletId },
+      select: { id: true },
+    });
+    if (!item) {
+      throw new NotFoundException('Bahan biji tidak ditemukan.');
+    }
+  }
+
+  private serializeBrewBase(base: {
+    id: string;
+    name: string;
+    inventoryItemId: string;
+    doseGram: Prisma.Decimal;
+    yieldMl: Prisma.Decimal;
+    method: string;
+    isActive?: boolean;
+  }) {
+    const dose = Number(base.doseGram);
+    const yieldMl = Number(base.yieldMl);
+    const ratio = dose > 0 ? yieldMl / dose : null;
+    return {
+      id: base.id,
+      name: base.name,
+      inventoryItemId: base.inventoryItemId,
+      doseGram: dose,
+      yieldMl,
+      method: base.method,
+      ratio,
+      ratioLabel: ratio === null ? null : `1:${ratio.toFixed(1).replace('.', ',')}`,
+      isActive: base.isActive,
+    };
+  }
+
+  private async resolveBrewBase(
+    tx: Prisma.TransactionClient,
+    outletId: string,
+    brewBaseId: string | null | undefined,
+  ) {
+    if (brewBaseId === undefined || brewBaseId === null) return null;
+    const base = await tx.brewBase.findFirst({
+      where: { id: brewBaseId, outletId, isActive: true },
+      select: { id: true, yieldMl: true },
+    });
+    if (!base) {
+      throw new NotFoundException('Base seduh tidak ditemukan atau tidak aktif.');
+    }
+    return base;
+  }
+
   async listRecipes(outletId: string) {
     const recipes = await this.prisma.inventoryRecipe.findMany({
       where: { outletId },
@@ -1593,14 +1741,20 @@ export class InventoryService {
             componentRecipes,
           );
         }
+        const brewBase = await this.resolveBrewBase(
+          tx,
+          outletId,
+          input.brewBaseId,
+        );
         const recipe = await tx.inventoryRecipe.create({
           data: {
             outletId,
             name,
             menuItemId: linkedMenuItem?.id ?? null,
+            brewBaseId: brewBase?.id ?? null,
             targetYieldMl:
               input.targetYieldMl == null
-                ? null
+                ? (brewBase?.yieldMl ?? null)
                 : new Prisma.Decimal(input.targetYieldMl),
           },
         });
@@ -2017,16 +2171,23 @@ export class InventoryService {
             },
           });
         }
+        const brewBase =
+          input.brewBaseId !== undefined
+            ? await this.resolveBrewBase(tx, outletId, input.brewBaseId)
+            : null;
         const updatedRecipe = await tx.inventoryRecipe.update({
           where: { id: recipeId },
           data: {
             name,
             menuItemId: linkedMenuItem?.id ?? null,
+            ...(input.brewBaseId !== undefined
+              ? { brewBaseId: brewBase?.id ?? null }
+              : {}),
             ...(input.targetYieldMl !== undefined
               ? {
                   targetYieldMl:
                     input.targetYieldMl === null
-                      ? null
+                      ? (brewBase?.yieldMl ?? null)
                       : new Prisma.Decimal(input.targetYieldMl),
                 }
               : {}),

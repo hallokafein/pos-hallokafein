@@ -667,6 +667,23 @@ export type EnumOpenedPackageStatusWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumOpenedPackageStatusFilter<$PrismaModel>
 }
 
+export type EnumBrewMethodFilter<$PrismaModel = never> = {
+  equals?: $Enums.BrewMethod | Prisma.EnumBrewMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.BrewMethod[] | Prisma.ListEnumBrewMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BrewMethod[] | Prisma.ListEnumBrewMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBrewMethodFilter<$PrismaModel> | $Enums.BrewMethod
+}
+
+export type EnumBrewMethodWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BrewMethod | Prisma.EnumBrewMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.BrewMethod[] | Prisma.ListEnumBrewMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BrewMethod[] | Prisma.ListEnumBrewMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBrewMethodWithAggregatesFilter<$PrismaModel> | $Enums.BrewMethod
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBrewMethodFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBrewMethodFilter<$PrismaModel>
+}
+
 export type EnumProcessMethodNullableFilter<$PrismaModel = never> = {
   equals?: $Enums.ProcessMethod | Prisma.EnumProcessMethodFieldRefInput<$PrismaModel> | null
   in?: $Enums.ProcessMethod[] | Prisma.ListEnumProcessMethodFieldRefInput<$PrismaModel> | null
@@ -1426,6 +1443,23 @@ export type NestedEnumOpenedPackageStatusWithAggregatesFilter<$PrismaModel = nev
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumOpenedPackageStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumOpenedPackageStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumBrewMethodFilter<$PrismaModel = never> = {
+  equals?: $Enums.BrewMethod | Prisma.EnumBrewMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.BrewMethod[] | Prisma.ListEnumBrewMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BrewMethod[] | Prisma.ListEnumBrewMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBrewMethodFilter<$PrismaModel> | $Enums.BrewMethod
+}
+
+export type NestedEnumBrewMethodWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BrewMethod | Prisma.EnumBrewMethodFieldRefInput<$PrismaModel>
+  in?: $Enums.BrewMethod[] | Prisma.ListEnumBrewMethodFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BrewMethod[] | Prisma.ListEnumBrewMethodFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBrewMethodWithAggregatesFilter<$PrismaModel> | $Enums.BrewMethod
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBrewMethodFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBrewMethodFilter<$PrismaModel>
 }
 
 export type NestedEnumProcessMethodNullableFilter<$PrismaModel = never> = {

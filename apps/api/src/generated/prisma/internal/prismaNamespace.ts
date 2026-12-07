@@ -414,6 +414,7 @@ export const ModelName = {
   InventoryItem: 'InventoryItem',
   InventoryPackageLot: 'InventoryPackageLot',
   OpenedInventoryPackage: 'OpenedInventoryPackage',
+  BrewBase: 'BrewBase',
   InventoryRecipe: 'InventoryRecipe',
   RecipeLine: 'RecipeLine',
   RecipeSizeVariant: 'RecipeSizeVariant',
@@ -454,7 +455,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "outlet" | "user" | "menuItem" | "modifierGroup" | "modifierOption" | "menuModifierGroup" | "menuModifierGroupOption" | "authSession" | "order" | "discountPreset" | "discountPresetMenu" | "orderFinancialEvent" | "orderLine" | "orderStatusEvent" | "inventoryItem" | "inventoryPackageLot" | "openedInventoryPackage" | "inventoryRecipe" | "recipeLine" | "recipeSizeVariant" | "beanProfile" | "recipeSizeVariantLine" | "recipeComponent" | "menuPriceHistory" | "menuRecipeVersion" | "menuRecipeVersionComponent" | "transactionItemComponent" | "menuAvailabilityEvent" | "holidayCalendar" | "operatingExpense" | "purchaseOrder" | "purchaseOrderItem" | "supplier" | "goodsReceipt" | "goodsReceiptLine" | "inventoryReservation" | "stockMovement" | "monthlyStocktake" | "monthlyStocktakeLine" | "monthlyStocktakeEvent" | "brewSample" | "brewRating"
+    modelProps: "outlet" | "user" | "menuItem" | "modifierGroup" | "modifierOption" | "menuModifierGroup" | "menuModifierGroupOption" | "authSession" | "order" | "discountPreset" | "discountPresetMenu" | "orderFinancialEvent" | "orderLine" | "orderStatusEvent" | "inventoryItem" | "inventoryPackageLot" | "openedInventoryPackage" | "brewBase" | "inventoryRecipe" | "recipeLine" | "recipeSizeVariant" | "beanProfile" | "recipeSizeVariantLine" | "recipeComponent" | "menuPriceHistory" | "menuRecipeVersion" | "menuRecipeVersionComponent" | "transactionItemComponent" | "menuAvailabilityEvent" | "holidayCalendar" | "operatingExpense" | "purchaseOrder" | "purchaseOrderItem" | "supplier" | "goodsReceipt" | "goodsReceiptLine" | "inventoryReservation" | "stockMovement" | "monthlyStocktake" | "monthlyStocktakeLine" | "monthlyStocktakeEvent" | "brewSample" | "brewRating"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1713,6 +1714,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.OpenedInventoryPackageCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.OpenedInventoryPackageCountAggregateOutputType> | number
+        }
+      }
+    }
+    BrewBase: {
+      payload: Prisma.$BrewBasePayload<ExtArgs>
+      fields: Prisma.BrewBaseFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BrewBaseFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewBasePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BrewBaseFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewBasePayload>
+        }
+        findFirst: {
+          args: Prisma.BrewBaseFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewBasePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BrewBaseFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewBasePayload>
+        }
+        findMany: {
+          args: Prisma.BrewBaseFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewBasePayload>[]
+        }
+        create: {
+          args: Prisma.BrewBaseCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewBasePayload>
+        }
+        createMany: {
+          args: Prisma.BrewBaseCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BrewBaseCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewBasePayload>[]
+        }
+        delete: {
+          args: Prisma.BrewBaseDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewBasePayload>
+        }
+        update: {
+          args: Prisma.BrewBaseUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewBasePayload>
+        }
+        deleteMany: {
+          args: Prisma.BrewBaseDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BrewBaseUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BrewBaseUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewBasePayload>[]
+        }
+        upsert: {
+          args: Prisma.BrewBaseUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewBasePayload>
+        }
+        aggregate: {
+          args: Prisma.BrewBaseAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBrewBase>
+        }
+        groupBy: {
+          args: Prisma.BrewBaseGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BrewBaseGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BrewBaseCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BrewBaseCountAggregateOutputType> | number
         }
       }
     }
@@ -3909,12 +3984,29 @@ export const OpenedInventoryPackageScalarFieldEnum = {
 export type OpenedInventoryPackageScalarFieldEnum = (typeof OpenedInventoryPackageScalarFieldEnum)[keyof typeof OpenedInventoryPackageScalarFieldEnum]
 
 
+export const BrewBaseScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  name: 'name',
+  inventoryItemId: 'inventoryItemId',
+  doseGram: 'doseGram',
+  yieldMl: 'yieldMl',
+  method: 'method',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BrewBaseScalarFieldEnum = (typeof BrewBaseScalarFieldEnum)[keyof typeof BrewBaseScalarFieldEnum]
+
+
 export const InventoryRecipeScalarFieldEnum = {
   id: 'id',
   outletId: 'outletId',
   name: 'name',
   menuItemId: 'menuItemId',
   targetYieldMl: 'targetYieldMl',
+  brewBaseId: 'brewBaseId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4640,6 +4732,20 @@ export type ListEnumOpenedPackageStatusFieldRefInput<$PrismaModel> = FieldRefInp
 
 
 /**
+ * Reference to a field of type 'BrewMethod'
+ */
+export type EnumBrewMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BrewMethod'>
+    
+
+
+/**
+ * Reference to a field of type 'BrewMethod[]'
+ */
+export type ListEnumBrewMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BrewMethod[]'>
+    
+
+
+/**
  * Reference to a field of type 'ProcessMethod'
  */
 export type EnumProcessMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProcessMethod'>
@@ -4932,6 +5038,7 @@ export type GlobalOmitConfig = {
   inventoryItem?: Prisma.InventoryItemOmit
   inventoryPackageLot?: Prisma.InventoryPackageLotOmit
   openedInventoryPackage?: Prisma.OpenedInventoryPackageOmit
+  brewBase?: Prisma.BrewBaseOmit
   inventoryRecipe?: Prisma.InventoryRecipeOmit
   recipeLine?: Prisma.RecipeLineOmit
   recipeSizeVariant?: Prisma.RecipeSizeVariantOmit

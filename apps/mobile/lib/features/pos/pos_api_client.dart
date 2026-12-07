@@ -516,6 +516,8 @@ class PosApiClient {
     String? beanSpecies,
     String? roastLevel,
     String? process,
+    int? altitudeMaslMin,
+    int? altitudeMaslMax,
   }) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/inventory/items',
@@ -548,6 +550,8 @@ class PosApiClient {
         if (roastLevel != null && roastLevel.isNotEmpty) 'roastLevel': roastLevel,
         if (process != null && process.trim().isNotEmpty)
           'process': process.trim(),
+        if (altitudeMaslMin != null) 'altitudeMaslMin': altitudeMaslMin,
+        if (altitudeMaslMax != null) 'altitudeMaslMax': altitudeMaslMax,
       },
       options: _authOptions(),
     );
@@ -676,6 +680,7 @@ class PosApiClient {
     int? targetMarginPercent,
     int? salePrice,
     double? targetYieldMl,
+    String? brewBaseId,
     required List<Map<String, Object?>> lines,
     List<Map<String, Object?>> components = const [],
     List<Map<String, Object?>> modifierGroups = const [],
@@ -692,10 +697,42 @@ class PosApiClient {
           'targetMarginPercent': targetMarginPercent,
         if (salePrice != null) 'salePrice': salePrice,
         'targetYieldMl': targetYieldMl,
+        if (brewBaseId != null) 'brewBaseId': brewBaseId,
         'lines': lines,
         'components': components,
         if (modifierGroups.isNotEmpty) 'modifierGroups': modifierGroups,
         'sizeVariants': sizeVariants,
+      },
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
+  Future<List<Map<String, dynamic>>> listBrewBases() async {
+    final response = await _dio.get<List<dynamic>>(
+      '/api/v1/inventory/brew-bases',
+      options: _authOptions(),
+    );
+    return (response.data ?? const [])
+        .map((base) => Map<String, dynamic>.from(base as Map))
+        .toList(growable: false);
+  }
+
+  Future<Map<String, dynamic>> createBrewBase({
+    required String name,
+    required String inventoryItemId,
+    required double doseGram,
+    required double yieldMl,
+    String method = 'NORMALE',
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/inventory/brew-bases',
+      data: {
+        'name': name,
+        'inventoryItemId': inventoryItemId,
+        'doseGram': doseGram,
+        'yieldMl': yieldMl,
+        'method': method,
       },
       options: _authOptions(),
     );
@@ -719,6 +756,7 @@ class PosApiClient {
     int? targetMarginPercent,
     int? salePrice,
     double? targetYieldMl,
+    String? brewBaseId,
     required List<Map<String, Object?>> lines,
     List<Map<String, Object?>> components = const [],
     List<Map<String, Object?>> modifierGroups = const [],
@@ -735,6 +773,7 @@ class PosApiClient {
           'targetMarginPercent': targetMarginPercent,
         if (salePrice != null) 'salePrice': salePrice,
         'targetYieldMl': targetYieldMl,
+        if (brewBaseId != null) 'brewBaseId': brewBaseId,
         'lines': lines,
         'components': components,
         if (modifierGroups.isNotEmpty) 'modifierGroups': modifierGroups,
