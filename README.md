@@ -170,6 +170,33 @@ Catatan:
 3. Setelah Owner ada, outlet berikutnya didaftarkan lewat CLI pada bagian 1.6, lalu Owner tersebut masuk dengan akunnya.
 4. Mode demo bersifat lokal, tanpa API, dan tidak menyinkronkan data.
 
+### 3.3 Menjalankan klien Windows ke server staging
+
+Server staging ada di `https://staging.example.com`, dengan API pada origin yang sama. Isi `POS_API_BASE_URL` hanya origin, karena klien menambahkan `/api/v1` sendiri.
+
+```bash
+cd apps/mobile
+flutter config --enable-windows-desktop
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter run -d windows --dart-define=POS_API_BASE_URL=https://staging.example.com
+```
+
+Hanya membangun, tanpa menjalankan:
+
+```bash
+flutter build windows --debug --dart-define=POS_API_BASE_URL=https://staging.example.com
+```
+
+Prasyarat dan catatan:
+
+- `flutter doctor` harus menampilkan **Visual Studio - develop Windows apps** bertanda centang; bila build berhenti pada `atlstr.h`, tambahkan komponen **C++ ATL**.
+- Folder `windows/` sudah ada di repo; jangan jalankan `flutter create` di `apps/mobile`.
+- Masuk memakai akun outlet staging. Token disimpan di secure storage Windows, dan cache Drift dipisah per outlet sehingga berganti server tidak memakai data outlet lain.
+- Build release menolak base URL non-HTTPS; staging sudah HTTPS sehingga aman untuk build debug maupun release.
+- API staging harus sudah memuat migrasi terakhir. Bila `GET /api/v1/inventory/brew-bases` membalas 404, kontainer masih memakai kode lama dan bagian **Base seduh** pada editor resep tidak bisa dipakai.
+- Untuk kembali ke API lokal, ganti nilainya menjadi `http://localhost:3000`.
+
 ## 4. Urutan menjalankan harian
 
 Empat terminal, dengan urutan:
@@ -231,5 +258,5 @@ Rincian cakupan dan contoh perintah ada di [docs/testing.md](docs/testing.md). `
 - [docs/testing.md](docs/testing.md) — strategi dan perintah pengujian.
 - [apps/api/docs/database-design.md](apps/api/docs/database-design.md) — tabel, rute, invarian, dan CLI operator.
 - [DEPLOY.md](DEPLOY.md) dan [docs/deploy-prod-runbook.md](docs/deploy-prod-runbook.md) — deploy ke VPS.
-- [apps/mobile/README.md](apps/mobile/README.md) — catatan aplikasi kasir, termasuk menjalankan ke server staging.
+- [apps/mobile/README.md](apps/mobile/README.md) — catatan aplikasi kasir dan flavor Android.
 - [ARCHITECTURE-UML.md](ARCHITECTURE-UML.md) — arsitektur dan diagram.
