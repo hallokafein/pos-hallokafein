@@ -34,6 +34,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    buildFeatures {
+        // Flavor-specific launcher labels use resValue("string", "app_name", ...).
+        resValues = true
+    }
+
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "id.hallo.kafein.hallo_kafein_pos"
@@ -43,6 +48,22 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    flavorDimensions += "env"
+
+    productFlavors {
+        create("production") {
+            dimension = "env"
+            resValue("string", "app_name", "HalloKafein")
+        }
+        create("staging") {
+            dimension = "env"
+            // Suffix keeps the staging build installable next to production on the same device.
+            applicationIdSuffix = ".staging"
+            versionNameSuffix = "-staging"
+            resValue("string", "app_name", "HalloKafein Staging")
+        }
     }
 
     if (releaseSigningPropertiesFile.exists()) {
@@ -88,18 +109,24 @@ kotlin {
     }
 }
 
-val copyBrandedReleaseApk = tasks.register<Copy>("copyBrandedReleaseApk") {
-    into(layout.buildDirectory.dir("outputs/flutter-apk"))
-    // `flutter build apk` only reports success when app-release.apk is present, so keep both names.
-    from(layout.buildDirectory.file("outputs/apk/release/app-release.apk"))
-    from(layout.buildDirectory.file("outputs/apk/release/app-release.apk")) {
-        rename { "Hallo-Kafein.apk" }
+// Flavor builds land in outputs/apk/<flavor>/release. Keep a branded copy next to the
+// Flutter output so testers can tell the staging and production APKs apart by filename.
+val brandedApkNames = mapOf(
+    "production" to "Hallo-Kafein.apk",
+    "staging" to "Hallo-Kafein-Staging.apk",
+)
+brandedApkNames.forEach { (flavor, brandedName) ->
+    val flavorName = flavor.replaceFirstChar { it.uppercase() }
+    val copyTask = tasks.register<Copy>("copyBranded${flavorName}Apk") {
+        into(layout.buildDirectory.dir("outputs/flutter-apk"))
+        from(layout.buildDirectory.file("outputs/apk/$flavor/release/app-$flavor-release.apk")) {
+            rename { brandedName }
+        }
     }
-}
-
-tasks.configureEach {
-    if (name == "assembleRelease") {
-        finalizedBy(copyBrandedReleaseApk)
+    tasks.configureEach {
+        if (name == "assemble${flavorName}Release") {
+            finalizedBy(copyTask)
+        }
     }
 }
 

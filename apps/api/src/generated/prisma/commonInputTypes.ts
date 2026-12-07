@@ -545,6 +545,27 @@ export type EnumInventoryItemTypeFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumInventoryItemTypeFilter<$PrismaModel> | $Enums.InventoryItemType
 }
 
+export type EnumBeanSpeciesNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.BeanSpecies | Prisma.EnumBeanSpeciesFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BeanSpecies[] | Prisma.ListEnumBeanSpeciesFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BeanSpecies[] | Prisma.ListEnumBeanSpeciesFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBeanSpeciesNullableFilter<$PrismaModel> | $Enums.BeanSpecies | null
+}
+
+export type EnumRoastLevelNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.RoastLevel | Prisma.EnumRoastLevelFieldRefInput<$PrismaModel> | null
+  in?: $Enums.RoastLevel[] | Prisma.ListEnumRoastLevelFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.RoastLevel[] | Prisma.ListEnumRoastLevelFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumRoastLevelNullableFilter<$PrismaModel> | $Enums.RoastLevel | null
+}
+
+export type EnumNutritionSourceNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.NutritionSource | Prisma.EnumNutritionSourceFieldRefInput<$PrismaModel> | null
+  in?: $Enums.NutritionSource[] | Prisma.ListEnumNutritionSourceFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.NutritionSource[] | Prisma.ListEnumNutritionSourceFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumNutritionSourceNullableFilter<$PrismaModel> | $Enums.NutritionSource | null
+}
+
 export type EnumInventoryUnitFilter<$PrismaModel = never> = {
   equals?: $Enums.InventoryUnit | Prisma.EnumInventoryUnitFieldRefInput<$PrismaModel>
   in?: $Enums.InventoryUnit[] | Prisma.ListEnumInventoryUnitFieldRefInput<$PrismaModel>
@@ -571,6 +592,36 @@ export type EnumInventoryItemTypeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumInventoryItemTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumInventoryItemTypeFilter<$PrismaModel>
+}
+
+export type EnumBeanSpeciesNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BeanSpecies | Prisma.EnumBeanSpeciesFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BeanSpecies[] | Prisma.ListEnumBeanSpeciesFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BeanSpecies[] | Prisma.ListEnumBeanSpeciesFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBeanSpeciesNullableWithAggregatesFilter<$PrismaModel> | $Enums.BeanSpecies | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBeanSpeciesNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBeanSpeciesNullableFilter<$PrismaModel>
+}
+
+export type EnumRoastLevelNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RoastLevel | Prisma.EnumRoastLevelFieldRefInput<$PrismaModel> | null
+  in?: $Enums.RoastLevel[] | Prisma.ListEnumRoastLevelFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.RoastLevel[] | Prisma.ListEnumRoastLevelFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumRoastLevelNullableWithAggregatesFilter<$PrismaModel> | $Enums.RoastLevel | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRoastLevelNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRoastLevelNullableFilter<$PrismaModel>
+}
+
+export type EnumNutritionSourceNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.NutritionSource | Prisma.EnumNutritionSourceFieldRefInput<$PrismaModel> | null
+  in?: $Enums.NutritionSource[] | Prisma.ListEnumNutritionSourceFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.NutritionSource[] | Prisma.ListEnumNutritionSourceFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumNutritionSourceNullableWithAggregatesFilter<$PrismaModel> | $Enums.NutritionSource | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumNutritionSourceNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumNutritionSourceNullableFilter<$PrismaModel>
 }
 
 export type EnumInventoryUnitWithAggregatesFilter<$PrismaModel = never> = {
@@ -614,6 +665,23 @@ export type EnumOpenedPackageStatusWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumOpenedPackageStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumOpenedPackageStatusFilter<$PrismaModel>
+}
+
+export type EnumProcessMethodNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProcessMethod | Prisma.EnumProcessMethodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ProcessMethod[] | Prisma.ListEnumProcessMethodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ProcessMethod[] | Prisma.ListEnumProcessMethodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumProcessMethodNullableFilter<$PrismaModel> | $Enums.ProcessMethod | null
+}
+
+export type EnumProcessMethodNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProcessMethod | Prisma.EnumProcessMethodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ProcessMethod[] | Prisma.ListEnumProcessMethodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ProcessMethod[] | Prisma.ListEnumProcessMethodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumProcessMethodNullableWithAggregatesFilter<$PrismaModel> | $Enums.ProcessMethod | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProcessMethodNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProcessMethodNullableFilter<$PrismaModel>
 }
 
 export type EnumInventoryUnitNullableFilter<$PrismaModel = never> = {
@@ -1238,6 +1306,27 @@ export type NestedEnumInventoryItemTypeFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumInventoryItemTypeFilter<$PrismaModel> | $Enums.InventoryItemType
 }
 
+export type NestedEnumBeanSpeciesNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.BeanSpecies | Prisma.EnumBeanSpeciesFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BeanSpecies[] | Prisma.ListEnumBeanSpeciesFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BeanSpecies[] | Prisma.ListEnumBeanSpeciesFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBeanSpeciesNullableFilter<$PrismaModel> | $Enums.BeanSpecies | null
+}
+
+export type NestedEnumRoastLevelNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.RoastLevel | Prisma.EnumRoastLevelFieldRefInput<$PrismaModel> | null
+  in?: $Enums.RoastLevel[] | Prisma.ListEnumRoastLevelFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.RoastLevel[] | Prisma.ListEnumRoastLevelFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumRoastLevelNullableFilter<$PrismaModel> | $Enums.RoastLevel | null
+}
+
+export type NestedEnumNutritionSourceNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.NutritionSource | Prisma.EnumNutritionSourceFieldRefInput<$PrismaModel> | null
+  in?: $Enums.NutritionSource[] | Prisma.ListEnumNutritionSourceFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.NutritionSource[] | Prisma.ListEnumNutritionSourceFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumNutritionSourceNullableFilter<$PrismaModel> | $Enums.NutritionSource | null
+}
+
 export type NestedEnumInventoryUnitFilter<$PrismaModel = never> = {
   equals?: $Enums.InventoryUnit | Prisma.EnumInventoryUnitFieldRefInput<$PrismaModel>
   in?: $Enums.InventoryUnit[] | Prisma.ListEnumInventoryUnitFieldRefInput<$PrismaModel>
@@ -1264,6 +1353,36 @@ export type NestedEnumInventoryItemTypeWithAggregatesFilter<$PrismaModel = never
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumInventoryItemTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumInventoryItemTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumBeanSpeciesNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BeanSpecies | Prisma.EnumBeanSpeciesFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BeanSpecies[] | Prisma.ListEnumBeanSpeciesFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BeanSpecies[] | Prisma.ListEnumBeanSpeciesFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBeanSpeciesNullableWithAggregatesFilter<$PrismaModel> | $Enums.BeanSpecies | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBeanSpeciesNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBeanSpeciesNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumRoastLevelNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RoastLevel | Prisma.EnumRoastLevelFieldRefInput<$PrismaModel> | null
+  in?: $Enums.RoastLevel[] | Prisma.ListEnumRoastLevelFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.RoastLevel[] | Prisma.ListEnumRoastLevelFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumRoastLevelNullableWithAggregatesFilter<$PrismaModel> | $Enums.RoastLevel | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRoastLevelNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRoastLevelNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumNutritionSourceNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.NutritionSource | Prisma.EnumNutritionSourceFieldRefInput<$PrismaModel> | null
+  in?: $Enums.NutritionSource[] | Prisma.ListEnumNutritionSourceFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.NutritionSource[] | Prisma.ListEnumNutritionSourceFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumNutritionSourceNullableWithAggregatesFilter<$PrismaModel> | $Enums.NutritionSource | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumNutritionSourceNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumNutritionSourceNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumInventoryUnitWithAggregatesFilter<$PrismaModel = never> = {
@@ -1307,6 +1426,23 @@ export type NestedEnumOpenedPackageStatusWithAggregatesFilter<$PrismaModel = nev
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumOpenedPackageStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumOpenedPackageStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumProcessMethodNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProcessMethod | Prisma.EnumProcessMethodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ProcessMethod[] | Prisma.ListEnumProcessMethodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ProcessMethod[] | Prisma.ListEnumProcessMethodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumProcessMethodNullableFilter<$PrismaModel> | $Enums.ProcessMethod | null
+}
+
+export type NestedEnumProcessMethodNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProcessMethod | Prisma.EnumProcessMethodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ProcessMethod[] | Prisma.ListEnumProcessMethodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ProcessMethod[] | Prisma.ListEnumProcessMethodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumProcessMethodNullableWithAggregatesFilter<$PrismaModel> | $Enums.ProcessMethod | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProcessMethodNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProcessMethodNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumInventoryUnitNullableFilter<$PrismaModel = never> = {

@@ -1,0 +1,329 @@
+<mxfile host="Electron" agent="draw.io" pages="6">
+  <diagram id="c1" name="Mobile — alur kasir">
+    <mxGraphModel dx="1413" dy="1235" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1160" pageHeight="842" background="#F5F5F5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1-r0" edge="1" parent="1" source="c1-PosController" style="startArrow=diamond;startFill=1;startSize=12;endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="c1-PosState" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c1-r1" edge="1" parent="1" source="c1-PosController" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="c1-PosApiClient" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c1-r2" edge="1" parent="1" source="c1-PosController" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="c1-PosOrderRepository" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c1-r3" edge="1" parent="1" source="c1-DriftPosOrderRepository" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="c1-PosOrderRepository" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c1-r4" edge="1" parent="1" source="c1-MemoryPosOrderRepository" style="dashed=1;endArrow=block;endFill=0;endSize=12;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="c1-PosOrderRepository" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c1-r5" edge="1" parent="1" source="c1-PosApiClient" style="dashed=1;endArrow=open;endFill=0;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="c1-PosSession" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c1-PosState" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;PosState&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;menu : List&amp;lt;Product&amp;gt;&lt;br&gt;cart : List&amp;lt;CartLine&amp;gt;&lt;br&gt;orders : List&amp;lt;PosOrder&amp;gt;&lt;br&gt;isOnline : bool&lt;br&gt;syncingOrders : bool&lt;br&gt;syncedOrderCount : int&lt;br&gt;usesServerCatalog : bool&lt;br&gt;ingredients : List&amp;lt;Ingredient&amp;gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ canCheckout : bool&lt;br&gt;+ itemCount : int&lt;/div&gt;" vertex="1">
+          <mxGeometry height="194" width="300" x="30" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="c1-PosController" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;PosController&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&amp;laquo;AsyncNotifier&amp;lt;PosState&amp;gt;&amp;raquo;&lt;/font&gt;&lt;/i&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- _api : PosApiClient&lt;br&gt;- _orders : PosOrderRepository&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ addToCart(Product, qty)&lt;br&gt;+ changeQuantity(lineId, qty)&lt;br&gt;+ removeLine(lineId)&lt;br&gt;+ checkout(PaymentMethod, received)&lt;br&gt;+ markCompleted(orderId)&lt;br&gt;+ refreshMenu()&lt;br&gt;+ refreshServerOrders()&lt;br&gt;+ saveIngredient(Ingredient)&lt;br&gt;+ saveRecipeLines(code, lines)&lt;br&gt;+ saveMenuPricing(MenuPricing)&lt;br&gt;+ setOnline(bool)&lt;br&gt;+ checkConnection()&lt;br&gt;- buildIdempotencyKey()&lt;br&gt;- recalculateBill()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="292" width="300" x="400" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="c1-PosApiClient" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;PosApiClient&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- _dio : Dio&lt;br&gt;- _storage : PosTokenStorage&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ restoreSession()&lt;br&gt;+ login(email, sandi)&lt;br&gt;+ bootstrap(outlet, owner)&lt;br&gt;+ unlockOwnerMode(pin)&lt;br&gt;+ recordOwnerActivity()&lt;br&gt;+ lockOwnerMode()&lt;br&gt;+ logout()&lt;br&gt;+ fetchMenu()&lt;br&gt;+ createOrder(PosOrder)&lt;br&gt;+ fetchOrders(from, to)&lt;br&gt;+ updateFulfillment(id, status)&lt;br&gt;+ recordVoid(id, alasan)&lt;br&gt;+ recordRefund(id, nominal)&lt;br&gt;+ exportOutletWorkbook()&lt;br&gt;+ importOutletWorkbook(bytes)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="292" width="300" x="770" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="c1-DriftPosOrderRepository" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;DriftPosOrderRepository&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- _db : AppDatabase&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ createDirectOrder(order)&lt;br&gt;+ syncPendingOrders()&lt;br&gt;+ refreshServerOrders()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="300" x="30" y="416" as="geometry" />
+        </mxCell>
+        <mxCell id="c1-PosOrderRepository" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;PosOrderRepository&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&amp;laquo;interface&amp;raquo;&lt;/font&gt;&lt;/i&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;«abstract»&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ createDirectOrder(order)&lt;br&gt;+ saveOrder(order)&lt;br&gt;+ orderById(id)&lt;br&gt;+ syncPendingOrders()&lt;br&gt;+ refreshServerOrders()&lt;br&gt;+ refreshMenu()&lt;br&gt;+ updateFulfillment(id, status)&lt;br&gt;+ setOnline(bool)&lt;br&gt;+ close()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="208" width="300" x="400" y="416" as="geometry" />
+        </mxCell>
+        <mxCell id="c1-PosSession" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;PosSession&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ accessToken : String&lt;br&gt;+ role : String&lt;br&gt;+ accountRole : String&lt;br&gt;+ outletId : String&lt;br&gt;+ outletName : String&lt;br&gt;+ expiresAt : DateTime&lt;br&gt;+ ownerModeExpiresAt : DateTime?&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ isOwnerModeActive : bool&lt;/div&gt;" vertex="1">
+          <mxGeometry height="166" width="300" x="770" y="416" as="geometry" />
+        </mxCell>
+        <mxCell id="c1-MemoryPosOrderRepository" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;MemoryPosOrderRepository&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;&lt;br&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ createDirectOrder(order)&lt;br&gt;+ watchOrders()&lt;br&gt;+ syncPendingOrders()&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="300" x="30" y="658" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="c2" name="Mobile — model menu &amp; keranjang">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1160" pageHeight="884" background="#F5F5F5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c2-r0" value="1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c2-CartLine" target="c2-Product">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-r1" value="0..1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c2-CartLine" target="c2-MenuSizeVariant">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-r2" value="0..*" style="startArrow=diamond;startFill=1;startSize=12;endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c2-Product" target="c2-ModifierGroup">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-r3" value="0..*" style="startArrow=diamond;startFill=1;startSize=12;endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c2-Product" target="c2-MenuSizeVariant">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-r4" value="1..*" style="startArrow=diamond;startFill=1;startSize=12;endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c2-ModifierGroup" target="c2-ModifierOption">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-r5" value="1..*" style="startArrow=diamond;startFill=1;startSize=12;endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c2-PosOrder" target="c2-OrderLineSnapshot">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-r6" value="" style="dashed=1;endArrow=open;endFill=0;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="c2-PosOrder" target="c2-PosBillBreakdown">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-title" value="Class Diagram — Mobile — model menu &amp; keranjang" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EDEDED;strokeColor=#000000;fontStyle=1;fontSize=13;fontFamily=Helvetica;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1120" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-note" value="+ publik · - privat · garis penuh = asosiasi · putus-putus = dependensi · segitiga kosong = realisasi interface · belah ketupat penuh = komposisi" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontFamily=Helvetica;fontColor=#444444;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="852" width="1000" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-CartLine" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;CartLine&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ id : String&lt;br&gt;+ product : Product&lt;br&gt;+ options : List&amp;lt;ModifierOption&amp;gt;&lt;br&gt;+ quantity : int&lt;br&gt;+ sizeVariant : MenuSizeVariant?&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ unitPrice : int&lt;br&gt;+ lineTotal : int&lt;br&gt;+ copyWith(...)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="30" y="90" width="300" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-Product" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;Product&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ id : String&lt;br&gt;+ name : String&lt;br&gt;+ category : String&lt;br&gt;+ description : String&lt;br&gt;+ price : int&lt;br&gt;+ accent : int&lt;br&gt;+ modifierGroups : List&amp;lt;ModifierGroup&amp;gt;&lt;br&gt;+ sizeVariants : List&amp;lt;MenuSizeVariant&amp;gt;&lt;br&gt;+ stockShortages : List&amp;lt;StockShortage&amp;gt;&lt;br&gt;+ available : bool&lt;br&gt;+ hpp : int?&lt;br&gt;+ targetMarginPercent : int&lt;br&gt;+ manualHpp : int?&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ hasStockShortage : bool&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="90" width="300" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-ModifierGroup" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;ModifierGroup&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ id : String&lt;br&gt;+ title : String&lt;br&gt;+ options : List&amp;lt;ModifierOption&amp;gt;&lt;br&gt;+ required : bool&lt;br&gt;+ minSelections : int?&lt;br&gt;+ maxSelections : int&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ minimumSelections : int&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="770" y="90" width="300" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-PosBillBreakdown" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;PosBillBreakdown&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ subtotal : int&lt;br&gt;+ discount : int&lt;br&gt;+ serviceCharge : int&lt;br&gt;+ tax : int&lt;br&gt;+ rawTotal : int&lt;br&gt;+ roundingAdjustment : int&lt;br&gt;+ total : int&lt;br&gt;+ taxPercent = 11 (static)&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ fromSubtotal(subtotal, diskon)&lt;br&gt;+ fromQuote(...)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="30" y="374" width="300" height="194" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-MenuSizeVariant" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;MenuSizeVariant&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ id : String&lt;br&gt;+ name : String&lt;br&gt;+ hpp : int&lt;br&gt;+ priceAdjustment : int&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;&lt;br&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="374" width="300" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-ModifierOption" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;ModifierOption&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ id : String&lt;br&gt;+ name : String&lt;br&gt;+ priceAdjustment : int&lt;br&gt;+ priceAdjustmentOverride : int?&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;&lt;br&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="770" y="374" width="300" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-PosOrder" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;PosOrder&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ id : String&lt;br&gt;+ orderNumber : String&lt;br&gt;+ lines : List&amp;lt;OrderLineSnapshot&amp;gt;&lt;br&gt;+ paymentMethod : PaymentMethod&lt;br&gt;+ fulfillment : FulfillmentStatus&lt;br&gt;+ syncStatus : SyncStatus&lt;br&gt;+ total : int&lt;br&gt;+ createdAt : DateTime&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ copyWith(...)&lt;br&gt;+ toJson()&lt;br&gt;+ encode()&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="30" y="602" width="300" height="208" as="geometry" />
+        </mxCell>
+        <mxCell id="c2-OrderLineSnapshot" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;OrderLineSnapshot&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ productId : String&lt;br&gt;+ name : String&lt;br&gt;+ quantity : int&lt;br&gt;+ unitPrice : int&lt;br&gt;+ total : int&lt;br&gt;+ options : List&amp;lt;ModifierOption&amp;gt;&lt;br&gt;+ sizeVariantId : String?&lt;br&gt;+ hppSnapshot : int?&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;&lt;br&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="602" width="300" height="180" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="c3" name="Mobile — resep &amp; HPP">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1160" pageHeight="460" background="#F5F5F5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c3-r0" value="" style="dashed=1;endArrow=open;endFill=0;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="c3-RecipeLine" target="c3-Ingredient">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c3-r1" value="1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="c3-RecipeCostLine" target="c3-Ingredient">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c3-r2" value="0..*" style="startArrow=diamond;startFill=1;startSize=12;endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="c3-RecipeCostBreakdown" target="c3-RecipeCostLine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c3-r3" value="" style="dashed=1;endArrow=open;endFill=0;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="c3-RecipeCostBreakdown" target="c3-RecipeLine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c3-title" value="Class Diagram — Mobile — resep &amp; HPP" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EDEDED;strokeColor=#000000;fontStyle=1;fontSize=13;fontFamily=Helvetica;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1120" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c3-note" value="+ publik · - privat · garis penuh = asosiasi · putus-putus = dependensi · segitiga kosong = realisasi interface · belah ketupat penuh = komposisi" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontFamily=Helvetica;fontColor=#444444;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="428" width="1000" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="c3-Ingredient" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;Ingredient&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ id : String&lt;br&gt;+ name : String&lt;br&gt;+ packageQuantity : double&lt;br&gt;+ packagePrice : int&lt;br&gt;+ unit : String&lt;br&gt;+ costPerUnitOverride : double?&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ costPerUnit : double&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="30" y="90" width="300" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="c3-RecipeLine" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;RecipeLine&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ productId : String&lt;br&gt;+ ingredientId : String&lt;br&gt;+ quantity : double&lt;br&gt;+ modifierId : String&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ identity : String&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="90" width="300" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="c3-MenuPricing" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;MenuPricing&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ productId : String&lt;br&gt;+ hpp : int&lt;br&gt;+ targetMarginPercent : int&lt;br&gt;+ salePrice : int&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;&lt;br&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="770" y="90" width="300" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="c3-RecipeCostLine" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;RecipeCostLine&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ ingredient : Ingredient&lt;br&gt;+ quantity : double&lt;br&gt;+ cost : int&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;&lt;br&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="30" y="276" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c3-RecipeCostBreakdown" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;RecipeCostBreakdown&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ lines : List&amp;lt;RecipeCostLine&amp;gt;&lt;br&gt;+ missingIngredientCount : int&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ isComplete : bool&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="276" width="300" height="96" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="c4" name="API — auth &amp; pesanan">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1160" pageHeight="716" background="#F5F5F5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c4-r0" value="" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c4-AuthController" target="c4-AuthService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c4-r1" value="" style="dashed=1;endArrow=open;endFill=0;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c4-AuthService" target="c4-PrismaService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c4-r2" value="" style="dashed=1;endArrow=open;endFill=0;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c4-AuthController" target="c4-AuthGuard">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c4-r3" value="" style="dashed=1;endArrow=open;endFill=0;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c4-AuthController" target="c4-AuthRateLimitGuard">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c4-r4" value="" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c4-OrdersController" target="c4-OrdersService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c4-r5" value="" style="dashed=1;endArrow=open;endFill=0;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c4-OrdersService" target="c4-OwnerGuard">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c4-title" value="Class Diagram — API — auth &amp; pesanan" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EDEDED;strokeColor=#000000;fontStyle=1;fontSize=13;fontFamily=Helvetica;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1120" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c4-note" value="+ publik · - privat · garis penuh = asosiasi · putus-putus = dependensi · segitiga kosong = realisasi interface · belah ketupat penuh = komposisi" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontFamily=Helvetica;fontColor=#444444;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="684" width="1000" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="c4-AuthController" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;AuthController&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- auth : AuthService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ bootstrap(dto)&lt;br&gt;+ login(dto)&lt;br&gt;+ session(req)&lt;br&gt;+ logout(token)&lt;br&gt;+ unlockOwnerMode(req, pin)&lt;br&gt;+ recordOwnerActivity(req)&lt;br&gt;+ lockOwnerMode(req)&lt;br&gt;+ listStaff(req)&lt;br&gt;+ createStaff(req, dto)&lt;br&gt;+ deactivateStaff(req, id)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="30" y="90" width="300" height="208" as="geometry" />
+        </mxCell>
+        <mxCell id="c4-AuthService" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;AuthService&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- prisma : PrismaService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ bootstrap(dto)&lt;br&gt;+ login(dto)&lt;br&gt;+ session(id, exp, owner)&lt;br&gt;+ logout(token)&lt;br&gt;+ unlockOwnerMode(req, pin)&lt;br&gt;+ recordOwnerActivity(req)&lt;br&gt;+ lockOwnerMode(req)&lt;br&gt;+ listStaff(outletId)&lt;br&gt;+ createStaff(outletId, dto)&lt;br&gt;+ deactivateStaff(outletId, userId)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="90" width="300" height="208" as="geometry" />
+        </mxCell>
+        <mxCell id="c4-PrismaService" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;PrismaService&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&amp;laquo;extends PrismaClient&amp;raquo;&lt;/font&gt;&lt;/i&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;&lt;br&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ onModuleInit()&lt;br&gt;+ onModuleDestroy()&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="770" y="90" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c4-AuthRateLimitGuard" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;AuthRateLimitGuard&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&amp;laquo;implements CanActivate&amp;raquo;&lt;/font&gt;&lt;/i&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;&lt;br&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ canActivate(ctx)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="30" y="332" width="300" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c4-AuthGuard" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;AuthGuard&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&amp;laquo;implements CanActivate&amp;raquo;&lt;/font&gt;&lt;/i&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;&lt;br&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ canActivate(ctx)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="332" width="300" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c4-OwnerGuard" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;OwnerGuard&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&amp;laquo;implements CanActivate&amp;raquo;&lt;/font&gt;&lt;/i&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;&lt;br&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ canActivate(ctx)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="770" y="332" width="300" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c4-OrdersController" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;OrdersController&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- orders : OrdersService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ quoteDiscount(req, dto)&lt;br&gt;+ create(req, dto)&lt;br&gt;+ list(req, query)&lt;br&gt;+ updateFulfillment(req, id, dto)&lt;br&gt;+ voidOrder(req, id, dto)&lt;br&gt;+ refundOrder(req, id, dto)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="30" y="462" width="300" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="c4-OrdersService" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;OrdersService&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- prisma : PrismaService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ create(outletId, dto, actorId)&lt;br&gt;+ list(outletId, query)&lt;br&gt;+ calculateDiscount(outletId, dto)&lt;br&gt;+ updateFulfillment(outletId, id, dto)&lt;br&gt;+ voidOrder(outletId, id, dto)&lt;br&gt;+ refundOrder(outletId, id, dto)&lt;br&gt;- orderStockRequirements(dto)&lt;br&gt;- hashOrderRequest(dto)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="462" width="300" height="180" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="c5" name="API — menu &amp; inventaris">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1160" pageHeight="656" background="#F5F5F5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c5-r0" value="" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c5-MenuController" target="c5-MenuService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c5-r1" value="" style="dashed=1;endArrow=open;endFill=0;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c5-MenuService" target="c5-PrismaService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c5-r2" value="" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c5-InventoryController" target="c5-InventoryService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c5-r3" value="" style="dashed=1;endArrow=open;endFill=0;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c5-InventoryService" target="c5-PrismaService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c5-r4" value="" style="dashed=1;endArrow=open;endFill=0;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c5-InventoryService" target="c5-MonthlyStocktakeService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c5-title" value="Class Diagram — API — menu &amp; inventaris" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EDEDED;strokeColor=#000000;fontStyle=1;fontSize=13;fontFamily=Helvetica;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1120" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c5-note" value="+ publik · - privat · garis penuh = asosiasi · putus-putus = dependensi · segitiga kosong = realisasi interface · belah ketupat penuh = komposisi" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontFamily=Helvetica;fontColor=#444444;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="624" width="1000" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="c5-MenuController" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;MenuController&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- menu : MenuService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ list(req)&lt;br&gt;+ listModifierGroups(req)&lt;br&gt;+ create(req, dto)&lt;br&gt;+ update(req, code, dto)&lt;br&gt;+ setAvailability(req, code, dto)&lt;br&gt;+ createModifierGroup(req, dto)&lt;br&gt;+ updateModifierGroup(req, id, dto)&lt;br&gt;+ attachModifierGroup(req, id, dto)&lt;br&gt;+ detachModifierGroup(req, id, gid)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="30" y="90" width="300" height="194" as="geometry" />
+        </mxCell>
+        <mxCell id="c5-MenuService" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;MenuService&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- prisma : PrismaService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ list(outletId)&lt;br&gt;+ create(outletId, dto)&lt;br&gt;+ update(outletId, code, dto)&lt;br&gt;+ setAvailability(outletId, code, dto)&lt;br&gt;+ listModifierGroups(outletId)&lt;br&gt;+ createModifierGroup(outletId, dto)&lt;br&gt;+ attachModifierGroup(outletId, id, dto)&lt;br&gt;+ detachModifierGroup(outletId, id, gid)&lt;br&gt;- oneServingShortages(item)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="90" width="300" height="194" as="geometry" />
+        </mxCell>
+        <mxCell id="c5-PrismaService" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;PrismaService&lt;/b&gt;&lt;br&gt;&lt;i&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&amp;laquo;extends PrismaClient&amp;raquo;&lt;/font&gt;&lt;/i&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;&lt;br&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ onModuleInit()&lt;br&gt;+ onModuleDestroy()&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="770" y="90" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c5-InventoryController" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;InventoryController&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- inventory : InventoryService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ listItems(req)&lt;br&gt;+ createItem(req, dto)&lt;br&gt;+ updateItem(req, id, dto)&lt;br&gt;+ archiveItem(req, id)&lt;br&gt;+ listRecipes(req)&lt;br&gt;+ createRecipe(req, dto)&lt;br&gt;+ updateRecipe(req, id, dto)&lt;br&gt;+ replaceRecipe(req, id, dto)&lt;br&gt;+ adjustStock(req, id, dto)&lt;br&gt;+ receivePackages(req, id, dto)&lt;br&gt;+ openPackage(req, id, dto)&lt;br&gt;+ listMovements(req, query)&lt;br&gt;+ createStocktake(req, dto)&lt;br&gt;+ approveStocktake(req, id)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="30" y="318" width="300" height="264" as="geometry" />
+        </mxCell>
+        <mxCell id="c5-InventoryService" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;InventoryService&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- prisma : PrismaService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ listItems(outletId)&lt;br&gt;+ createItem(outletId, dto)&lt;br&gt;+ updateItem(outletId, id, dto)&lt;br&gt;+ deactivateItem(outletId, id)&lt;br&gt;+ listRecipes(outletId)&lt;br&gt;+ createRecipe(outletId, dto)&lt;br&gt;+ updateRecipe(outletId, id, dto)&lt;br&gt;+ replaceRecipe(outletId, id, dto)&lt;br&gt;+ adjustStock(outletId, id, dto)&lt;br&gt;+ receivePackages(outletId, id, dto)&lt;br&gt;+ openPackage(outletId, id, dto)&lt;br&gt;+ receiveGoods(outletId, dto)&lt;br&gt;- recipePriceFromHpp(hpp, margin)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="318" width="300" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="c5-MonthlyStocktakeService" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;MonthlyStocktakeService&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- prisma : PrismaService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ list(outletId)&lt;br&gt;+ create(outletId, actorId, dto)&lt;br&gt;+ updateCount(outletId, id, dto)&lt;br&gt;+ approve(outletId, actorId, id)&lt;br&gt;+ reopen(outletId, actorId, id, dto)&lt;br&gt;+ report(outletId, periodKey)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="770" y="318" width="300" height="152" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="c6" name="API — laporan, analitik &amp; data">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1160" pageHeight="930" background="#F5F5F5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c6-r0" value="" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c6-SalesReportController" target="c6-SalesReportService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-r1" value="" style="dashed=1;endArrow=open;endFill=0;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c6-SalesReportService" target="c6-AnalyticsService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-r2" value="" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="c6-AnalyticsController" target="c6-AnalyticsService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-r3" value="" style="dashed=1;endArrow=open;endFill=0;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c6-AnalyticsService" target="c6-RestockService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-r4" value="" style="dashed=1;endArrow=open;endFill=0;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c6-AnalyticsService" target="c6-ForecastService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-r5" value="" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c6-ForecastingDataController" target="c6-ForecastingDataService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-r6" value="" style="dashed=1;endArrow=open;endFill=0;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="c6-SalesForecastService" target="c6-ForecastService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-r7" value="" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c6-DataTransferController" target="c6-WorkbookService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-r8" value="" style="dashed=1;endArrow=open;endFill=0;html=1;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#F5F5F5;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="c6-WorkbookService" target="c6-StockUsageReportService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-title" value="Class Diagram — API — laporan, analitik &amp; data" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EDEDED;strokeColor=#000000;fontStyle=1;fontSize=13;fontFamily=Helvetica;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1120" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-note" value="+ publik · - privat · garis penuh = asosiasi · putus-putus = dependensi · segitiga kosong = realisasi interface · belah ketupat penuh = komposisi" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontFamily=Helvetica;fontColor=#444444;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="898" width="1000" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-SalesReportController" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;SalesReportController&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- reports : SalesReportService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ getSummary(req, query)&lt;br&gt;+ getOwnerAnalysis(req, query)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="30" y="90" width="300" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-SalesReportService" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;SalesReportService&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- prisma : PrismaService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ getReport(outletId, query, owner)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="90" width="300" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-AnalyticsController" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;AnalyticsController&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- analytics : AnalyticsService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ salesDaily(req, q)&lt;br&gt;+ menuMonthly(req, q)&lt;br&gt;+ stockConsumption(req, q)&lt;br&gt;+ freshness(req)&lt;br&gt;+ itemUsage(req)&lt;br&gt;+ restockSuggestions(req)&lt;br&gt;+ salesForecastMenus(req, q)&lt;br&gt;+ forecastItem(req, id)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="770" y="90" width="300" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-ForecastingDataController" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;ForecastingDataController&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- data : ForecastingDataService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ listPurchaseOrders(req)&lt;br&gt;+ createPurchaseOrder(req, dto)&lt;br&gt;+ updatePurchaseOrderStatus(req, id, dto)&lt;br&gt;+ listHolidays(req, q)&lt;br&gt;+ saveHoliday(req, dto)&lt;br&gt;+ listExpenses(req, q)&lt;br&gt;+ createExpense(req, dto)&lt;br&gt;+ createAvailability(req, dto)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="30" y="304" width="300" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-AnalyticsService" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;AnalyticsService&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- prisma : PrismaService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ getOutletTimeZone(outletId)&lt;br&gt;+ getSalesDaily(outletId, range)&lt;br&gt;+ getMenuMonthly(outletId, range)&lt;br&gt;+ getStockConsumption(outletId, range)&lt;br&gt;+ getConsumptionSeries(outletId, id, range)&lt;br&gt;+ getMenuDailySeries(outletId, range)&lt;br&gt;+ getFreshness(outletId)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="304" width="300" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-RestockService" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;RestockService&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- prisma : PrismaService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ getSuggestions(outletId, query)&lt;br&gt;+ getItemUsage(outletId, query)&lt;br&gt;- loadItems(outletId)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="770" y="304" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-ForecastingDataService" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;ForecastingDataService&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- prisma : PrismaService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ listPurchaseOrders(outletId)&lt;br&gt;+ createPurchaseOrder(outletId, dto)&lt;br&gt;+ listHolidays(outletId, from, to)&lt;br&gt;+ saveHoliday(outletId, userId, dto)&lt;br&gt;+ createExpense(outletId, dto)&lt;br&gt;+ createAvailabilityEvent(outletId, dto)&lt;br&gt;+ recordPriceHistory(outletId, dto)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="30" y="518" width="300" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-ForecastService" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;ForecastService&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- prisma : PrismaService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ evaluateItem(outletId, itemId, range)&lt;br&gt;- buildPatternInsights(series)&lt;br&gt;- buildStockInsight(forecast)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="518" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-SalesForecastService" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;SalesForecastService&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- forecast : ForecastService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ evaluateTopMenus(outletId, limit)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="770" y="518" width="300" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-DataTransferController" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;DataTransferController&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- workbook : WorkbookService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ exportWorkbook(req)&lt;br&gt;+ exportStockUsageReport(req, q)&lt;br&gt;+ preview(req, file)&lt;br&gt;+ importWorkbook(req, file)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="30" y="718" width="300" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-WorkbookService" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;WorkbookService&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- prisma : PrismaService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ exportOutlet(outletId)&lt;br&gt;+ exportStockUsageReport(outletId, range)&lt;br&gt;+ validateImport(outletId, bytes)&lt;br&gt;+ importOutlet(outletId, bytes)&lt;br&gt;- preview(plan)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="718" width="300" height="138" as="geometry" />
+        </mxCell>
+        <mxCell id="c6-StockUsageReportService" value="&lt;div style=&quot;text-align:center;&quot;&gt;&lt;b&gt;StockUsageReportService&lt;/b&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;- prisma : PrismaService&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:14px&quot;&gt;+ export(outletId, range)&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=11;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="770" y="718" width="300" height="82" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

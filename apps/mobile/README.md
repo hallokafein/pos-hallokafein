@@ -37,8 +37,10 @@ dart run build_runner build
 flutter analyze
 flutter test
 flutter build web --debug
-flutter build apk --debug
+flutter build apk --debug --flavor production
 ```
+
+Flavor Android membedakan staging dan produksi: `production` berlabel **HalloKafein** (`id.hallo.kafein.hallo_kafein_pos`), sedangkan `staging` berlabel **HalloKafein Staging** dengan package `id.hallo.kafein.hallo_kafein_pos.staging` dan versionName berakhiran `-staging`, sehingga keduanya bisa terpasang berdampingan di satu perangkat. Setelah flavor ada, perintah `flutter build apk`/`flutter build appbundle` wajib menyertakan `--flavor production` atau `--flavor staging`.
 
 `flutter test --platform chrome` saat ini tidak didukung: widget/integration tests memakai `drift/native` (`NativeDatabase.memory()`), yang menarik `dart:ffi` dan gagal dikompilasi ke JavaScript. Ini berbeda dari aplikasi web; `main.dart` memilih repository memori pada web, dan `flutter build web --debug` berhasil. Web demo tidak persisten dan datanya hilang saat reload. Jalankan widget tests dengan `flutter test` pada VM/native.
 

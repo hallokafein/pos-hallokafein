@@ -13,9 +13,9 @@ const ITEM_ID = '22222222-2222-4222-8222-222222222222';
 const NOW = new Date('2026-10-25T08:00:00Z');
 
 const EVALUATION = {
-  randomForest: { mae: 1, rmse: 2, mape: 3, mapeSkippedDays: 0, forecastedDays: 42 },
-  movingAverage7: { mae: 1, rmse: 2, mape: 3, mapeSkippedDays: 0, forecastedDays: 42 },
-  movingAverage28: { mae: 1, rmse: 2, mape: 3, mapeSkippedDays: 0, forecastedDays: 42 },
+  randomForest: { mae: 1, rmse: 2, mape: 3, r2: 0.5, mapeSkippedDays: 0, forecastedDays: 42 },
+  movingAverage7: { mae: 1, rmse: 2, mape: 3, r2: 0.5, mapeSkippedDays: 0, forecastedDays: 42 },
+  movingAverage28: { mae: 1, rmse: 2, mape: 3, r2: 0.5, mapeSkippedDays: 0, forecastedDays: 42 },
   horizonDays: 14,
   folds: 3,
   forecast: {

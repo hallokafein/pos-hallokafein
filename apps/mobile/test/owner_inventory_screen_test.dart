@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hallo_kafein_pos/features/pos/nutrition_ocr_service.dart';
 import 'package:hallo_kafein_pos/features/pos/owner_inventory_screen.dart';
 import 'package:hallo_kafein_pos/features/pos/pos_api_client.dart';
 import 'package:hallo_kafein_pos/features/pos/pos_session.dart';
@@ -1153,7 +1154,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView).last, const Offset(0, -360));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(ExpansionTile));
+    await tester.tap(
+        find.byKey(const ValueKey('inventory-nutrition-section')));
     await tester.pumpAndSettle();
     await tester.enterText(
         find.widgetWithText(TextFormField, 'Takaran saji (contoh: 100 ml)'),
@@ -1180,6 +1182,7 @@ void main() {
         'lemak': '1.5',
         'takaranSaji': '100 ml',
       },
+      'nutritionSource': 'LABEL_MANUAL',
     });
     final createdItem = adapter.items.singleWhere(
       (item) => item['id'] == 'milk-1',
@@ -1265,7 +1268,8 @@ void main() {
         find.byKey(const ValueKey('inventory-package-quantity')), findsNothing);
     expect(find.byKey(const ValueKey('inventory-opened-shelf-life-days')),
         findsNothing);
-    expect(find.byType(ExpansionTile), findsNothing);
+    expect(find.byKey(const ValueKey('inventory-nutrition-section')),
+        findsNothing);
     await tester.enterText(
         find.byKey(const ValueKey('inventory-package-label')), 'cup');
     await tester.enterText(
@@ -2611,6 +2615,94 @@ void main() {
         .singleWhere((menu) => menu['name'] == 'Resep mandiri');
     expect(createdMenu['targetMarginPercent'], 60);
     expect(createdMenu['price'], 135);
+    expect(tester.takeException(), isNull);
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('prefills nutrition fields from a photographed label',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(420, 1200);
+    final adapter = _InventoryAdapter();
+    final client = _client(adapter);
+    final container = ProviderContainer(
+      overrides: [
+        posApiClientProvider.overrideWithValue(client),
+        posSessionProvider.overrideWith(_OwnerSessionNotifier.new),
+        nutritionLabelReaderProvider.overrideWithValue(
+          () async => ['Takaran saji 20 g', 'Gula 12 g'],
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(client.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(home: Scaffold(body: OwnerInventoryScreen())),
+    ));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Tambah bahan'),
+      280,
+      scrollable: find
+          .descendant(
+            of: find.byKey(
+              const PageStorageKey<String>('inventory-ingredients'),
+            ),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(find.text('Tambah bahan'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Nama bahan'), 'Kopi sachet');
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Kategori bahan'), 'Kopi');
+    await tester.enterText(
+        find.byKey(const ValueKey('inventory-package-label')), 'sachet');
+    await tester.enterText(
+        find.byKey(const ValueKey('inventory-package-quantity')), '20');
+    await tester.pump();
+    await tester.enterText(
+        find.byKey(const ValueKey('inventory-package-count')), '2');
+    await tester.pump();
+    await tester.enterText(
+        find.byKey(const ValueKey('inventory-opening-unit-cost')), '25000');
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).last, const Offset(0, -600));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('inventory-nutrition-section')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+        find.byKey(const ValueKey('inventory-nutrition-ocr')));
+    await tester.tap(find.byKey(const ValueKey('inventory-nutrition-ocr')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Terisi dari foto'), findsOneWidget);
+    expect(find.text('dari foto'), findsNWidgets(2));
+    expect(
+      tester
+          .widget<TextFormField>(find.widgetWithText(
+              TextFormField, 'Takaran saji (contoh: 100 ml)'))
+          .controller!
+          .text,
+      '20 g',
+    );
+
+    await tester.ensureVisible(find.byKey(const ValueKey('inventory-save')));
+    await tester.tap(find.byKey(const ValueKey('inventory-save')));
+    await tester.pumpAndSettle();
+
+    final request = adapter.requests.lastWhere((request) =>
+        request.method == 'POST' && request.path.endsWith('/inventory/items'));
+    expect(request.data, containsPair('nutritionSource', 'LABEL_OCR'));
+    expect(
+      (request.data as Map)['nutrition'],
+      {'takaranSaji': '20 g', 'gula': '12 g'},
+    );
     expect(tester.takeException(), isNull);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();

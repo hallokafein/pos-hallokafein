@@ -9,6 +9,8 @@ export type ForecastMetrics = {
   mae: number;
   rmse: number;
   mape: number | null;
+  /** Koefisien determinasi `1 − SS_res/SS_tot`; `null` bila seluruh aktual sama. */
+  r2: number | null;
   mapeSkippedDays: number;
   forecastedDays: number;
 };

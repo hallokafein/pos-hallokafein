@@ -60,10 +60,20 @@ def _metrics(actuals: list[float], predictions: list[float]) -> dict:
     pct = [
         abs(a - p) / abs(a) * 100 for a, p in zip(actuals, predictions) if a != 0
     ]
+    mean_actual = sum(actuals) / n
+    total_variance = sum((a - mean_actual) ** 2 for a in actuals)
+    # R2 dihitung dari seluruh prediksi uji yang digabung antar fold. Bila semua
+    # aktual bernilai sama, SS_tot = 0 dan R2 tidak terdefinisi (bukan 0).
+    r2 = (
+        None
+        if total_variance == 0
+        else 1 - sum(sq_errors) / total_variance
+    )
     return {
         "mae": sum(abs_errors) / n,
         "rmse": math.sqrt(sum(sq_errors) / n),
         "mape": sum(pct) / len(pct) if pct else None,
+        "r2": r2,
         "mapeSkippedDays": n - len(pct),
         "forecastedDays": n,
     }

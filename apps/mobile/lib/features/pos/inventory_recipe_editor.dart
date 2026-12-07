@@ -17,6 +17,7 @@ class InventoryRecipeDraft {
     required this.sizeVariants,
     required this.createMenu,
     this.salePrice,
+    this.targetYieldMl,
   });
 
   final String name;
@@ -24,6 +25,7 @@ class InventoryRecipeDraft {
   final String? menuCode;
   final int targetMarginPercent;
   final int? salePrice;
+  final double? targetYieldMl;
   final List<Map<String, Object?>> lines;
   final List<Map<String, Object?>> components;
   final List<Map<String, Object?>> modifierAttachments;
@@ -73,12 +75,14 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
   late final Map<String, Set<String>> _sizeSubrecipeIds;
   late final Map<String, TextEditingController> _sizePriceAdjustments;
   late final Map<String, TextEditingController> _sizeManualHpp;
+  late final Map<String, TextEditingController> _sizeServingMl;
   String? _menuCode;
 
   bool _createMenu = true;
   String? _lineLimitError;
   late int _margin;
   late final TextEditingController _typedSalePriceController;
+  late final TextEditingController _targetYieldMl;
 
   @override
   void initState() {
@@ -91,6 +95,9 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
         widget.menuItems.where((item) => item.id == _menuCode).firstOrNull;
     _typedSalePriceController = TextEditingController(
       text: linkedMenu == null ? '' : '${linkedMenu.price}',
+    );
+    _targetYieldMl = TextEditingController(
+      text: widget.recipe?['targetYieldMl']?.toString() ?? '',
     );
     _category = TextEditingController(
       text: (widget.recipe?['category'] as String?) ??
@@ -188,6 +195,12 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
           text: (sizes[index] as Map)['manualHpp']?.toString() ?? '',
         ),
     };
+    _sizeServingMl = {
+      for (var index = 0; index < sizes.length; index++)
+        'size-$index': TextEditingController(
+          text: (sizes[index] as Map)['servingMl']?.toString() ?? '',
+        ),
+    };
     _sizeQuantities = {
       for (var index = 0; index < sizes.length; index++)
         'size-$index': {
@@ -221,6 +234,10 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
     _name.dispose();
     _category.dispose();
     _typedSalePriceController.dispose();
+    _targetYieldMl.dispose();
+    for (final controller in _sizeServingMl.values) {
+      controller.dispose();
+    }
     for (final controller in _sizeManualHpp.values) {
       controller.dispose();
     }
@@ -310,6 +327,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
       _sizeNames[id] = TextEditingController();
       _sizePriceAdjustments[id] = TextEditingController();
       _sizeManualHpp[id] = TextEditingController();
+      _sizeServingMl[id] = TextEditingController();
       _sizeQuantities[id] = {};
       _sizeIngredientIds[id] = {};
       _sizeSubrecipeQuantities[id] = {};
@@ -341,6 +359,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
       _sizeNames.remove(id)?.dispose();
       _sizePriceAdjustments.remove(id)?.dispose();
       _sizeManualHpp.remove(id)?.dispose();
+      _sizeServingMl.remove(id)?.dispose();
       _sizeQuantities.remove(id);
       _sizeIngredientIds.remove(id);
       _sizeSubrecipeQuantities.remove(id);
@@ -774,6 +793,18 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                       labelText: 'Harga pokok manual (Rp, opsional)',
                       helperText:
                           'Kosongkan untuk hitung otomatis dari bahan.',
+                      isDense: true,
+                    ),
+                  ),
+                  TextFormField(
+                    key: ValueKey('recipe-size-serving-${entry.key}'),
+                    controller: _sizeServingMl[entry.key],
+                    keyboardType: const TextInputType.numberWithOptions(),
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    decoration: const InputDecoration(
+                      labelText: 'Volume sajian (ml, opsional)',
+                      helperText:
+                          'Isi cangkir saat disajikan, termasuk es. Dipakai menghitung proporsi susu.',
                       isDense: true,
                     ),
                   ),
@@ -1484,6 +1515,17 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                                 'Isi untuk menghitung margin kotor dari harga pokok per porsi.',
                           ),
                         ),
+                        TextField(
+                          controller: _targetYieldMl,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          decoration: const InputDecoration(
+                            labelText:
+                                'Target yield espresso (ml, opsional)',
+                            helperText:
+                                'Volume espresso yang ditargetkan per porsi. Dipakai menghitung rasio seduh.',
+                          ),
+                        ),
                         const SizedBox(height: 10),
                         Row(
                           children: [
@@ -1683,6 +1725,8 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                               null)
                             'manualHpp': int.parse(
                                 _sizeManualHpp[entry.key]!.text.trim()),
+                          'servingMl': int.tryParse(
+                              _sizeServingMl[entry.key]?.text.trim() ?? ''),
                           'lines': sizeLines,
                         };
                       })
@@ -1707,6 +1751,8 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                       components: components,
                       modifierAttachments: _modifierAttachments(),
                       sizeVariants: sizeVariants,
+                      targetYieldMl:
+                          double.tryParse(_targetYieldMl.text.trim()),
                       createMenu: _menuCode == null && _createMenu,
                     ),
                   );

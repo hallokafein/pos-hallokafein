@@ -156,6 +156,23 @@ class MetricsTest(unittest.TestCase):
         metrics = _metrics([0.0, 0.0], [1.0, 2.0])
         self.assertIsNone(metrics["mape"])
 
+    def test_r2_is_one_for_perfect_predictions(self):
+        metrics = _metrics([3.0, 5.0, 7.0], [3.0, 5.0, 7.0])
+        self.assertAlmostEqual(metrics["r2"], 1.0)
+
+    def test_r2_matches_manual_computation(self):
+        # aktual [0, 10, 20], prediksi [2, 8, 25]: SS_res = 33, SS_tot = 200.
+        metrics = _metrics([0.0, 10.0, 20.0], [2.0, 8.0, 25.0])
+        self.assertAlmostEqual(metrics["r2"], 1 - 33 / 200)
+
+    def test_r2_is_negative_when_worse_than_predicting_the_mean(self):
+        metrics = _metrics([0.0, 0.0, 0.0, 10.0], [10.0, 10.0, 10.0, 0.0])
+        self.assertLess(metrics["r2"], 0.0)
+
+    def test_r2_is_none_when_actuals_have_no_variance(self):
+        metrics = _metrics([5.0, 5.0, 5.0], [4.0, 5.0, 6.0])
+        self.assertIsNone(metrics["r2"])
+
 
 if __name__ == "__main__":
     unittest.main()

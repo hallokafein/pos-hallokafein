@@ -80,6 +80,34 @@ export const InventoryItemType = {
 export type InventoryItemType = (typeof InventoryItemType)[keyof typeof InventoryItemType]
 
 
+export const BeanSpecies = {
+  ARABIKA: 'ARABIKA',
+  ROBUSTA: 'ROBUSTA',
+  LIBERIKA: 'LIBERIKA',
+  BLEND: 'BLEND',
+  OTHER: 'OTHER'
+} as const
+
+export type BeanSpecies = (typeof BeanSpecies)[keyof typeof BeanSpecies]
+
+
+export const RoastLevel = {
+  LIGHT: 'LIGHT',
+  MEDIUM: 'MEDIUM',
+  DARK: 'DARK'
+} as const
+
+export type RoastLevel = (typeof RoastLevel)[keyof typeof RoastLevel]
+
+
+export const NutritionSource = {
+  LABEL_OCR: 'LABEL_OCR',
+  LABEL_MANUAL: 'LABEL_MANUAL'
+} as const
+
+export type NutritionSource = (typeof NutritionSource)[keyof typeof NutritionSource]
+
+
 export const StockMovementKind = {
   RECEIPT: 'RECEIPT',
   ADJUSTMENT: 'ADJUSTMENT',
@@ -160,3 +188,15 @@ export const StocktakeEventType = {
 } as const
 
 export type StocktakeEventType = (typeof StocktakeEventType)[keyof typeof StocktakeEventType]
+
+
+export const ProcessMethod = {
+  WASHED: 'WASHED',
+  HONEY: 'HONEY',
+  NATURAL: 'NATURAL',
+  ANAEROBIC: 'ANAEROBIC',
+  WET_HULLED: 'WET_HULLED',
+  OTHER: 'OTHER'
+} as const
+
+export type ProcessMethod = (typeof ProcessMethod)[keyof typeof ProcessMethod]

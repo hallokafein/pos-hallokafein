@@ -140,6 +140,11 @@ export type RecipeLine = Prisma.RecipeLineModel
  */
 export type RecipeSizeVariant = Prisma.RecipeSizeVariantModel
 /**
+ * Model BeanProfile
+ * 
+ */
+export type BeanProfile = Prisma.BeanProfileModel
+/**
  * Model RecipeSizeVariantLine
  * 
  */
@@ -234,3 +239,13 @@ export type MonthlyStocktakeLine = Prisma.MonthlyStocktakeLineModel
  * 
  */
 export type MonthlyStocktakeEvent = Prisma.MonthlyStocktakeEventModel
+/**
+ * Model BrewSample
+ * 
+ */
+export type BrewSample = Prisma.BrewSampleModel
+/**
+ * Model BrewRating
+ * 
+ */
+export type BrewRating = Prisma.BrewRatingModel

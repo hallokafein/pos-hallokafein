@@ -18,9 +18,13 @@ import {
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import {
+  BeanSpecies,
   DiscountPresetType,
   InventoryItemType,
   InventoryUnit,
+  NutritionSource,
+  ProcessMethod,
+  RoastLevel,
 } from '../generated/prisma/enums.js';
 export {
   CreateMonthlyStocktakeDto,
@@ -196,6 +200,49 @@ export class CreateInventoryItemDto {
   @ValidateNested()
   @Type(() => ItemNutritionDto)
   nutrition?: ItemNutritionDto;
+
+  @IsOptional()
+  @IsEnum(NutritionSource)
+  nutritionSource?: NutritionSource;
+
+  @IsOptional()
+  @IsEnum(BeanSpecies)
+  beanSpecies?: BeanSpecies | null;
+
+  @IsOptional()
+  @IsEnum(RoastLevel)
+  roastLevel?: RoastLevel | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  process?: string | null;
+
+  @IsOptional()
+  @IsEnum(ProcessMethod)
+  processMethod?: ProcessMethod | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(6000)
+  altitudeMaslMin?: number | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(6000)
+  altitudeMaslMax?: number | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  variety?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  origin?: string | null;
 }
 
 export class UpdateInventoryItemDto {
@@ -255,6 +302,49 @@ export class UpdateInventoryItemDto {
   @ValidateNested()
   @Type(() => ItemNutritionDto)
   nutrition?: ItemNutritionDto;
+
+  @IsOptional()
+  @IsEnum(NutritionSource)
+  nutritionSource?: NutritionSource;
+
+  @IsOptional()
+  @IsEnum(BeanSpecies)
+  beanSpecies?: BeanSpecies | null;
+
+  @IsOptional()
+  @IsEnum(RoastLevel)
+  roastLevel?: RoastLevel | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  process?: string | null;
+
+  @IsOptional()
+  @IsEnum(ProcessMethod)
+  processMethod?: ProcessMethod | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(6000)
+  altitudeMaslMin?: number | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(6000)
+  altitudeMaslMax?: number | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  variety?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  origin?: string | null;
 }
 
 export class CreateSupplierDto {
@@ -562,6 +652,12 @@ export class RecipeSizeVariantDto {
   @Max(2147483647)
   manualHpp?: number | null;
 
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(5000)
+  servingMl?: number | null;
+
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(100)
@@ -613,6 +709,12 @@ export class SaveInventoryRecipeDto {
   @Min(0)
   @Max(99)
   targetMarginPercent?: number;
+
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(0.1)
+  @Max(1000)
+  targetYieldMl?: number | null;
 
   @IsOptional()
   @IsInt()

@@ -427,6 +427,66 @@ class PosApiClient {
     return response.data!;
   }
 
+  Future<List<Map<String, dynamic>>> fetchBrewSamples({int limit = 50}) async {
+    final response = await _dio.get<List<dynamic>>(
+      '/api/v1/brew/samples',
+      queryParameters: {'limit': limit},
+      options: _authOptions(),
+    );
+    return (response.data ?? const [])
+        .map((item) => Map<String, dynamic>.from(item as Map))
+        .toList(growable: false);
+  }
+
+  Future<Map<String, dynamic>> createBrewSample({
+    required String menuItemId,
+    required String beanItemId,
+    required double doseGram,
+    required double yieldMl,
+    required int servingMl,
+    String? grindSetting,
+    double? brewSeconds,
+    List<String> modifierCodes = const [],
+    String? sessionId,
+    String? notes,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/brew/samples',
+      data: {
+        'menuItemId': menuItemId,
+        'beanItemId': beanItemId,
+        'doseGram': doseGram,
+        'yieldMl': yieldMl,
+        'servingMl': servingMl,
+        if (grindSetting != null && grindSetting.trim().isNotEmpty)
+          'grindSetting': grindSetting.trim(),
+        if (brewSeconds != null) 'brewSeconds': brewSeconds,
+        if (modifierCodes.isNotEmpty) 'modifierCodes': modifierCodes,
+        if (sessionId != null && sessionId.trim().isNotEmpty)
+          'sessionId': sessionId.trim(),
+        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+      },
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
+  Future<Map<String, dynamic>> submitBrewRating(
+    String sampleId, {
+    required int score,
+    String? notes,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/brew/samples/${Uri.encodeComponent(sampleId)}/ratings',
+      data: {
+        'score': score,
+        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+      },
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
   Future<List<Map<String, dynamic>>> fetchInventoryItems() async {
     final response = await _dio.get<List<dynamic>>(
       '/api/v1/inventory/items',
@@ -452,6 +512,10 @@ class PosApiClient {
     int? initialPackageCost,
     String? category,
     Map<String, Object?>? nutrition,
+    String? nutritionSource,
+    String? beanSpecies,
+    String? roastLevel,
+    String? process,
   }) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/api/v1/inventory/items',
@@ -475,6 +539,15 @@ class PosApiClient {
         if (category != null && category.trim().isNotEmpty)
           'category': category.trim(),
         if (nutrition != null && nutrition.isNotEmpty) 'nutrition': nutrition,
+        if (nutrition != null &&
+            nutrition.isNotEmpty &&
+            nutritionSource != null)
+          'nutritionSource': nutritionSource,
+        if (beanSpecies != null && beanSpecies.isNotEmpty)
+          'beanSpecies': beanSpecies,
+        if (roastLevel != null && roastLevel.isNotEmpty) 'roastLevel': roastLevel,
+        if (process != null && process.trim().isNotEmpty)
+          'process': process.trim(),
       },
       options: _authOptions(),
     );
@@ -602,6 +675,7 @@ class PosApiClient {
     bool createMenu = false,
     int? targetMarginPercent,
     int? salePrice,
+    double? targetYieldMl,
     required List<Map<String, Object?>> lines,
     List<Map<String, Object?>> components = const [],
     List<Map<String, Object?>> modifierGroups = const [],
@@ -617,6 +691,7 @@ class PosApiClient {
         if (targetMarginPercent != null)
           'targetMarginPercent': targetMarginPercent,
         if (salePrice != null) 'salePrice': salePrice,
+        'targetYieldMl': targetYieldMl,
         'lines': lines,
         'components': components,
         if (modifierGroups.isNotEmpty) 'modifierGroups': modifierGroups,
@@ -643,6 +718,7 @@ class PosApiClient {
     bool createMenu = false,
     int? targetMarginPercent,
     int? salePrice,
+    double? targetYieldMl,
     required List<Map<String, Object?>> lines,
     List<Map<String, Object?>> components = const [],
     List<Map<String, Object?>> modifierGroups = const [],
@@ -658,6 +734,7 @@ class PosApiClient {
         if (targetMarginPercent != null)
           'targetMarginPercent': targetMarginPercent,
         if (salePrice != null) 'salePrice': salePrice,
+        'targetYieldMl': targetYieldMl,
         'lines': lines,
         'components': components,
         if (modifierGroups.isNotEmpty) 'modifierGroups': modifierGroups,

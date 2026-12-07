@@ -783,6 +783,7 @@ describe('InventoryService', () => {
           where: { status: 'OPEN' },
           orderBy: [{ useByAt: 'asc' }],
         },
+        beanProfile: true,
       },
       orderBy: [{ isActive: 'desc' }, { name: 'asc' }],
     });
@@ -850,6 +851,31 @@ describe('InventoryService', () => {
     });
   });
 
+  it('records the label scan as the nutrition source when it is saved', async () => {
+    itemFindFirstRecord.mockResolvedValueOnce({
+      id: 'beans',
+      outletId: 'outlet-1',
+      baseUnit: 'GRAM',
+      onHand: new Prisma.Decimal(0),
+      isActive: true,
+    });
+    itemUpdateRecord.mockResolvedValueOnce({ id: 'beans' });
+
+    await service.updateItem('outlet-1', 'beans', {
+      nutrition: { takaranSaji: '100 ml', gula: '5 g' },
+      nutritionSource: 'LABEL_OCR',
+    });
+
+    expect(itemUpdateRecord).toHaveBeenCalledWith({
+      where: { id: 'beans' },
+      data: {
+        nutrition: { takaranSaji: '100 ml', gula: '5 g' },
+        nutritionSource: 'LABEL_OCR',
+        nutritionVerifiedAt: expect.any(Date),
+      },
+    });
+  });
+
   it('rejects package tracking edits that would rewrite package history', async () => {
     itemFindFirstRecord.mockResolvedValueOnce({
       id: 'milk',
@@ -886,7 +912,12 @@ describe('InventoryService', () => {
 
     expect(itemUpdateRecord).toHaveBeenCalledWith({
       where: { id: 'beans' },
-      data: { name: 'Beans', nutrition: Prisma.JsonNull },
+      data: {
+        name: 'Beans',
+        nutrition: Prisma.JsonNull,
+        nutritionSource: null,
+        nutritionVerifiedAt: null,
+      },
     });
   });
 
@@ -1759,6 +1790,7 @@ describe('InventoryService', () => {
         outletId: 'outlet-1',
         name: 'Latte vanilla',
         menuItemId: 'menu-id',
+        targetYieldMl: null,
       },
     });
     expect(tx.recipeLine.createMany).toHaveBeenCalledWith({
@@ -1929,6 +1961,7 @@ describe('InventoryService', () => {
         outletId: 'outlet-1',
         name: 'Café Susu',
         menuItemId: 'menu-new',
+        targetYieldMl: null,
       },
     });
     expect(lineCreateMany).toHaveBeenCalledWith({
@@ -2297,6 +2330,7 @@ describe('InventoryService', () => {
         outletId: 'outlet-1',
         name: 'Barista Latte',
         menuItemId: 'barista-menu',
+        targetYieldMl: null,
       },
     });
     expect(baristaLineCreate).toHaveBeenCalled();

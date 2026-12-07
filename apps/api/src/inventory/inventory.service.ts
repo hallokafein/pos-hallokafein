@@ -294,6 +294,7 @@ export class InventoryService {
           where: { status: 'OPEN' },
           orderBy: [{ useByAt: 'asc' }],
         },
+        beanProfile: true,
       },
       orderBy: [{ isActive: 'desc' }, { name: 'asc' }],
     });
@@ -441,10 +442,25 @@ export class InventoryService {
             reorderLevel: input.reorderLevel ?? 0,
             averageUnitCost: 0,
             category: input.category.trim(),
+            beanSpecies: input.beanSpecies ?? null,
+            roastLevel: input.roastLevel ?? null,
+            process: input.process?.trim() || null,
             nutrition:
               this.sanitizeNutrition(input.nutrition) ?? Prisma.JsonNull,
+            nutritionSource: input.nutritionSource ?? null,
+            nutritionVerifiedAt:
+              input.nutritionSource === undefined ? null : new Date(),
           },
         });
+        if (this.hasBeanProfileInput(input)) {
+          await tx.beanProfile.create({
+            data: {
+              outletId,
+              inventoryItemId: item.id,
+              ...this.beanProfileData(input),
+            },
+          });
+        }
         if (openingQuantity.isZero()) return item;
 
         const quantity = openingQuantity;
@@ -688,7 +704,7 @@ export class InventoryService {
         );
       }
     }
-    return this.prisma.inventoryItem.update({
+    const updated = await this.prisma.inventoryItem.update({
       where: { id },
       data: {
         ...(input.name !== undefined ? { name: input.name.trim() } : {}),
@@ -709,6 +725,15 @@ export class InventoryService {
         ...(input.category !== undefined
           ? { category: input.category.trim() || null }
           : {}),
+        ...(input.beanSpecies !== undefined
+          ? { beanSpecies: input.beanSpecies }
+          : {}),
+        ...(input.roastLevel !== undefined
+          ? { roastLevel: input.roastLevel }
+          : {}),
+        ...(input.process !== undefined
+          ? { process: input.process?.trim() || null }
+          : {}),
         ...(input.clearNutrition === true || input.nutrition !== undefined
           ? {
               nutrition:
@@ -718,8 +743,29 @@ export class InventoryService {
                     Prisma.JsonNull),
             }
           : {}),
+        ...(input.nutritionSource !== undefined && input.clearNutrition !== true
+          ? {
+              nutritionSource: input.nutritionSource,
+              nutritionVerifiedAt: new Date(),
+            }
+          : {}),
+        ...(input.clearNutrition === true
+          ? { nutritionSource: null, nutritionVerifiedAt: null }
+          : {}),
       },
     });
+    if (this.hasBeanProfileInput(input)) {
+      await this.prisma.beanProfile.upsert({
+        where: { inventoryItemId: id },
+        create: {
+          outletId,
+          inventoryItemId: id,
+          ...this.beanProfileData(input),
+        },
+        update: this.beanProfileData(input),
+      });
+    }
+    return updated;
   }
 
   async deactivateItem(outletId: string, id: string) {
@@ -1316,7 +1362,16 @@ export class InventoryService {
         sizes: {
           where: { isActive: true },
           orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
-          include: { lines: { include: { inventoryItem: true, componentRecipe: { include: { lines: { include: { inventoryItem: true } } } } } } },
+          include: {
+            lines: {
+              include: {
+                inventoryItem: true,
+                componentRecipe: {
+                  include: { lines: { include: { inventoryItem: true } } },
+                },
+              },
+            },
+          },
         },
         components: {
           include: {
@@ -1358,6 +1413,7 @@ export class InventoryService {
         : {}),
       inventoryTracked: recipe.lines.length > 0 || recipe.components.length > 0,
       isSubrecipe: recipe.menuItem == null,
+      targetYieldMl: recipe.targetYieldMl,
       hpp: Math.round(
         this.recipeLineHpp(recipe.lines) +
           recipe.components.reduce((sum, component) => {
@@ -1374,23 +1430,26 @@ export class InventoryService {
         name: variant.name,
         priceAdjustment: variant.priceAdjustment,
         manualHpp: variant.manualHpp,
+        servingMl: variant.servingMl,
         sortOrder: variant.sortOrder,
         lines: variant.lines,
-        hpp: variant.manualHpp ?? Math.round(
-          variant.lines.reduce((sum, line) => {
-            if (line.componentRecipe) {
-              const subrecipeHpp = this.recipeLineHpp(
-                line.componentRecipe.lines,
+        hpp:
+          variant.manualHpp ??
+          Math.round(
+            variant.lines.reduce((sum, line) => {
+              if (line.componentRecipe) {
+                const subrecipeHpp = this.recipeLineHpp(
+                  line.componentRecipe.lines,
+                );
+                return sum + subrecipeHpp * Number(line.quantity);
+              }
+              return (
+                sum +
+                Number(line.quantity) *
+                  Number(line.inventoryItem!.averageUnitCost)
               );
-              return sum + subrecipeHpp * Number(line.quantity);
-            }
-            return (
-              sum +
-              Number(line.quantity) *
-                Number(line.inventoryItem!.averageUnitCost)
-            );
-          }, 0),
-        ),
+            }, 0),
+          ),
         hasCompleteCost: variant.lines.every((line) =>
           line.componentRecipe
             ? line.componentRecipe.lines.every(
@@ -1539,6 +1598,10 @@ export class InventoryService {
             outletId,
             name,
             menuItemId: linkedMenuItem?.id ?? null,
+            targetYieldMl:
+              input.targetYieldMl == null
+                ? null
+                : new Prisma.Decimal(input.targetYieldMl),
           },
         });
         if (linkedMenuItem && input.modifierGroups !== undefined) {
@@ -1631,7 +1694,16 @@ export class InventoryService {
             lines: { include: { inventoryItem: true } },
             sizes: {
               orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
-              include: { lines: { include: { inventoryItem: true, componentRecipe: { include: { lines: { include: { inventoryItem: true } } } } } } },
+              include: {
+                lines: {
+                  include: {
+                    inventoryItem: true,
+                    componentRecipe: {
+                      include: { lines: { include: { inventoryItem: true } } },
+                    },
+                  },
+                },
+              },
             },
             components: {
               include: {
@@ -1950,13 +2022,30 @@ export class InventoryService {
           data: {
             name,
             menuItemId: linkedMenuItem?.id ?? null,
+            ...(input.targetYieldMl !== undefined
+              ? {
+                  targetYieldMl:
+                    input.targetYieldMl === null
+                      ? null
+                      : new Prisma.Decimal(input.targetYieldMl),
+                }
+              : {}),
           },
           include: {
             menuItem: true,
             lines: { include: { inventoryItem: true } },
             sizes: {
               orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
-              include: { lines: { include: { inventoryItem: true, componentRecipe: { include: { lines: { include: { inventoryItem: true } } } } } } },
+              include: {
+                lines: {
+                  include: {
+                    inventoryItem: true,
+                    componentRecipe: {
+                      include: { lines: { include: { inventoryItem: true } } },
+                    },
+                  },
+                },
+              },
             },
             components: {
               include: {
@@ -2851,6 +2940,40 @@ export class InventoryService {
     return byId;
   }
 
+  private hasBeanProfileInput(
+    input: CreateInventoryItemDto | UpdateInventoryItemDto,
+  ) {
+    return (
+      input.processMethod !== undefined ||
+      input.altitudeMaslMin !== undefined ||
+      input.altitudeMaslMax !== undefined ||
+      input.variety !== undefined ||
+      input.origin !== undefined
+    );
+  }
+
+  private beanProfileData(
+    input: CreateInventoryItemDto | UpdateInventoryItemDto,
+  ) {
+    return {
+      ...(input.processMethod !== undefined
+        ? { processMethod: input.processMethod }
+        : {}),
+      ...(input.altitudeMaslMin !== undefined
+        ? { altitudeMaslMin: input.altitudeMaslMin }
+        : {}),
+      ...(input.altitudeMaslMax !== undefined
+        ? { altitudeMaslMax: input.altitudeMaslMax }
+        : {}),
+      ...(input.variety !== undefined
+        ? { variety: input.variety?.trim() || null }
+        : {}),
+      ...(input.origin !== undefined
+        ? { origin: input.origin?.trim() || null }
+        : {}),
+    };
+  }
+
   private async persistSizeVariants(
     tx: Prisma.TransactionClient,
     outletId: string,
@@ -2869,6 +2992,7 @@ export class InventoryService {
         recipeId,
         priceAdjustment: variant.priceAdjustment ?? 0,
         manualHpp: variant.manualHpp ?? null,
+        servingMl: variant.servingMl ?? null,
         sortOrder,
         isActive: true,
       };

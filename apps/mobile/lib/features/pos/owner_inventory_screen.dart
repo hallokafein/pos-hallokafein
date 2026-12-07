@@ -8,9 +8,12 @@ import '../../shared/skeleton.dart';
 import 'inventory_cards.dart';
 import 'inventory_format.dart';
 import 'inventory_recipe_editor.dart';
+import 'nutrition_label_parser.dart';
+import 'nutrition_ocr_service.dart';
 import 'pos_api_client.dart';
 import 'pos_controller.dart';
 import 'pos_models.dart';
+import 'brew_sample_screen.dart';
 import 'pos_session.dart';
 import 'rupiah_input_formatter.dart';
 
@@ -312,10 +315,18 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
     }
   }
 
+  void _openBrewSamples() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const BrewSampleScreen()),
+    );
+  }
+
   Future<void> _addInventoryItem() async {
     final draft = await showDialog<_NewInventoryItem>(
       context: context,
-      builder: (_) => const _InventoryItemDialog(),
+      builder: (_) => _InventoryItemDialog(
+        readLabelLines: ref.read(nutritionLabelReaderProvider),
+      ),
     );
     if (draft == null || !mounted) return;
     await _run(() async {
@@ -332,6 +343,10 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
         initialPackageCost: draft.initialPackageCost,
         category: draft.category,
         nutrition: draft.nutrition.isEmpty ? null : draft.nutrition,
+        nutritionSource: draft.nutritionSource,
+        beanSpecies: draft.beanSpecies,
+        roastLevel: draft.roastLevel,
+        process: draft.process,
       );
       // Opening quantity, average cost, and its first stock-movement record
       // are created together by the API request.
@@ -345,7 +360,10 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
     if (!_canManageInventory) return;
     final draft = await showDialog<_NewInventoryItem>(
       context: context,
-      builder: (_) => _InventoryItemDialog(item: item),
+      builder: (_) => _InventoryItemDialog(
+        item: item,
+        readLabelLines: ref.read(nutritionLabelReaderProvider),
+      ),
     );
     if (draft == null || !mounted) return;
     await _run(() async {
@@ -365,6 +383,11 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
           'clearNutrition': true
         else if (draft.nutrition.isNotEmpty)
           'nutrition': draft.nutrition,
+        if (!draft.clearNutrition && draft.nutritionSource != null)
+          'nutritionSource': draft.nutritionSource,
+        'beanSpecies': draft.beanSpecies,
+        'roastLevel': draft.roastLevel,
+        'process': draft.process,
       };
       await ref.read(posApiClientProvider).updateInventoryItem(
             item['id'] as String,
@@ -765,6 +788,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
               ? (canSetMenuPrice ? targetMarginPercent : null)
               : null,
           salePrice: canSetMenuPrice ? draft.salePrice : null,
+          targetYieldMl: draft.targetYieldMl,
           lines: draft.lines,
           components: draft.components,
           modifierGroups: draft.modifierAttachments,
@@ -781,6 +805,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
               ? (canSetMenuPrice ? targetMarginPercent : null)
               : null,
           salePrice: canSetMenuPrice ? draft.salePrice : null,
+          targetYieldMl: draft.targetYieldMl,
           lines: draft.lines,
           components: draft.components,
           modifierGroups: draft.modifierAttachments,
@@ -1192,6 +1217,12 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
                         label: 'Tambah bahan',
                         icon: Icons.add_rounded,
                         onTap: _busy ? null : _addInventoryItem,
+                      ),
+                      const SizedBox(height: 8),
+                      _addActionTile(
+                        label: 'Catat sampel seduh',
+                        icon: Icons.local_cafe_outlined,
+                        onTap: _busy ? null : _openBrewSamples,
                       ),
                     ],
                   ],
@@ -2991,12 +3022,17 @@ typedef _NewInventoryItem = ({
   int initialPackageCost,
   Map<String, String> nutrition,
   bool clearNutrition,
+  String? nutritionSource,
+  String? beanSpecies,
+  String? roastLevel,
+  String? process,
 });
 
 class _InventoryItemDialog extends StatefulWidget {
-  const _InventoryItemDialog({this.item});
+  const _InventoryItemDialog({this.item, required this.readLabelLines});
 
   final Map<String, dynamic>? item;
+  final NutritionLabelReader readLabelLines;
 
   @override
   State<_InventoryItemDialog> createState() => _InventoryItemDialogState();
@@ -3026,10 +3062,16 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
   final _openedShelfLifeDays = TextEditingController();
   final _servingSize = TextEditingController();
   final _initialCost = TextEditingController();
+  final _process = TextEditingController();
   final _nutrition = <TextEditingController>[];
   String _unit = 'GRAM';
   bool _clearNutrition = false;
   String _type = 'UNCATEGORIZED';
+  String? _beanSpecies;
+  String? _roastLevel;
+  bool _scanningLabel = false;
+  Map<String, String> _photoValues = const {};
+  String? _ocrMessage;
 
   @override
   void initState() {
@@ -3044,6 +3086,9 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
     _packageLabel.text = item['packageLabel']?.toString() ?? '';
     _packageQuantity.text = item['packageQuantity']?.toString() ?? '';
     _openedShelfLifeDays.text = item['openedShelfLifeDays']?.toString() ?? '';
+    _beanSpecies = item['beanSpecies']?.toString();
+    _roastLevel = item['roastLevel']?.toString();
+    _process.text = item['process']?.toString() ?? '';
     final nutrition = item['nutrition'];
     if (nutrition is Map) {
       _servingSize.text = nutrition['takaranSaji']?.toString() ?? '';
@@ -3064,6 +3109,7 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
     _openedShelfLifeDays.dispose();
     _servingSize.dispose();
     _initialCost.dispose();
+    _process.dispose();
     for (final controller in _nutrition) {
       controller.dispose();
     }
@@ -3175,6 +3221,84 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
           ],
         ],
       );
+
+  String _valueOf(String key) => key == 'takaranSaji'
+      ? _servingSize.text.trim()
+      : _nutrition[_nutritionFields.indexWhere((field) => field.$1 == key)]
+          .text
+          .trim();
+
+  /// Shows "dari foto" only while the scanned value is still untouched.
+  String? _photoBadge(String key) =>
+      _photoValues[key] != null && _photoValues[key] == _valueOf(key)
+          ? 'dari foto'
+          : null;
+
+  Future<void> _scanNutritionLabel() async {
+    setState(() {
+      _scanningLabel = true;
+      _ocrMessage = null;
+    });
+    try {
+      final draft = NutritionLabelParser.parse(await widget.readLabelLines());
+      if (!mounted) return;
+      final values = <String, String>{};
+      if (draft.takaranSaji != null) {
+        _servingSize.text = draft.takaranSaji!;
+        values['takaranSaji'] = draft.takaranSaji!;
+      }
+      if (draft.gula != null) {
+        values['gula'] = draft.gula!;
+        _nutrition[_nutritionFields.indexWhere((field) => field.$1 == 'gula')]
+            .text = draft.gula!;
+      }
+      setState(() {
+        _scanningLabel = false;
+        _photoValues = values;
+        _ocrMessage = switch (draft.status) {
+          NutritionDraftStatus.ok =>
+            'Terisi dari foto. Periksa angkanya sebelum menyimpan.',
+          NutritionDraftStatus.partial =>
+            'Sebagian terisi dari foto. Lengkapi field yang masih kosong.',
+          NutritionDraftStatus.ambiguous => draft.warnings.isEmpty
+              ? 'Label tidak pasti. Periksa dan isi manual.'
+              : 'Label tidak pasti (${draft.warnings.join('; ')}). Periksa manual.',
+          NutritionDraftStatus.missing =>
+            'Tabel gizi tidak terbaca. Coba foto ulang atau isi manual.',
+        };
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _scanningLabel = false;
+        _ocrMessage = error is UnsupportedError
+            ? 'Foto label hanya tersedia di Android atau iOS.'
+            : 'Foto label gagal dibaca. Coba lagi.';
+      });
+    }
+  }
+
+  bool get _nutritionUnchanged {
+    final original = widget.item?['nutrition'];
+    if (original is! Map || original.length != _nutritionValues.length) {
+      return false;
+    }
+    for (final entry in _nutritionValues.entries) {
+      if (original[entry.key]?.toString() != entry.value) return false;
+    }
+    return true;
+  }
+
+  String? get _nutritionSourceForSave {
+    if (_clearNutrition || _nutritionValues.isEmpty) return null;
+    if (_nutritionUnchanged && widget.item?['nutritionSource'] != null) {
+      return widget.item!['nutritionSource'].toString();
+    }
+    final fromPhoto = _photoValues.entries.any(
+      (entry) => _valueOf(entry.key) == entry.value,
+    );
+    return fromPhoto ? 'LABEL_OCR' : 'LABEL_MANUAL';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -3575,8 +3699,60 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
             ],
             const SizedBox(height: 16),
           ],
+          ExpansionTile(
+            key: const ValueKey('inventory-bean-profile'),
+            shape: const Border(),
+            collapsedShape: const Border(),
+            tilePadding: EdgeInsets.zero,
+            childrenPadding: const EdgeInsets.only(top: 4),
+            title: _sectionLabel('PROFIL BIJI KOPI', trailing: 'opsional'),
+            subtitle: const Padding(
+              padding: EdgeInsets.only(top: 2),
+              child: Text('Isi hanya untuk bahan berupa biji kopi',
+                  style: TextStyle(color: AppPalette.inkFaint, fontSize: 10)),
+            ),
+            children: [
+              DropdownButtonFormField<String>(
+                key: const ValueKey('inventory-bean-species'),
+                initialValue: _beanSpecies,
+                decoration: const InputDecoration(labelText: 'Jenis biji'),
+                items: const [
+                  DropdownMenuItem(value: 'ARABIKA', child: Text('Arabika')),
+                  DropdownMenuItem(value: 'ROBUSTA', child: Text('Robusta')),
+                  DropdownMenuItem(value: 'LIBERIKA', child: Text('Liberika')),
+                  DropdownMenuItem(value: 'BLEND', child: Text('Blend')),
+                  DropdownMenuItem(value: 'OTHER', child: Text('Lainnya')),
+                ],
+                onChanged: (value) =>
+                    setState(() => _beanSpecies = value),
+              ),
+              const SizedBox(height: 9),
+              DropdownButtonFormField<String>(
+                key: const ValueKey('inventory-roast-level'),
+                initialValue: _roastLevel,
+                decoration: const InputDecoration(labelText: 'Tingkat sangrai'),
+                items: const [
+                  DropdownMenuItem(value: 'LIGHT', child: Text('Light')),
+                  DropdownMenuItem(value: 'MEDIUM', child: Text('Medium')),
+                  DropdownMenuItem(value: 'DARK', child: Text('Dark')),
+                ],
+                onChanged: (value) => setState(() => _roastLevel = value),
+              ),
+              const SizedBox(height: 9),
+              TextFormField(
+                key: const ValueKey('inventory-bean-process'),
+                controller: _process,
+                maxLength: 40,
+                decoration: const InputDecoration(
+                  labelText: 'Proses (opsional)',
+                  helperText: 'Natural, washed, honey',
+                ),
+              ),
+            ],
+          ),
           if (_type != 'PACKAGING')
             ExpansionTile(
+              key: const ValueKey('inventory-nutrition-section'),
               shape: const Border(),
               collapsedShape: const Border(),
               tilePadding: EdgeInsets.zero,
@@ -3588,13 +3764,41 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
                     style: TextStyle(color: AppPalette.inkFaint, fontSize: 10)),
               ),
               children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    key: const ValueKey('inventory-nutrition-ocr'),
+                    onPressed: _scanningLabel ? null : _scanNutritionLabel,
+                    icon: _scanningLabel
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.photo_camera_outlined, size: 18),
+                    label: const Text('Foto Label Gizi'),
+                  ),
+                ),
+                if (_ocrMessage != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      _ocrMessage!,
+                      style: const TextStyle(
+                        color: AppPalette.inkFaint,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 9),
                   child: TextFormField(
                     controller: _servingSize,
                     maxLength: 80,
-                    decoration: const InputDecoration(
-                        labelText: 'Takaran saji (contoh: 100 ml)'),
+                    decoration: InputDecoration(
+                      labelText: 'Takaran saji (contoh: 100 ml)',
+                      helperText: _photoBadge('takaranSaji'),
+                    ),
                   ),
                 ),
                 for (var row = 0; row < _nutritionFields.length; row += 2)
@@ -3614,6 +3818,8 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
                               decoration: InputDecoration(
                                 labelText:
                                     '${_nutritionFields[index].$2} (${_nutritionFields[index].$3})',
+                                helperText: _photoBadge(
+                                    _nutritionFields[index].$1),
                               ),
                             ),
                           ),
@@ -3677,6 +3883,10 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
                     : (_initialPurchaseCost ?? 0),
             nutrition: _nutritionValues,
             clearNutrition: _clearNutrition,
+            nutritionSource: _nutritionSourceForSave,
+            beanSpecies: _beanSpecies,
+            roastLevel: _roastLevel,
+            process: _process.text.trim(),
           );
           Navigator.pop(context, draft);
         },

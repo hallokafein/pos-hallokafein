@@ -51,6 +51,11 @@ export type InventoryItemMinAggregateOutputType = {
   name: string | null
   category: string | null
   type: $Enums.InventoryItemType | null
+  beanSpecies: $Enums.BeanSpecies | null
+  roastLevel: $Enums.RoastLevel | null
+  process: string | null
+  nutritionSource: $Enums.NutritionSource | null
+  nutritionVerifiedAt: Date | null
   baseUnit: $Enums.InventoryUnit | null
   packageLabel: string | null
   packageQuantity: runtime.Decimal | null
@@ -71,6 +76,11 @@ export type InventoryItemMaxAggregateOutputType = {
   name: string | null
   category: string | null
   type: $Enums.InventoryItemType | null
+  beanSpecies: $Enums.BeanSpecies | null
+  roastLevel: $Enums.RoastLevel | null
+  process: string | null
+  nutritionSource: $Enums.NutritionSource | null
+  nutritionVerifiedAt: Date | null
   baseUnit: $Enums.InventoryUnit | null
   packageLabel: string | null
   packageQuantity: runtime.Decimal | null
@@ -92,6 +102,11 @@ export type InventoryItemCountAggregateOutputType = {
   category: number
   type: number
   nutrition: number
+  beanSpecies: number
+  roastLevel: number
+  process: number
+  nutritionSource: number
+  nutritionVerifiedAt: number
   baseUnit: number
   packageLabel: number
   packageQuantity: number
@@ -132,6 +147,11 @@ export type InventoryItemMinAggregateInputType = {
   name?: true
   category?: true
   type?: true
+  beanSpecies?: true
+  roastLevel?: true
+  process?: true
+  nutritionSource?: true
+  nutritionVerifiedAt?: true
   baseUnit?: true
   packageLabel?: true
   packageQuantity?: true
@@ -152,6 +172,11 @@ export type InventoryItemMaxAggregateInputType = {
   name?: true
   category?: true
   type?: true
+  beanSpecies?: true
+  roastLevel?: true
+  process?: true
+  nutritionSource?: true
+  nutritionVerifiedAt?: true
   baseUnit?: true
   packageLabel?: true
   packageQuantity?: true
@@ -173,6 +198,11 @@ export type InventoryItemCountAggregateInputType = {
   category?: true
   type?: true
   nutrition?: true
+  beanSpecies?: true
+  roastLevel?: true
+  process?: true
+  nutritionSource?: true
+  nutritionVerifiedAt?: true
   baseUnit?: true
   packageLabel?: true
   packageQuantity?: true
@@ -281,6 +311,11 @@ export type InventoryItemGroupByOutputType = {
   category: string | null
   type: $Enums.InventoryItemType
   nutrition: runtime.JsonValue | null
+  beanSpecies: $Enums.BeanSpecies | null
+  roastLevel: $Enums.RoastLevel | null
+  process: string | null
+  nutritionSource: $Enums.NutritionSource | null
+  nutritionVerifiedAt: Date | null
   baseUnit: $Enums.InventoryUnit
   packageLabel: string | null
   packageQuantity: runtime.Decimal | null
@@ -325,6 +360,11 @@ export type InventoryItemWhereInput = {
   category?: Prisma.StringNullableFilter<"InventoryItem"> | string | null
   type?: Prisma.EnumInventoryItemTypeFilter<"InventoryItem"> | $Enums.InventoryItemType
   nutrition?: Prisma.JsonNullableFilter<"InventoryItem">
+  beanSpecies?: Prisma.EnumBeanSpeciesNullableFilter<"InventoryItem"> | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.EnumRoastLevelNullableFilter<"InventoryItem"> | $Enums.RoastLevel | null
+  process?: Prisma.StringNullableFilter<"InventoryItem"> | string | null
+  nutritionSource?: Prisma.EnumNutritionSourceNullableFilter<"InventoryItem"> | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.DateTimeNullableFilter<"InventoryItem"> | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFilter<"InventoryItem"> | $Enums.InventoryUnit
   packageLabel?: Prisma.StringNullableFilter<"InventoryItem"> | string | null
   packageQuantity?: Prisma.DecimalNullableFilter<"InventoryItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -346,10 +386,12 @@ export type InventoryItemWhereInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentListRelationFilter
   transactionComponents?: Prisma.TransactionItemComponentListRelationFilter
   packageLots?: Prisma.InventoryPackageLotListRelationFilter
+  brewSamples?: Prisma.BrewSampleListRelationFilter
   openedPackages?: Prisma.OpenedInventoryPackageListRelationFilter
   reservations?: Prisma.InventoryReservationListRelationFilter
   modifierOptions?: Prisma.ModifierOptionListRelationFilter
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineListRelationFilter
+  beanProfile?: Prisma.XOR<Prisma.BeanProfileNullableScalarRelationFilter, Prisma.BeanProfileWhereInput> | null
 }
 
 export type InventoryItemOrderByWithRelationInput = {
@@ -360,6 +402,11 @@ export type InventoryItemOrderByWithRelationInput = {
   category?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
   nutrition?: Prisma.SortOrderInput | Prisma.SortOrder
+  beanSpecies?: Prisma.SortOrderInput | Prisma.SortOrder
+  roastLevel?: Prisma.SortOrderInput | Prisma.SortOrder
+  process?: Prisma.SortOrderInput | Prisma.SortOrder
+  nutritionSource?: Prisma.SortOrderInput | Prisma.SortOrder
+  nutritionVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   baseUnit?: Prisma.SortOrder
   packageLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   packageQuantity?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -381,10 +428,12 @@ export type InventoryItemOrderByWithRelationInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentOrderByRelationAggregateInput
   transactionComponents?: Prisma.TransactionItemComponentOrderByRelationAggregateInput
   packageLots?: Prisma.InventoryPackageLotOrderByRelationAggregateInput
+  brewSamples?: Prisma.BrewSampleOrderByRelationAggregateInput
   openedPackages?: Prisma.OpenedInventoryPackageOrderByRelationAggregateInput
   reservations?: Prisma.InventoryReservationOrderByRelationAggregateInput
   modifierOptions?: Prisma.ModifierOptionOrderByRelationAggregateInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineOrderByRelationAggregateInput
+  beanProfile?: Prisma.BeanProfileOrderByWithRelationInput
 }
 
 export type InventoryItemWhereUniqueInput = Prisma.AtLeast<{
@@ -400,6 +449,11 @@ export type InventoryItemWhereUniqueInput = Prisma.AtLeast<{
   category?: Prisma.StringNullableFilter<"InventoryItem"> | string | null
   type?: Prisma.EnumInventoryItemTypeFilter<"InventoryItem"> | $Enums.InventoryItemType
   nutrition?: Prisma.JsonNullableFilter<"InventoryItem">
+  beanSpecies?: Prisma.EnumBeanSpeciesNullableFilter<"InventoryItem"> | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.EnumRoastLevelNullableFilter<"InventoryItem"> | $Enums.RoastLevel | null
+  process?: Prisma.StringNullableFilter<"InventoryItem"> | string | null
+  nutritionSource?: Prisma.EnumNutritionSourceNullableFilter<"InventoryItem"> | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.DateTimeNullableFilter<"InventoryItem"> | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFilter<"InventoryItem"> | $Enums.InventoryUnit
   packageLabel?: Prisma.StringNullableFilter<"InventoryItem"> | string | null
   packageQuantity?: Prisma.DecimalNullableFilter<"InventoryItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -421,10 +475,12 @@ export type InventoryItemWhereUniqueInput = Prisma.AtLeast<{
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentListRelationFilter
   transactionComponents?: Prisma.TransactionItemComponentListRelationFilter
   packageLots?: Prisma.InventoryPackageLotListRelationFilter
+  brewSamples?: Prisma.BrewSampleListRelationFilter
   openedPackages?: Prisma.OpenedInventoryPackageListRelationFilter
   reservations?: Prisma.InventoryReservationListRelationFilter
   modifierOptions?: Prisma.ModifierOptionListRelationFilter
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineListRelationFilter
+  beanProfile?: Prisma.XOR<Prisma.BeanProfileNullableScalarRelationFilter, Prisma.BeanProfileWhereInput> | null
 }, "id" | "id_outletId" | "outletId_code">
 
 export type InventoryItemOrderByWithAggregationInput = {
@@ -435,6 +491,11 @@ export type InventoryItemOrderByWithAggregationInput = {
   category?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
   nutrition?: Prisma.SortOrderInput | Prisma.SortOrder
+  beanSpecies?: Prisma.SortOrderInput | Prisma.SortOrder
+  roastLevel?: Prisma.SortOrderInput | Prisma.SortOrder
+  process?: Prisma.SortOrderInput | Prisma.SortOrder
+  nutritionSource?: Prisma.SortOrderInput | Prisma.SortOrder
+  nutritionVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   baseUnit?: Prisma.SortOrder
   packageLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   packageQuantity?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -464,6 +525,11 @@ export type InventoryItemScalarWhereWithAggregatesInput = {
   category?: Prisma.StringNullableWithAggregatesFilter<"InventoryItem"> | string | null
   type?: Prisma.EnumInventoryItemTypeWithAggregatesFilter<"InventoryItem"> | $Enums.InventoryItemType
   nutrition?: Prisma.JsonNullableWithAggregatesFilter<"InventoryItem">
+  beanSpecies?: Prisma.EnumBeanSpeciesNullableWithAggregatesFilter<"InventoryItem"> | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.EnumRoastLevelNullableWithAggregatesFilter<"InventoryItem"> | $Enums.RoastLevel | null
+  process?: Prisma.StringNullableWithAggregatesFilter<"InventoryItem"> | string | null
+  nutritionSource?: Prisma.EnumNutritionSourceNullableWithAggregatesFilter<"InventoryItem"> | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"InventoryItem"> | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitWithAggregatesFilter<"InventoryItem"> | $Enums.InventoryUnit
   packageLabel?: Prisma.StringNullableWithAggregatesFilter<"InventoryItem"> | string | null
   packageQuantity?: Prisma.DecimalNullableWithAggregatesFilter<"InventoryItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -484,6 +550,11 @@ export type InventoryItemCreateInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -505,10 +576,12 @@ export type InventoryItemCreateInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemUncheckedCreateInput = {
@@ -519,6 +592,11 @@ export type InventoryItemUncheckedCreateInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -539,10 +617,12 @@ export type InventoryItemUncheckedCreateInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileUncheckedCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemUpdateInput = {
@@ -552,6 +632,11 @@ export type InventoryItemUpdateInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -573,10 +658,12 @@ export type InventoryItemUpdateInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateInput = {
@@ -587,6 +674,11 @@ export type InventoryItemUncheckedUpdateInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -607,10 +699,12 @@ export type InventoryItemUncheckedUpdateInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUncheckedUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemCreateManyInput = {
@@ -621,6 +715,11 @@ export type InventoryItemCreateManyInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -641,6 +740,11 @@ export type InventoryItemUpdateManyMutationInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -662,6 +766,11 @@ export type InventoryItemUncheckedUpdateManyInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -708,6 +817,11 @@ export type InventoryItemCountOrderByAggregateInput = {
   category?: Prisma.SortOrder
   type?: Prisma.SortOrder
   nutrition?: Prisma.SortOrder
+  beanSpecies?: Prisma.SortOrder
+  roastLevel?: Prisma.SortOrder
+  process?: Prisma.SortOrder
+  nutritionSource?: Prisma.SortOrder
+  nutritionVerifiedAt?: Prisma.SortOrder
   baseUnit?: Prisma.SortOrder
   packageLabel?: Prisma.SortOrder
   packageQuantity?: Prisma.SortOrder
@@ -737,6 +851,11 @@ export type InventoryItemMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   category?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  beanSpecies?: Prisma.SortOrder
+  roastLevel?: Prisma.SortOrder
+  process?: Prisma.SortOrder
+  nutritionSource?: Prisma.SortOrder
+  nutritionVerifiedAt?: Prisma.SortOrder
   baseUnit?: Prisma.SortOrder
   packageLabel?: Prisma.SortOrder
   packageQuantity?: Prisma.SortOrder
@@ -757,6 +876,11 @@ export type InventoryItemMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   category?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  beanSpecies?: Prisma.SortOrder
+  roastLevel?: Prisma.SortOrder
+  process?: Prisma.SortOrder
+  nutritionSource?: Prisma.SortOrder
+  nutritionVerifiedAt?: Prisma.SortOrder
   baseUnit?: Prisma.SortOrder
   packageLabel?: Prisma.SortOrder
   packageQuantity?: Prisma.SortOrder
@@ -846,6 +970,18 @@ export type EnumInventoryItemTypeFieldUpdateOperationsInput = {
   set?: $Enums.InventoryItemType
 }
 
+export type NullableEnumBeanSpeciesFieldUpdateOperationsInput = {
+  set?: $Enums.BeanSpecies | null
+}
+
+export type NullableEnumRoastLevelFieldUpdateOperationsInput = {
+  set?: $Enums.RoastLevel | null
+}
+
+export type NullableEnumNutritionSourceFieldUpdateOperationsInput = {
+  set?: $Enums.NutritionSource | null
+}
+
 export type EnumInventoryUnitFieldUpdateOperationsInput = {
   set?: $Enums.InventoryUnit
 }
@@ -914,6 +1050,20 @@ export type InventoryItemUpdateOneWithoutReplacedRecipeLinesNestedInput = {
   delete?: Prisma.InventoryItemWhereInput | boolean
   connect?: Prisma.InventoryItemWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryItemUpdateToOneWithWhereWithoutReplacedRecipeLinesInput, Prisma.InventoryItemUpdateWithoutReplacedRecipeLinesInput>, Prisma.InventoryItemUncheckedUpdateWithoutReplacedRecipeLinesInput>
+}
+
+export type InventoryItemCreateNestedOneWithoutBeanProfileInput = {
+  create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutBeanProfileInput, Prisma.InventoryItemUncheckedCreateWithoutBeanProfileInput>
+  connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutBeanProfileInput
+  connect?: Prisma.InventoryItemWhereUniqueInput
+}
+
+export type InventoryItemUpdateOneRequiredWithoutBeanProfileNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutBeanProfileInput, Prisma.InventoryItemUncheckedCreateWithoutBeanProfileInput>
+  connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutBeanProfileInput
+  upsert?: Prisma.InventoryItemUpsertWithoutBeanProfileInput
+  connect?: Prisma.InventoryItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryItemUpdateToOneWithWhereWithoutBeanProfileInput, Prisma.InventoryItemUpdateWithoutBeanProfileInput>, Prisma.InventoryItemUncheckedUpdateWithoutBeanProfileInput>
 }
 
 export type InventoryItemCreateNestedOneWithoutSizeVariantLinesInput = {
@@ -1034,6 +1184,20 @@ export type InventoryItemUpdateOneRequiredWithoutMonthlyStocktakeLinesNestedInpu
   update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryItemUpdateToOneWithWhereWithoutMonthlyStocktakeLinesInput, Prisma.InventoryItemUpdateWithoutMonthlyStocktakeLinesInput>, Prisma.InventoryItemUncheckedUpdateWithoutMonthlyStocktakeLinesInput>
 }
 
+export type InventoryItemCreateNestedOneWithoutBrewSamplesInput = {
+  create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutBrewSamplesInput, Prisma.InventoryItemUncheckedCreateWithoutBrewSamplesInput>
+  connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutBrewSamplesInput
+  connect?: Prisma.InventoryItemWhereUniqueInput
+}
+
+export type InventoryItemUpdateOneRequiredWithoutBrewSamplesNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutBrewSamplesInput, Prisma.InventoryItemUncheckedCreateWithoutBrewSamplesInput>
+  connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutBrewSamplesInput
+  upsert?: Prisma.InventoryItemUpsertWithoutBrewSamplesInput
+  connect?: Prisma.InventoryItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryItemUpdateToOneWithWhereWithoutBrewSamplesInput, Prisma.InventoryItemUpdateWithoutBrewSamplesInput>, Prisma.InventoryItemUncheckedUpdateWithoutBrewSamplesInput>
+}
+
 export type InventoryItemCreateWithoutOutletInput = {
   id?: string
   code: string
@@ -1041,6 +1205,11 @@ export type InventoryItemCreateWithoutOutletInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1061,10 +1230,12 @@ export type InventoryItemCreateWithoutOutletInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutOutletInput = {
@@ -1074,6 +1245,11 @@ export type InventoryItemUncheckedCreateWithoutOutletInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1094,10 +1270,12 @@ export type InventoryItemUncheckedCreateWithoutOutletInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileUncheckedCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutOutletInput = {
@@ -1137,6 +1315,11 @@ export type InventoryItemScalarWhereInput = {
   category?: Prisma.StringNullableFilter<"InventoryItem"> | string | null
   type?: Prisma.EnumInventoryItemTypeFilter<"InventoryItem"> | $Enums.InventoryItemType
   nutrition?: Prisma.JsonNullableFilter<"InventoryItem">
+  beanSpecies?: Prisma.EnumBeanSpeciesNullableFilter<"InventoryItem"> | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.EnumRoastLevelNullableFilter<"InventoryItem"> | $Enums.RoastLevel | null
+  process?: Prisma.StringNullableFilter<"InventoryItem"> | string | null
+  nutritionSource?: Prisma.EnumNutritionSourceNullableFilter<"InventoryItem"> | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.DateTimeNullableFilter<"InventoryItem"> | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFilter<"InventoryItem"> | $Enums.InventoryUnit
   packageLabel?: Prisma.StringNullableFilter<"InventoryItem"> | string | null
   packageQuantity?: Prisma.DecimalNullableFilter<"InventoryItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1157,6 +1340,11 @@ export type InventoryItemCreateWithoutModifierOptionsInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1178,9 +1366,11 @@ export type InventoryItemCreateWithoutModifierOptionsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutModifierOptionsInput = {
@@ -1191,6 +1381,11 @@ export type InventoryItemUncheckedCreateWithoutModifierOptionsInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1211,9 +1406,11 @@ export type InventoryItemUncheckedCreateWithoutModifierOptionsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileUncheckedCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutModifierOptionsInput = {
@@ -1239,6 +1436,11 @@ export type InventoryItemUpdateWithoutModifierOptionsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1260,9 +1462,11 @@ export type InventoryItemUpdateWithoutModifierOptionsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateWithoutModifierOptionsInput = {
@@ -1273,6 +1477,11 @@ export type InventoryItemUncheckedUpdateWithoutModifierOptionsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1293,9 +1502,11 @@ export type InventoryItemUncheckedUpdateWithoutModifierOptionsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUncheckedUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemCreateWithoutPackageLotsInput = {
@@ -1305,6 +1516,11 @@ export type InventoryItemCreateWithoutPackageLotsInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1325,10 +1541,12 @@ export type InventoryItemCreateWithoutPackageLotsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemCreateNestedManyWithoutInventoryItemInput
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutPackageLotsInput = {
@@ -1339,6 +1557,11 @@ export type InventoryItemUncheckedCreateWithoutPackageLotsInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1358,10 +1581,12 @@ export type InventoryItemUncheckedCreateWithoutPackageLotsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedCreateNestedManyWithoutInventoryItemInput
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileUncheckedCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutPackageLotsInput = {
@@ -1387,6 +1612,11 @@ export type InventoryItemUpdateWithoutPackageLotsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1407,10 +1637,12 @@ export type InventoryItemUpdateWithoutPackageLotsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUpdateManyWithoutInventoryItemNestedInput
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateWithoutPackageLotsInput = {
@@ -1421,6 +1653,11 @@ export type InventoryItemUncheckedUpdateWithoutPackageLotsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1440,10 +1677,12 @@ export type InventoryItemUncheckedUpdateWithoutPackageLotsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedUpdateManyWithoutInventoryItemNestedInput
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUncheckedUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemCreateWithoutOpenedPackagesInput = {
@@ -1453,6 +1692,11 @@ export type InventoryItemCreateWithoutOpenedPackagesInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1474,9 +1718,11 @@ export type InventoryItemCreateWithoutOpenedPackagesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutOpenedPackagesInput = {
@@ -1487,6 +1733,11 @@ export type InventoryItemUncheckedCreateWithoutOpenedPackagesInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1507,9 +1758,11 @@ export type InventoryItemUncheckedCreateWithoutOpenedPackagesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileUncheckedCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutOpenedPackagesInput = {
@@ -1535,6 +1788,11 @@ export type InventoryItemUpdateWithoutOpenedPackagesInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1556,9 +1814,11 @@ export type InventoryItemUpdateWithoutOpenedPackagesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateWithoutOpenedPackagesInput = {
@@ -1569,6 +1829,11 @@ export type InventoryItemUncheckedUpdateWithoutOpenedPackagesInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1589,9 +1854,11 @@ export type InventoryItemUncheckedUpdateWithoutOpenedPackagesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUncheckedUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemCreateWithoutRecipeLinesInput = {
@@ -1601,6 +1868,11 @@ export type InventoryItemCreateWithoutRecipeLinesInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1621,10 +1893,12 @@ export type InventoryItemCreateWithoutRecipeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutRecipeLinesInput = {
@@ -1635,6 +1909,11 @@ export type InventoryItemUncheckedCreateWithoutRecipeLinesInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1654,10 +1933,12 @@ export type InventoryItemUncheckedCreateWithoutRecipeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileUncheckedCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutRecipeLinesInput = {
@@ -1672,6 +1953,11 @@ export type InventoryItemCreateWithoutReplacedRecipeLinesInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1692,10 +1978,12 @@ export type InventoryItemCreateWithoutReplacedRecipeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutReplacedRecipeLinesInput = {
@@ -1706,6 +1994,11 @@ export type InventoryItemUncheckedCreateWithoutReplacedRecipeLinesInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1725,10 +2018,12 @@ export type InventoryItemUncheckedCreateWithoutReplacedRecipeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileUncheckedCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutReplacedRecipeLinesInput = {
@@ -1754,6 +2049,11 @@ export type InventoryItemUpdateWithoutRecipeLinesInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1774,10 +2074,12 @@ export type InventoryItemUpdateWithoutRecipeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateWithoutRecipeLinesInput = {
@@ -1788,6 +2090,11 @@ export type InventoryItemUncheckedUpdateWithoutRecipeLinesInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1807,10 +2114,12 @@ export type InventoryItemUncheckedUpdateWithoutRecipeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUncheckedUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemUpsertWithoutReplacedRecipeLinesInput = {
@@ -1831,6 +2140,11 @@ export type InventoryItemUpdateWithoutReplacedRecipeLinesInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1851,10 +2165,12 @@ export type InventoryItemUpdateWithoutReplacedRecipeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateWithoutReplacedRecipeLinesInput = {
@@ -1865,6 +2181,11 @@ export type InventoryItemUncheckedUpdateWithoutReplacedRecipeLinesInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1884,6 +2205,184 @@ export type InventoryItemUncheckedUpdateWithoutReplacedRecipeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
+  monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUncheckedUpdateOneWithoutInventoryItemNestedInput
+}
+
+export type InventoryItemCreateWithoutBeanProfileInput = {
+  id?: string
+  code: string
+  name: string
+  category?: string | null
+  type?: $Enums.InventoryItemType
+  nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
+  baseUnit: $Enums.InventoryUnit
+  packageLabel?: string | null
+  packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  openedShelfLifeDays?: number | null
+  onHand?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderLevel?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageUnitCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  outlet: Prisma.OutletCreateNestedOneWithoutInventoryItemsInput
+  recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutInventoryItemInput
+  sizeVariantLines?: Prisma.RecipeSizeVariantLineCreateNestedManyWithoutInventoryItemInput
+  replacedRecipeLines?: Prisma.RecipeLineCreateNestedManyWithoutReplacesInventoryItemInput
+  receiptLines?: Prisma.GoodsReceiptLineCreateNestedManyWithoutInventoryItemInput
+  movements?: Prisma.StockMovementCreateNestedManyWithoutInventoryItemInput
+  purchaseOrderItems?: Prisma.PurchaseOrderItemCreateNestedManyWithoutInventoryItemInput
+  recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
+  transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
+  packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
+  openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
+  monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
+}
+
+export type InventoryItemUncheckedCreateWithoutBeanProfileInput = {
+  id?: string
+  outletId: string
+  code: string
+  name: string
+  category?: string | null
+  type?: $Enums.InventoryItemType
+  nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
+  baseUnit: $Enums.InventoryUnit
+  packageLabel?: string | null
+  packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  openedShelfLifeDays?: number | null
+  onHand?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderLevel?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageUnitCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  sizeVariantLines?: Prisma.RecipeSizeVariantLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutReplacesInventoryItemInput
+  receiptLines?: Prisma.GoodsReceiptLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  movements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutInventoryItemInput
+  purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedCreateNestedManyWithoutInventoryItemInput
+  recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
+  packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
+  openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
+  monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+}
+
+export type InventoryItemCreateOrConnectWithoutBeanProfileInput = {
+  where: Prisma.InventoryItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.InventoryItemCreateWithoutBeanProfileInput, Prisma.InventoryItemUncheckedCreateWithoutBeanProfileInput>
+}
+
+export type InventoryItemUpsertWithoutBeanProfileInput = {
+  update: Prisma.XOR<Prisma.InventoryItemUpdateWithoutBeanProfileInput, Prisma.InventoryItemUncheckedUpdateWithoutBeanProfileInput>
+  create: Prisma.XOR<Prisma.InventoryItemCreateWithoutBeanProfileInput, Prisma.InventoryItemUncheckedCreateWithoutBeanProfileInput>
+  where?: Prisma.InventoryItemWhereInput
+}
+
+export type InventoryItemUpdateToOneWithWhereWithoutBeanProfileInput = {
+  where?: Prisma.InventoryItemWhereInput
+  data: Prisma.XOR<Prisma.InventoryItemUpdateWithoutBeanProfileInput, Prisma.InventoryItemUncheckedUpdateWithoutBeanProfileInput>
+}
+
+export type InventoryItemUpdateWithoutBeanProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
+  nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
+  packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  openedShelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onHand?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderLevel?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageUnitCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryItemsNestedInput
+  recipeLines?: Prisma.RecipeLineUpdateManyWithoutInventoryItemNestedInput
+  sizeVariantLines?: Prisma.RecipeSizeVariantLineUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUpdateManyWithoutReplacesInventoryItemNestedInput
+  receiptLines?: Prisma.GoodsReceiptLineUpdateManyWithoutInventoryItemNestedInput
+  movements?: Prisma.StockMovementUpdateManyWithoutInventoryItemNestedInput
+  purchaseOrderItems?: Prisma.PurchaseOrderItemUpdateManyWithoutInventoryItemNestedInput
+  recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
+  transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
+  packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
+  monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
+}
+
+export type InventoryItemUncheckedUpdateWithoutBeanProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
+  nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
+  packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  openedShelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onHand?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderLevel?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageUnitCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  sizeVariantLines?: Prisma.RecipeSizeVariantLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutReplacesInventoryItemNestedInput
+  receiptLines?: Prisma.GoodsReceiptLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  movements?: Prisma.StockMovementUncheckedUpdateManyWithoutInventoryItemNestedInput
+  purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedUpdateManyWithoutInventoryItemNestedInput
+  recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
+  packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -1897,6 +2396,11 @@ export type InventoryItemCreateWithoutSizeVariantLinesInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1917,10 +2421,12 @@ export type InventoryItemCreateWithoutSizeVariantLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutSizeVariantLinesInput = {
@@ -1931,6 +2437,11 @@ export type InventoryItemUncheckedCreateWithoutSizeVariantLinesInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1950,10 +2461,12 @@ export type InventoryItemUncheckedCreateWithoutSizeVariantLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileUncheckedCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutSizeVariantLinesInput = {
@@ -1979,6 +2492,11 @@ export type InventoryItemUpdateWithoutSizeVariantLinesInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1999,10 +2517,12 @@ export type InventoryItemUpdateWithoutSizeVariantLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateWithoutSizeVariantLinesInput = {
@@ -2013,6 +2533,11 @@ export type InventoryItemUncheckedUpdateWithoutSizeVariantLinesInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2032,10 +2557,12 @@ export type InventoryItemUncheckedUpdateWithoutSizeVariantLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUncheckedUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemCreateWithoutRecipeVersionComponentsInput = {
@@ -2045,6 +2572,11 @@ export type InventoryItemCreateWithoutRecipeVersionComponentsInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2065,10 +2597,12 @@ export type InventoryItemCreateWithoutRecipeVersionComponentsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutRecipeVersionComponentsInput = {
@@ -2079,6 +2613,11 @@ export type InventoryItemUncheckedCreateWithoutRecipeVersionComponentsInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2098,10 +2637,12 @@ export type InventoryItemUncheckedCreateWithoutRecipeVersionComponentsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileUncheckedCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutRecipeVersionComponentsInput = {
@@ -2127,6 +2668,11 @@ export type InventoryItemUpdateWithoutRecipeVersionComponentsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2147,10 +2693,12 @@ export type InventoryItemUpdateWithoutRecipeVersionComponentsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateWithoutRecipeVersionComponentsInput = {
@@ -2161,6 +2709,11 @@ export type InventoryItemUncheckedUpdateWithoutRecipeVersionComponentsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2180,10 +2733,12 @@ export type InventoryItemUncheckedUpdateWithoutRecipeVersionComponentsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUncheckedUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemCreateWithoutTransactionComponentsInput = {
@@ -2193,6 +2748,11 @@ export type InventoryItemCreateWithoutTransactionComponentsInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2213,10 +2773,12 @@ export type InventoryItemCreateWithoutTransactionComponentsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemCreateNestedManyWithoutInventoryItemInput
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutTransactionComponentsInput = {
@@ -2227,6 +2789,11 @@ export type InventoryItemUncheckedCreateWithoutTransactionComponentsInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2246,10 +2813,12 @@ export type InventoryItemUncheckedCreateWithoutTransactionComponentsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedCreateNestedManyWithoutInventoryItemInput
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileUncheckedCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutTransactionComponentsInput = {
@@ -2275,6 +2844,11 @@ export type InventoryItemUpdateWithoutTransactionComponentsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2295,10 +2869,12 @@ export type InventoryItemUpdateWithoutTransactionComponentsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUpdateManyWithoutInventoryItemNestedInput
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateWithoutTransactionComponentsInput = {
@@ -2309,6 +2885,11 @@ export type InventoryItemUncheckedUpdateWithoutTransactionComponentsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2328,10 +2909,12 @@ export type InventoryItemUncheckedUpdateWithoutTransactionComponentsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedUpdateManyWithoutInventoryItemNestedInput
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUncheckedUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemCreateWithoutPurchaseOrderItemsInput = {
@@ -2341,6 +2924,11 @@ export type InventoryItemCreateWithoutPurchaseOrderItemsInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2361,10 +2949,12 @@ export type InventoryItemCreateWithoutPurchaseOrderItemsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutPurchaseOrderItemsInput = {
@@ -2375,6 +2965,11 @@ export type InventoryItemUncheckedCreateWithoutPurchaseOrderItemsInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2394,10 +2989,12 @@ export type InventoryItemUncheckedCreateWithoutPurchaseOrderItemsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileUncheckedCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutPurchaseOrderItemsInput = {
@@ -2423,6 +3020,11 @@ export type InventoryItemUpdateWithoutPurchaseOrderItemsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2443,10 +3045,12 @@ export type InventoryItemUpdateWithoutPurchaseOrderItemsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateWithoutPurchaseOrderItemsInput = {
@@ -2457,6 +3061,11 @@ export type InventoryItemUncheckedUpdateWithoutPurchaseOrderItemsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2476,10 +3085,12 @@ export type InventoryItemUncheckedUpdateWithoutPurchaseOrderItemsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUncheckedUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemCreateWithoutReceiptLinesInput = {
@@ -2489,6 +3100,11 @@ export type InventoryItemCreateWithoutReceiptLinesInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2509,10 +3125,12 @@ export type InventoryItemCreateWithoutReceiptLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutReceiptLinesInput = {
@@ -2523,6 +3141,11 @@ export type InventoryItemUncheckedCreateWithoutReceiptLinesInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2542,10 +3165,12 @@ export type InventoryItemUncheckedCreateWithoutReceiptLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileUncheckedCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutReceiptLinesInput = {
@@ -2571,6 +3196,11 @@ export type InventoryItemUpdateWithoutReceiptLinesInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2591,10 +3221,12 @@ export type InventoryItemUpdateWithoutReceiptLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateWithoutReceiptLinesInput = {
@@ -2605,6 +3237,11 @@ export type InventoryItemUncheckedUpdateWithoutReceiptLinesInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2624,10 +3261,12 @@ export type InventoryItemUncheckedUpdateWithoutReceiptLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUncheckedUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemCreateWithoutReservationsInput = {
@@ -2637,6 +3276,11 @@ export type InventoryItemCreateWithoutReservationsInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2658,9 +3302,11 @@ export type InventoryItemCreateWithoutReservationsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutReservationsInput = {
@@ -2671,6 +3317,11 @@ export type InventoryItemUncheckedCreateWithoutReservationsInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2691,9 +3342,11 @@ export type InventoryItemUncheckedCreateWithoutReservationsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileUncheckedCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutReservationsInput = {
@@ -2719,6 +3372,11 @@ export type InventoryItemUpdateWithoutReservationsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2740,9 +3398,11 @@ export type InventoryItemUpdateWithoutReservationsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateWithoutReservationsInput = {
@@ -2753,6 +3413,11 @@ export type InventoryItemUncheckedUpdateWithoutReservationsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2773,9 +3438,11 @@ export type InventoryItemUncheckedUpdateWithoutReservationsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUncheckedUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemCreateWithoutMovementsInput = {
@@ -2785,6 +3452,11 @@ export type InventoryItemCreateWithoutMovementsInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2805,10 +3477,12 @@ export type InventoryItemCreateWithoutMovementsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutMovementsInput = {
@@ -2819,6 +3493,11 @@ export type InventoryItemUncheckedCreateWithoutMovementsInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2838,10 +3517,12 @@ export type InventoryItemUncheckedCreateWithoutMovementsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileUncheckedCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutMovementsInput = {
@@ -2867,6 +3548,11 @@ export type InventoryItemUpdateWithoutMovementsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2887,10 +3573,12 @@ export type InventoryItemUpdateWithoutMovementsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateWithoutMovementsInput = {
@@ -2901,6 +3589,11 @@ export type InventoryItemUncheckedUpdateWithoutMovementsInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2920,10 +3613,12 @@ export type InventoryItemUncheckedUpdateWithoutMovementsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUncheckedUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemCreateWithoutMonthlyStocktakeLinesInput = {
@@ -2933,6 +3628,11 @@ export type InventoryItemCreateWithoutMonthlyStocktakeLinesInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2954,9 +3654,11 @@ export type InventoryItemCreateWithoutMonthlyStocktakeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemUncheckedCreateWithoutMonthlyStocktakeLinesInput = {
@@ -2967,6 +3669,11 @@ export type InventoryItemUncheckedCreateWithoutMonthlyStocktakeLinesInput = {
   category?: string | null
   type?: $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
   baseUnit: $Enums.InventoryUnit
   packageLabel?: string | null
   packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -2987,9 +3694,11 @@ export type InventoryItemUncheckedCreateWithoutMonthlyStocktakeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileUncheckedCreateNestedOneWithoutInventoryItemInput
 }
 
 export type InventoryItemCreateOrConnectWithoutMonthlyStocktakeLinesInput = {
@@ -3015,6 +3724,187 @@ export type InventoryItemUpdateWithoutMonthlyStocktakeLinesInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
+  packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  openedShelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onHand?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderLevel?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageUnitCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  outlet?: Prisma.OutletUpdateOneRequiredWithoutInventoryItemsNestedInput
+  recipeLines?: Prisma.RecipeLineUpdateManyWithoutInventoryItemNestedInput
+  sizeVariantLines?: Prisma.RecipeSizeVariantLineUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUpdateManyWithoutReplacesInventoryItemNestedInput
+  receiptLines?: Prisma.GoodsReceiptLineUpdateManyWithoutInventoryItemNestedInput
+  movements?: Prisma.StockMovementUpdateManyWithoutInventoryItemNestedInput
+  purchaseOrderItems?: Prisma.PurchaseOrderItemUpdateManyWithoutInventoryItemNestedInput
+  recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
+  transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
+  packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUpdateOneWithoutInventoryItemNestedInput
+}
+
+export type InventoryItemUncheckedUpdateWithoutMonthlyStocktakeLinesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
+  nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
+  packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  openedShelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onHand?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderLevel?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageUnitCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  sizeVariantLines?: Prisma.RecipeSizeVariantLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutReplacesInventoryItemNestedInput
+  receiptLines?: Prisma.GoodsReceiptLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  movements?: Prisma.StockMovementUncheckedUpdateManyWithoutInventoryItemNestedInput
+  purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedUpdateManyWithoutInventoryItemNestedInput
+  recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
+  packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUncheckedUpdateOneWithoutInventoryItemNestedInput
+}
+
+export type InventoryItemCreateWithoutBrewSamplesInput = {
+  id?: string
+  code: string
+  name: string
+  category?: string | null
+  type?: $Enums.InventoryItemType
+  nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
+  baseUnit: $Enums.InventoryUnit
+  packageLabel?: string | null
+  packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  openedShelfLifeDays?: number | null
+  onHand?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderLevel?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageUnitCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  outlet: Prisma.OutletCreateNestedOneWithoutInventoryItemsInput
+  recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutInventoryItemInput
+  sizeVariantLines?: Prisma.RecipeSizeVariantLineCreateNestedManyWithoutInventoryItemInput
+  replacedRecipeLines?: Prisma.RecipeLineCreateNestedManyWithoutReplacesInventoryItemInput
+  receiptLines?: Prisma.GoodsReceiptLineCreateNestedManyWithoutInventoryItemInput
+  movements?: Prisma.StockMovementCreateNestedManyWithoutInventoryItemInput
+  purchaseOrderItems?: Prisma.PurchaseOrderItemCreateNestedManyWithoutInventoryItemInput
+  recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
+  transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
+  packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
+  openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
+  modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
+  monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileCreateNestedOneWithoutInventoryItemInput
+}
+
+export type InventoryItemUncheckedCreateWithoutBrewSamplesInput = {
+  id?: string
+  outletId: string
+  code: string
+  name: string
+  category?: string | null
+  type?: $Enums.InventoryItemType
+  nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
+  baseUnit: $Enums.InventoryUnit
+  packageLabel?: string | null
+  packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  openedShelfLifeDays?: number | null
+  onHand?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderLevel?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageUnitCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  sizeVariantLines?: Prisma.RecipeSizeVariantLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutReplacesInventoryItemInput
+  receiptLines?: Prisma.GoodsReceiptLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  movements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutInventoryItemInput
+  purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedCreateNestedManyWithoutInventoryItemInput
+  recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
+  packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
+  openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
+  monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
+  beanProfile?: Prisma.BeanProfileUncheckedCreateNestedOneWithoutInventoryItemInput
+}
+
+export type InventoryItemCreateOrConnectWithoutBrewSamplesInput = {
+  where: Prisma.InventoryItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.InventoryItemCreateWithoutBrewSamplesInput, Prisma.InventoryItemUncheckedCreateWithoutBrewSamplesInput>
+}
+
+export type InventoryItemUpsertWithoutBrewSamplesInput = {
+  update: Prisma.XOR<Prisma.InventoryItemUpdateWithoutBrewSamplesInput, Prisma.InventoryItemUncheckedUpdateWithoutBrewSamplesInput>
+  create: Prisma.XOR<Prisma.InventoryItemCreateWithoutBrewSamplesInput, Prisma.InventoryItemUncheckedCreateWithoutBrewSamplesInput>
+  where?: Prisma.InventoryItemWhereInput
+}
+
+export type InventoryItemUpdateToOneWithWhereWithoutBrewSamplesInput = {
+  where?: Prisma.InventoryItemWhereInput
+  data: Prisma.XOR<Prisma.InventoryItemUpdateWithoutBrewSamplesInput, Prisma.InventoryItemUncheckedUpdateWithoutBrewSamplesInput>
+}
+
+export type InventoryItemUpdateWithoutBrewSamplesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
+  nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -3039,9 +3929,11 @@ export type InventoryItemUpdateWithoutMonthlyStocktakeLinesInput = {
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
+  monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUpdateOneWithoutInventoryItemNestedInput
 }
 
-export type InventoryItemUncheckedUpdateWithoutMonthlyStocktakeLinesInput = {
+export type InventoryItemUncheckedUpdateWithoutBrewSamplesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   outletId?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3049,91 +3941,11 @@ export type InventoryItemUncheckedUpdateWithoutMonthlyStocktakeLinesInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
-  packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  openedShelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  onHand?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  reorderLevel?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  averageUnitCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
-  sizeVariantLines?: Prisma.RecipeSizeVariantLineUncheckedUpdateManyWithoutInventoryItemNestedInput
-  replacedRecipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutReplacesInventoryItemNestedInput
-  receiptLines?: Prisma.GoodsReceiptLineUncheckedUpdateManyWithoutInventoryItemNestedInput
-  movements?: Prisma.StockMovementUncheckedUpdateManyWithoutInventoryItemNestedInput
-  purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedUpdateManyWithoutInventoryItemNestedInput
-  recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
-  transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
-  packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
-  openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
-  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
-  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
-}
-
-export type InventoryItemCreateManyOutletInput = {
-  id?: string
-  code: string
-  name: string
-  category?: string | null
-  type?: $Enums.InventoryItemType
-  nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  baseUnit: $Enums.InventoryUnit
-  packageLabel?: string | null
-  packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  openedShelfLifeDays?: number | null
-  onHand?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  reorderLevel?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  averageUnitCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  isActive?: boolean
-  createdAt?: Date | string
-  updatedAt?: Date | string
-}
-
-export type InventoryItemUpdateWithoutOutletInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
-  nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
-  packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  openedShelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  onHand?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  reorderLevel?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  averageUnitCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  recipeLines?: Prisma.RecipeLineUpdateManyWithoutInventoryItemNestedInput
-  sizeVariantLines?: Prisma.RecipeSizeVariantLineUpdateManyWithoutInventoryItemNestedInput
-  replacedRecipeLines?: Prisma.RecipeLineUpdateManyWithoutReplacesInventoryItemNestedInput
-  receiptLines?: Prisma.GoodsReceiptLineUpdateManyWithoutInventoryItemNestedInput
-  movements?: Prisma.StockMovementUpdateManyWithoutInventoryItemNestedInput
-  purchaseOrderItems?: Prisma.PurchaseOrderItemUpdateManyWithoutInventoryItemNestedInput
-  recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
-  transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
-  packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
-  openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
-  reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
-  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
-  monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
-}
-
-export type InventoryItemUncheckedUpdateWithoutOutletInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  code?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
-  nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -3158,6 +3970,112 @@ export type InventoryItemUncheckedUpdateWithoutOutletInput = {
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUncheckedUpdateOneWithoutInventoryItemNestedInput
+}
+
+export type InventoryItemCreateManyOutletInput = {
+  id?: string
+  code: string
+  name: string
+  category?: string | null
+  type?: $Enums.InventoryItemType
+  nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: $Enums.BeanSpecies | null
+  roastLevel?: $Enums.RoastLevel | null
+  process?: string | null
+  nutritionSource?: $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Date | string | null
+  baseUnit: $Enums.InventoryUnit
+  packageLabel?: string | null
+  packageQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  openedShelfLifeDays?: number | null
+  onHand?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderLevel?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageUnitCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type InventoryItemUpdateWithoutOutletInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
+  nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
+  packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  openedShelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onHand?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderLevel?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageUnitCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recipeLines?: Prisma.RecipeLineUpdateManyWithoutInventoryItemNestedInput
+  sizeVariantLines?: Prisma.RecipeSizeVariantLineUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUpdateManyWithoutReplacesInventoryItemNestedInput
+  receiptLines?: Prisma.GoodsReceiptLineUpdateManyWithoutInventoryItemNestedInput
+  movements?: Prisma.StockMovementUpdateManyWithoutInventoryItemNestedInput
+  purchaseOrderItems?: Prisma.PurchaseOrderItemUpdateManyWithoutInventoryItemNestedInput
+  recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
+  transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
+  packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
+  modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
+  monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUpdateOneWithoutInventoryItemNestedInput
+}
+
+export type InventoryItemUncheckedUpdateWithoutOutletInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
+  nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
+  packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  openedShelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  onHand?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reservedQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  reorderLevel?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageUnitCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  sizeVariantLines?: Prisma.RecipeSizeVariantLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  replacedRecipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutReplacesInventoryItemNestedInput
+  receiptLines?: Prisma.GoodsReceiptLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  movements?: Prisma.StockMovementUncheckedUpdateManyWithoutInventoryItemNestedInput
+  purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedUpdateManyWithoutInventoryItemNestedInput
+  recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
+  transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
+  packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
+  modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
+  monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
+  beanProfile?: Prisma.BeanProfileUncheckedUpdateOneWithoutInventoryItemNestedInput
 }
 
 export type InventoryItemUncheckedUpdateManyWithoutOutletInput = {
@@ -3167,6 +4085,11 @@ export type InventoryItemUncheckedUpdateManyWithoutOutletInput = {
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumInventoryItemTypeFieldUpdateOperationsInput | $Enums.InventoryItemType
   nutrition?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  beanSpecies?: Prisma.NullableEnumBeanSpeciesFieldUpdateOperationsInput | $Enums.BeanSpecies | null
+  roastLevel?: Prisma.NullableEnumRoastLevelFieldUpdateOperationsInput | $Enums.RoastLevel | null
+  process?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nutritionSource?: Prisma.NullableEnumNutritionSourceFieldUpdateOperationsInput | $Enums.NutritionSource | null
+  nutritionVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   baseUnit?: Prisma.EnumInventoryUnitFieldUpdateOperationsInput | $Enums.InventoryUnit
   packageLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   packageQuantity?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -3195,6 +4118,7 @@ export type InventoryItemCountOutputType = {
   recipeVersionComponents: number
   transactionComponents: number
   packageLots: number
+  brewSamples: number
   openedPackages: number
   reservations: number
   modifierOptions: number
@@ -3211,6 +4135,7 @@ export type InventoryItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Ext
   recipeVersionComponents?: boolean | InventoryItemCountOutputTypeCountRecipeVersionComponentsArgs
   transactionComponents?: boolean | InventoryItemCountOutputTypeCountTransactionComponentsArgs
   packageLots?: boolean | InventoryItemCountOutputTypeCountPackageLotsArgs
+  brewSamples?: boolean | InventoryItemCountOutputTypeCountBrewSamplesArgs
   openedPackages?: boolean | InventoryItemCountOutputTypeCountOpenedPackagesArgs
   reservations?: boolean | InventoryItemCountOutputTypeCountReservationsArgs
   modifierOptions?: boolean | InventoryItemCountOutputTypeCountModifierOptionsArgs
@@ -3293,6 +4218,13 @@ export type InventoryItemCountOutputTypeCountPackageLotsArgs<ExtArgs extends run
 /**
  * InventoryItemCountOutputType without action
  */
+export type InventoryItemCountOutputTypeCountBrewSamplesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BrewSampleWhereInput
+}
+
+/**
+ * InventoryItemCountOutputType without action
+ */
 export type InventoryItemCountOutputTypeCountOpenedPackagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.OpenedInventoryPackageWhereInput
 }
@@ -3327,6 +4259,11 @@ export type InventoryItemSelect<ExtArgs extends runtime.Types.Extensions.Interna
   category?: boolean
   type?: boolean
   nutrition?: boolean
+  beanSpecies?: boolean
+  roastLevel?: boolean
+  process?: boolean
+  nutritionSource?: boolean
+  nutritionVerifiedAt?: boolean
   baseUnit?: boolean
   packageLabel?: boolean
   packageQuantity?: boolean
@@ -3348,10 +4285,12 @@ export type InventoryItemSelect<ExtArgs extends runtime.Types.Extensions.Interna
   recipeVersionComponents?: boolean | Prisma.InventoryItem$recipeVersionComponentsArgs<ExtArgs>
   transactionComponents?: boolean | Prisma.InventoryItem$transactionComponentsArgs<ExtArgs>
   packageLots?: boolean | Prisma.InventoryItem$packageLotsArgs<ExtArgs>
+  brewSamples?: boolean | Prisma.InventoryItem$brewSamplesArgs<ExtArgs>
   openedPackages?: boolean | Prisma.InventoryItem$openedPackagesArgs<ExtArgs>
   reservations?: boolean | Prisma.InventoryItem$reservationsArgs<ExtArgs>
   modifierOptions?: boolean | Prisma.InventoryItem$modifierOptionsArgs<ExtArgs>
   monthlyStocktakeLines?: boolean | Prisma.InventoryItem$monthlyStocktakeLinesArgs<ExtArgs>
+  beanProfile?: boolean | Prisma.InventoryItem$beanProfileArgs<ExtArgs>
   _count?: boolean | Prisma.InventoryItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inventoryItem"]>
 
@@ -3363,6 +4302,11 @@ export type InventoryItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   category?: boolean
   type?: boolean
   nutrition?: boolean
+  beanSpecies?: boolean
+  roastLevel?: boolean
+  process?: boolean
+  nutritionSource?: boolean
+  nutritionVerifiedAt?: boolean
   baseUnit?: boolean
   packageLabel?: boolean
   packageQuantity?: boolean
@@ -3385,6 +4329,11 @@ export type InventoryItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   category?: boolean
   type?: boolean
   nutrition?: boolean
+  beanSpecies?: boolean
+  roastLevel?: boolean
+  process?: boolean
+  nutritionSource?: boolean
+  nutritionVerifiedAt?: boolean
   baseUnit?: boolean
   packageLabel?: boolean
   packageQuantity?: boolean
@@ -3407,6 +4356,11 @@ export type InventoryItemSelectScalar = {
   category?: boolean
   type?: boolean
   nutrition?: boolean
+  beanSpecies?: boolean
+  roastLevel?: boolean
+  process?: boolean
+  nutritionSource?: boolean
+  nutritionVerifiedAt?: boolean
   baseUnit?: boolean
   packageLabel?: boolean
   packageQuantity?: boolean
@@ -3420,7 +4374,7 @@ export type InventoryItemSelectScalar = {
   updatedAt?: boolean
 }
 
-export type InventoryItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "code" | "name" | "category" | "type" | "nutrition" | "baseUnit" | "packageLabel" | "packageQuantity" | "openedShelfLifeDays" | "onHand" | "reservedQuantity" | "reorderLevel" | "averageUnitCost" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["inventoryItem"]>
+export type InventoryItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "code" | "name" | "category" | "type" | "nutrition" | "beanSpecies" | "roastLevel" | "process" | "nutritionSource" | "nutritionVerifiedAt" | "baseUnit" | "packageLabel" | "packageQuantity" | "openedShelfLifeDays" | "onHand" | "reservedQuantity" | "reorderLevel" | "averageUnitCost" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["inventoryItem"]>
 export type InventoryItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   recipeLines?: boolean | Prisma.InventoryItem$recipeLinesArgs<ExtArgs>
@@ -3432,10 +4386,12 @@ export type InventoryItemInclude<ExtArgs extends runtime.Types.Extensions.Intern
   recipeVersionComponents?: boolean | Prisma.InventoryItem$recipeVersionComponentsArgs<ExtArgs>
   transactionComponents?: boolean | Prisma.InventoryItem$transactionComponentsArgs<ExtArgs>
   packageLots?: boolean | Prisma.InventoryItem$packageLotsArgs<ExtArgs>
+  brewSamples?: boolean | Prisma.InventoryItem$brewSamplesArgs<ExtArgs>
   openedPackages?: boolean | Prisma.InventoryItem$openedPackagesArgs<ExtArgs>
   reservations?: boolean | Prisma.InventoryItem$reservationsArgs<ExtArgs>
   modifierOptions?: boolean | Prisma.InventoryItem$modifierOptionsArgs<ExtArgs>
   monthlyStocktakeLines?: boolean | Prisma.InventoryItem$monthlyStocktakeLinesArgs<ExtArgs>
+  beanProfile?: boolean | Prisma.InventoryItem$beanProfileArgs<ExtArgs>
   _count?: boolean | Prisma.InventoryItemCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InventoryItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3458,10 +4414,12 @@ export type $InventoryItemPayload<ExtArgs extends runtime.Types.Extensions.Inter
     recipeVersionComponents: Prisma.$MenuRecipeVersionComponentPayload<ExtArgs>[]
     transactionComponents: Prisma.$TransactionItemComponentPayload<ExtArgs>[]
     packageLots: Prisma.$InventoryPackageLotPayload<ExtArgs>[]
+    brewSamples: Prisma.$BrewSamplePayload<ExtArgs>[]
     openedPackages: Prisma.$OpenedInventoryPackagePayload<ExtArgs>[]
     reservations: Prisma.$InventoryReservationPayload<ExtArgs>[]
     modifierOptions: Prisma.$ModifierOptionPayload<ExtArgs>[]
     monthlyStocktakeLines: Prisma.$MonthlyStocktakeLinePayload<ExtArgs>[]
+    beanProfile: Prisma.$BeanProfilePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3471,6 +4429,11 @@ export type $InventoryItemPayload<ExtArgs extends runtime.Types.Extensions.Inter
     category: string | null
     type: $Enums.InventoryItemType
     nutrition: runtime.JsonValue | null
+    beanSpecies: $Enums.BeanSpecies | null
+    roastLevel: $Enums.RoastLevel | null
+    process: string | null
+    nutritionSource: $Enums.NutritionSource | null
+    nutritionVerifiedAt: Date | null
     baseUnit: $Enums.InventoryUnit
     packageLabel: string | null
     packageQuantity: runtime.Decimal | null
@@ -3886,10 +4849,12 @@ export interface Prisma__InventoryItemClient<T, Null = never, ExtArgs extends ru
   recipeVersionComponents<T extends Prisma.InventoryItem$recipeVersionComponentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$recipeVersionComponentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MenuRecipeVersionComponentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   transactionComponents<T extends Prisma.InventoryItem$transactionComponentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$transactionComponentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransactionItemComponentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   packageLots<T extends Prisma.InventoryItem$packageLotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$packageLotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryPackageLotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  brewSamples<T extends Prisma.InventoryItem$brewSamplesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$brewSamplesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BrewSamplePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   openedPackages<T extends Prisma.InventoryItem$openedPackagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$openedPackagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OpenedInventoryPackagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reservations<T extends Prisma.InventoryItem$reservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$reservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   modifierOptions<T extends Prisma.InventoryItem$modifierOptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$modifierOptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ModifierOptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   monthlyStocktakeLines<T extends Prisma.InventoryItem$monthlyStocktakeLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$monthlyStocktakeLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MonthlyStocktakeLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  beanProfile<T extends Prisma.InventoryItem$beanProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$beanProfileArgs<ExtArgs>>): Prisma.Prisma__BeanProfileClient<runtime.Types.Result.GetResult<Prisma.$BeanProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3926,6 +4891,11 @@ export interface InventoryItemFieldRefs {
   readonly category: Prisma.FieldRef<"InventoryItem", 'String'>
   readonly type: Prisma.FieldRef<"InventoryItem", 'InventoryItemType'>
   readonly nutrition: Prisma.FieldRef<"InventoryItem", 'Json'>
+  readonly beanSpecies: Prisma.FieldRef<"InventoryItem", 'BeanSpecies'>
+  readonly roastLevel: Prisma.FieldRef<"InventoryItem", 'RoastLevel'>
+  readonly process: Prisma.FieldRef<"InventoryItem", 'String'>
+  readonly nutritionSource: Prisma.FieldRef<"InventoryItem", 'NutritionSource'>
+  readonly nutritionVerifiedAt: Prisma.FieldRef<"InventoryItem", 'DateTime'>
   readonly baseUnit: Prisma.FieldRef<"InventoryItem", 'InventoryUnit'>
   readonly packageLabel: Prisma.FieldRef<"InventoryItem", 'String'>
   readonly packageQuantity: Prisma.FieldRef<"InventoryItem", 'Decimal'>
@@ -4554,6 +5524,30 @@ export type InventoryItem$packageLotsArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 /**
+ * InventoryItem.brewSamples
+ */
+export type InventoryItem$brewSamplesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BrewSample
+   */
+  select?: Prisma.BrewSampleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BrewSample
+   */
+  omit?: Prisma.BrewSampleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BrewSampleInclude<ExtArgs> | null
+  where?: Prisma.BrewSampleWhereInput
+  orderBy?: Prisma.BrewSampleOrderByWithRelationInput | Prisma.BrewSampleOrderByWithRelationInput[]
+  cursor?: Prisma.BrewSampleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BrewSampleScalarFieldEnum | Prisma.BrewSampleScalarFieldEnum[]
+}
+
+/**
  * InventoryItem.openedPackages
  */
 export type InventoryItem$openedPackagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4647,6 +5641,25 @@ export type InventoryItem$monthlyStocktakeLinesArgs<ExtArgs extends runtime.Type
   take?: number
   skip?: number
   distinct?: Prisma.MonthlyStocktakeLineScalarFieldEnum | Prisma.MonthlyStocktakeLineScalarFieldEnum[]
+}
+
+/**
+ * InventoryItem.beanProfile
+ */
+export type InventoryItem$beanProfileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BeanProfile
+   */
+  select?: Prisma.BeanProfileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BeanProfile
+   */
+  omit?: Prisma.BeanProfileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BeanProfileInclude<ExtArgs> | null
+  where?: Prisma.BeanProfileWhereInput
 }
 
 /**

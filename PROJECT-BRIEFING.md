@@ -64,6 +64,6 @@ Root `package.json` meneruskan perintah workspace untuk build/test/lint/db/outle
 - Belum ada layar Flutter untuk PO manual, hari libur, dan biaya operasional (API-only).
 - Belum ada konsolidasi lintas outlet, consent management, atau data mart terkurasi terpisah.
 - Prakiraan belum dipakai untuk reorder point; saran restock masih berbasis aturan.
-- Staff management masih API-only; reset password self-service tidak ada.
+- Akun staf dikelola tim developer lewat API (`/auth/staff`) sebagai alat internal, bukan fitur Owner di aplikasi kasir; reset password self-service tidak ada.
 - Pajak 11% masih hardcoded; QRIS tidak diverifikasi provider.
 - Image API belum diberi tag per environment/commit; rollback masih mengandalkan checkout commit lama.

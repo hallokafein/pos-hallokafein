@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../shared/app_theme.dart';
+import '../../shared/skeleton.dart';
 import 'inventory_format.dart';
 import 'pos_api_client.dart';
 import 'pos_models.dart';
@@ -559,32 +560,17 @@ class _InventoryReportSkeleton extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _SkeletonBlock(width: 170, height: 20),
+                const SkeletonBlock(width: 170, height: 20),
                 const SizedBox(height: 8),
-                const _SkeletonBlock(width: 235, height: 12),
+                const SkeletonBlock(width: 235, height: 12),
                 const SizedBox(height: 18),
                 for (var index = 0; index < 4; index++) ...[
-                  const _SkeletonBlock(width: double.infinity, height: 104),
+                  const SkeletonBlock(width: double.infinity, height: 104),
                   const SizedBox(height: 10),
                 ],
               ],
             ),
           ),
-        ),
-      );
-}
-
-class _SkeletonBlock extends StatelessWidget {
-  const _SkeletonBlock({required this.width, required this.height});
-  final double width;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-        child: Container(
-          width: width,
-          height: height,
-          decoration: const BoxDecoration(color: AppPalette.surfaceSoft),
         ),
       );
 }

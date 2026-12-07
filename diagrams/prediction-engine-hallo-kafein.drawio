@@ -1,0 +1,220 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" version="24.7.17" type="device">
+  <diagram id="prediction-engine-flow" name="Alur Mesin Prediksi">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1880" pageHeight="1300" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="MESIN PREDIKSI HALLO.KAFEIN — ALUR DATA &amp; MODEL" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;fontColor=#111827;" vertex="1" parent="1">
+          <mxGeometry x="40" y="8" width="900" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Sumber: apps/api/docs/prediction-engine-lengkap.md" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#6B7280;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="14" width="690" height="20" as="geometry" />
+        </mxCell>
+
+        
+        <mxCell id="band1" value="1 · Sumber data (OLTP)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F9FAFB;strokeColor=#D1D5DB;dashed=1;verticalAlign=top;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#374151;" vertex="1" parent="1">
+          <mxGeometry x="40" y="50" width="320" height="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="band2" value="2 · Warehouse &amp; ETL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F9FAFB;strokeColor=#D1D5DB;dashed=1;verticalAlign=top;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#374151;" vertex="1" parent="1">
+          <mxGeometry x="400" y="50" width="320" height="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="band3" value="3 · API NestJS (orkestrasi)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F9FAFB;strokeColor=#D1D5DB;dashed=1;verticalAlign=top;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#374151;" vertex="1" parent="1">
+          <mxGeometry x="760" y="50" width="320" height="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="band4" value="4 · Layanan Python (ML)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F9FAFB;strokeColor=#D1D5DB;dashed=1;verticalAlign=top;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#374151;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="50" width="320" height="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="band5" value="5 · Kontrak HTTP &amp; konsumen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F9FAFB;strokeColor=#D1D5DB;dashed=1;verticalAlign=top;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#374151;" vertex="1" parent="1">
+          <mxGeometry x="1480" y="50" width="320" height="1150" as="geometry" />
+        </mxCell>
+
+        
+        <mxCell id="pos" value="Aplikasi kasir Flutter&lt;br&gt;apps/mobile (POS)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="50" y="100" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="api-tx" value="API transaksi NestJS&lt;br&gt;POST /orders" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6B7280;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="50" y="210" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="pg" value="PostgreSQL — skema public&lt;br&gt;orders · order_lines&lt;br&gt;stock_movements&lt;br&gt;order_financial_events" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="50" y="320" width="300" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="note-tx" value="Pemotongan stok ditulis saat transaksi&lt;br&gt;(kind='SALE_CONSUMPTION')" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;dashed=1;fontSize=11;fontColor=#6B7280;" vertex="1" parent="1">
+          <mxGeometry x="50" y="490" width="300" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="note-guard" value="Tidak ada panggilan ML di jalur kasir.&lt;br&gt;Semua endpoint prediksi di balik&lt;br&gt;AuthGuard + OwnerGuard (read-only)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#F59E0B;dashed=1;fontSize=11;fontColor=#92400E;" vertex="1" parent="1">
+          <mxGeometry x="50" y="600" width="300" height="80" as="geometry" />
+        </mxCell>
+
+        
+        <mxCell id="etl" value="analytics-etl.ts&lt;br&gt;watermark per job + outlet&lt;br&gt;lookback 2 hari&lt;br&gt;ON CONFLICT DO UPDATE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF2FF;strokeColor=#4F46E5;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="410" y="100" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="fact-sale" value="analytics.fact_sale_line&lt;br&gt;1 baris per order line" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF2FF;strokeColor=#4F46E5;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="410" y="240" width="300" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="fact-fin" value="analytics.fact_financial_event&lt;br&gt;VOID / REFUND" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF2FF;strokeColor=#4F46E5;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="410" y="320" width="300" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="fact-stock" value="analytics.fact_stock_movement&lt;br&gt;local_day = created_at AT TIME ZONE outlet" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF2FF;strokeColor=#4F46E5;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="410" y="400" width="300" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="dim" value="analytics.dim_inventory_item&lt;br&gt;snapshot bahan + satuan dasar" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF2FF;strokeColor=#4F46E5;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="410" y="480" width="300" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="views" value="View analitik&lt;br&gt;v_stock_consumption_daily&lt;br&gt;v_sales_daily · v_menu_monthly&lt;br&gt;v_refund_daily" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0E7FF;strokeColor=#4338CA;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="410" y="580" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="note-void" value="Order dengan event VOID dikecualikan;&lt;br&gt;REFUND tetap dihitung sebagai pemakaian." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;dashed=1;fontSize=11;fontColor=#6B7280;" vertex="1" parent="1">
+          <mxGeometry x="410" y="710" width="300" height="60" as="geometry" />
+        </mxCell>
+
+        
+        <mxCell id="svc-forecast" value="forecast.service.ts&lt;br&gt;getConsumptionSeries&lt;br&gt;toDailySeries (padatkan 120 hari)&lt;br&gt;ambang: minimal 14 hari berisi data" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="770" y="100" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="client" value="forecast-client.ts&lt;br&gt;POST /evaluate · timeout 15 000 ms&lt;br&gt;400 → 400 · gagal/timeout → 503" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#047857;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="770" y="240" width="300" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="svc-sales" value="sales-forecast.service.ts&lt;br&gt;limit 3 (rentang 1–5)&lt;br&gt;MIN_ACTIVE_DAYS = 14" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="770" y="370" width="300" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="svc-restock" value="restock.service.ts&lt;br&gt;restock-rules.ts&lt;br&gt;28 / 7 / 30 hari · URGENT &lt; 7 hari" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="770" y="490" width="300" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="svc-insight" value="Insight di forecast.service.ts&lt;br&gt;pola hari dalam minggu · anomali σ&lt;br&gt;proyeksi stok (coverDays)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="770" y="610" width="300" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="baseline-ts" value="forecast-baseline.ts&lt;br&gt;MA-7 / MA-28 sebagai pembanding" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#059669;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="770" y="730" width="300" height="70" as="geometry" />
+        </mxCell>
+
+        
+        <mxCell id="http" value="forecast_rf.py serve&lt;br&gt;POST /evaluate @ :8001&lt;br&gt;internal, tanpa autentikasi" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="100" width="300" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="features" value="features_for&lt;br&gt;weekday · lag-1 · MA-7 · MA-28&lt;br&gt;X: (N−28) × 4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="220" width="300" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="rf" value="RandomForestRegressor&lt;br&gt;200 pohon · min_samples_leaf=2&lt;br&gt;random_state=42" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDE68A;strokeColor=#B45309;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="340" width="300" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="eval" value="evaluate — walk-forward 3 × 14 hari&lt;br&gt;RF vs baseline MA-7 / MA-28&lt;br&gt;MAE · RMSE · MAPE (hari nol dilewati)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="460" width="300" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="pred" value="predict_future&lt;br&gt;14 langkah rekursif&lt;br&gt;prediksi di-clip ≥ 0" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="580" width="300" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="note-train" value="Model dilatih ulang di memori pada setiap&lt;br&gt;permintaan; tidak ada artefak tersimpan." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9CA3AF;dashed=1;fontSize=11;fontColor=#6B7280;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="810" width="300" height="60" as="geometry" />
+        </mxCell>
+
+        
+        <mxCell id="ep-forecast" value="GET /analytics/forecast&lt;br&gt;?inventoryItemId=" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1490" y="100" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ep-sales" value="GET /analytics/sales-forecast&lt;br&gt;?limit=" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1490" y="200" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ep-restock" value="GET /analytics/restock-suggestions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1490" y="300" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ep-usage" value="GET /analytics/item-usage" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1490" y="400" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ep-fresh" value="GET /analytics/freshness&lt;br&gt;watermark ETL (tanpa ML)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1490" y="500" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="mobile" value="queue_history_screen.dart&lt;br&gt;kartu prediksi dimuat on-demand&lt;br&gt;(bukan saat layar dibuka)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7C3AED;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1490" y="620" width="300" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="chart" value="forecast_chart.dart&lt;br&gt;aktual · RF putus-putus&lt;br&gt;MA-7 · MA-28" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#6D28D9;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1490" y="760" width="300" height="90" as="geometry" />
+        </mxCell>
+
+        
+        <mxCell id="e-pos-api" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#374151;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="pos" target="api-tx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-api-pg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#374151;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="api-tx" target="pg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-pg-etl" value="INSERT / UPSERT" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#4F46E5;fontSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="pg" target="etl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-etl-sale" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#4F46E5;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="etl" target="fact-sale">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-etl-stock" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#4F46E5;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="etl" target="fact-stock">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-etl-fin" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#4F46E5;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="etl" target="fact-fin">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-sale-view" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#4F46E5;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="fact-sale" target="views">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-stock-view" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#4F46E5;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="fact-stock" target="views">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-fin-view" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#4F46E5;fontSize=10;edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="fact-fin" target="views">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-view-forecast" value="deret sparse" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#059669;fontSize=10;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="views" target="svc-forecast">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-view-sales" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#059669;fontSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="views" target="svc-sales">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-view-restock" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#059669;fontSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="views" target="svc-restock">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-view-insight" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#059669;fontSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="views" target="svc-insight">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-forecast-client" value="days + quantities" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#047857;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="svc-forecast" target="client">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-client-http" value="HTTP JSON" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#B45309;strokeWidth=2;fontSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="client" target="http">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-http-features" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#D97706;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="http" target="features">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-features-rf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#D97706;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="features" target="rf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-rf-eval" value="uji walk-forward" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#D97706;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="rf" target="eval">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-eval-pred" value="model akhir" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#D97706;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="eval" target="pred">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-forecast-ep" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0369A1;fontSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="svc-forecast" target="ep-forecast">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-sales-ep" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0369A1;fontSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="svc-sales" target="ep-sales">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-restock-ep" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0369A1;fontSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="svc-restock" target="ep-restock">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-insight-ep" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0369A1;fontSize=10;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="svc-insight" target="ep-usage">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-sales-mobile" value="fetchSalesForecast" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#7C3AED;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="ep-sales" target="mobile">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-mobile-chart" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#7C3AED;fontSize=10;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="mobile" target="chart">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        
+        <mxCell id="footnote" value="Konstanta kunci: riwayat 120 hari (berakhir kemarin, zona waktu outlet) · horizon 14 hari · 3 fold × 14 hari = 42 prediksi uji · ambang minimal 14 hari berisi data · restock 28/7/30 hari" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#4B5563;fillColor=#F3F4F6;rounded=1;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1220" width="1760" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

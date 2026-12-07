@@ -1895,6 +1895,10 @@ class _FakeBaristaInventoryApi extends PosApiClient {
     double? packageQuantity,
     int? openedShelfLifeDays,
     Map<String, Object?>? nutrition,
+    String? nutritionSource,
+    String? beanSpecies,
+    String? roastLevel,
+    String? process,
     String type = 'UNCATEGORIZED',
   }) async {
     createdItems.add(name);

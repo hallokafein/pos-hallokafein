@@ -238,6 +238,8 @@ export type UserWhereInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineListRelationFilter
   stocktakeEvents?: Prisma.MonthlyStocktakeEventListRelationFilter
   openedPackages?: Prisma.OpenedInventoryPackageListRelationFilter
+  brewSamples?: Prisma.BrewSampleListRelationFilter
+  brewRatings?: Prisma.BrewRatingListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -267,6 +269,8 @@ export type UserOrderByWithRelationInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineOrderByRelationAggregateInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventOrderByRelationAggregateInput
   openedPackages?: Prisma.OpenedInventoryPackageOrderByRelationAggregateInput
+  brewSamples?: Prisma.BrewSampleOrderByRelationAggregateInput
+  brewRatings?: Prisma.BrewRatingOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -300,6 +304,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineListRelationFilter
   stocktakeEvents?: Prisma.MonthlyStocktakeEventListRelationFilter
   openedPackages?: Prisma.OpenedInventoryPackageListRelationFilter
+  brewSamples?: Prisma.BrewSampleListRelationFilter
+  brewRatings?: Prisma.BrewRatingListRelationFilter
 }, "id" | "email" | "id_outletId">
 
 export type UserOrderByWithAggregationInput = {
@@ -360,6 +366,8 @@ export type UserCreateInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingCreateNestedManyWithoutPanelistInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -388,6 +396,8 @@ export type UserUncheckedCreateInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingUncheckedCreateNestedManyWithoutPanelistInput
 }
 
 export type UserUpdateInput = {
@@ -416,6 +426,8 @@ export type UserUpdateInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -444,6 +456,8 @@ export type UserUncheckedUpdateInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUncheckedUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -836,6 +850,36 @@ export type UserUpdateOneWithoutStocktakeEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutStocktakeEventsInput, Prisma.UserUpdateWithoutStocktakeEventsInput>, Prisma.UserUncheckedUpdateWithoutStocktakeEventsInput>
 }
 
+export type UserCreateNestedOneWithoutBrewSamplesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBrewSamplesInput, Prisma.UserUncheckedCreateWithoutBrewSamplesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBrewSamplesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutBrewSamplesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBrewSamplesInput, Prisma.UserUncheckedCreateWithoutBrewSamplesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBrewSamplesInput
+  upsert?: Prisma.UserUpsertWithoutBrewSamplesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBrewSamplesInput, Prisma.UserUpdateWithoutBrewSamplesInput>, Prisma.UserUncheckedUpdateWithoutBrewSamplesInput>
+}
+
+export type UserCreateNestedOneWithoutBrewRatingsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBrewRatingsInput, Prisma.UserUncheckedCreateWithoutBrewRatingsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBrewRatingsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutBrewRatingsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBrewRatingsInput, Prisma.UserUncheckedCreateWithoutBrewRatingsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBrewRatingsInput
+  upsert?: Prisma.UserUpsertWithoutBrewRatingsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBrewRatingsInput, Prisma.UserUpdateWithoutBrewRatingsInput>, Prisma.UserUncheckedUpdateWithoutBrewRatingsInput>
+}
+
 export type UserCreateWithoutOutletInput = {
   id?: string
   name: string
@@ -861,6 +905,8 @@ export type UserCreateWithoutOutletInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingCreateNestedManyWithoutPanelistInput
 }
 
 export type UserUncheckedCreateWithoutOutletInput = {
@@ -888,6 +934,8 @@ export type UserUncheckedCreateWithoutOutletInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingUncheckedCreateNestedManyWithoutPanelistInput
 }
 
 export type UserCreateOrConnectWithoutOutletInput = {
@@ -957,6 +1005,8 @@ export type UserCreateWithoutSessionsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingCreateNestedManyWithoutPanelistInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -984,6 +1034,8 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingUncheckedCreateNestedManyWithoutPanelistInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1027,6 +1079,8 @@ export type UserUpdateWithoutSessionsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1054,6 +1108,8 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUncheckedUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserCreateWithoutCreatedOrdersInput = {
@@ -1081,6 +1137,8 @@ export type UserCreateWithoutCreatedOrdersInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingCreateNestedManyWithoutPanelistInput
 }
 
 export type UserUncheckedCreateWithoutCreatedOrdersInput = {
@@ -1108,6 +1166,8 @@ export type UserUncheckedCreateWithoutCreatedOrdersInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingUncheckedCreateNestedManyWithoutPanelistInput
 }
 
 export type UserCreateOrConnectWithoutCreatedOrdersInput = {
@@ -1151,6 +1211,8 @@ export type UserUpdateWithoutCreatedOrdersInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedOrdersInput = {
@@ -1178,6 +1240,8 @@ export type UserUncheckedUpdateWithoutCreatedOrdersInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUncheckedUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserCreateWithoutFinancialEventsInput = {
@@ -1205,6 +1269,8 @@ export type UserCreateWithoutFinancialEventsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingCreateNestedManyWithoutPanelistInput
 }
 
 export type UserUncheckedCreateWithoutFinancialEventsInput = {
@@ -1232,6 +1298,8 @@ export type UserUncheckedCreateWithoutFinancialEventsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingUncheckedCreateNestedManyWithoutPanelistInput
 }
 
 export type UserCreateOrConnectWithoutFinancialEventsInput = {
@@ -1275,6 +1343,8 @@ export type UserUpdateWithoutFinancialEventsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFinancialEventsInput = {
@@ -1302,6 +1372,8 @@ export type UserUncheckedUpdateWithoutFinancialEventsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUncheckedUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserCreateWithoutOrderEventsInput = {
@@ -1329,6 +1401,8 @@ export type UserCreateWithoutOrderEventsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingCreateNestedManyWithoutPanelistInput
 }
 
 export type UserUncheckedCreateWithoutOrderEventsInput = {
@@ -1356,6 +1430,8 @@ export type UserUncheckedCreateWithoutOrderEventsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingUncheckedCreateNestedManyWithoutPanelistInput
 }
 
 export type UserCreateOrConnectWithoutOrderEventsInput = {
@@ -1399,6 +1475,8 @@ export type UserUpdateWithoutOrderEventsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrderEventsInput = {
@@ -1426,6 +1504,8 @@ export type UserUncheckedUpdateWithoutOrderEventsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUncheckedUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserCreateWithoutOpenedPackagesInput = {
@@ -1453,6 +1533,8 @@ export type UserCreateWithoutOpenedPackagesInput = {
   approvedStocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutApprovedByInput
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventCreateNestedManyWithoutActorInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingCreateNestedManyWithoutPanelistInput
 }
 
 export type UserUncheckedCreateWithoutOpenedPackagesInput = {
@@ -1480,6 +1562,8 @@ export type UserUncheckedCreateWithoutOpenedPackagesInput = {
   approvedStocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutApprovedByInput
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedCreateNestedManyWithoutActorInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingUncheckedCreateNestedManyWithoutPanelistInput
 }
 
 export type UserCreateOrConnectWithoutOpenedPackagesInput = {
@@ -1523,6 +1607,8 @@ export type UserUpdateWithoutOpenedPackagesInput = {
   approvedStocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutApprovedByNestedInput
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUpdateManyWithoutActorNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOpenedPackagesInput = {
@@ -1550,6 +1636,8 @@ export type UserUncheckedUpdateWithoutOpenedPackagesInput = {
   approvedStocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutApprovedByNestedInput
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedUpdateManyWithoutActorNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUncheckedUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserCreateWithoutMenuAvailabilityEventsInput = {
@@ -1577,6 +1665,8 @@ export type UserCreateWithoutMenuAvailabilityEventsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingCreateNestedManyWithoutPanelistInput
 }
 
 export type UserUncheckedCreateWithoutMenuAvailabilityEventsInput = {
@@ -1604,6 +1694,8 @@ export type UserUncheckedCreateWithoutMenuAvailabilityEventsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingUncheckedCreateNestedManyWithoutPanelistInput
 }
 
 export type UserCreateOrConnectWithoutMenuAvailabilityEventsInput = {
@@ -1647,6 +1739,8 @@ export type UserUpdateWithoutMenuAvailabilityEventsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMenuAvailabilityEventsInput = {
@@ -1674,6 +1768,8 @@ export type UserUncheckedUpdateWithoutMenuAvailabilityEventsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUncheckedUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserCreateWithoutHolidayEventsInput = {
@@ -1701,6 +1797,8 @@ export type UserCreateWithoutHolidayEventsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingCreateNestedManyWithoutPanelistInput
 }
 
 export type UserUncheckedCreateWithoutHolidayEventsInput = {
@@ -1728,6 +1826,8 @@ export type UserUncheckedCreateWithoutHolidayEventsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingUncheckedCreateNestedManyWithoutPanelistInput
 }
 
 export type UserCreateOrConnectWithoutHolidayEventsInput = {
@@ -1771,6 +1871,8 @@ export type UserUpdateWithoutHolidayEventsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHolidayEventsInput = {
@@ -1798,6 +1900,8 @@ export type UserUncheckedUpdateWithoutHolidayEventsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUncheckedUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserCreateWithoutOperatingExpensesInput = {
@@ -1825,6 +1929,8 @@ export type UserCreateWithoutOperatingExpensesInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingCreateNestedManyWithoutPanelistInput
 }
 
 export type UserUncheckedCreateWithoutOperatingExpensesInput = {
@@ -1852,6 +1958,8 @@ export type UserUncheckedCreateWithoutOperatingExpensesInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingUncheckedCreateNestedManyWithoutPanelistInput
 }
 
 export type UserCreateOrConnectWithoutOperatingExpensesInput = {
@@ -1895,6 +2003,8 @@ export type UserUpdateWithoutOperatingExpensesInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOperatingExpensesInput = {
@@ -1922,6 +2032,8 @@ export type UserUncheckedUpdateWithoutOperatingExpensesInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUncheckedUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserCreateWithoutPurchaseOrdersInput = {
@@ -1949,6 +2061,8 @@ export type UserCreateWithoutPurchaseOrdersInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingCreateNestedManyWithoutPanelistInput
 }
 
 export type UserUncheckedCreateWithoutPurchaseOrdersInput = {
@@ -1976,6 +2090,8 @@ export type UserUncheckedCreateWithoutPurchaseOrdersInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingUncheckedCreateNestedManyWithoutPanelistInput
 }
 
 export type UserCreateOrConnectWithoutPurchaseOrdersInput = {
@@ -2019,6 +2135,8 @@ export type UserUpdateWithoutPurchaseOrdersInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPurchaseOrdersInput = {
@@ -2046,6 +2164,8 @@ export type UserUncheckedUpdateWithoutPurchaseOrdersInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUncheckedUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserCreateWithoutGoodsReceiptsInput = {
@@ -2073,6 +2193,8 @@ export type UserCreateWithoutGoodsReceiptsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingCreateNestedManyWithoutPanelistInput
 }
 
 export type UserUncheckedCreateWithoutGoodsReceiptsInput = {
@@ -2100,6 +2222,8 @@ export type UserUncheckedCreateWithoutGoodsReceiptsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingUncheckedCreateNestedManyWithoutPanelistInput
 }
 
 export type UserCreateOrConnectWithoutGoodsReceiptsInput = {
@@ -2143,6 +2267,8 @@ export type UserUpdateWithoutGoodsReceiptsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGoodsReceiptsInput = {
@@ -2170,6 +2296,8 @@ export type UserUncheckedUpdateWithoutGoodsReceiptsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUncheckedUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserCreateWithoutStockMovementsInput = {
@@ -2197,6 +2325,8 @@ export type UserCreateWithoutStockMovementsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingCreateNestedManyWithoutPanelistInput
 }
 
 export type UserUncheckedCreateWithoutStockMovementsInput = {
@@ -2224,6 +2354,8 @@ export type UserUncheckedCreateWithoutStockMovementsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingUncheckedCreateNestedManyWithoutPanelistInput
 }
 
 export type UserCreateOrConnectWithoutStockMovementsInput = {
@@ -2267,6 +2399,8 @@ export type UserUpdateWithoutStockMovementsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStockMovementsInput = {
@@ -2294,6 +2428,8 @@ export type UserUncheckedUpdateWithoutStockMovementsInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUncheckedUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserCreateWithoutCreatedStocktakesInput = {
@@ -2321,6 +2457,8 @@ export type UserCreateWithoutCreatedStocktakesInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingCreateNestedManyWithoutPanelistInput
 }
 
 export type UserUncheckedCreateWithoutCreatedStocktakesInput = {
@@ -2348,6 +2486,8 @@ export type UserUncheckedCreateWithoutCreatedStocktakesInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingUncheckedCreateNestedManyWithoutPanelistInput
 }
 
 export type UserCreateOrConnectWithoutCreatedStocktakesInput = {
@@ -2380,6 +2520,8 @@ export type UserCreateWithoutApprovedStocktakesInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingCreateNestedManyWithoutPanelistInput
 }
 
 export type UserUncheckedCreateWithoutApprovedStocktakesInput = {
@@ -2407,6 +2549,8 @@ export type UserUncheckedCreateWithoutApprovedStocktakesInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutCountedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingUncheckedCreateNestedManyWithoutPanelistInput
 }
 
 export type UserCreateOrConnectWithoutApprovedStocktakesInput = {
@@ -2450,6 +2594,8 @@ export type UserUpdateWithoutCreatedStocktakesInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedStocktakesInput = {
@@ -2477,6 +2623,8 @@ export type UserUncheckedUpdateWithoutCreatedStocktakesInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUncheckedUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUpsertWithoutApprovedStocktakesInput = {
@@ -2515,6 +2663,8 @@ export type UserUpdateWithoutApprovedStocktakesInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedStocktakesInput = {
@@ -2542,6 +2692,8 @@ export type UserUncheckedUpdateWithoutApprovedStocktakesInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUncheckedUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserCreateWithoutStocktakeCountEventsInput = {
@@ -2569,6 +2721,8 @@ export type UserCreateWithoutStocktakeCountEventsInput = {
   approvedStocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutApprovedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingCreateNestedManyWithoutPanelistInput
 }
 
 export type UserUncheckedCreateWithoutStocktakeCountEventsInput = {
@@ -2596,6 +2750,8 @@ export type UserUncheckedCreateWithoutStocktakeCountEventsInput = {
   approvedStocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutApprovedByInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedCreateNestedManyWithoutActorInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingUncheckedCreateNestedManyWithoutPanelistInput
 }
 
 export type UserCreateOrConnectWithoutStocktakeCountEventsInput = {
@@ -2639,6 +2795,8 @@ export type UserUpdateWithoutStocktakeCountEventsInput = {
   approvedStocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutApprovedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStocktakeCountEventsInput = {
@@ -2666,6 +2824,8 @@ export type UserUncheckedUpdateWithoutStocktakeCountEventsInput = {
   approvedStocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutApprovedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUncheckedUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserCreateWithoutStocktakeEventsInput = {
@@ -2693,6 +2853,8 @@ export type UserCreateWithoutStocktakeEventsInput = {
   approvedStocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutApprovedByInput
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutCountedByInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingCreateNestedManyWithoutPanelistInput
 }
 
 export type UserUncheckedCreateWithoutStocktakeEventsInput = {
@@ -2720,6 +2882,8 @@ export type UserUncheckedCreateWithoutStocktakeEventsInput = {
   approvedStocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutApprovedByInput
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutCountedByInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutCreatedByInput
+  brewRatings?: Prisma.BrewRatingUncheckedCreateNestedManyWithoutPanelistInput
 }
 
 export type UserCreateOrConnectWithoutStocktakeEventsInput = {
@@ -2763,6 +2927,8 @@ export type UserUpdateWithoutStocktakeEventsInput = {
   approvedStocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutApprovedByNestedInput
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUpdateManyWithoutCountedByNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStocktakeEventsInput = {
@@ -2790,6 +2956,272 @@ export type UserUncheckedUpdateWithoutStocktakeEventsInput = {
   approvedStocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutApprovedByNestedInput
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutCountedByNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUncheckedUpdateManyWithoutPanelistNestedInput
+}
+
+export type UserCreateWithoutBrewSamplesInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  ownerPinHash?: string | null
+  role: $Enums.UserRole
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  outlet: Prisma.OutletCreateNestedOneWithoutUsersInput
+  sessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+  createdOrders?: Prisma.OrderCreateNestedManyWithoutCreatedByInput
+  orderEvents?: Prisma.OrderStatusEventCreateNestedManyWithoutActorInput
+  financialEvents?: Prisma.OrderFinancialEventCreateNestedManyWithoutActorInput
+  goodsReceipts?: Prisma.GoodsReceiptCreateNestedManyWithoutReceivedByInput
+  menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutCreatedByInput
+  operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutCreatedByInput
+  holidayEvents?: Prisma.HolidayCalendarCreateNestedManyWithoutCreatedByInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
+  createdStocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutCreatedByInput
+  approvedStocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutApprovedByInput
+  stocktakeCountEvents?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutCountedByInput
+  stocktakeEvents?: Prisma.MonthlyStocktakeEventCreateNestedManyWithoutActorInput
+  openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOpenedByInput
+  brewRatings?: Prisma.BrewRatingCreateNestedManyWithoutPanelistInput
+}
+
+export type UserUncheckedCreateWithoutBrewSamplesInput = {
+  id?: string
+  outletId: string
+  name: string
+  email: string
+  passwordHash: string
+  ownerPinHash?: string | null
+  role: $Enums.UserRole
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+  createdOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutCreatedByInput
+  orderEvents?: Prisma.OrderStatusEventUncheckedCreateNestedManyWithoutActorInput
+  financialEvents?: Prisma.OrderFinancialEventUncheckedCreateNestedManyWithoutActorInput
+  goodsReceipts?: Prisma.GoodsReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutCreatedByInput
+  operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  holidayEvents?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutCreatedByInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+  createdStocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedStocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutApprovedByInput
+  stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutCountedByInput
+  stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedCreateNestedManyWithoutActorInput
+  openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOpenedByInput
+  brewRatings?: Prisma.BrewRatingUncheckedCreateNestedManyWithoutPanelistInput
+}
+
+export type UserCreateOrConnectWithoutBrewSamplesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBrewSamplesInput, Prisma.UserUncheckedCreateWithoutBrewSamplesInput>
+}
+
+export type UserUpsertWithoutBrewSamplesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBrewSamplesInput, Prisma.UserUncheckedUpdateWithoutBrewSamplesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBrewSamplesInput, Prisma.UserUncheckedCreateWithoutBrewSamplesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBrewSamplesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBrewSamplesInput, Prisma.UserUncheckedUpdateWithoutBrewSamplesInput>
+}
+
+export type UserUpdateWithoutBrewSamplesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  outlet?: Prisma.OutletUpdateOneRequiredWithoutUsersNestedInput
+  sessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+  createdOrders?: Prisma.OrderUpdateManyWithoutCreatedByNestedInput
+  orderEvents?: Prisma.OrderStatusEventUpdateManyWithoutActorNestedInput
+  financialEvents?: Prisma.OrderFinancialEventUpdateManyWithoutActorNestedInput
+  goodsReceipts?: Prisma.GoodsReceiptUpdateManyWithoutReceivedByNestedInput
+  menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutCreatedByNestedInput
+  operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutCreatedByNestedInput
+  holidayEvents?: Prisma.HolidayCalendarUpdateManyWithoutCreatedByNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
+  createdStocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutCreatedByNestedInput
+  approvedStocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutApprovedByNestedInput
+  stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUpdateManyWithoutCountedByNestedInput
+  stocktakeEvents?: Prisma.MonthlyStocktakeEventUpdateManyWithoutActorNestedInput
+  openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOpenedByNestedInput
+  brewRatings?: Prisma.BrewRatingUpdateManyWithoutPanelistNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBrewSamplesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  createdOrders?: Prisma.OrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  orderEvents?: Prisma.OrderStatusEventUncheckedUpdateManyWithoutActorNestedInput
+  financialEvents?: Prisma.OrderFinancialEventUncheckedUpdateManyWithoutActorNestedInput
+  goodsReceipts?: Prisma.GoodsReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutCreatedByNestedInput
+  operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  holidayEvents?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutCreatedByNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdStocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedStocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutApprovedByNestedInput
+  stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutCountedByNestedInput
+  stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedUpdateManyWithoutActorNestedInput
+  openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOpenedByNestedInput
+  brewRatings?: Prisma.BrewRatingUncheckedUpdateManyWithoutPanelistNestedInput
+}
+
+export type UserCreateWithoutBrewRatingsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  ownerPinHash?: string | null
+  role: $Enums.UserRole
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  outlet: Prisma.OutletCreateNestedOneWithoutUsersInput
+  sessions?: Prisma.AuthSessionCreateNestedManyWithoutUserInput
+  createdOrders?: Prisma.OrderCreateNestedManyWithoutCreatedByInput
+  orderEvents?: Prisma.OrderStatusEventCreateNestedManyWithoutActorInput
+  financialEvents?: Prisma.OrderFinancialEventCreateNestedManyWithoutActorInput
+  goodsReceipts?: Prisma.GoodsReceiptCreateNestedManyWithoutReceivedByInput
+  menuAvailabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutCreatedByInput
+  operatingExpenses?: Prisma.OperatingExpenseCreateNestedManyWithoutCreatedByInput
+  holidayEvents?: Prisma.HolidayCalendarCreateNestedManyWithoutCreatedByInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutCreatedByInput
+  createdStocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutCreatedByInput
+  approvedStocktakes?: Prisma.MonthlyStocktakeCreateNestedManyWithoutApprovedByInput
+  stocktakeCountEvents?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutCountedByInput
+  stocktakeEvents?: Prisma.MonthlyStocktakeEventCreateNestedManyWithoutActorInput
+  openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutBrewRatingsInput = {
+  id?: string
+  outletId: string
+  name: string
+  email: string
+  passwordHash: string
+  ownerPinHash?: string | null
+  role: $Enums.UserRole
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.AuthSessionUncheckedCreateNestedManyWithoutUserInput
+  createdOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutCreatedByInput
+  orderEvents?: Prisma.OrderStatusEventUncheckedCreateNestedManyWithoutActorInput
+  financialEvents?: Prisma.OrderFinancialEventUncheckedCreateNestedManyWithoutActorInput
+  goodsReceipts?: Prisma.GoodsReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutCreatedByInput
+  operatingExpenses?: Prisma.OperatingExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  holidayEvents?: Prisma.HolidayCalendarUncheckedCreateNestedManyWithoutCreatedByInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutCreatedByInput
+  createdStocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutCreatedByInput
+  approvedStocktakes?: Prisma.MonthlyStocktakeUncheckedCreateNestedManyWithoutApprovedByInput
+  stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutCountedByInput
+  stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedCreateNestedManyWithoutActorInput
+  openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutOpenedByInput
+  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutBrewRatingsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBrewRatingsInput, Prisma.UserUncheckedCreateWithoutBrewRatingsInput>
+}
+
+export type UserUpsertWithoutBrewRatingsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBrewRatingsInput, Prisma.UserUncheckedUpdateWithoutBrewRatingsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBrewRatingsInput, Prisma.UserUncheckedCreateWithoutBrewRatingsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBrewRatingsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBrewRatingsInput, Prisma.UserUncheckedUpdateWithoutBrewRatingsInput>
+}
+
+export type UserUpdateWithoutBrewRatingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  outlet?: Prisma.OutletUpdateOneRequiredWithoutUsersNestedInput
+  sessions?: Prisma.AuthSessionUpdateManyWithoutUserNestedInput
+  createdOrders?: Prisma.OrderUpdateManyWithoutCreatedByNestedInput
+  orderEvents?: Prisma.OrderStatusEventUpdateManyWithoutActorNestedInput
+  financialEvents?: Prisma.OrderFinancialEventUpdateManyWithoutActorNestedInput
+  goodsReceipts?: Prisma.GoodsReceiptUpdateManyWithoutReceivedByNestedInput
+  menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutCreatedByNestedInput
+  operatingExpenses?: Prisma.OperatingExpenseUpdateManyWithoutCreatedByNestedInput
+  holidayEvents?: Prisma.HolidayCalendarUpdateManyWithoutCreatedByNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutCreatedByNestedInput
+  createdStocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutCreatedByNestedInput
+  approvedStocktakes?: Prisma.MonthlyStocktakeUpdateManyWithoutApprovedByNestedInput
+  stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUpdateManyWithoutCountedByNestedInput
+  stocktakeEvents?: Prisma.MonthlyStocktakeEventUpdateManyWithoutActorNestedInput
+  openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBrewRatingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerPinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.AuthSessionUncheckedUpdateManyWithoutUserNestedInput
+  createdOrders?: Prisma.OrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  orderEvents?: Prisma.OrderStatusEventUncheckedUpdateManyWithoutActorNestedInput
+  financialEvents?: Prisma.OrderFinancialEventUncheckedUpdateManyWithoutActorNestedInput
+  goodsReceipts?: Prisma.GoodsReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  menuAvailabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutCreatedByNestedInput
+  operatingExpenses?: Prisma.OperatingExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  holidayEvents?: Prisma.HolidayCalendarUncheckedUpdateManyWithoutCreatedByNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdStocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutCreatedByNestedInput
+  approvedStocktakes?: Prisma.MonthlyStocktakeUncheckedUpdateManyWithoutApprovedByNestedInput
+  stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutCountedByNestedInput
+  stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedUpdateManyWithoutActorNestedInput
+  openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateManyOutletInput = {
@@ -2829,6 +3261,8 @@ export type UserUpdateWithoutOutletInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOutletInput = {
@@ -2856,6 +3290,8 @@ export type UserUncheckedUpdateWithoutOutletInput = {
   stocktakeCountEvents?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutCountedByNestedInput
   stocktakeEvents?: Prisma.MonthlyStocktakeEventUncheckedUpdateManyWithoutActorNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutOpenedByNestedInput
+  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutCreatedByNestedInput
+  brewRatings?: Prisma.BrewRatingUncheckedUpdateManyWithoutPanelistNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutOutletInput = {
@@ -2891,6 +3327,8 @@ export type UserCountOutputType = {
   stocktakeCountEvents: number
   stocktakeEvents: number
   openedPackages: number
+  brewSamples: number
+  brewRatings: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2909,6 +3347,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   stocktakeCountEvents?: boolean | UserCountOutputTypeCountStocktakeCountEventsArgs
   stocktakeEvents?: boolean | UserCountOutputTypeCountStocktakeEventsArgs
   openedPackages?: boolean | UserCountOutputTypeCountOpenedPackagesArgs
+  brewSamples?: boolean | UserCountOutputTypeCountBrewSamplesArgs
+  brewRatings?: boolean | UserCountOutputTypeCountBrewRatingsArgs
 }
 
 /**
@@ -3026,6 +3466,20 @@ export type UserCountOutputTypeCountOpenedPackagesArgs<ExtArgs extends runtime.T
   where?: Prisma.OpenedInventoryPackageWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBrewSamplesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BrewSampleWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBrewRatingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BrewRatingWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3054,6 +3508,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   stocktakeCountEvents?: boolean | Prisma.User$stocktakeCountEventsArgs<ExtArgs>
   stocktakeEvents?: boolean | Prisma.User$stocktakeEventsArgs<ExtArgs>
   openedPackages?: boolean | Prisma.User$openedPackagesArgs<ExtArgs>
+  brewSamples?: boolean | Prisma.User$brewSamplesArgs<ExtArgs>
+  brewRatings?: boolean | Prisma.User$brewRatingsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3116,6 +3572,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   stocktakeCountEvents?: boolean | Prisma.User$stocktakeCountEventsArgs<ExtArgs>
   stocktakeEvents?: boolean | Prisma.User$stocktakeEventsArgs<ExtArgs>
   openedPackages?: boolean | Prisma.User$openedPackagesArgs<ExtArgs>
+  brewSamples?: boolean | Prisma.User$brewSamplesArgs<ExtArgs>
+  brewRatings?: boolean | Prisma.User$brewRatingsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3144,6 +3602,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     stocktakeCountEvents: Prisma.$MonthlyStocktakeLinePayload<ExtArgs>[]
     stocktakeEvents: Prisma.$MonthlyStocktakeEventPayload<ExtArgs>[]
     openedPackages: Prisma.$OpenedInventoryPackagePayload<ExtArgs>[]
+    brewSamples: Prisma.$BrewSamplePayload<ExtArgs>[]
+    brewRatings: Prisma.$BrewRatingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3566,6 +4026,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   stocktakeCountEvents<T extends Prisma.User$stocktakeCountEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$stocktakeCountEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MonthlyStocktakeLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stocktakeEvents<T extends Prisma.User$stocktakeEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$stocktakeEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MonthlyStocktakeEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   openedPackages<T extends Prisma.User$openedPackagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$openedPackagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OpenedInventoryPackagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  brewSamples<T extends Prisma.User$brewSamplesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$brewSamplesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BrewSamplePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  brewRatings<T extends Prisma.User$brewRatingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$brewRatingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BrewRatingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4363,6 +4825,54 @@ export type User$openedPackagesArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.OpenedInventoryPackageScalarFieldEnum | Prisma.OpenedInventoryPackageScalarFieldEnum[]
+}
+
+/**
+ * User.brewSamples
+ */
+export type User$brewSamplesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BrewSample
+   */
+  select?: Prisma.BrewSampleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BrewSample
+   */
+  omit?: Prisma.BrewSampleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BrewSampleInclude<ExtArgs> | null
+  where?: Prisma.BrewSampleWhereInput
+  orderBy?: Prisma.BrewSampleOrderByWithRelationInput | Prisma.BrewSampleOrderByWithRelationInput[]
+  cursor?: Prisma.BrewSampleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BrewSampleScalarFieldEnum | Prisma.BrewSampleScalarFieldEnum[]
+}
+
+/**
+ * User.brewRatings
+ */
+export type User$brewRatingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BrewRating
+   */
+  select?: Prisma.BrewRatingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BrewRating
+   */
+  omit?: Prisma.BrewRatingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BrewRatingInclude<ExtArgs> | null
+  where?: Prisma.BrewRatingWhereInput
+  orderBy?: Prisma.BrewRatingOrderByWithRelationInput | Prisma.BrewRatingOrderByWithRelationInput[]
+  cursor?: Prisma.BrewRatingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BrewRatingScalarFieldEnum | Prisma.BrewRatingScalarFieldEnum[]
 }
 
 /**

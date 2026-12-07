@@ -424,6 +424,7 @@ class _BusinessIntelligenceScreenState
   int _salesReportRetry = 0;
   String? _salesReportCacheKey;
   Future<Map<String, dynamic>>? _salesReportFuture;
+  bool _reportSettled = false;
   String? _analyticsCacheKey;
   Future<Map<String, dynamic>>? _analyticsFuture;
 
@@ -526,12 +527,22 @@ class _BusinessIntelligenceScreenState
         : null;
     if (reportKey != null && reportKey != _salesReportCacheKey) {
       _salesReportCacheKey = reportKey;
-      _salesReportFuture = ref.read(posApiClientProvider).fetchSalesReport(
+      _reportSettled = false;
+      final request = ref.read(posApiClientProvider).fetchSalesReport(
             from: reportBounds?.$1,
             to: reportBounds?.$2,
             allHistory: allHistory,
             ownerAnalysis: ownerAnalysisRequest,
           );
+      _salesReportFuture = request;
+      // Daftar transaksi baru dirender setelah ringkasan selesai dimuat supaya
+      // judul dan daftar tidak muncul terpisah dari kartu laporan.
+      void markSettled() {
+        if (!mounted) return;
+        setState(() => _reportSettled = true);
+      }
+
+      request.then<void>((_) => markSettled(), onError: (Object _) => markSettled());
     }
     final reportRequest =
         _salesReportFuture ?? Future<Map<String, dynamic>>.value(const {});
@@ -548,13 +559,14 @@ class _BusinessIntelligenceScreenState
       }
     }
     final analyticsRequest = _analyticsFuture;
+    final showTransactions =
+        showPeriodFilter && _reportSettled && (ownerModeActive || orders.isNotEmpty);
     final selectedContent = switch (tabs[selectedIndex]) {
       'Bahan Baku' => const InventoryStockReportTab(),
       'Prediksi' => _ForecastReportTab(available: ownerModeActive),
       'Data outlet' => const _OutletDataTransferTab(),
       _ => _SalesReportTab(
           orders: orders,
-          onOpenOrder: _showOrderDetails,
           onExportUsageReport: _exportUsageReport,
           exportingUsageReport: _exportingUsageReport,
           reportAvailable: ownerModeActive,
@@ -609,10 +621,17 @@ class _BusinessIntelligenceScreenState
           ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.only(bottom: 20),
+            padding: EdgeInsets.only(bottom: showTransactions ? 0 : 20),
             child: selectedContent,
           ),
         ),
+        // Daftar transaksi dibuat lazy di sliver sendiri supaya ribuan order
+        // tidak dilayout sekaligus saat laporan selesai dimuat.
+        if (showTransactions)
+          _TransactionsSliver(
+            orders: orders,
+            onOpenOrder: _showOrderDetails,
+          ),
       ],
     );
   }
@@ -2117,7 +2136,6 @@ class _ForecastDetailReveal extends StatelessWidget {
 class _SalesReportTab extends StatelessWidget {
   const _SalesReportTab({
     required this.orders,
-    required this.onOpenOrder,
     required this.onExportUsageReport,
     required this.exportingUsageReport,
     required this.reportAvailable,
@@ -2128,7 +2146,6 @@ class _SalesReportTab extends StatelessWidget {
   });
 
   final List<PosOrder> orders;
-  final ValueChanged<PosOrder> onOpenOrder;
   final VoidCallback onExportUsageReport;
   final bool exportingUsageReport;
   final bool reportAvailable;
@@ -2334,30 +2351,22 @@ class _SalesReportTab extends StatelessWidget {
                               fontSize: 10,
                               height: 1.4,
                               color: AppPalette.inkFaint)),
+                    ],
+                    if (ownerModeActive || orders.isNotEmpty) ...[
                       const SizedBox(height: 20),
                       const Text('Transaksi',
                           style: TextStyle(
                               fontSize: 15, fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 8),
-                      _TransactionsTab(
-                        orders: orders,
-                        onOpenOrder: onOpenOrder,
-                        showHeading: false,
-                        allowExport: ownerModeActive,
-                      ),
-                    ],
-                    if (!ownerModeActive && orders.isNotEmpty) ...[
-                      const SizedBox(height: 18),
-                      const Text('Transaksi',
-                          style: TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 8),
-                      _TransactionsTab(
-                        orders: orders,
-                        onOpenOrder: onOpenOrder,
-                        showHeading: false,
-                        allowExport: false,
-                      ),
+                      if (ownerModeActive) ...[
+                        const SizedBox(height: 4),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: _ExportCsvButton(
+                            key: const ValueKey('bi-export-transactions'),
+                            orders: orders,
+                          ),
+                        ),
+                      ],
                     ],
                   ],
                 ),
@@ -2731,8 +2740,17 @@ class _AnalyticsSection extends StatelessWidget {
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Padding(
-            padding: EdgeInsets.all(12),
-            child: Center(child: CircularProgressIndicator()),
+            padding: EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SkeletonBlock(width: 120, height: 14),
+                SizedBox(height: 8),
+                SkeletonBlock(width: double.infinity, height: 30),
+                SizedBox(height: 8),
+                SkeletonBlock(width: double.infinity, height: 30),
+              ],
+            ),
           );
         }
         if (snapshot.hasError || snapshot.data == null) {
@@ -3677,78 +3695,51 @@ class _GrowthSummary extends StatelessWidget {
   }
 }
 
-class _TransactionsTab extends StatelessWidget {
-  const _TransactionsTab({
+/// Daftar transaksi lazy di dalam CustomScrollView induk: hanya kartu yang
+/// terlihat yang dibangun, jadi laporan berisi ribuan order tidak memblokir
+/// frame pertama setelah data selesai dimuat.
+class _TransactionsSliver extends StatelessWidget {
+  const _TransactionsSliver({
     required this.orders,
     required this.onOpenOrder,
-    this.showHeading = true,
-    this.allowExport = true,
   });
 
   final List<PosOrder> orders;
   final ValueChanged<PosOrder> onOpenOrder;
-  final bool showHeading;
-  final bool allowExport;
 
   @override
   Widget build(BuildContext context) {
     final sortedOrders = [...orders]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (showHeading)
-          _pageHeading(
-            eyebrow: 'TRANSAKSI · OUTLET INI',
-            title: 'Riwayat transaksi',
-            subtitle:
-                'Rincian transaksi tersimpan untuk outlet ini.',
-          ),
-        if (sortedOrders.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
-            child: SizedBox(
-              height: 250,
-              child: _EmptyPanel(
-                icon: Icons.receipt_long_outlined,
-                title: 'Belum ada transaksi',
-                detail: 'Pesanan yang dicatat kasir akan muncul di sini.',
-              ),
-            ),
-          )
-        else
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (allowExport)
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: _ExportCsvButton(
-                      key: const ValueKey('bi-export-transactions'),
-                      orders: sortedOrders,
-                    ),
-                  ),
-                ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(top: 16, bottom: 20),
-                  itemCount: sortedOrders.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 9),
-                  itemBuilder: (context, index) => MotionEntrance(
-                    key: ValueKey(sortedOrders[index].id),
-                    delay: Duration(milliseconds: (index * 28).clamp(0, 168)),
-                    child: _OrderCard(
-                      order: sortedOrders[index],
-                      onTap: () => onOpenOrder(sortedOrders[index]),
-                    ),
-                  ),
-                ),
-              ],
+    if (sortedOrders.isEmpty) {
+      return const SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20),
+          child: SizedBox(
+            height: 250,
+            child: _EmptyPanel(
+              icon: Icons.receipt_long_outlined,
+              title: 'Belum ada transaksi',
+              detail: 'Pesanan yang dicatat kasir akan muncul di sini.',
             ),
           ),
-      ],
+        ),
+      );
+    }
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+      sliver: SliverList.separated(
+        itemCount: sortedOrders.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 9),
+        itemBuilder: (context, index) => MotionEntrance(
+          key: ValueKey(sortedOrders[index].id),
+          delay: Duration(milliseconds: (index * 28).clamp(0, 168)),
+          child: _OrderCard(
+            order: sortedOrders[index],
+            onTap: () => onOpenOrder(sortedOrders[index]),
+          ),
+        ),
+      ),
     );
   }
 }

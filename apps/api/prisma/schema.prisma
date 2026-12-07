@@ -54,6 +54,25 @@ enum InventoryItemType {
   UNCATEGORIZED
 }
 
+enum BeanSpecies {
+  ARABIKA
+  ROBUSTA
+  LIBERIKA
+  BLEND
+  OTHER
+}
+
+enum RoastLevel {
+  LIGHT
+  MEDIUM
+  DARK
+}
+
+enum NutritionSource {
+  LABEL_OCR
+  LABEL_MANUAL
+}
+
 enum StockMovementKind {
   RECEIPT
   ADJUSTMENT
@@ -109,6 +128,15 @@ enum StocktakeEventType {
   SUPERSEDED
 }
 
+enum ProcessMethod {
+  WASHED
+  HONEY
+  NATURAL
+  ANAEROBIC
+  WET_HULLED
+  OTHER
+}
+
 model Outlet {
   id                      String                     @id @default(uuid()) @db.Uuid
   name                    String
@@ -120,6 +148,9 @@ model Outlet {
   modifierMenuMappings    MenuModifierGroupOption[]
   orders                  Order[]
   inventoryItems          InventoryItem[]
+  brewSamples             BrewSample[]
+  brewRatings             BrewRating[]
+  beanProfiles            BeanProfile[]
   inventoryRecipes        InventoryRecipe[]
   recipeSizeVariants      RecipeSizeVariant[]
   recipeSizeVariantLines  RecipeSizeVariantLine[]
@@ -172,6 +203,8 @@ model User {
   stocktakeCountEvents   MonthlyStocktakeLine[]   @relation("StocktakeCounter")
   stocktakeEvents        MonthlyStocktakeEvent[]  @relation("StocktakeActor")
   openedPackages         OpenedInventoryPackage[]
+  brewSamples            BrewSample[]            @relation("BrewSampleCreator")
+  brewRatings            BrewRating[]            @relation("BrewPanelist")
   createdAt              DateTime                 @default(now()) @map("created_at")
   updatedAt              DateTime                 @updatedAt @map("updated_at")
 
@@ -202,6 +235,7 @@ model MenuItem {
   recipeSizeVariants  RecipeSizeVariant[]
   recipeLines         RecipeLine[]
   orderLines          OrderLine[]
+  brewSamples         BrewSample[]
   discountPresets     DiscountPresetMenu[]
   priceHistory        MenuPriceHistory[]
   recipeVersions      MenuRecipeVersion[]
@@ -473,6 +507,11 @@ model InventoryItem {
   category                String?
   type                    InventoryItemType            @default(UNCATEGORIZED)
   nutrition               Json?
+  beanSpecies             BeanSpecies?                 @map("bean_species")
+  roastLevel              RoastLevel?                  @map("roast_level")
+  process                 String?
+  nutritionSource         NutritionSource?             @map("nutrition_source")
+  nutritionVerifiedAt     DateTime?                    @map("nutrition_verified_at")
   baseUnit                InventoryUnit                @map("base_unit")
   packageLabel            String?                      @map("package_label")
   packageQuantity         Decimal?                     @map("package_quantity") @db.Decimal(14, 3)
@@ -491,10 +530,12 @@ model InventoryItem {
   recipeVersionComponents MenuRecipeVersionComponent[]
   transactionComponents   TransactionItemComponent[]
   packageLots             InventoryPackageLot[]
+  brewSamples             BrewSample[]
   openedPackages          OpenedInventoryPackage[]
   reservations            InventoryReservation[]
   modifierOptions         ModifierOption[]             @relation("ModifierOptionInventoryItem")
   monthlyStocktakeLines   MonthlyStocktakeLine[]
+  beanProfile             BeanProfile?
   createdAt               DateTime                     @default(now()) @map("created_at")
   updatedAt               DateTime                     @updatedAt @map("updated_at")
 
@@ -561,6 +602,7 @@ model InventoryRecipe {
   sizes      RecipeSizeVariant[]
   usedIn     RecipeComponent[] @relation("RecipeComponentChild")
   usedInSizes RecipeSizeVariantLine[] @relation("RecipeSizeComponentChild")
+  targetYieldMl Decimal?        @map("target_yield_ml") @db.Decimal(6, 1)
   createdAt  DateTime          @default(now()) @map("created_at")
   updatedAt  DateTime          @updatedAt @map("updated_at")
 
@@ -607,6 +649,7 @@ model RecipeSizeVariant {
   manualHpp  Int?                    @map("manual_hpp")
   sortOrder  Int                     @default(0) @map("sort_order")
   isActive   Boolean                 @default(true) @map("is_active")
+  servingMl  Int?                    @map("serving_ml")
   lines      RecipeSizeVariantLine[]
   createdAt  DateTime                @default(now()) @map("created_at")
   updatedAt  DateTime                @updatedAt @map("updated_at")
@@ -615,6 +658,26 @@ model RecipeSizeVariant {
   @@unique([outletId, menuItemId, name])
   @@index([outletId, recipeId, sortOrder])
   @@map("recipe_size_variants")
+}
+
+model BeanProfile {
+  id              String         @id @default(uuid()) @db.Uuid
+  outletId        String         @map("outlet_id") @db.Uuid
+  outlet          Outlet         @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  inventoryItemId String         @unique @map("inventory_item_id") @db.Uuid
+  inventoryItem   InventoryItem  @relation(fields: [inventoryItemId, outletId], references: [id, outletId], onDelete: Cascade)
+  processMethod   ProcessMethod? @map("process_method")
+  altitudeMaslMin Int?           @map("altitude_masl_min")
+  altitudeMaslMax Int?           @map("altitude_masl_max")
+  variety         String?
+  origin          String?
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+
+  @@unique([id, outletId])
+  @@unique([inventoryItemId, outletId])
+  @@index([outletId])
+  @@map("bean_profiles")
 }
 
 model RecipeSizeVariantLine {
@@ -1020,4 +1083,57 @@ model MonthlyStocktakeEvent {
 
   @@index([outletId, stocktakeId, occurredAt])
   @@map("monthly_stocktake_events")
+}
+
+model BrewSample {
+  id            String        @id @default(uuid()) @db.Uuid
+  outletId      String        @map("outlet_id") @db.Uuid
+  outlet        Outlet        @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  menuItemId    String        @map("menu_item_id") @db.Uuid
+  menuItem      MenuItem      @relation(fields: [menuItemId, outletId], references: [id, outletId], onDelete: Restrict)
+  beanItemId    String        @map("bean_item_id") @db.Uuid
+  beanItem      InventoryItem @relation(fields: [beanItemId, outletId], references: [id, outletId], onDelete: Restrict)
+  beanSpecies   BeanSpecies?  @map("bean_species")
+  roastLevel    RoastLevel?   @map("roast_level")
+  doseGram      Decimal         @db.Decimal(6, 2) @map("dose_gram")
+  yieldMl       Decimal         @db.Decimal(6, 1) @map("yield_ml")
+  ratio         Decimal         @db.Decimal(6, 3)
+  shotCount     Int           @map("shot_count")
+  servingMl     Int           @map("serving_ml")
+  grindSetting  String?       @map("grind_setting")
+  brewSeconds   Decimal?        @db.Decimal(5, 1) @map("brew_seconds")
+  modifierCodes Json          @default("[]") @map("modifier_codes")
+  tdsPercent    Decimal?        @db.Decimal(5, 2) @map("tds_percent")
+  sessionId     String?       @map("session_id")
+  notes         String?
+  brewedAt      DateTime      @default(now()) @map("brewed_at") @db.Timestamptz(3)
+  createdById   String?       @map("created_by_id") @db.Uuid
+  createdBy     User?         @relation("BrewSampleCreator", fields: [createdById, outletId], references: [id, outletId], onDelete: Restrict)
+  ratings       BrewRating[]
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  @@unique([id, outletId])
+  @@index([outletId, brewedAt])
+  @@index([outletId, beanItemId])
+  @@map("brew_samples")
+}
+
+model BrewRating {
+  id           String     @id @default(uuid()) @db.Uuid
+  outletId     String     @map("outlet_id") @db.Uuid
+  outlet       Outlet     @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  brewSampleId String     @map("brew_sample_id") @db.Uuid
+  brewSample   BrewSample @relation(fields: [brewSampleId, outletId], references: [id, outletId], onDelete: Cascade)
+  panelistId   String     @map("panelist_id") @db.Uuid
+  panelist     User       @relation("BrewPanelist", fields: [panelistId, outletId], references: [id, outletId], onDelete: Restrict)
+  score        Int
+  notes        String?
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  @@unique([id, outletId])
+  @@unique([brewSampleId, panelistId])
+  @@index([outletId, brewSampleId])
+  @@map("brew_ratings")
 }

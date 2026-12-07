@@ -1,0 +1,99 @@
+<mxfile host="Electron" agent="draw.io">
+  <diagram id="hallo-kafein-usecase" name="Use Case">
+    <mxGraphModel dx="1704" dy="1071" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1520" pageHeight="1000" background="#F5F5F5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ab1" edge="1" parent="1" source="barista" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="A1" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ab2" edge="1" parent="1" source="barista" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="A2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ab3" edge="1" parent="1" source="barista" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="A3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ab4" edge="1" parent="1" source="barista" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="A4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ab5" edge="1" parent="1" source="barista" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="A5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ao1" edge="1" parent="1" source="owner" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="C1" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ao2" edge="1" parent="1" source="owner" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="C2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ao3" edge="1" parent="1" source="owner" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="C3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ao4" edge="1" parent="1" source="owner" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="C4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ao5" edge="1" parent="1" source="owner" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="C5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="i4" edge="1" parent="1" source="owner" style="endArrow=none;html=1;dashed=0;strokeColor=#000000;strokeWidth=1;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#F5F5F5;rounded=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="B4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="x1" edge="1" parent="1" source="C5" style="endArrow=open;html=1;dashed=1;strokeColor=#000000;strokeWidth=1;fontSize=10;fontFamily=Helvetica;fontColor=#000000;labelBackgroundColor=#F5F5F5;rounded=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="A5" value="«extend»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="boundary" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;fontStyle=1;fontSize=14;fontFamily=Helvetica;fontColor=#000000;spacingTop=10;" value="Aplikasi Hallo.Kafein POS" vertex="1">
+          <mxGeometry height="700" width="1030" x="310" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="barista" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=13;fontColor=#000000;" value="Barista" vertex="1">
+          <mxGeometry height="70" width="40" x="180" y="445" as="geometry" />
+        </mxCell>
+        <mxCell id="owner" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=13;fontColor=#000000;" value="Owner" vertex="1">
+          <mxGeometry height="70" width="40" x="1380" y="433" as="geometry" />
+        </mxCell>
+        <mxCell id="A1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=12;fontColor=#000000;shadow=0;" value="Masuk aplikasi" vertex="1">
+          <mxGeometry height="56" width="210" x="335" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="CumcjX0VkSpy7ofcp1nt-1" edge="1" parent="1" source="A2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="B2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="CumcjX0VkSpy7ofcp1nt-2" connectable="0" parent="CumcjX0VkSpy7ofcp1nt-1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Exclude" vertex="1">
+          <mxGeometry relative="1" x="0.1284" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="A2" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=12;fontColor=#000000;shadow=0;" value="Buat pesanan" vertex="1">
+          <mxGeometry height="56" width="210" x="335" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="A3" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=12;fontColor=#000000;shadow=0;" value="Checkout &amp; bayar" vertex="1">
+          <mxGeometry height="56" width="210" x="335" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="A4" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=12;fontColor=#000000;shadow=0;" value="Selesaikan antrean" vertex="1">
+          <mxGeometry height="56" width="210" x="335" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="A5" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=12;fontColor=#000000;shadow=0;" value="Lihat riwayat transaksi" vertex="1">
+          <mxGeometry height="56" width="210" x="335" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="B2" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=12;fontColor=#000000;shadow=0;" value="Pilih ukuran &amp; tambahan" vertex="1">
+          <mxGeometry height="56" width="210" x="680" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="B4" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=12;fontColor=#000000;shadow=0;" value="Sesuaikan stok" vertex="1">
+          <mxGeometry height="56" width="210" x="715" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="C1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=12;fontColor=#000000;shadow=0;" value="Kelola menu" vertex="1">
+          <mxGeometry height="56" width="210" x="1015" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="C2" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=12;fontColor=#000000;shadow=0;" value="Kelola bahan baku" vertex="1">
+          <mxGeometry height="56" width="210" x="1015" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="C3" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=12;fontColor=#000000;shadow=0;" value="Lihat analisis penjualan" vertex="1">
+          <mxGeometry height="56" width="210" x="1015" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="C4" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=12;fontColor=#000000;shadow=0;" value="Opname bulanan" vertex="1">
+          <mxGeometry height="56" width="210" x="1015" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="C5" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontFamily=Helvetica;fontSize=12;fontColor=#000000;shadow=0;" value="Void / refund pesanan" vertex="1">
+          <mxGeometry height="56" width="210" x="1015" y="680" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

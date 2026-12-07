@@ -102,10 +102,11 @@ Untuk aktual `y_i` dan hasil prediksi `ŷ_i` pada `n` hari uji:
 - **MAE**: `MAE = (1/n) × Σ(i=1..n) |y_i - ŷ_i|`.
 - **RMSE**: `RMSE = sqrt((1/n) × Σ(i=1..n) (y_i - ŷ_i)^2)`.
 - **MAPE**: `MAPE = (100/m) × Σ(i:y_i≠0) |(y_i - ŷ_i)/y_i|`, dengan `m` jumlah hari uji yang aktualnya bukan nol. Hari aktual nol dilewati karena pembagian dengan nol tidak terdefinisi. Jika `m=0`, MAPE dikembalikan sebagai `null`; jumlah yang dilewati dilaporkan sebagai `mapeSkippedDays`.
+- **R²**: `R² = 1 - Σ(y_i - ŷ_i)² / Σ(y_i - ȳ)²`, dihitung dari 42 prediksi uji gabungan seluruh fold dengan `ȳ` rata-rata aktual pada hari uji. Nilai 1 berarti prediksi sempurna, 0 setara menebak rata-rata, dan nilai negatif berarti lebih buruk dari rata-rata. Jika seluruh aktual identik, `Σ(y_i - ȳ)² = 0` sehingga `R²` dikembalikan sebagai `null`.
 
 **Contoh hitung metrik:** jika aktual `[0, 10, 20]` dan prediksi `[2, 8, 25]`, error absolut `[2, 2, 5]`, maka `MAE=(2+2+5)/3=3`; `RMSE=sqrt((2²+2²+5²)/3)=sqrt(11)≈3.317`. Hari pertama tidak masuk MAPE karena aktual nol. Maka `MAPE=(|10-8|/10 + |20-25|/20)/2 × 100=(20%+25%)/2=22.5%`, dan `mapeSkippedDays=1`.
 
-MAE dan RMSE memakai unit dasar bahan per hari. MAPE dinyatakan dalam persen. Error yang lebih kecil lebih baik; metrik tidak membuktikan model baik jika kualitas/kuantitas data sumber buruk. Random Forest dan kedua baseline dinilai pada 42 tanggal uji yang sama. Hasil dilaporkan apa adanya, termasuk jika RF kalah dari baseline.
+MAE dan RMSE memakai unit dasar bahan per hari, MAPE dalam persen, dan R² tanpa satuan. Error yang lebih kecil dan R² yang lebih besar (mendekati 1) lebih baik; R² negatif menandakan model kalah dari tebakan rata-rata. Secara keseluruhan error yang lebih kecil lebih baik; metrik tidak membuktikan model baik jika kualitas/kuantitas data sumber buruk. Random Forest dan kedua baseline dinilai pada 42 tanggal uji yang sama. Hasil dilaporkan apa adanya, termasuk jika RF kalah dari baseline.
 
 **Konfigurasi model:** `RandomForestRegressor(n_estimators=200, min_samples_leaf=2, random_state=42)`. Tiap fold dilatih ulang dari awal. Belum ada grid search hyperparameter; konfigurasi ini tetap/fixed dan bukan hasil optimasi.
 

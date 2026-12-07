@@ -1,0 +1,486 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="draw.io" version="24.7.17">
+  <diagram id="e1" name="Tenant &amp; pengguna">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="720" background="#F5F5F5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="e1-r0" value="1 : 1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e1-User" target="e1-Outlet">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-r1" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e1-AuthSession" target="e1-User">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-title" value="ERD — Tenant &amp; pengguna" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EDEDED;strokeColor=#000000;fontStyle=1;fontSize=13;fontFamily=Helvetica;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1520" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-note" value="PK = kunci utama (komposit ikut ditandai) · FK = kunci asing · 1 : N satu ke banyak · 1 : 1 bila kunci asing unik" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontFamily=Helvetica;fontColor=#444444;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="690" width="1000" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-AuthSession" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;AuthSession&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;auth_sessions&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;tokenHash : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;userId : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;expiresAt : DateTime&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;ownerModeExpiresAt : DateTime?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;createdAt : DateTime&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="622" y="86" width="215" height="111" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-User" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;User&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;users&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;name : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;email : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;passwordHash : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;ownerPinHash : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;role : UserRole&lt;br&gt;&lt;i&gt;&amp;hellip; 3 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="622" y="269" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-Outlet" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;Outlet&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;outlets&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;name : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;timezone : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;createdAt : DateTime&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;updatedAt : DateTime&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="622" y="491" width="215" height="111" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="e2" name="Menu &amp; tambahan">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="798" background="#F5F5F5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="e2-r0" value="1 : 1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e2-ModifierOption" target="e2-ModifierGroup">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-r1" value="1 : 1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e2-MenuModifierGroup" target="e2-MenuItem">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="729" y="476" />
+              <mxPoint x="127" y="476" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2-r2" value="1 : 1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e2-MenuModifierGroup" target="e2-ModifierGroup">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="729" y="484" />
+              <mxPoint x="1332" y="484" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2-r3" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e2-MenuModifierGroupOption" target="e2-MenuModifierGroup">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1332" y="270" />
+              <mxPoint x="729" y="270" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2-r4" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e2-MenuModifierGroupOption" target="e2-ModifierOption">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-r5" value="1 : 1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e2-DiscountPresetMenu" target="e2-DiscountPreset">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-r6" value="1 : 1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="e2-DiscountPresetMenu" target="e2-MenuItem">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="127" y="246" />
+              <mxPoint x="1490" y="246" />
+              <mxPoint x="1490" y="755" />
+              <mxPoint x="127" y="755" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2-r7" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="e2-MenuAvailabilityEvent" target="e2-MenuItem">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="729" y="254" />
+              <mxPoint x="1490" y="254" />
+              <mxPoint x="1490" y="698" />
+              <mxPoint x="127" y="698" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2-title" value="ERD — Menu &amp; tambahan" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EDEDED;strokeColor=#000000;fontStyle=1;fontSize=13;fontFamily=Helvetica;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1520" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-note" value="PK = kunci utama (komposit ikut ditandai) · FK = kunci asing · 1 : N satu ke banyak · 1 : 1 bila kunci asing unik" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontFamily=Helvetica;fontColor=#444444;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="768" width="1000" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-DiscountPresetMenu" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;DiscountPresetMenu&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;discount_preset_menus&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;discountPresetId : String&lt;br&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;menuItemId : String&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="86" width="215" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-MenuAvailabilityEvent" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;MenuAvailabilityEvent&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;menu_availability_events&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;menuItemId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;createdById : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;isAvailable : Boolean&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;reason : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;source : MenuAvailabilitySource&lt;br&gt;&lt;i&gt;&amp;hellip; 3 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="622" y="86" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-MenuModifierGroupOption" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;MenuModifierGroupOption&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;menu_modifier_group_options&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;menuGroupId : String&lt;br&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;modifierId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;groupId : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;priceAdjustmentOverride : Int?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;isActive : Boolean&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;sortOrder : Int&lt;br&gt;&lt;i&gt;&amp;hellip; 1 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1225" y="86" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-DiscountPreset" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;DiscountPreset&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;discount_presets&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;name : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;type : DiscountPresetType&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;value : Int&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;startsAt : DateTime&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;endsAt : DateTime&lt;br&gt;&lt;i&gt;&amp;hellip; 3 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="308" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-MenuModifierGroup" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;MenuModifierGroup&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;menu_modifier_groups&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;menuItemId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;groupId : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;required : Boolean&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;minSelections : Int&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;maxSelections : Int&lt;br&gt;&lt;i&gt;&amp;hellip; 4 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="622" y="308" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-ModifierOption" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;ModifierOption&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;modifier_options&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;groupId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;inventoryItemId : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;code : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;name : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;priceAdjustment : Int&lt;br&gt;&lt;i&gt;&amp;hellip; 3 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1225" y="308" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-MenuItem" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;MenuItem&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;menu_items&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;code : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;name : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;category : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;description : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;price : Decimal&lt;br&gt;&lt;i&gt;&amp;hellip; 10 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="530" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-ModifierGroup" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;ModifierGroup&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;modifier_groups&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;code : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;title : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;isActive : Boolean&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;createdAt : DateTime&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;updatedAt : DateTime&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1225" y="530" width="215" height="137" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="e3" name="Resep &amp; harga">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="772" background="#F5F5F5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="e3-r0" value="1 : 1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="e3-RecipeLine" target="e3-InventoryRecipe">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1030" y="246" />
+              <mxPoint x="1490" y="246" />
+              <mxPoint x="1490" y="664" />
+              <mxPoint x="729" y="664" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3-r1" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e3-RecipeSizeVariant" target="e3-InventoryRecipe">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1332" y="476" />
+              <mxPoint x="729" y="476" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3-r2" value="1 : 1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="e3-RecipeComponent" target="e3-InventoryRecipe">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="729" y="262" />
+              <mxPoint x="1490" y="262" />
+              <mxPoint x="1490" y="693" />
+              <mxPoint x="729" y="693" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3-r3" value="1 : 1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e3-RecipeSizeVariantLine" target="e3-RecipeSizeVariant">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-r4" value="1 : 1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="e3-RecipeSizeVariantLine" target="e3-InventoryRecipe">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1332" y="278" />
+              <mxPoint x="1490" y="278" />
+              <mxPoint x="1490" y="709" />
+              <mxPoint x="729" y="709" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3-r5" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e3-MenuRecipeVersionComponent" target="e3-MenuRecipeVersion">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="428" y="286" />
+              <mxPoint x="127" y="286" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3-title" value="ERD — Resep &amp; harga" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EDEDED;strokeColor=#000000;fontStyle=1;fontSize=13;fontFamily=Helvetica;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1520" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-note" value="PK = kunci utama (komposit ikut ditandai) · FK = kunci asing · 1 : N satu ke banyak · 1 : 1 bila kunci asing unik" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontFamily=Helvetica;fontColor=#444444;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="742" width="1000" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-MenuPriceHistory" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;MenuPriceHistory&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;menu_price_history&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;menuItemId : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;price : Int&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;sourceEventId : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;validFrom : DateTime&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;validTo : DateTime?&lt;br&gt;&lt;i&gt;&amp;hellip; 4 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="86" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-MenuRecipeVersionComponent" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;MenuRecipeVersionComponent&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;recipe_version_components&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;recipeVersionId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;inventoryItemId : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;ingredientCode : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;ingredientName : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;baseUnit : InventoryUnit?&lt;br&gt;&lt;i&gt;&amp;hellip; 6 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="321" y="86" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-RecipeComponent" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;RecipeComponent&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;recipe_components&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;recipeId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;componentRecipeId : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;quantity : Decimal&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;createdAt : DateTime&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;updatedAt : DateTime&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="622" y="86" width="215" height="137" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-RecipeLine" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;RecipeLine&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;recipe_lines&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;recipeId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;menuItemId : String?&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;inventoryItemId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;replacesInventoryItemId : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;modifierId : String&lt;br&gt;&lt;i&gt;&amp;hellip; 3 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="923" y="86" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-RecipeSizeVariantLine" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;RecipeSizeVariantLine&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;recipe_size_variant_lines&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;variantId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;inventoryItemId : String?&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;componentRecipeId : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;quantity : Decimal&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;createdAt : DateTime&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1225" y="86" width="215" height="137" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-MenuRecipeVersion" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;MenuRecipeVersion&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;recipe_versions&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;menuItemId : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;version : Int&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;contentHash : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;validFrom : DateTime&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;validTo : DateTime?&lt;br&gt;&lt;i&gt;&amp;hellip; 2 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="308" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-RecipeSizeVariant" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;RecipeSizeVariant&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;recipe_size_variants&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;recipeId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;menuItemId : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;name : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;priceAdjustment : Int&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;manualHpp : Int?&lt;br&gt;&lt;i&gt;&amp;hellip; 4 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1225" y="308" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-InventoryRecipe" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;InventoryRecipe&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;inventory_recipes&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;menuItemId : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;name : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;createdAt : DateTime&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;updatedAt : DateTime&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="622" y="530" width="215" height="124" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="e4" name="Transaksi &amp; pembayaran">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="798" background="#F5F5F5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="e4-r0" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e4-OrderLine" target="e4-Order">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4-r1" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="e4-OrderStatusEvent" target="e4-Order">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="930" y="254" />
+              <mxPoint x="1490" y="254" />
+              <mxPoint x="1490" y="711" />
+              <mxPoint x="729" y="711" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4-r2" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="e4-OrderFinancialEvent" target="e4-Order">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="528" y="262" />
+              <mxPoint x="1490" y="262" />
+              <mxPoint x="1490" y="706" />
+              <mxPoint x="729" y="706" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4-r3" value="1 : 1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e4-InventoryReservation" target="e4-OrderLine">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="127" y="270" />
+              <mxPoint x="729" y="270" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4-r4" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e4-TransactionItemComponent" target="e4-OrderLine">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1332" y="278" />
+              <mxPoint x="729" y="278" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4-title" value="ERD — Transaksi &amp; pembayaran" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EDEDED;strokeColor=#000000;fontStyle=1;fontSize=13;fontFamily=Helvetica;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1520" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="e4-note" value="PK = kunci utama (komposit ikut ditandai) · FK = kunci asing · 1 : N satu ke banyak · 1 : 1 bila kunci asing unik" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontFamily=Helvetica;fontColor=#444444;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="768" width="1000" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e4-InventoryReservation" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;InventoryReservation&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;inventory_reservations&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;orderLineId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;inventoryItemId : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;quantity : Decimal&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;status : InventoryReservationStatus&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;createdAt : DateTime&lt;br&gt;&lt;i&gt;&amp;hellip; 1 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="86" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e4-OrderFinancialEvent" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;OrderFinancialEvent&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;order_financial_events&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;orderId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;actorUserId : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;sourceActorUserId : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;type : OrderFinancialEventType&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;amount : Int&lt;br&gt;&lt;i&gt;&amp;hellip; 6 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="421" y="86" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e4-OrderStatusEvent" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;OrderStatusEvent&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;order_status_events&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;orderId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;actorUserId : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;fromStatus : FulfillmentStatus?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;toStatus : FulfillmentStatus&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;occurredAt : DateTime&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="823" y="86" width="215" height="137" as="geometry" />
+        </mxCell>
+        <mxCell id="e4-TransactionItemComponent" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;TransactionItemComponent&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;transaction_item_components&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;orderLineId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;inventoryItemId : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;ingredientCode : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;ingredientName : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;baseUnit : InventoryUnit?&lt;br&gt;&lt;i&gt;&amp;hellip; 7 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1225" y="86" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e4-OrderLine" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;OrderLine&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;order_lines&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;orderId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;menuItemId : String?&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;recipeVersionId : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;productId : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;name : String&lt;br&gt;&lt;i&gt;&amp;hellip; 19 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="622" y="308" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e4-Order" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;Order&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;orders&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;discountPresetId : String?&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;createdById : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;idempotencyKey : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;idempotencyHash : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;fulfillmentStatus : FulfillmentStatus&lt;br&gt;&lt;i&gt;&amp;hellip; 18 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="622" y="530" width="215" height="150" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="e5" name="Inventaris &amp; pembelian">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="798" background="#F5F5F5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="e5-r0" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e5-InventoryPackageLot" target="e5-InventoryItem">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="729" y="468" />
+              <mxPoint x="127" y="468" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5-r1" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="e5-StockMovement" target="e5-InventoryItem">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1332" y="254" />
+              <mxPoint x="1490" y="254" />
+              <mxPoint x="1490" y="698" />
+              <mxPoint x="127" y="698" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5-r2" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e5-StockMovement" target="e5-GoodsReceipt">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1332" y="262" />
+              <mxPoint x="127" y="262" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5-r3" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e5-PurchaseOrder" target="e5-Supplier">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5-r4" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="e5-OpenedInventoryPackage" target="e5-InventoryItem">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="528" y="278" />
+              <mxPoint x="1490" y="278" />
+              <mxPoint x="1490" y="722" />
+              <mxPoint x="127" y="722" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5-r5" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e5-OpenedInventoryPackage" target="e5-InventoryPackageLot">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="528" y="286" />
+              <mxPoint x="729" y="286" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5-r6" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e5-GoodsReceipt" target="e5-Supplier">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="127" y="468" />
+              <mxPoint x="1332" y="468" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5-r7" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e5-PurchaseOrderItem" target="e5-PurchaseOrder">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="930" y="254" />
+              <mxPoint x="1332" y="254" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5-r8" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="e5-PurchaseOrderItem" target="e5-InventoryItem">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="930" y="262" />
+              <mxPoint x="1490" y="262" />
+              <mxPoint x="1490" y="719" />
+              <mxPoint x="127" y="719" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5-r9" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e5-GoodsReceiptLine" target="e5-GoodsReceipt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5-r10" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="e5-GoodsReceiptLine" target="e5-InventoryItem">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="127" y="278" />
+              <mxPoint x="1490" y="278" />
+              <mxPoint x="1490" y="722" />
+              <mxPoint x="127" y="722" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5-title" value="ERD — Inventaris &amp; pembelian" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EDEDED;strokeColor=#000000;fontStyle=1;fontSize=13;fontFamily=Helvetica;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1520" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="e5-note" value="PK = kunci utama (komposit ikut ditandai) · FK = kunci asing · 1 : N satu ke banyak · 1 : 1 bila kunci asing unik" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontFamily=Helvetica;fontColor=#444444;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="768" width="1000" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e5-GoodsReceiptLine" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;GoodsReceiptLine&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;goods_receipt_lines&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;receiptId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;inventoryItemId : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;quantity : Decimal&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;unitCost : Decimal&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;lineCost : Decimal&lt;br&gt;&lt;i&gt;&amp;hellip; 1 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="86" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e5-OpenedInventoryPackage" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;OpenedInventoryPackage&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;opened_inventory_packages&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;inventoryItemId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;lotId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;openedById : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;originalQuantity : Decimal&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;remainingQuantity : Decimal&lt;br&gt;&lt;i&gt;&amp;hellip; 6 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="421" y="86" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e5-PurchaseOrderItem" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;PurchaseOrderItem&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;purchase_order_items&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;purchaseOrderId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;inventoryItemId : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;quantityOrdered : Decimal&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;quantityReceived : Decimal&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;unitCost : Decimal&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="823" y="86" width="215" height="137" as="geometry" />
+        </mxCell>
+        <mxCell id="e5-StockMovement" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;StockMovement&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;stock_movements&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;inventoryItemId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;goodsReceiptId : String?&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;orderLineId : String?&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;createdById : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;kind : StockMovementKind&lt;br&gt;&lt;i&gt;&amp;hellip; 7 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1225" y="86" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e5-GoodsReceipt" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;GoodsReceipt&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;goods_receipts&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;supplierId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;receivedById : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;idempotencyKey : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;requestHash : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;reference : String?&lt;br&gt;&lt;i&gt;&amp;hellip; 2 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="308" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e5-InventoryPackageLot" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;InventoryPackageLot&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;inventory_package_lots&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;inventoryItemId : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;packageQuantity : Decimal&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;sealedCount : Int&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;idempotencyKey : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;requestHash : String&lt;br&gt;&lt;i&gt;&amp;hellip; 2 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="622" y="308" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e5-PurchaseOrder" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;PurchaseOrder&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;purchase_orders&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;supplierId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;createdById : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;status : PurchaseOrderStatus&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;orderNumber : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;orderedAt : DateTime?&lt;br&gt;&lt;i&gt;&amp;hellip; 7 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1225" y="308" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e5-InventoryItem" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;InventoryItem&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;inventory_items&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;code : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;name : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;category : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;type : InventoryItemType&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;nutrition : Json?&lt;br&gt;&lt;i&gt;&amp;hellip; 11 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="530" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e5-Supplier" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;Supplier&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;suppliers&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;code : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;name : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;phone : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;notes : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;isActive : Boolean&lt;br&gt;&lt;i&gt;&amp;hellip; 2 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1225" y="530" width="215" height="150" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="e6" name="Opname bulanan">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="576" background="#F5F5F5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="e6-r0" value="1 : 1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e6-MonthlyStocktakeLine" target="e6-MonthlyStocktake">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1332" y="246" />
+              <mxPoint x="729" y="246" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6-r1" value="1 : N" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e6-MonthlyStocktakeEvent" target="e6-MonthlyStocktake">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="127" y="254" />
+              <mxPoint x="729" y="254" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6-title" value="ERD — Opname bulanan" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EDEDED;strokeColor=#000000;fontStyle=1;fontSize=13;fontFamily=Helvetica;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1520" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="e6-note" value="PK = kunci utama (komposit ikut ditandai) · FK = kunci asing · 1 : N satu ke banyak · 1 : 1 bila kunci asing unik" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontFamily=Helvetica;fontColor=#444444;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="546" width="1000" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e6-MonthlyStocktakeEvent" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;MonthlyStocktakeEvent&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;monthly_stocktake_events&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;stocktakeId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;actorId : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;type : StocktakeEventType&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;reason : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;details : Json&lt;br&gt;&lt;i&gt;&amp;hellip; 1 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="86" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e6-MonthlyStocktakeLine" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;MonthlyStocktakeLine&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;monthly_stocktake_lines&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;stocktakeId : String&lt;br&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;inventoryItemId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;countedById : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;itemCodeSnapshot : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;itemNameSnapshot : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;categorySnapshot : String?&lt;br&gt;&lt;i&gt;&amp;hellip; 10 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1225" y="86" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e6-MonthlyStocktake" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;MonthlyStocktake&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;monthly_stocktakes&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;previousStocktakeId : String?&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;createdById : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;approvedById : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;periodKey : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;kind : StocktakeKind&lt;br&gt;&lt;i&gt;&amp;hellip; 8 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="622" y="308" width="215" height="150" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="e7" name="Perencanaan &amp; biaya">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="537" background="#F5F5F5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="e7-r0" value="1 : 1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e7-HolidayCalendar" target="e7-Outlet">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="127" y="246" />
+              <mxPoint x="729" y="246" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7-r1" value="1 : 1" style="endArrow=none;html=1;strokeColor=#000000;strokeWidth=1;rounded=0;fontFamily=Helvetica;fontSize=8;fontColor=#000000;labelBackgroundColor=#F5F5F5;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="e7-OperatingExpense" target="e7-Outlet">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1332" y="254" />
+              <mxPoint x="729" y="254" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7-title" value="ERD — Perencanaan &amp; biaya" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#EDEDED;strokeColor=#000000;fontStyle=1;fontSize=13;fontFamily=Helvetica;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1520" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="e7-note" value="PK = kunci utama (komposit ikut ditandai) · FK = kunci asing · 1 : N satu ke banyak · 1 : 1 bila kunci asing unik" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontFamily=Helvetica;fontColor=#444444;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="24" y="507" width="1000" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="e7-HolidayCalendar" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;HolidayCalendar&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;holiday_calendar&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;createdById : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;date : DateTime&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;name : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;isOpen : Boolean&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;notes : String?&lt;br&gt;&lt;i&gt;&amp;hellip; 2 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="86" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e7-OperatingExpense" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;OperatingExpense&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;operating_expenses&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;outletId : String&lt;br&gt;&lt;b&gt;FK&lt;/b&gt;&amp;nbsp;createdById : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;occurredAt : DateTime&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;category : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;description : String?&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;amount : Int&lt;br&gt;&lt;i&gt;&amp;hellip; 3 kolom lain&lt;/i&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1225" y="86" width="215" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="e7-Outlet" value="&lt;div style=&quot;text-align:center;font-size:11px;&quot;&gt;&lt;b&gt;Outlet&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px;color:#555555&quot;&gt;outlets&lt;/font&gt;&lt;/div&gt;&lt;hr size=1&gt;&lt;div style=&quot;text-align:left;font-size:9px;line-height:13px&quot;&gt;&lt;b&gt;PK&lt;/b&gt;&amp;nbsp;id : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;name : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;timezone : String&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;createdAt : DateTime&lt;br&gt;&lt;b&gt;&amp;nbsp;&amp;nbsp;&lt;/b&gt;&amp;nbsp;updatedAt : DateTime&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;align=left;verticalAlign=top;spacing=6;fontFamily=Helvetica;fontSize=10;fontColor=#000000;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="622" y="308" width="215" height="111" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
