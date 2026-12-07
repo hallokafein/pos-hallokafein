@@ -19,6 +19,37 @@ Untuk preview web:
 flutter run -d chrome
 ```
 
+## Jalankan di Windows desktop menuju server staging
+
+Server staging: `https://staging.example.com`. Isi `POS_API_BASE_URL` hanya origin, karena klien menambahkan `/api/v1` sendiri.
+
+```bash
+cd apps/mobile
+flutter config --enable-windows-desktop
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter run -d windows --dart-define=POS_API_BASE_URL=https://staging.example.com
+```
+
+Build saja, tanpa menjalankan:
+
+```bash
+flutter build windows --debug --dart-define=POS_API_BASE_URL=https://staging.example.com
+```
+
+Prasyarat di komputer:
+
+- Flutter SDK yang mengenali target Windows; `flutter doctor` harus menampilkan **Visual Studio - develop Windows apps** bertanda centang.
+- Visual Studio 2022 atau lebih baru dengan workload **Desktop development with C++**. Bila build berhenti dengan `atlstr.h` tidak ditemukan, tambahkan komponen **C++ ATL** lewat Visual Studio Installer.
+- Folder `windows/` sudah ada di repo. Jangan menjalankan `flutter create` di folder ini, karena akan menimpa runner yang sudah dipakai.
+
+Catatan:
+
+- Build release menolak base URL non-HTTPS; build debug menerima `http://localhost:3000`. Staging sudah HTTPS sehingga aman untuk keduanya.
+- API staging harus sudah memuat migrasi `20261207150000_brew_base` (commit `5b712fd`). Bila belum, endpoint `GET /api/v1/inventory/brew-bases` membalas 404 dan bagian Base seduh pada editor resep tidak dapat dipakai.
+- Login memakai akun outlet staging. Token disimpan di secure storage Windows, dan cache Drift dipisah per outlet sehingga berganti server tidak memakai data outlet lain.
+- Untuk mengarahkan ke API lokal, ganti nilainya menjadi `http://localhost:3000` dan jalankan API NestJS beserta PostgreSQL.
+
 ## Fitur saat ini
 
 - Login/bootstrap akun Owner memakai API; identitas dan peran dipulihkan melalui sesi server. Token disimpan dengan secure storage platform, dan Android backup dinonaktifkan agar key terenkripsi tidak terpisah dari data.
