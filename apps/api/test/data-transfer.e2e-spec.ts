@@ -44,7 +44,8 @@ describe('Outlet workbook transfer API', () => {
       .compile();
     app = module.createNestApplication();
     app.setGlobalPrefix('api/v1');
-    await app.init();
+    // supertest 7 no longer starts the server; listen on an ephemeral port.
+    await app.listen(0);
     workbook.exportOutlet.mockResolvedValue(workbookBytes);
     workbook.exportStockUsageReport.mockResolvedValue(workbookBytes);
     workbook.validateImport.mockResolvedValue({

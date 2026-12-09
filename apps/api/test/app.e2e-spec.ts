@@ -95,7 +95,8 @@ describe('API health and order contracts (e2e)', () => {
         transformerPackage: classTransformer,
       }),
     );
-    await app.init();
+    // supertest 7 no longer starts the server; listen on an ephemeral port.
+    await app.listen(0);
   });
 
   afterAll(async () => {

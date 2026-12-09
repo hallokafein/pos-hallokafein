@@ -48,7 +48,8 @@ describe('authentication brute-force protection (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     app.setGlobalPrefix('api/v1');
-    await app.init();
+    // supertest 7 no longer starts the server; listen on an ephemeral port.
+    await app.listen(0);
   });
 
   afterEach(async () => {
