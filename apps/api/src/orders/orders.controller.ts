@@ -59,6 +59,7 @@ export class OrdersController {
   }
 
   @Post(':id/refunds')
+  @UseGuards(OwnerGuard)
   refundOrder(
     @Req() request: AuthenticatedRequest,
     @Param('id') id: string,

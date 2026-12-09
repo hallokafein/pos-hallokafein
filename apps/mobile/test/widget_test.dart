@@ -1899,6 +1899,8 @@ class _FakeBaristaInventoryApi extends PosApiClient {
     String? beanSpecies,
     String? roastLevel,
     String? process,
+    int? altitudeMaslMin,
+    int? altitudeMaslMax,
     String type = 'UNCATEGORIZED',
   }) async {
     createdItems.add(name);
@@ -1916,6 +1918,8 @@ class _FakeBaristaInventoryApi extends PosApiClient {
     int? targetMarginPercent,
     int? salePrice,
     bool createMenu = false,
+    double? targetYieldMl,
+    String? brewBaseId,
     required List<Map<String, Object?>> lines,
     List<Map<String, Object?>> components = const [],
     List<Map<String, Object?>> modifierGroups = const [],

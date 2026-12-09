@@ -714,7 +714,7 @@ class _BusinessIntelligenceScreenState
 
   Future<void> _showOrderDetails(PosOrder order) => showDialog<void>(
         context: context,
-        builder: (context) => _OrderDetailsDialog(order: order),
+        builder: (context) => OrderDetailsDialog(order: order),
       );
 }
 
@@ -4127,8 +4127,8 @@ class _OrderCard extends StatelessWidget {
   }
 }
 
-class _OrderDetailsDialog extends StatelessWidget {
-  const _OrderDetailsDialog({required this.order});
+class OrderDetailsDialog extends StatelessWidget {
+  const OrderDetailsDialog({required this.order});
 
   final PosOrder order;
 
@@ -4197,6 +4197,10 @@ class _OrderDetailsDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCash = order.paymentMethod == PaymentMethod.cash;
+    final session =
+        ProviderScope.containerOf(context, listen: false).read(posSessionProvider);
+    final ownerMode =
+        session?.ownerModeExpiresAt?.isAfter(DateTime.now()) ?? false;
     return AlertDialog(
       title: Text('Transaksi #${order.id}',
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -4317,7 +4321,8 @@ class _OrderDetailsDialog extends StatelessWidget {
         ),
       ),
       actions: [
-        if (order.syncStatus == SyncStatus.synced &&
+        if (ownerMode &&
+            order.syncStatus == SyncStatus.synced &&
             order.financialDisposition != 'VOID' &&
             order.fulfillmentStatus == FulfillmentStatus.processing &&
             order.recordedRefundAmount == 0)
@@ -4325,7 +4330,8 @@ class _OrderDetailsDialog extends StatelessWidget {
             onPressed: () => _recordFinancialEvent(context, 'VOID'),
             child: const Text('Void pesanan'),
           ),
-        if (order.syncStatus == SyncStatus.synced &&
+        if (ownerMode &&
+            order.syncStatus == SyncStatus.synced &&
             order.financialDisposition != 'VOID' &&
             order.fulfillmentStatus == FulfillmentStatus.completed &&
             order.recordedRefundAmount < order.total)
