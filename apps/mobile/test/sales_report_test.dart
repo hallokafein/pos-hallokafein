@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:hallo_kafein_pos/features/pos/pos_controller.dart';
 import 'package:hallo_kafein_pos/features/pos/pos_order_repository.dart';
 import 'package:hallo_kafein_pos/features/pos/pos_session.dart';
 import 'package:hallo_kafein_pos/features/pos/queue_history_screen.dart';
+import 'package:hallo_kafein_pos/features/pos/report_chart_style.dart';
 import 'package:hallo_kafein_pos/main.dart' show posOrderRepositoryProvider;
 
 void main() {
@@ -50,8 +52,16 @@ void main() {
     expect(find.byKey(const ValueKey('sales-trend-chart')), findsOneWidget);
     expect(
         find.byKey(const ValueKey('sales-trend-selected-day')), findsOneWidget);
-    expect(find.textContaining('2026-10-01 · 2 transaksi · 3 unit'),
+    expect(find.textContaining('1 Okt · 2 transaksi · 3 unit'),
         findsOneWidget);
+
+    final trendRect = tester.getRect(
+        find.byKey(const ValueKey('sales-trend-interaction')));
+    await tester.dragFrom(Offset(trendRect.center.dx, trendRect.top + 40),
+        const Offset(0, -80));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1 Okt · 2 transaksi · 3 unit'), findsOneWidget,
+        reason: 'Scrolling over the trend chart keeps the selected day.');
     expect(api.lastQuery?['allHistory'], isTrue);
     expect(tester.takeException(), isNull);
   });
@@ -93,9 +103,51 @@ void main() {
       findsOneWidget,
       reason: 'Metric values scale down instead of being cut off.',
     );
-    expect(find.byKey(const ValueKey('sales-trend-scale')), findsOneWidget);
-    expect(find.byKey(const ValueKey('sales-trend-axis')), findsOneWidget);
     expect(find.byKey(const ValueKey('sales-category-Coffee')), findsOneWidget);
+    expect(find.text('Total Rp990.000 omzet'), findsOneWidget);
+    expect(find.text('Tunai'), findsWidgets);
+    expect(find.text('Total Rp990.000 dari 2 transaksi'), findsOneWidget);
+
+    // Donat proporsi bisa dipilih lewat baris legenda.
+    final focus = find.byKey(const ValueKey('sales-proportion-focus')).first;
+    final before = tester.widget<Text>(focus).data;
+    final qrisRow = find
+        .ancestor(of: find.text('QRIS').first, matching: find.byType(InkWell))
+        .first;
+    final qrisPercent = tester
+        .widgetList<Text>(
+            find.descendant(of: qrisRow, matching: find.byType(Text)))
+        .last
+        .data;
+    await tester.ensureVisible(qrisRow);
+    await tester.pumpAndSettle();
+    await tester.tap(qrisRow);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(focus).data, qrisPercent);
+    expect(before, isNot(qrisPercent),
+        reason: 'Ketukan baris legenda memindahkan sorotan donat.');
+
+    // Ketuk irisan donat sisi kanan: Tunai ikut arah jarum jam dari puncak.
+    final tunaiRow = find
+        .ancestor(of: find.text('Tunai').last, matching: find.byType(InkWell))
+        .first;
+    final tunaiPercent = tester
+        .widgetList<Text>(
+            find.descendant(of: tunaiRow, matching: find.byType(Text)))
+        .last
+        .data;
+    final donut = tester.getRect(find.byType(PieChart).first);
+    await tester.tapAt(Offset(donut.center.dx + 45, donut.center.dy));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(focus).data, tunaiPercent,
+        reason: 'Ketukan irisan memilih bagian itu.');
+
+    // Gulir tegak tepat di atas donat tidak mengubah pilihan.
+    await tester.dragFrom(Offset(donut.center.dx, donut.center.dy - 40),
+        const Offset(0, -120));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(focus).data, tunaiPercent,
+        reason: 'Gulir di atas donat tidak memindahkan sorotan.');
     expect(find.byKey(const ValueKey('sales-margin-Latte')), findsOneWidget);
     expect(find.byKey(const ValueKey('sales-inventory-milk')), findsNothing);
     final inventoryToggle =
@@ -161,11 +213,28 @@ void main() {
     expect(find.text('Kam · Rp990.000'), findsOneWidget,
         reason: 'The weekday chart maps Thu to Kam and shows its net.');
 
-    final hourRect = tester.getRect(hourChart);
-    await tester.tapAt(Offset(hourRect.center.dx, hourRect.top + 40));
+    final hourPlot = find.byKey(const ValueKey('sales-hour-chart-plot'));
+    final hourRect = tester.getRect(hourPlot);
+    final plotLeft = hourRect.left + ReportChart.barAxisWidth;
+    final plotWidth = hourRect.width - ReportChart.barAxisWidth;
+    await tester.tapAt(Offset(plotLeft + plotWidth / 2, hourRect.center.dy));
     await tester.pumpAndSettle();
     expect(find.textContaining('12:00 · '), findsOneWidget,
         reason: 'Tapping the middle of the hour chart moves the selection.');
+
+    await tester.dragFrom(
+        Offset(plotLeft + plotWidth / 2, hourRect.center.dy),
+        const Offset(0, -80));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('12:00 · '), findsOneWidget,
+        reason: 'Scrolling the report over the chart keeps the selection.');
+
+    await tester.dragFrom(
+        Offset(plotLeft + plotWidth / 2, hourRect.center.dy),
+        const Offset(60, 0));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('12:00 · '), findsNothing,
+        reason: 'A horizontal drag moves the selection.');
     expect(tester.takeException(), isNull);
 
     tester.view.resetPhysicalSize();
@@ -195,7 +264,11 @@ void main() {
     expect(api.analyticsCalls, greaterThan(0));
     expect(find.byKey(const ValueKey('analytics-section')), findsOneWidget);
     expect(find.text('Tren harian'), findsOneWidget);
-    expect(find.text('2026-10-01 · 2 transaksi · Rp110.000'), findsOneWidget);
+    expect(find.byKey(const ValueKey('analytics-daily-chart')), findsOneWidget);
+    expect(find.byKey(const ValueKey('analytics-daily-total')), findsOneWidget);
+    expect(find.text('Total Rp110.000'), findsOneWidget);
+    expect(find.textContaining('garis putus-putus menandai rata-rata'),
+        findsOneWidget);
     expect(find.text('Konsumsi bahan · Rp4.500'), findsOneWidget);
     expect(find.text('Susu · 50 ml'), findsOneWidget);
     expect(find.text('Menu bulanan'), findsOneWidget);

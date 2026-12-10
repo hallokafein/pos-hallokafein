@@ -1,262 +1,316 @@
-import 'dart:math' as math;
-
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../shared/app_theme.dart';
+import 'report_chart_style.dart';
 
 const forecastHistoryColor = AppPalette.roast;
-const forecastRandomForestColor = AppPalette.roastDeep;
-const forecastMovingAverage7Color = AppPalette.turquoise;
+const forecastRandomForestColor = AppPalette.turquoise;
+const forecastMovingAverage7Color = AppPalette.warning;
 const forecastMovingAverage28Color = AppPalette.blue;
 
-/// Grafik pemakaian: garis aktual di kiri, garis prediksi putus-putus di kanan.
-class ForecastChartPainter extends CustomPainter {
-  const ForecastChartPainter({
+/// Grafik prediksi yang bisa disentuh: ketuk atau geser untuk memilih satu titik.
+///
+/// Digambar dengan `fl_chart`: garis aktual berisi area, prediksi putus-putus,
+/// dua garis rata-rata bergerak, dan penanda titik pilihan.
+class ForecastChart extends StatefulWidget {
+  const ForecastChart({
+    super.key,
     required this.history,
     required this.randomForest,
     required this.movingAverage7,
     required this.movingAverage28,
-    required this.gridColor,
     this.historyDays = const [],
     this.forecastDays = const [],
-    this.showValueScale = false,
-    this.axisColor = AppPalette.inkFaint,
+    this.height = 150,
+    this.unitLabel = '',
+    this.captionKey,
+    this.semanticsLabel,
   });
 
-  /// Nilai aktual yang sudah padat (hari tanpa pemakaian = 0).
   final List<double> history;
   final List<double> randomForest;
   final List<double> movingAverage7;
   final List<double> movingAverage28;
-  final Color gridColor;
-
-  /// Tanggal ISO untuk [history] dan [randomForest], dipakai sebagai label sumbu.
   final List<String> historyDays;
   final List<String> forecastDays;
-
-  /// Angka minimum dan maksimum di sisi kiri grafik.
-  final bool showValueScale;
-  final Color axisColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final all = [
-      ...history,
-      ...randomForest,
-      ...movingAverage7,
-      ...movingAverage28,
-    ];
-    if (all.isEmpty || size.isEmpty) return;
-    final maximum = all.reduce((a, b) => a > b ? a : b);
-    final maxLabel = _axisText(_axisValue(maximum));
-    final zeroLabel = _axisText('0');
-    const right = 6.0;
-    const top = 10.0;
-    final left =
-        showValueScale ? math.max(maxLabel.width, zeroLabel.width) + 10 : 6.0;
-    final hasDateAxis = historyDays.isNotEmpty || forecastDays.isNotEmpty;
-    final bottom = hasDateAxis ? 20.0 : 8.0;
-    final chart =
-        Rect.fromLTRB(left, top, size.width - right, size.height - bottom);
-    if (chart.height <= 0 || chart.width <= 0) return;
-    final total = history.length + randomForest.length;
-
-    double xAt(int index) => total <= 1
-        ? chart.center.dx
-        : chart.left + chart.width * index / (total - 1);
-    double yAt(double value) {
-      final fraction = maximum <= 0 ? 0.02 : value / maximum;
-      return chart.bottom - (chart.height * fraction).clamp(0, chart.height);
-    }
-
-    final gridPaint = Paint()
-      ..color = gridColor
-      ..strokeWidth = 1;
-    for (var row = 0; row < 3; row++) {
-      final y = chart.top + chart.height * row / 2;
-      canvas.drawLine(Offset(chart.left, y), Offset(chart.right, y), gridPaint);
-    }
-
-    if (history.length > 1) {
-      final points = [
-        for (var index = 0; index < history.length; index++)
-          Offset(xAt(index), yAt(history[index])),
-      ];
-      final line = _smoothPath(points);
-      final area = Path.from(line)
-        ..lineTo(points.last.dx, chart.bottom)
-        ..lineTo(points.first.dx, chart.bottom)
-        ..close();
-      canvas.drawPath(
-        area,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              forecastHistoryColor.withValues(alpha: .18),
-              forecastHistoryColor.withValues(alpha: .01),
-            ],
-          ).createShader(chart),
-      );
-      canvas.drawPath(line, _linePaint(forecastHistoryColor, 2.2));
-    }
-
-    final boundaryIndex = history.length - 1;
-    if (boundaryIndex >= 0 && randomForest.isNotEmpty) {
-      final boundary = xAt(boundaryIndex);
-      canvas.drawLine(
-        Offset(boundary, chart.top),
-        Offset(boundary, chart.bottom),
-        Paint()
-          ..color = gridColor
-          ..strokeWidth = 1,
-      );
-    }
-
-    void drawSeries(
-      List<double> values,
-      Color color,
-      double width, {
-      bool dashed = false,
-    }) {
-      if (values.isEmpty) return;
-      final points = <Offset>[];
-      if (history.isNotEmpty) {
-        points.add(Offset(xAt(history.length - 1), yAt(history.last)));
-      }
-      for (var index = 0; index < values.length; index++) {
-        points.add(
-          Offset(xAt(history.length + index), yAt(values[index])),
-        );
-      }
-      final paint = _linePaint(color, width);
-      if (dashed) {
-        _drawDashed(canvas, points, paint);
-      } else {
-        canvas.drawPath(_smoothPath(points), paint);
-      }
-    }
-
-    drawSeries(movingAverage28, forecastMovingAverage28Color, 1.4);
-    drawSeries(movingAverage7, forecastMovingAverage7Color, 1.4);
-    drawSeries(randomForest, forecastRandomForestColor, 2, dashed: true);
-
-    if (showValueScale) {
-      _paintLabel(canvas, maxLabel,
-          Offset(left - maxLabel.width - 4, chart.top - maxLabel.height / 2));
-      _paintLabel(
-          canvas,
-          zeroLabel,
-          Offset(
-              left - zeroLabel.width - 4, chart.bottom - zeroLabel.height / 2));
-    }
-    if (hasDateAxis) {
-      _paintDateAxis(canvas, chart, xAt(history.length - 1));
-    }
-  }
-
-  /// Tanggal pertama, hari terakhir riwayat, dan hari terakhir prediksi.
-  void _paintDateAxis(Canvas canvas, Rect chart, double boundaryX) {
-    final y = chart.bottom + 6;
-    var lastRight = chart.left - 8;
-    final firstDay =
-        historyDays.isNotEmpty ? historyDays.first : forecastDays.first;
-    final first = _axisText(_shortDay(firstDay));
-    _paintLabel(canvas, first, Offset(chart.left, y));
-    lastRight = chart.left + first.width;
-
-    if (historyDays.isNotEmpty && history.isNotEmpty) {
-      final boundary = _axisText(_shortDay(historyDays.last));
-      final boundaryLeft = boundaryX - boundary.width / 2;
-      if (boundaryLeft > lastRight + 6) {
-        _paintLabel(canvas, boundary, Offset(boundaryLeft, y));
-        lastRight = boundaryLeft + boundary.width;
-      }
-    }
-
-    if (forecastDays.isNotEmpty) {
-      final last = _axisText(_shortDay(forecastDays.last));
-      final lastLeft = chart.right - last.width;
-      if (lastLeft > lastRight + 6) {
-        _paintLabel(canvas, last, Offset(lastLeft, y));
-      }
-    }
-  }
-
-  TextPainter _axisText(String text) => TextPainter(
-        text: TextSpan(
-          text: text,
-          style: TextStyle(fontSize: 8, color: axisColor),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-
-  void _paintLabel(Canvas canvas, TextPainter painter, Offset offset) =>
-      painter.paint(canvas, offset);
-
-  String _axisValue(double value) => value == value.roundToDouble()
-      ? value.toStringAsFixed(0)
-      : value.toStringAsFixed(1);
-
-  String _shortDay(String iso) {
-    final parts = iso.split('-');
-    return parts.length == 3 ? '${parts[2]}/${parts[1]}' : iso;
-  }
-
-  Paint _linePaint(Color color, double width) => Paint()
-    ..color = color
-    ..strokeWidth = width
-    ..style = PaintingStyle.stroke
-    ..strokeJoin = StrokeJoin.round
-    ..strokeCap = StrokeCap.round;
-
-  Path _smoothPath(List<Offset> points) {
-    final path = Path()..moveTo(points.first.dx, points.first.dy);
-    for (var index = 1; index < points.length; index++) {
-      final previous = points[index - 1];
-      final current = points[index];
-      final middle = (previous.dx + current.dx) / 2;
-      path.cubicTo(
-          middle, previous.dy, middle, current.dy, current.dx, current.dy);
-    }
-    return path;
-  }
-
-  void _drawDashed(Canvas canvas, List<Offset> points, Paint paint) {
-    const dash = 6.0;
-    const gap = 4.0;
-    for (var index = 1; index < points.length; index++) {
-      final start = points[index - 1];
-      final end = points[index];
-      final distance = (end - start).distance;
-      if (distance == 0) continue;
-      final direction = (end - start) / distance;
-      var travelled = 0.0;
-      while (travelled < distance) {
-        final segmentEnd = (travelled + dash).clamp(0.0, distance).toDouble();
-        canvas.drawLine(
-          start + direction * travelled,
-          start + direction * segmentEnd,
-          paint,
-        );
-        travelled = segmentEnd + gap;
-      }
-    }
-  }
+  final double height;
+  final String unitLabel;
+  final Key? captionKey;
+  final String? semanticsLabel;
 
   @override
-  bool shouldRepaint(covariant ForecastChartPainter oldDelegate) =>
-      history != oldDelegate.history ||
-      randomForest != oldDelegate.randomForest ||
-      movingAverage7 != oldDelegate.movingAverage7 ||
-      movingAverage28 != oldDelegate.movingAverage28 ||
-      historyDays != oldDelegate.historyDays ||
-      forecastDays != oldDelegate.forecastDays ||
-      showValueScale != oldDelegate.showValueScale ||
-      gridColor != oldDelegate.gridColor ||
-      axisColor != oldDelegate.axisColor;
+  State<ForecastChart> createState() => _ForecastChartState();
 }
+
+class _ForecastChartState extends State<ForecastChart> {
+  int? _selected;
+
+  int get _points => widget.history.length + widget.randomForest.length;
+
+  /// Indeks aktual terakhir, tempat garis prediksi mulai.
+  int get _boundary => widget.history.isEmpty ? 0 : widget.history.length - 1;
+
+  void _select(int index) {
+    if (_points == 0) return;
+    final next = index.clamp(0, _points - 1);
+    if (next == _selected) return;
+    HapticFeedback.selectionClick();
+    setState(() => _selected = next);
+  }
+
+  /// Teks satu titik: jenis, tanggal, nilai, dan satuan.
+  String _pointText(int index) {
+    if (index < 0 || index >= _points) return '';
+    final actual = index < widget.history.length;
+    final position = actual ? index : index - widget.history.length;
+    final days = actual ? widget.historyDays : widget.forecastDays;
+    final values = actual ? widget.history : widget.randomForest;
+    if (position >= values.length) return '';
+    final day = position < days.length ? _readableDay(days[position]) : '';
+    final value = _valueText(values[position]);
+    final parts = [
+      if (actual) 'Aktual' else 'Prediksi',
+      if (day.isNotEmpty) day,
+      if (widget.unitLabel.isEmpty) value else '$value ${widget.unitLabel}',
+    ];
+    return parts.join(' · ');
+  }
+
+  /// Garis prediksi dan rata-rata bergerak mulai dari titik aktual terakhir.
+  List<FlSpot> _seriesSpots(List<double> values, {bool fromBoundary = true}) {
+    if (values.isEmpty) return const [];
+    final spots = <FlSpot>[];
+    if (fromBoundary && widget.history.isNotEmpty) {
+      spots.add(FlSpot(_boundary.toDouble(), widget.history.last));
+    }
+    for (var index = 0; index < values.length; index++) {
+      spots.add(FlSpot(
+        _boundary + 1 + index.toDouble(),
+        values[index],
+      ));
+    }
+    return spots;
+  }
+
+  List<String> get _axisLabels {
+    final labels = List<String>.filled(_points, '');
+    if (widget.historyDays.isNotEmpty) {
+      labels[0] = _shortDay(widget.historyDays.first);
+      labels[widget.history.length - 1] = _shortDay(widget.historyDays.last);
+    }
+    if (widget.forecastDays.isNotEmpty) {
+      labels[_points - 1] = _shortDay(widget.forecastDays.last);
+    }
+    return labels;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = _selected;
+    final hint = 'Ketuk atau geser grafik untuk membaca satu titik.';
+    final caption = selected == null ? hint : _pointText(selected);
+    final next =
+        ((selected ?? -1) + 1).clamp(0, _points == 0 ? 0 : _points - 1);
+    final previous =
+        ((selected ?? _points) - 1).clamp(0, _points == 0 ? 0 : _points - 1);
+    final all = [
+      ...widget.history,
+      ...widget.randomForest,
+      ...widget.movingAverage7,
+      ...widget.movingAverage28,
+    ];
+    final maximum = all.isEmpty ? 1.0 : all.reduce((a, b) => a > b ? a : b);
+    final maxY = maximum <= 0 ? 1.0 : maximum * 1.1;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: widget.height,
+          width: double.infinity,
+          child: LayoutBuilder(builder: (context, constraints) {
+            int indexAt(double dx) {
+              if (_points == 0 || constraints.maxWidth <= 0) return 0;
+              return ((dx / constraints.maxWidth) * (_points - 1))
+                  .round()
+                  .clamp(0, _points - 1);
+            }
+
+            return Semantics(
+              label: widget.semanticsLabel ??
+                  'Grafik pemakaian: ${widget.history.length} hari aktual '
+                      'dan ${widget.randomForest.length} hari prediksi',
+              hint: 'Ketuk atau geser grafik untuk memilih satu titik',
+              value: caption,
+              increasedValue: _points == 0 ? caption : _pointText(next),
+              decreasedValue: _points == 0 ? caption : _pointText(previous),
+              onIncrease: _points == 0 ? null : () => _select(next),
+              onDecrease: _points == 0 ? null : () => _select(previous),
+              child: ChartTouchArea(
+                onSelectAt: (dx) => _select(indexAt(dx)),
+                child: LineChart(
+                  LineChartData(
+                    minX: 0,
+                    maxX: (_points - 1).toDouble().clamp(0.0, 999.0),
+                    minY: 0,
+                    maxY: maxY,
+                    clipData: ReportChart.clip,
+                    gridData: ReportChart.grid(),
+                    borderData: ReportChart.border,
+                    lineTouchData: ReportChart.lineTouchOff,
+                    titlesData: ReportChart.titles(
+                      left: ReportChart.numberTitles(maximum: maximum),
+                      bottom: ReportChart.textTitles(_axisLabels),
+                    ),
+                    extraLinesData: ExtraLinesData(
+                      verticalLines: [
+                        if (selected != null && _points > 0)
+                          VerticalLine(
+                            x: selected.toDouble(),
+                            color: AppPalette.ink.withValues(alpha: .3),
+                            strokeWidth: 1,
+                            dashArray: const [3, 3],
+                          ),
+                      ],
+                    ),
+                    lineBarsData: [
+                      if (widget.history.length > 1)
+                        LineChartBarData(
+                          spots: [
+                            for (var index = 0;
+                                index < widget.history.length;
+                                index++)
+                              FlSpot(index.toDouble(), widget.history[index]),
+                          ],
+                          isCurved: true,
+                          curveSmoothness: .22,
+                          color: forecastHistoryColor,
+                          barWidth: 2.4,
+                          isStrokeCapRound: true,
+                          dotData: const FlDotData(show: false),
+                          belowBarData:
+                              ReportChart.areaGradient(forecastHistoryColor),
+                        ),
+                      if (widget.movingAverage28.isNotEmpty)
+                        LineChartBarData(
+                          spots: _seriesSpots(widget.movingAverage28),
+                          isCurved: true,
+                          curveSmoothness: .22,
+                          color: forecastMovingAverage28Color,
+                          barWidth: 1.4,
+                          dotData: const FlDotData(show: false),
+                        ),
+                      if (widget.movingAverage7.isNotEmpty)
+                        LineChartBarData(
+                          spots: _seriesSpots(widget.movingAverage7),
+                          isCurved: true,
+                          curveSmoothness: .22,
+                          color: forecastMovingAverage7Color,
+                          barWidth: 1.4,
+                          dotData: const FlDotData(show: false),
+                        ),
+                      if (widget.randomForest.isNotEmpty)
+                        LineChartBarData(
+                          spots: _seriesSpots(widget.randomForest),
+                          isCurved: true,
+                          curveSmoothness: .22,
+                          color: forecastRandomForestColor,
+                          barWidth: 2.2,
+                          dashArray: const [6, 4],
+                          isStrokeCapRound: true,
+                          dotData: const FlDotData(show: false),
+                        ),
+                      if (selected != null && _pointText(selected).isNotEmpty)
+                        LineChartBarData(
+                          spots: [
+                            FlSpot(
+                              selected.toDouble(),
+                              selected < widget.history.length
+                                  ? widget.history[selected]
+                                  : widget.randomForest[
+                                      selected - widget.history.length],
+                            ),
+                          ],
+                          color: AppPalette.ink,
+                          barWidth: 0,
+                          dotData: FlDotData(
+                            show: true,
+                            getDotPainter: (spot, percent, bar, index) =>
+                                FlDotCirclePainter(
+                              radius: 4,
+                              color: AppPalette.ink,
+                              strokeWidth: 2,
+                              strokeColor: AppPalette.surface,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          caption,
+          key: widget.captionKey,
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: selected == null ? FontWeight.w400 : FontWeight.w700,
+            color: selected == null ? AppPalette.inkFaint : AppPalette.ink,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+String _readableDay(String iso) {
+  final parsed = DateTime.tryParse(iso);
+  if (parsed == null) return iso;
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
+  ];
+  return '${parsed.day} ${months[parsed.month - 1]} ${parsed.year}';
+}
+
+String _shortDay(String iso) {
+  final parsed = DateTime.tryParse(iso);
+  if (parsed == null) return iso;
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
+  ];
+  return '${parsed.day} ${months[parsed.month - 1]}';
+}
+
+String _valueText(double value) => value == value.roundToDouble()
+    ? value.toStringAsFixed(0)
+    : value.toStringAsFixed(1).replaceAll('.', ',');
 
 class MenuForecastChart extends StatelessWidget {
   const MenuForecastChart({
@@ -268,6 +322,7 @@ class MenuForecastChart extends StatelessWidget {
     this.historyDays = const [],
     this.forecastDays = const [],
     this.height = 110,
+    this.semanticsLabel,
   });
 
   final List<double> history;
@@ -277,27 +332,24 @@ class MenuForecastChart extends StatelessWidget {
   final List<double> movingAverage7;
   final List<double> movingAverage28;
   final double height;
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
+        ForecastChart(
+          history: history,
+          randomForest: units,
+          movingAverage7: movingAverage7,
+          movingAverage28: movingAverage28,
+          historyDays: historyDays,
+          forecastDays: forecastDays,
           height: height,
-          width: double.infinity,
-          child: CustomPaint(
-            painter: ForecastChartPainter(
-              history: history,
-              randomForest: units,
-              movingAverage7: movingAverage7,
-              movingAverage28: movingAverage28,
-              historyDays: historyDays,
-              forecastDays: forecastDays,
-              showValueScale: true,
-              gridColor: AppPalette.line,
-            ),
-          ),
+          unitLabel: 'unit',
+          captionKey: const ValueKey('forecast-selected-point'),
+          semanticsLabel: semanticsLabel,
         ),
         const SizedBox(height: 6),
         ForecastChartLegend(

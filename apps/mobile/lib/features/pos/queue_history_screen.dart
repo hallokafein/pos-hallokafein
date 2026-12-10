@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +9,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:dio/dio.dart';
 
 import '../../shared/app_theme.dart';
+import 'report_chart_style.dart';
 import '../../shared/motion.dart';
 import '../../shared/skeleton.dart';
 import 'forecast_chart.dart';
@@ -542,7 +545,8 @@ class _BusinessIntelligenceScreenState
         setState(() => _reportSettled = true);
       }
 
-      request.then<void>((_) => markSettled(), onError: (Object _) => markSettled());
+      request.then<void>((_) => markSettled(),
+          onError: (Object _) => markSettled());
     }
     final reportRequest =
         _salesReportFuture ?? Future<Map<String, dynamic>>.value(const {});
@@ -559,8 +563,9 @@ class _BusinessIntelligenceScreenState
       }
     }
     final analyticsRequest = _analyticsFuture;
-    final showTransactions =
-        showPeriodFilter && _reportSettled && (ownerModeActive || orders.isNotEmpty);
+    final showTransactions = showPeriodFilter &&
+        _reportSettled &&
+        (ownerModeActive || orders.isNotEmpty);
     final selectedContent = switch (tabs[selectedIndex]) {
       'Bahan Baku' => const InventoryStockReportTab(),
       'Prediksi' => _ForecastReportTab(available: ownerModeActive),
@@ -933,6 +938,12 @@ class _SalesTrend extends StatefulWidget {
 class _SalesTrendState extends State<_SalesTrend> {
   int _selectedIndex = 0;
 
+  /// Titik data berada di tepi plot, jadi pilih titik terdekat ke sentuhan.
+  int _indexAt(double dx, double width, int length) {
+    if (length <= 1 || width <= 0) return 0;
+    return ((dx / width) * (length - 1)).round().clamp(0, length - 1);
+  }
+
   void _select(int index, int length) {
     final next = index.clamp(0, length - 1);
     if (next == _selectedIndex) return;
@@ -960,22 +971,20 @@ class _SalesTrendState extends State<_SalesTrend> {
       'week' => 'mingguan',
       _ => 'harian',
     };
-    final trendLabels = rows
-        .map((row) {
-          final date = row['date']?.toString() ?? '';
-          final short = _shortTrendLabel(date);
-          return short.isNotEmpty ? short : row['label']?.toString() ?? '';
-        })
-        .toList(growable: false);
-    String labelAt(int index) => index >= 0 && index < trendLabels.length
-        ? trendLabels[index]
-        : '';
-    final maxLabel = widget.owner ? formatRupiah(maximum) : '$maximum unit';
-    final valueLabel = selected == null
-        ? ''
-        : widget.owner
-            ? formatRupiah((selected['net'] as num? ?? 0).round())
-            : '${(selected['units'] as num? ?? 0).toInt()} unit';
+    final trendLabels = rows.map((row) {
+      final date = row['date']?.toString() ?? '';
+      final short = _shortTrendLabel(date);
+      return short.isNotEmpty ? short : row['label']?.toString() ?? '';
+    }).toList(growable: false);
+    final total = values.fold<int>(0, (sum, value) => sum + value);
+    final average = values.isEmpty ? 0.0 : total / values.length;
+    String selectedDayLabel(Map? row) {
+      if (row == null) return '';
+      final short = _shortTrendLabel(row['date']?.toString() ?? '');
+      if (short.isNotEmpty) return short;
+      return (row['label'] ?? row['date'] ?? '').toString();
+    }
+
     return Container(
       key: const ValueKey('sales-ledger-trend-section'),
       padding: const EdgeInsets.fromLTRB(16, 15, 16, 16),
@@ -988,11 +997,41 @@ class _SalesTrendState extends State<_SalesTrend> {
         children: [
           Text('Tren penjualan $intervalLabel · ${widget.periodLabel}',
               style: _ledgerSectionStyle()),
+          const SizedBox(height: 8),
+          Row(
+            key: const ValueKey('sales-trend-legend'),
+            children: [
+              Expanded(
+                child: _ChartLegendItem(
+                  color: AppPalette.roast,
+                  label: widget.owner ? 'Penjualan bersih' : 'Unit terjual',
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    widget.owner
+                        ? 'Total ${formatRupiah(total)}'
+                        : 'Total $total unit',
+                    key: const ValueKey('sales-trend-total'),
+                    style: _ledgerLabelStyle(fontSize: 10).copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppPalette.roastDeep,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 3),
           Text(
               widget.owner
-                  ? 'Penjualan bersih per periode · ketuk grafik untuk rincian.'
-                  : 'Unit terjual per periode · ketuk grafik untuk rincian.',
+                  ? 'Penjualan bersih per periode · garis putus-putus = rata-rata ${formatRupiah(average.round())} · ketuk grafik untuk rincian.'
+                  : 'Unit terjual per periode · garis putus-putus = rata-rata ${average.round()} unit · ketuk grafik untuk rincian.',
               style: _ledgerLabelStyle(fontSize: 10)),
           const SizedBox(height: 10),
           Container(
@@ -1003,17 +1042,6 @@ class _SalesTrendState extends State<_SalesTrend> {
               border: Border(top: BorderSide(color: AppPalette.line)),
             ),
             child: Column(children: [
-              if (rows.isNotEmpty)
-                Row(
-                  key: const ValueKey('sales-trend-scale'),
-                  children: [
-                    Text('0', style: _ledgerLabelStyle(fontSize: 9)),
-                    const Spacer(),
-                    Text('Tertinggi $maxLabel',
-                        style: _ledgerLabelStyle(fontSize: 9)),
-                  ],
-                ),
-              const SizedBox(height: 2),
               SizedBox(
                 height: 152,
                 width: double.infinity,
@@ -1028,53 +1056,78 @@ class _SalesTrendState extends State<_SalesTrend> {
                     hint: 'Geser grafik untuk memilih periode',
                     onIncrease: () => _select(_selectedIndex + 1, rows.length),
                     onDecrease: () => _select(_selectedIndex - 1, rows.length),
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTapDown: (details) => _select(
-                          ((details.localPosition.dx / constraints.maxWidth) *
-                                  rows.length)
-                              .floor(),
+                    child: ChartTouchArea(
+                      onSelectAt: (dx) => _select(
+                          _indexAt(dx, constraints.maxWidth, rows.length),
                           rows.length),
-                      onHorizontalDragUpdate: (details) => _select(
-                          ((details.localPosition.dx / constraints.maxWidth) *
-                                  rows.length)
-                              .floor(),
-                          rows.length),
-                      child: CustomPaint(
-                        size: Size(constraints.maxWidth, constraints.maxHeight),
-                        painter: _SalesTrendPainter(
-                            values: values,
-                            selectedIndex: safeIndex,
-                            maximum: maximum,
-                            selectedValueLabel: valueLabel,
-                            color: AppPalette.roast,
-                            gridColor: AppPalette.line),
+                      child: LineChart(
+                        LineChartData(
+                          minX: 0,
+                          maxX: (rows.length - 1).toDouble().clamp(0.0, 999.0),
+                          minY: 0,
+                          maxY: maximum <= 0 ? 1.0 : maximum * 1.12,
+                          clipData: ReportChart.clip,
+                          gridData: ReportChart.grid(),
+                          borderData: ReportChart.border,
+                          lineTouchData: ReportChart.lineTouchOff,
+                          titlesData: ReportChart.titles(
+                            left: widget.owner
+                                ? ReportChart.moneyTitles(
+                                    maximum: maximum.toDouble())
+                                : ReportChart.numberTitles(
+                                    maximum: maximum.toDouble(),
+                                    ticks: 3,
+                                    reservedSize: 30,
+                                  ),
+                            bottom: ReportChart.textTitles(
+                                ReportChart.sparseLabels(trendLabels)),
+                          ),
+                          extraLinesData: ExtraLinesData(
+                            horizontalLines: [
+                              if (average > 0)
+                                ReportChart.averageHorizontal(average),
+                            ],
+                            verticalLines: [
+                              if (safeIndex > 0)
+                                VerticalLine(
+                                  x: safeIndex.toDouble(),
+                                  color: AppPalette.ink.withValues(alpha: .25),
+                                  strokeWidth: 1,
+                                  dashArray: const [3, 3],
+                                ),
+                            ],
+                          ),
+                          lineBarsData: [
+                            ReportChart.primaryLine(
+                              [
+                                for (var index = 0;
+                                    index < values.length;
+                                    index++)
+                                  FlSpot(index.toDouble(),
+                                      values[index].toDouble()),
+                              ],
+                              curved: values.length > 2,
+                              dotData: FlDotData(
+                                show: true,
+                                getDotPainter: (spot, percent, bar, index) =>
+                                    FlDotCirclePainter(
+                                  radius: index == safeIndex ? 4 : 0,
+                                  color: ReportChart.primary,
+                                  strokeWidth: 2,
+                                  strokeColor: AppPalette.surface,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   );
                 }),
               ),
-              if (rows.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Row(
-                  key: const ValueKey('sales-trend-axis'),
-                  children: [
-                    Text(labelAt(0), style: _ledgerLabelStyle(fontSize: 9)),
-                    if (rows.length > 2) ...[
-                      const Spacer(),
-                      Text(labelAt(rows.length ~/ 2),
-                          style: _ledgerLabelStyle(fontSize: 9)),
-                    ],
-                    const Spacer(),
-                    Text(labelAt(rows.length - 1),
-                        style: _ledgerLabelStyle(fontSize: 9)),
-                  ],
-                ),
-                const SizedBox(height: 4),
-              ],
               if (rows.isNotEmpty)
                 Text(
-                    '${selected?['label'] ?? selected?['date']} · ${selected?['transactions']} transaksi · ${selected?['units']} unit${widget.owner ? ' · ${formatRupiah((selected?['net'] as num? ?? 0).round())}' : ''}',
+                    '${selectedDayLabel(selected)} · ${selected?['transactions']} transaksi · ${selected?['units']} unit${widget.owner ? ' · ${formatRupiah((selected?['net'] as num? ?? 0).round())}' : ''}',
                     key: const ValueKey('sales-trend-selected-day'),
                     textAlign: TextAlign.center,
                     style: _ledgerLabelStyle(fontSize: 11).copyWith(
@@ -1096,11 +1149,9 @@ class _SalesTrendState extends State<_SalesTrend> {
           if (products.isEmpty) ...[
             const _LedgerEmptyMenuPanel(),
           ] else
-            for (var index = 0; index < products.length.clamp(0, 6); index++)
-              _SoldMenuCard(
-                  index: index,
-                  item: products[index],
-                  totalUnits: totalUnits.toDouble()),
+            _SoldMenuChart(
+                items: products.take(6).toList(),
+                totalUnits: totalUnits.toDouble()),
         ],
       ),
     );
@@ -1131,191 +1182,129 @@ class _LedgerEmptyMenuPanel extends StatelessWidget {
       );
 }
 
-class _SoldMenuCard extends StatelessWidget {
-  const _SoldMenuCard(
-      {required this.index, required this.item, required this.totalUnits});
-  final int index;
-  final Map item;
+/// Menu terjual sebagai batang mendatar `fl_chart` dengan persen per menu.
+class _SoldMenuChart extends StatelessWidget {
+  const _SoldMenuChart({required this.items, required this.totalUnits});
+
+  final List<Map> items;
   final double totalUnits;
+
+  static const _rowHeight = 30.0;
 
   @override
   Widget build(BuildContext context) {
-    final units = (item['units'] as num?)?.toDouble() ?? 0;
-    final share = totalUnits == 0 ? 0.0 : (units / totalUnits).clamp(0.0, 1.0);
-    return Container(
-      key: ValueKey('sales-menu-card-$index'),
-      margin: const EdgeInsets.only(bottom: 0),
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppPalette.line)),
+    final maximum = items.fold<double>(0,
+        (max, item) => math.max(max, (item['units'] as num?)?.toDouble() ?? 0));
+    double shareOf(Map item) {
+      if (totalUnits <= 0) return 0;
+      return (((item['units'] as num?) ?? 0) / totalUnits).clamp(0.0, 1.0) *
+          100;
+    }
+
+    return SizedBox(
+      height: _rowHeight * items.length,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 104,
+            child: Column(
+              children: [
+                for (var index = 0; index < items.length; index++)
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        "${'${index + 1}'.padLeft(2, '0')}  "
+                        '${items[index]['name'] ?? 'Menu'}',
+                        key: ValueKey('sales-menu-card-$index'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppPalette.ink),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: BarChart(
+              BarChartData(
+                rotationQuarterTurns: 1,
+                maxY: maximum <= 0 ? 1 : maximum,
+                alignment: BarChartAlignment.spaceEvenly,
+                gridData: const FlGridData(show: false),
+                borderData: ReportChart.border,
+                barTouchData: ReportChart.barTouchOff,
+                titlesData: const FlTitlesData(show: false),
+                barGroups: [
+                  for (var index = 0; index < items.length; index++)
+                    BarChartGroupData(
+                      x: index,
+                      barRods: [
+                        BarChartRodData(
+                          toY:
+                              ((items[index]['units'] as num?) ?? 0).toDouble(),
+                          width: 10,
+                          color: ReportChart.primary,
+                          borderRadius: BorderRadius.circular(3),
+                          backDrawRodData: BackgroundBarChartRodData(
+                            show: true,
+                            toY: maximum <= 0 ? 1 : maximum,
+                            color: AppPalette.crema,
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 46,
+            child: Column(
+              children: [
+                for (final item in items)
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              '${shareOf(item).round()}%',
+                              style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppPalette.roastDeep,
+                                  fontFeatures: [FontFeature.tabularFigures()]),
+                            ),
+                            Text(
+                              '${((item['units'] as num?) ?? 0).toInt()} unit',
+                              style: const TextStyle(
+                                  fontSize: 9, color: AppPalette.inkFaint),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
-      child: Row(children: [
-        Container(
-            width: 28,
-            height: 34,
-            alignment: Alignment.centerLeft,
-            color: Colors.transparent,
-            child: Text('${index + 1}'.padLeft(2, '0'),
-                style: const TextStyle(
-                    fontFamily: 'Roboto',
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: AppPalette.roast))),
-        const SizedBox(width: 10),
-        Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(item['name']?.toString() ?? 'Menu',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: AppPalette.ink,
-                fontSize: 13,
-              )),
-          const SizedBox(height: 6),
-          ClipRRect(
-              borderRadius: BorderRadius.zero,
-              child: LinearProgressIndicator(
-                  value: share,
-                  minHeight: 3,
-                  backgroundColor: AppPalette.line,
-                  color: AppPalette.roast)),
-        ])),
-        const SizedBox(width: 12),
-        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text('${units.toInt()} unit',
-              style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: AppPalette.roastDeep,
-                  fontFeatures: [FontFeature.tabularFigures()])),
-          Text('${(share * 100).toStringAsFixed(0)}%',
-              style: _ledgerLabelStyle(fontSize: 9)),
-        ]),
-      ]),
     );
   }
-}
-
-class _SalesTrendPainter extends CustomPainter {
-  const _SalesTrendPainter({
-    required this.values,
-    required this.selectedIndex,
-    required this.maximum,
-    required this.selectedValueLabel,
-    required this.color,
-    required this.gridColor,
-  });
-
-  final List<int> values;
-  final int selectedIndex;
-  final int maximum;
-  final String selectedValueLabel;
-  final Color color;
-  final Color gridColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (values.isEmpty || size.isEmpty) return;
-    const left = 5.0;
-    const right = 5.0;
-    const top = 8.0;
-    const bottom = 12.0;
-    final chart =
-        Rect.fromLTRB(left, top, size.width - right, size.height - bottom);
-    final gridPaint = Paint()
-      ..color = gridColor
-      ..strokeWidth = 1;
-    for (var row = 0; row < 3; row++) {
-      final y = chart.top + chart.height * row / 2;
-      canvas.drawLine(Offset(chart.left, y), Offset(chart.right, y), gridPaint);
-    }
-    final points = <Offset>[];
-    for (var index = 0; index < values.length; index++) {
-      final x = values.length == 1
-          ? chart.center.dx
-          : chart.left + chart.width * index / (values.length - 1);
-      final fraction = maximum == 0 ? .025 : values[index] / maximum;
-      final y = chart.bottom - (chart.height * fraction).clamp(0, chart.height);
-      points.add(Offset(x, y));
-    }
-    final line = Path()..moveTo(points.first.dx, points.first.dy);
-    for (var index = 1; index < points.length; index++) {
-      final previous = points[index - 1];
-      final current = points[index];
-      final middle = (previous.dx + current.dx) / 2;
-      line.cubicTo(
-          middle, previous.dy, middle, current.dy, current.dx, current.dy);
-    }
-    final area = Path.from(line)
-      ..lineTo(chart.right, chart.bottom)
-      ..lineTo(chart.left, chart.bottom)
-      ..close();
-    canvas.drawPath(
-      area,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [color.withValues(alpha: .22), color.withValues(alpha: .01)],
-        ).createShader(chart),
-    );
-    canvas.drawPath(
-      line,
-      Paint()
-        ..color = color
-        ..strokeWidth = 2
-        ..style = PaintingStyle.stroke
-        ..strokeJoin = StrokeJoin.round
-        ..strokeCap = StrokeCap.round,
-    );
-    final selected = points[selectedIndex.clamp(0, points.length - 1)];
-    canvas.drawLine(
-      Offset(selected.dx, chart.top),
-      Offset(selected.dx, chart.bottom),
-      Paint()
-        ..color = color.withValues(alpha: .4)
-        ..strokeWidth = 1,
-    );
-    canvas.drawCircle(selected, 5, Paint()..color = color);
-    canvas.drawCircle(selected, 2, Paint()..color = AppPalette.surface);
-    if (selectedValueLabel.isNotEmpty) {
-      final label = TextPainter(
-        text: TextSpan(
-          text: selectedValueLabel,
-          style: const TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              color: AppPalette.surface,
-              fontFeatures: [FontFeature.tabularFigures()]),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      final width = label.width + 14;
-      final height = label.height + 8;
-      final left = (selected.dx - width / 2)
-          .clamp(chart.left, chart.right - width)
-          .toDouble();
-      final top = (selected.dy - height - 10)
-          .clamp(chart.top, chart.bottom - height)
-          .toDouble();
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-            Rect.fromLTWH(left, top, width, height), const Radius.circular(6)),
-        Paint()..color = color,
-      );
-      label.paint(canvas, Offset(left + 7, top + 4));
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _SalesTrendPainter oldDelegate) =>
-      values != oldDelegate.values ||
-      selectedIndex != oldDelegate.selectedIndex ||
-      maximum != oldDelegate.maximum ||
-      selectedValueLabel != oldDelegate.selectedValueLabel ||
-      color != oldDelegate.color ||
-      gridColor != oldDelegate.gridColor;
 }
 
 class _ForecastReportTab extends ConsumerStatefulWidget {
@@ -1421,9 +1410,8 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
           }
           final usageAvailable = snapshot.data?['usageAvailable'] != false;
           final items = <Map<String, dynamic>>[
-            for (final row
-                in (snapshot.data?['items'] as List? ?? const [])
-                    .whereType<Map>())
+            for (final row in (snapshot.data?['items'] as List? ?? const [])
+                .whereType<Map>())
               Map<String, dynamic>.from(row),
           ]..sort((a, b) {
               final byUsage = _number(b['averageDailyUsage'])
@@ -1631,8 +1619,9 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
         : const <String, dynamic>{};
     final historyList = history['quantities'] as List? ?? const [];
     const historyWindow = 28;
-    final historyStart =
-        historyList.length > historyWindow ? historyList.length - historyWindow : 0;
+    final historyStart = historyList.length > historyWindow
+        ? historyList.length - historyWindow
+        : 0;
     final chartHistory =
         historyList.skip(historyStart).map(_number).toList(growable: false);
     final forecast = response['forecast'] is Map
@@ -1656,9 +1645,7 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
             .skip(historyDayValues.length - chartHistory.length)
             .map((day) => day.toString())
             .toList(growable: false)
-        : historyDayValues
-            .map((day) => day.toString())
-            .toList(growable: false);
+        : historyDayValues.map((day) => day.toString()).toList(growable: false);
     final forecastDayLabels = (forecast['days'] as List? ?? const [])
         .map((day) => day.toString())
         .toList(growable: false);
@@ -1685,20 +1672,18 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
               '${chartHistory.length} hari aktual + ${rf.length} hari prediksi · satuan ${unit.isEmpty ? 'bahan' : unit}',
               style: const TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
           const SizedBox(height: 10),
-          SizedBox(
+          ForecastChart(
+            history: chartHistory,
+            randomForest: rf,
+            movingAverage7: ma7,
+            movingAverage28: ma28,
+            historyDays: chartHistoryDays,
+            forecastDays: forecastDayLabels,
             height: 150,
-            width: double.infinity,
-            child: CustomPaint(
-              painter: ForecastChartPainter(
-                history: chartHistory,
-                randomForest: rf,
-                movingAverage7: ma7,
-                movingAverage28: ma28,
-                historyDays: chartHistoryDays,
-                forecastDays: forecastDayLabels,
-                gridColor: AppPalette.line,
-              ),
-            ),
+            unitLabel: unit,
+            captionKey: const ValueKey('forecast-overview-selected-point'),
+            semanticsLabel: 'Grafik pemakaian bahan, '
+                '${chartHistory.length} hari aktual dan ${rf.length} hari prediksi',
           ),
           const SizedBox(height: 10),
           ForecastChartLegend(unitLabel: unit),
@@ -1829,8 +1814,7 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
       ),
       child: Padding(
         padding: const EdgeInsets.all(13),
-        child:
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Prediksi penjualan menu · 14 hari',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
           const Text(
@@ -1916,8 +1900,9 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
         : const <String, dynamic>{};
     final historyUnits = history['units'] as List? ?? const [];
     const historyWindow = 28;
-    final historyStart =
-        historyUnits.length > historyWindow ? historyUnits.length - historyWindow : 0;
+    final historyStart = historyUnits.length > historyWindow
+        ? historyUnits.length - historyWindow
+        : 0;
     final chartHistory =
         historyUnits.skip(historyStart).map(_number).toList(growable: false);
     final historyDayValues = history['days'] as List? ?? const [];
@@ -1926,9 +1911,7 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
             .skip(historyDayValues.length - chartHistory.length)
             .map((day) => day.toString())
             .toList(growable: false)
-        : historyDayValues
-            .map((day) => day.toString())
-            .toList(growable: false);
+        : historyDayValues.map((day) => day.toString()).toList(growable: false);
     final forecastDayLabels =
         days.map((day) => day.toString()).toList(growable: false);
     final forecastPeak =
@@ -1996,18 +1979,16 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
                 style:
                     const TextStyle(fontSize: 9, color: AppPalette.inkFaint)),
           const SizedBox(height: 4),
-          Semantics(
-            label: 'Grafik penjualan $name, ${chartHistory.length} hari aktual '
-                'dan ${units.length} hari prediksi',
-            child: MenuForecastChart(
-              key: ValueKey('forecast-sales-chart-$code'),
-              history: chartHistory,
-              historyDays: chartHistoryDays,
-              forecastDays: forecastDayLabels,
-              units: units,
-              movingAverage7: ma7,
-              movingAverage28: ma28,
-            ),
+          MenuForecastChart(
+            key: ValueKey('forecast-sales-chart-$code'),
+            history: chartHistory,
+            historyDays: chartHistoryDays,
+            forecastDays: forecastDayLabels,
+            units: units,
+            movingAverage7: ma7,
+            movingAverage28: ma28,
+            semanticsLabel: 'Grafik penjualan $name, '
+                '${chartHistory.length} hari aktual dan ${units.length} hari prediksi',
           ),
         ] else
           const Padding(
@@ -2345,8 +2326,7 @@ class _SalesReportTab extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                          'Hanya transaksi outlet ini yang ditampilkan.',
+                      const Text('Hanya transaksi outlet ini yang ditampilkan.',
                           style: TextStyle(
                               fontSize: 10,
                               height: 1.4,
@@ -2573,10 +2553,7 @@ class _LedgerPaymentLine extends StatelessWidget {
 
 (String, String) _salesReportFailure(Object? error, bool ownerMode) {
   if (error is StateError) {
-    return (
-      'Belum terhubung',
-      'Masuk ke akun outlet untuk memuat laporan.'
-    );
+    return ('Belum terhubung', 'Masuk ke akun outlet untuk memuat laporan.');
   }
   if (error is FormatException) {
     return (
@@ -2586,10 +2563,7 @@ class _LedgerPaymentLine extends StatelessWidget {
   }
   if (error is DioException) {
     if (error.response?.statusCode == 401) {
-      return (
-        'Sesi berakhir',
-        'Masuk kembali untuk memuat laporan terbaru.'
-      );
+      return ('Sesi berakhir', 'Masuk kembali untuk memuat laporan terbaru.');
     }
     if (error.response?.statusCode == 403) {
       return ownerMode
@@ -2674,8 +2648,8 @@ class _OperationalReportCardsState extends State<_OperationalReportCards> {
               for (final row in daily.take(14))
                 ChoiceChip(
                   key: ValueKey('sales-day-${row['date']}'),
-                  label: Text(
-                      '${row['date']} · ${row['transactions']} transaksi'),
+                  label:
+                      Text('${row['date']} · ${row['transactions']} transaksi'),
                   selected: selected?['date'] == row['date'],
                   onSelected: (_) => setState(
                     () => _selectedDate = row['date'] as String,
@@ -2772,14 +2746,7 @@ class _AnalyticsSection extends StatelessWidget {
           key: const ValueKey('analytics-section'),
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Tren harian',
-                style: TextStyle(fontWeight: FontWeight.w800)),
-            if (salesDaily.isEmpty)
-              const Text('Belum ada data harian pada periode ini.'),
-            for (final row in salesDaily.take(14))
-              Text(
-                '${row['day']} · ${row['transactions']} transaksi · ${formatRupiah((row['grossAmount'] as num).round())}',
-              ),
+            _DailySalesChart(rows: salesDaily),
             const SizedBox(height: 8),
             Text(
               'Konsumsi bahan · ${formatRupiah(totalValue.round())}',
@@ -2841,13 +2808,6 @@ class _OwnerSalesAnalysis extends StatelessWidget {
       for (final row in weekdays)
         row['weekday']?.toString() ?? '': (row['net'] as num?)?.toInt() ?? 0,
     };
-    final categoryMaximum = categories.fold<double>(
-      0,
-      (maximum, row) => (row['net'] as num).toDouble() > maximum
-          ? (row['net'] as num).toDouble()
-          : maximum,
-    );
-
     return Column(
       key: const ValueKey('owner-sales-analysis'),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2914,24 +2874,7 @@ class _OwnerSalesAnalysis extends StatelessWidget {
           title: 'Metode pembayaran',
         ),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _PaymentSummary(
-              label: 'Tunai',
-              count: (payments['cash'] as Map)['count'] as num,
-              amount: (payments['cash'] as Map)['amount'] as num,
-              icon: Icons.payments_outlined,
-            ),
-            _PaymentSummary(
-              label: 'QRIS',
-              count: (payments['qris'] as Map)['count'] as num,
-              amount: (payments['qris'] as Map)['amount'] as num,
-              icon: Icons.qr_code_2_rounded,
-            ),
-          ],
-        ),
+        _PaymentProportion(payments: payments),
         Padding(
           padding: const EdgeInsets.only(top: 7),
           child: Text(
@@ -2951,19 +2894,7 @@ class _OwnerSalesAnalysis extends StatelessWidget {
           detail: 'Nilai penjualan dan unit',
         ),
         const SizedBox(height: 5),
-        if (categories.isEmpty)
-          const _ReportEmptyNote('Belum ada penjualan per kategori.')
-        else
-          for (final row in categories)
-            _AnalysisBarRow(
-              key: ValueKey('sales-category-${row['category']}'),
-              title: row['category']?.toString() ?? 'Kategori',
-              detail: '${row['units']} unit',
-              amount: formatRupiah((row['net'] as num).round()),
-              progress: categoryMaximum == 0
-                  ? 0
-                  : (row['net'] as num).toDouble() / categoryMaximum,
-            ),
+        _CategoryProportion(categories: categories),
         const SizedBox(height: 17),
         _AnalysisSectionTitle(
           icon: Icons.insights_outlined,
@@ -2993,6 +2924,7 @@ class _OwnerSalesAnalysis extends StatelessWidget {
           ],
           semanticsLabel: 'Grafik penjualan per jam',
           hint: 'Geser grafik untuk memilih jam',
+          plotKey: const ValueKey('sales-hour-chart-plot'),
         ),
         const SizedBox(height: 17),
         _AnalysisSectionTitle(
@@ -3007,6 +2939,7 @@ class _OwnerSalesAnalysis extends StatelessWidget {
           labels: _salesWeekdayLabels,
           semanticsLabel: 'Grafik penjualan per hari',
           hint: 'Geser grafik untuk memilih hari',
+          plotKey: const ValueKey('sales-weekday-chart-plot'),
         ),
         const SizedBox(height: 17),
         _InventoryAnalysisPanel(rows: inventory),
@@ -3061,63 +2994,381 @@ class _AnalysisSectionTitle extends StatelessWidget {
       );
 }
 
-class _AnalysisBarRow extends StatelessWidget {
-  const _AnalysisBarRow({
-    super.key,
-    required this.title,
-    required this.detail,
-    required this.amount,
-    required this.progress,
+/// Warna irisan grafik proporsi, diambil dari palet aplikasi.
+const _sliceColors = <Color>[
+  AppPalette.roast,
+  AppPalette.turquoise,
+  AppPalette.blue,
+  AppPalette.roastDeep,
+  AppPalette.warning,
+  AppPalette.lineStrong,
+];
+
+class _ProportionSlice {
+  const _ProportionSlice({
+    required this.label,
+    required this.value,
+    required this.valueLabel,
+    required this.color,
+    this.rowKey,
   });
 
-  final String title;
-  final String detail;
-  final String amount;
-  final double progress;
+  final String label;
+  final double value;
+  final String valueLabel;
+  final Color color;
+  final Key? rowKey;
+}
+
+/// Diagram proporsi: donat yang bisa diketuk dan legenda berisi persen serta
+/// nilai. Bagian yang dipilih tampil lebih tebal di donat dan baris legendanya
+/// diberi latar.
+class _ProportionChart extends StatefulWidget {
+  const _ProportionChart({
+    required this.slices,
+    required this.totalLabel,
+    required this.emptyNote,
+  });
+
+  final List<_ProportionSlice> slices;
+  final String totalLabel;
+  final String emptyNote;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 2),
-                  Text(detail,
-                      style: const TextStyle(
-                          fontSize: 10, color: AppPalette.inkFaint)),
-                  const SizedBox(height: 5),
-                  ClipRRect(
-                    borderRadius: BorderRadius.zero,
-                    child: LinearProgressIndicator(
-                      value: progress.clamp(0.0, 1.0),
-                      minHeight: 4,
-                      backgroundColor: AppPalette.line,
-                      color: AppPalette.turquoise,
-                    ),
+  State<_ProportionChart> createState() => _ProportionChartState();
+}
+
+class _ProportionChartState extends State<_ProportionChart> {
+  static const _size = 148.0;
+  static const _ringInner = 40.0;
+
+  int _selected = 0;
+  Offset? _pointerDown;
+
+  @override
+  void didUpdateWidget(covariant _ProportionChart oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_selected >= widget.slices.length) _selected = 0;
+  }
+
+  void _select(int index) {
+    if (index == _selected) return;
+    setState(() => _selected = index);
+  }
+
+  /// Mencari irisan di bawah jari. Sudut 0 derajat ada di atas, lalu searah
+  /// jarum jam, sama seperti `startDegreeOffset: -90`.
+  int? _sliceAt(Offset position, double total) {
+    final center = const Offset(_size / 2, _size / 2);
+    final delta = position - center;
+    if (delta.distance < _ringInner) return null;
+    var degrees = math.atan2(delta.dy, delta.dx) * 180 / math.pi + 90;
+    if (degrees < 0) degrees += 360;
+    var swept = 0.0;
+    for (var index = 0; index < widget.slices.length; index++) {
+      final sweep = widget.slices[index].value / total * 360;
+      if (degrees >= swept && degrees < swept + sweep) return index;
+      swept += sweep;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final slices = widget.slices;
+    final total = slices.fold<double>(0, (sum, slice) => sum + slice.value);
+    if (total <= 0 || slices.isEmpty) {
+      return _ReportEmptyNote(widget.emptyNote);
+    }
+    final selected = slices[_selected.clamp(0, slices.length - 1)];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(widget.totalLabel,
+            style: const TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                color: AppPalette.inkSoft,
+                fontFeatures: [FontFeature.tabularFigures()])),
+        const SizedBox(height: 8),
+        LayoutBuilder(builder: (context, constraints) {
+          final wide = constraints.maxWidth >= 330;
+          final donut = _buildDonut(total, selected);
+          final legend = _buildLegend(total);
+          if (!wide) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(child: donut),
+                const SizedBox(height: 6),
+                legend,
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              donut,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: legend,
                   ),
+                ),
+              ),
+            ],
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget _buildDonut(double total, _ProportionSlice selected) {
+    return SizedBox(
+      width: _size,
+      height: _size,
+      child: Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: (event) => _pointerDown = event.localPosition,
+        onPointerUp: (event) {
+          final down = _pointerDown;
+          _pointerDown = null;
+          if (down == null) return;
+          // Geseran tidak dihitung sebagai ketukan, supaya gulir tetap lancar.
+          if ((event.localPosition - down).distance > 18) return;
+          final index = _sliceAt(event.localPosition, total);
+          if (index != null) _select(index);
+        },
+        onPointerCancel: (_) => _pointerDown = null,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            PieChart(
+              PieChartData(
+                sectionsSpace: 2,
+                centerSpaceRadius: _ringInner,
+                startDegreeOffset: -90,
+                pieTouchData: PieTouchData(enabled: false),
+                sections: [
+                  for (var index = 0; index < widget.slices.length; index++)
+                    PieChartSectionData(
+                      value: widget.slices[index].value,
+                      color: index == _selected
+                          ? widget.slices[index].color
+                          : widget.slices[index].color.withValues(alpha: .45),
+                      radius: index == _selected ? 32 : 24,
+                      showTitle: false,
+                    ),
                 ],
               ),
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
             ),
-            const SizedBox(width: 12),
-            Text(amount,
-                textAlign: TextAlign.end,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: AppPalette.ink,
-                  fontFeatures: [FontFeature.tabularFigures()],
-                )),
+            IgnorePointer(
+              child: SizedBox(
+                width: _ringInner * 1.8,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _sharePercent(selected.value, total),
+                      key: const ValueKey('sales-proportion-focus'),
+                      style: const TextStyle(
+                          fontSize: 17,
+                          height: 1.1,
+                          fontWeight: FontWeight.w800,
+                          color: AppPalette.ink),
+                    ),
+                    Text(
+                      selected.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          fontSize: 9, color: AppPalette.inkFaint),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
-      );
+      ),
+    );
+  }
+
+  Widget _buildLegend(double total) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var index = 0; index < widget.slices.length; index++)
+          _buildLegendRow(index, total),
+        const SizedBox(height: 4),
+        const Text(
+          'Ketuk donat atau baris untuk menyorot bagian.',
+          style: TextStyle(fontSize: 9, color: AppPalette.inkFaint),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLegendRow(int index, double total) {
+    final slice = widget.slices[index];
+    final isSelected = index == _selected;
+    final percent = _sharePercent(slice.value, total);
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: '${slice.label}, $percent, ${slice.valueLabel}',
+      child: InkWell(
+        key: slice.rowKey,
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => _select(index),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
+          margin: const EdgeInsets.symmetric(vertical: 1),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? AppPalette.crema.withValues(alpha: .7)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 9,
+                height: 9,
+                decoration: BoxDecoration(
+                  color: slice.color,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(slice.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 11,
+                            fontWeight:
+                                isSelected ? FontWeight.w800 : FontWeight.w600,
+                            color: AppPalette.ink)),
+                    Text(slice.valueLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 10,
+                            color: AppPalette.inkSoft,
+                            fontFeatures: [FontFeature.tabularFigures()])),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(percent,
+                  style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: isSelected ? AppPalette.ink : AppPalette.roastDeep,
+                      fontFeatures: const [FontFeature.tabularFigures()])),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String _sharePercent(double value, double total) {
+  if (total <= 0) return '0%';
+  final percent = value / total * 100;
+  if (percent > 0 && percent < 1) return '<1%';
+  return '${percent.round()}%';
+}
+
+class _PaymentProportion extends StatelessWidget {
+  const _PaymentProportion({required this.payments});
+
+  final Map<String, dynamic> payments;
+
+  @override
+  Widget build(BuildContext context) {
+    final cash = Map<String, dynamic>.from(payments['cash'] as Map);
+    final qris = Map<String, dynamic>.from(payments['qris'] as Map);
+    final cashAmount = (cash['amount'] as num).toDouble();
+    final qrisAmount = (qris['amount'] as num).toDouble();
+    return _ProportionChart(
+      totalLabel:
+          'Total ${formatRupiah((cashAmount + qrisAmount).round())} dari ${((cash['count'] as num) + (qris['count'] as num)).toInt()} transaksi',
+      emptyNote: 'Belum ada pembayaran pada periode ini.',
+      slices: [
+        _ProportionSlice(
+          label: 'Tunai',
+          value: cashAmount,
+          valueLabel:
+              '${formatRupiah(cashAmount.round())} · ${(cash['count'] as num).toInt()} transaksi',
+          color: _sliceColors[0],
+        ),
+        _ProportionSlice(
+          label: 'QRIS',
+          value: qrisAmount,
+          valueLabel:
+              '${formatRupiah(qrisAmount.round())} · ${(qris['count'] as num).toInt()} transaksi',
+          color: _sliceColors[1],
+        ),
+      ],
+    );
+  }
+}
+
+class _CategoryProportion extends StatelessWidget {
+  const _CategoryProportion({required this.categories});
+
+  final List<Map> categories;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = categories.fold<double>(
+        0, (sum, row) => sum + ((row['net'] as num?) ?? 0).toDouble());
+    if (categories.isEmpty || total <= 0) {
+      return const _ReportEmptyNote('Belum ada penjualan per kategori.');
+    }
+    final top = categories.take(5).toList();
+    final rest = categories.skip(5).toList();
+    final restNet = rest.fold<double>(
+        0, (sum, row) => sum + ((row['net'] as num?) ?? 0).toDouble());
+    final restUnits =
+        rest.fold<num>(0, (sum, row) => sum + ((row['units'] as num?) ?? 0));
+    return _ProportionChart(
+      totalLabel: 'Total ${formatRupiah(total.round())} omzet',
+      emptyNote: 'Belum ada penjualan per kategori.',
+      slices: [
+        for (var index = 0; index < top.length; index++)
+          _ProportionSlice(
+            rowKey: ValueKey('sales-category-${top[index]['category']}'),
+            label: top[index]['category']?.toString() ?? 'Kategori',
+            value: ((top[index]['net'] as num?) ?? 0).toDouble(),
+            valueLabel:
+                '${formatRupiah(((top[index]['net'] as num?) ?? 0).round())} · ${top[index]['units']} unit',
+            color: _sliceColors[index % _sliceColors.length],
+          ),
+        if (restNet > 0)
+          _ProportionSlice(
+            label: 'Lainnya (${rest.length} kategori)',
+            value: restNet,
+            valueLabel: '${formatRupiah(restNet.round())} · $restUnits unit',
+            color: _sliceColors.last,
+          ),
+      ],
+    );
+  }
 }
 
 class _ProductMarginRow extends StatelessWidget {
@@ -3240,6 +3491,37 @@ String _shortTrendLabel(String date) {
 const _salesWeekdayOrder = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _salesWeekdayLabels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
+/// Angka rupiah ringkas untuk label sumbu nilai grafik.
+/// Satu butir legenda: kotak warna dan nama deret.
+/// Tiga label sumbu nilai yang sejajar dengan garis bantu grafik.
+///
+/// Garis bantu digambar di [topInset] dan [height] - [bottomInset], jadi
+/// label diletakkan pada posisi yang sama, bukan dengan spaceBetween.
+class _ChartLegendItem extends StatelessWidget {
+  const _ChartLegendItem({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(width: 9, height: 9, color: color),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: AppPalette.inkSoft)),
+          ),
+        ],
+      );
+}
+
 class _TimePatternBars extends StatefulWidget {
   const _TimePatternBars({
     super.key,
@@ -3247,12 +3529,14 @@ class _TimePatternBars extends StatefulWidget {
     required this.labels,
     required this.semanticsLabel,
     required this.hint,
+    this.plotKey,
   });
 
   final List<int> values;
   final List<String> labels;
   final String semanticsLabel;
   final String hint;
+  final Key? plotKey;
 
   @override
   State<_TimePatternBars> createState() => _TimePatternBarsState();
@@ -3274,11 +3558,39 @@ class _TimePatternBarsState extends State<_TimePatternBars> {
     if (values.isEmpty || values.every((value) => value <= 0)) {
       return const _ReportEmptyNote('Belum ada transaksi di periode ini.');
     }
-    final peak = values.indexOf(values.reduce((a, b) => a > b ? a : b));
+    final maximum = values.reduce((a, b) => a > b ? a : b);
+    final total = values.fold<int>(0, (sum, value) => sum + value);
+    final peak = values.indexOf(maximum);
     final index = (_selected ?? peak).clamp(0, values.length - 1);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Row(
+          children: [
+            const Expanded(
+              child: _ChartLegendItem(
+                color: AppPalette.roast,
+                label: 'Penjualan bersih',
+              ),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  'Total ${formatRupiah(total)}',
+                  style: _ledgerLabelStyle(fontSize: 10).copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppPalette.roastDeep,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
         Container(
           padding: const EdgeInsets.fromLTRB(4, 10, 4, 2),
           decoration: const BoxDecoration(
@@ -3288,30 +3600,70 @@ class _TimePatternBarsState extends State<_TimePatternBars> {
             height: 104,
             width: double.infinity,
             child: LayoutBuilder(builder: (context, constraints) {
+              const axisWidth = ReportChart.barAxisWidth;
+              final step = values.length > 12 ? 6 : 1;
+              int indexAt(double dx) {
+                final usable = (constraints.maxWidth - axisWidth)
+                    .clamp(1.0, double.infinity);
+                final slot =
+                    ((dx - axisWidth) / usable * values.length).floor();
+                return slot.clamp(0, values.length - 1);
+              }
+
               return Semantics(
                 label: widget.semanticsLabel,
                 hint: widget.hint,
                 onIncrease: () => _select(index + 1),
                 onDecrease: () => _select(index - 1),
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapDown: (details) => _select(
-                      ((details.localPosition.dx / constraints.maxWidth) *
-                              values.length)
-                          .floor()),
-                  onHorizontalDragUpdate: (details) => _select(
-                      ((details.localPosition.dx / constraints.maxWidth) *
-                              values.length)
-                          .floor()),
-                  child: CustomPaint(
-                    size: Size(constraints.maxWidth, constraints.maxHeight),
-                    painter: _TimePatternBarsPainter(
-                      values: values,
-                      labels: widget.labels,
-                      selectedIndex: index,
-                      color: AppPalette.roast,
-                      gridColor: AppPalette.line,
-                      faintColor: AppPalette.inkFaint,
+                child: ChartTouchArea(
+                  onSelectAt: (dx) => _select(indexAt(dx)),
+                  child: BarChart(
+                    key: widget.plotKey,
+                    BarChartData(
+                      minY: 0,
+                      maxY: maximum <= 0 ? 1.0 : maximum * 1.12,
+                      alignment: BarChartAlignment.spaceAround,
+                      gridData: ReportChart.grid(
+                          interval: maximum <= 0 ? 1 : maximum / 2),
+                      borderData: ReportChart.border,
+                      barTouchData: ReportChart.barTouchOff,
+                      titlesData: ReportChart.titles(
+                        left: ReportChart.moneyTitles(
+                            maximum: maximum.toDouble()),
+                        bottom: ReportChart.textTitles([
+                          for (var i = 0; i < widget.labels.length; i++)
+                            i % step == 0 ? widget.labels[i] : '',
+                        ]),
+                      ),
+                      barGroups: [
+                        for (var i = 0; i < values.length; i++)
+                          BarChartGroupData(
+                            x: i,
+                            barRods: [
+                              BarChartRodData(
+                                toY: values[i].toDouble(),
+                                width: values.length > 12 ? 7 : 16,
+                                borderRadius: const BorderRadius.vertical(
+                                    top: Radius.circular(3)),
+                                gradient: LinearGradient(
+                                  begin: Alignment.bottomCenter,
+                                  end: Alignment.topCenter,
+                                  colors: i == index
+                                      ? const [
+                                          AppPalette.roast,
+                                          AppPalette.roastDeep
+                                        ]
+                                      : [
+                                          AppPalette.roast
+                                              .withValues(alpha: .18),
+                                          AppPalette.roast
+                                              .withValues(alpha: .55),
+                                        ],
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
                     ),
                   ),
                 ),
@@ -3330,91 +3682,6 @@ class _TimePatternBarsState extends State<_TimePatternBars> {
       ],
     );
   }
-}
-
-class _TimePatternBarsPainter extends CustomPainter {
-  const _TimePatternBarsPainter({
-    required this.values,
-    required this.labels,
-    required this.selectedIndex,
-    required this.color,
-    required this.gridColor,
-    required this.faintColor,
-  });
-
-  final List<int> values;
-  final List<String> labels;
-  final int selectedIndex;
-  final Color color;
-  final Color gridColor;
-  final Color faintColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (values.isEmpty || size.isEmpty) return;
-    final chart = Rect.fromLTRB(0, 4, size.width, size.height - 15);
-    canvas.drawLine(
-      Offset(chart.left, chart.bottom),
-      Offset(chart.right, chart.bottom),
-      Paint()
-        ..color = gridColor
-        ..strokeWidth = 1,
-    );
-    final maximum = values.reduce((a, b) => a > b ? a : b);
-    if (maximum <= 0) return;
-    final slot = chart.width / values.length;
-    final barWidth = (slot * .56).clamp(2.0, 14.0);
-    final topThree = <int>{};
-    for (var rank = 0; rank < 3; rank++) {
-      var best = -1;
-      for (var index = 0; index < values.length; index++) {
-        if (topThree.contains(index)) continue;
-        if (best < 0 || values[index] > values[best]) best = index;
-      }
-      if (best >= 0 && values[best] > 0) topThree.add(best);
-    }
-    for (var index = 0; index < values.length; index++) {
-      final height =
-          (chart.height * values[index] / maximum).clamp(0.0, chart.height);
-      final left = chart.left + slot * index + (slot - barWidth) / 2;
-      canvas.drawRRect(
-        RRect.fromRectAndCorners(
-          Rect.fromLTWH(left, chart.bottom - height, barWidth, height),
-          topLeft: const Radius.circular(2),
-          topRight: const Radius.circular(2),
-        ),
-        Paint()
-          ..color = index == selectedIndex
-              ? color
-              : color.withValues(alpha: topThree.contains(index) ? .45 : .2),
-      );
-      if ((values.length <= 7 || index % 6 == 0) && index < labels.length) {
-        final label = TextPainter(
-          text: TextSpan(
-              text: labels[index],
-              style: TextStyle(fontSize: 8, color: faintColor)),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        final center = chart.left + slot * index + slot / 2;
-        label.paint(
-          canvas,
-          Offset(
-            (center - label.width / 2)
-                .clamp(chart.left, chart.right - label.width),
-            chart.bottom + 3,
-          ),
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _TimePatternBarsPainter oldDelegate) =>
-      values != oldDelegate.values ||
-      labels != oldDelegate.labels ||
-      selectedIndex != oldDelegate.selectedIndex ||
-      color != oldDelegate.color ||
-      gridColor != oldDelegate.gridColor;
 }
 
 class _CoverageSummary extends StatelessWidget {
@@ -3452,45 +3719,112 @@ class _CoverageSummary extends StatelessWidget {
   }
 }
 
-class _PaymentSummary extends StatelessWidget {
-  const _PaymentSummary({
-    required this.label,
-    required this.count,
-    required this.amount,
-    required this.icon,
-  });
+/// Penjualan harian dari gudang analytics: garis, garis rata-rata, dan total.
+class _DailySalesChart extends StatelessWidget {
+  const _DailySalesChart({required this.rows});
 
-  final String label;
-  final num count;
-  final num amount;
-  final IconData icon;
+  final List<Map> rows;
 
   @override
-  Widget build(BuildContext context) => Container(
-        constraints: const BoxConstraints(minWidth: 125),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-        decoration: BoxDecoration(
-          color: AppPalette.surfaceSoft,
-          border: Border.all(color: AppPalette.line),
+  Widget build(BuildContext context) {
+    final values = [
+      for (final row in rows) ((row['grossAmount'] as num?) ?? 0).toDouble(),
+    ];
+    final total = values.fold<double>(0, (sum, value) => sum + value);
+    final average = values.isEmpty ? 0.0 : total / values.length;
+    final maximum =
+        values.isEmpty ? 0.0 : values.reduce((a, b) => a > b ? a : b);
+    final firstDay = rows.isEmpty
+        ? ''
+        : _shortTrendLabel(rows.first['day']?.toString() ?? '');
+    final lastDay = rows.isEmpty
+        ? ''
+        : _shortTrendLabel(rows.last['day']?.toString() ?? '');
+    final middleDay = rows.length < 3
+        ? ''
+        : _shortTrendLabel(rows[rows.length ~/ 2]['day']?.toString() ?? '');
+    return Column(
+      key: const ValueKey('analytics-daily-chart'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Text('Tren harian',
+                style: TextStyle(fontWeight: FontWeight.w800)),
+            const Spacer(),
+            if (values.isNotEmpty)
+              Text('Total ${formatRupiah(total.round())}',
+                  key: const ValueKey('analytics-daily-total'),
+                  style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: AppPalette.roastDeep,
+                      fontFeatures: [FontFeature.tabularFigures()])),
+          ],
         ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 16, color: AppPalette.roast),
-          const SizedBox(width: 8),
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('$label · $count transaksi',
-                style: const TextStyle(
-                    fontSize: 10,
-                    color: AppPalette.inkFaint,
-                    fontWeight: FontWeight.w600)),
-            const SizedBox(height: 2),
-            Text(formatRupiah(amount.round()),
-                style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: [FontFeature.tabularFigures()])),
-          ]),
-        ]),
-      );
+        const SizedBox(height: 2),
+        Text(
+          values.isEmpty
+              ? 'Penjualan harian dari gudang analytics.'
+              : 'Penjualan kotor per hari · rata-rata ${formatRupiah(average.round())} · garis putus-putus menandai rata-rata',
+          style: const TextStyle(
+              fontSize: 10, height: 1.3, color: AppPalette.inkFaint),
+        ),
+        if (values.isEmpty)
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text('Belum ada data harian pada periode ini.'),
+          )
+        else ...[
+          SizedBox(
+            height: 132,
+            width: double.infinity,
+            child: LineChart(
+              LineChartData(
+                minX: 0,
+                maxX: (values.length - 1).toDouble().clamp(0.0, 999.0),
+                minY: 0,
+                maxY: maximum <= 0 ? 1.0 : maximum * 1.12,
+                clipData: ReportChart.clip,
+                gridData:
+                    ReportChart.grid(interval: maximum <= 0 ? 1 : maximum / 2),
+                borderData: ReportChart.border,
+                lineTouchData: ReportChart.lineTouchOff,
+                titlesData: ReportChart.titles(
+                  left: ReportChart.moneyTitles(maximum: maximum),
+                  bottom: ReportChart.textTitles([
+                    for (var index = 0; index < values.length; index++)
+                      if (index == 0)
+                        firstDay
+                      else if (index == values.length - 1)
+                        lastDay
+                      else if (rows.length > 2 && index == values.length ~/ 2)
+                        middleDay
+                      else
+                        '',
+                  ]),
+                ),
+                extraLinesData: ExtraLinesData(
+                  horizontalLines: [
+                    ReportChart.averageHorizontal(average),
+                  ],
+                ),
+                lineBarsData: [
+                  ReportChart.primaryLine(
+                    [
+                      for (var index = 0; index < values.length; index++)
+                        FlSpot(index.toDouble(), values[index]),
+                    ],
+                    curved: values.length > 2,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 class _InventoryAnalysisPanel extends StatefulWidget {
@@ -3507,129 +3841,216 @@ class _InventoryAnalysisPanelState extends State<_InventoryAnalysisPanel> {
   bool _expanded = false;
 
   @override
-  Widget build(BuildContext context) => Container(
-        key: const ValueKey('sales-inventory-analysis'),
-        decoration: BoxDecoration(
-          color: AppPalette.surfaceSoft,
-          border: Border.all(color: AppPalette.line),
-        ),
-        child: Column(
-          children: [
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                key: const ValueKey('sales-inventory-toggle'),
-                onTap: () => setState(() => _expanded = !_expanded),
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  child: Row(children: [
-                    const Icon(Icons.inventory_2_outlined,
-                        color: AppPalette.roast, size: 19),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Persediaan & penjualan',
-                              style: TextStyle(
-                                  fontSize: 12, fontWeight: FontWeight.w800)),
-                          const SizedBox(height: 2),
-                          Text(
-                            widget.rows.isEmpty
-                                ? 'Belum ada indikator pemakaian'
-                                : '${widget.rows.length} bahan · indikator operasional',
-                            style: const TextStyle(
-                                fontSize: 10, color: AppPalette.inkFaint),
-                          ),
-                        ],
-                      ),
+  Widget build(BuildContext context) {
+    final maximum = widget.rows.fold<double>(0, (max, row) {
+      final delta = _inventoryDelta(row).abs();
+      return delta > max ? delta : max;
+    });
+    return Container(
+      key: const ValueKey('sales-inventory-analysis'),
+      decoration: BoxDecoration(
+        color: AppPalette.surfaceSoft,
+        border: Border.all(color: AppPalette.line),
+      ),
+      child: Column(
+        children: [
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              key: const ValueKey('sales-inventory-toggle'),
+              onTap: () => setState(() => _expanded = !_expanded),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                child: Row(children: [
+                  const Icon(Icons.inventory_2_outlined,
+                      color: AppPalette.roast, size: 19),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Persediaan & penjualan',
+                            style: TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 2),
+                        Text(
+                          widget.rows.isEmpty
+                              ? 'Belum ada indikator pemakaian'
+                              : '${widget.rows.length} bahan · indikator operasional',
+                          style: const TextStyle(
+                              fontSize: 10, color: AppPalette.inkFaint),
+                        ),
+                      ],
                     ),
-                    Icon(
-                      _expanded
-                          ? Icons.keyboard_arrow_up_rounded
-                          : Icons.keyboard_arrow_down_rounded,
-                      color: AppPalette.inkSoft,
-                    ),
-                  ]),
-                ),
+                  ),
+                  Icon(
+                    _expanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    color: AppPalette.inkSoft,
+                  ),
+                ]),
               ),
             ),
-            if (_expanded)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Pemakaian resep bersifat teoritis, bukan audit stok fisik.',
-                      style: TextStyle(
+          ),
+          if (_expanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Pemakaian resep bersifat teoritis, bukan audit stok fisik.',
+                    style: TextStyle(
+                        fontSize: 10, height: 1.3, color: AppPalette.inkFaint),
+                  ),
+                  const SizedBox(height: 7),
+                  if (widget.rows.isEmpty)
+                    const _ReportEmptyNote(
+                        'Belum ada data persediaan pada periode ini.')
+                  else ...[
+                    const Wrap(
+                      spacing: 12,
+                      runSpacing: 6,
+                      children: [
+                        _ChartLegendItem(
+                          color: AppPalette.warning,
+                          label: 'Tercatat lebih kecil',
+                        ),
+                        _ChartLegendItem(
+                          color: AppPalette.roast,
+                          label: 'Tercatat lebih besar',
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Selisih = (terjual + terbuang) − resep. Garis nol di tengah, skala sama untuk semua bahan.',
+                      style: const TextStyle(
                           fontSize: 10,
                           height: 1.3,
                           color: AppPalette.inkFaint),
                     ),
-                    const SizedBox(height: 7),
-                    if (widget.rows.isEmpty)
-                      const _ReportEmptyNote(
-                          'Belum ada data persediaan pada periode ini.')
-                    else
-                      for (final row in widget.rows.take(5))
-                        _InventoryUsageRow(row: row),
+                    const SizedBox(height: 4),
+                    for (final row in widget.rows.take(5))
+                      _InventoryUsageRow(row: row, maximum: maximum),
                   ],
-                ),
+                ],
               ),
-          ],
-        ),
-      );
+            ),
+        ],
+      ),
+    );
+  }
 }
+
+/// Selisih pemakaian tercatat terhadap komposisi resep.
+double _inventoryDelta(Map row) =>
+    ((row['actualSaleConsumption'] as num?) ?? 0).toDouble() +
+    ((row['waste'] as num?) ?? 0).toDouble() -
+    ((row['theoreticalUsage'] as num?) ?? 0).toDouble();
 
 class _InventoryUsageRow extends StatelessWidget {
-  const _InventoryUsageRow({required this.row});
+  const _InventoryUsageRow({required this.row, required this.maximum});
 
   final Map row;
+  final double maximum;
 
   @override
-  Widget build(BuildContext context) => Container(
-        key: ValueKey('sales-inventory-${row['inventoryItemId']}'),
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: AppPalette.line))),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(row['name']?.toString() ?? 'Bahan',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style:
-                    const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 7,
-              runSpacing: 6,
-              children: [
-                _UsageValueChip(
-                    label: 'Resep',
-                    value:
-                        '${_formatQuantity(row['theoreticalUsage'] as num)} ${row['unit']}'),
-                _UsageValueChip(
-                    label: 'Terjual',
-                    value:
-                        '${_formatQuantity(row['actualSaleConsumption'] as num)} ${row['unit']}'),
-                _UsageValueChip(
-                    label: 'Terbuang',
-                    value:
-                        '${_formatQuantity(row['waste'] as num)} ${row['unit']}'),
-                _UsageValueChip(
-                    label: 'Penyesuaian',
-                    value:
-                        '${_formatQuantity(row['adjustment'] as num)} ${row['unit']}'),
-              ],
-            ),
-          ],
-        ),
-      );
+  Widget build(BuildContext context) {
+    final unit = row['unit']?.toString() ?? '';
+    final delta = _inventoryDelta(row);
+    final positive = delta >= 0;
+    final sign = delta > 0 ? '+' : (delta < 0 ? '\u2212' : '');
+    return Container(
+      key: ValueKey('sales-inventory-${row['inventoryItemId']}'),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AppPalette.line))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(row['name']?.toString() ?? 'Bahan',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 11, fontWeight: FontWeight.w700)),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '$sign${_formatQuantity(delta.abs())} $unit',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  color: positive ? AppPalette.roastDeep : AppPalette.warning,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 14,
+            width: double.infinity,
+            child: LayoutBuilder(builder: (context, constraints) {
+              final half = constraints.maxWidth / 2;
+              final scale = maximum <= 0 ? 1.0 : maximum;
+              final length = (half * (delta.abs() / scale)).clamp(0.0, half);
+              return Stack(children: [
+                Center(
+                  child: Container(width: 1.2, color: AppPalette.lineStrong),
+                ),
+                if (length > 0)
+                  Positioned(
+                    left: positive ? half : half - length,
+                    top: 1,
+                    height: 12,
+                    width: length,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color:
+                            positive ? ReportChart.primary : ReportChart.accent,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+              ]);
+            }),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 7,
+            runSpacing: 6,
+            children: [
+              _UsageValueChip(
+                  label: 'Resep',
+                  value:
+                      '${_formatQuantity(row['theoreticalUsage'] as num)} ${row['unit']}'),
+              _UsageValueChip(
+                  label: 'Terjual',
+                  value:
+                      '${_formatQuantity(row['actualSaleConsumption'] as num)} ${row['unit']}'),
+              _UsageValueChip(
+                  label: 'Terbuang',
+                  value:
+                      '${_formatQuantity(row['waste'] as num)} ${row['unit']}'),
+              _UsageValueChip(
+                  label: 'Penyesuaian',
+                  value:
+                      '${_formatQuantity(row['adjustment'] as num)} ${row['unit']}'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
+/// Batang mendatar yang tumbuh dari garis nol ke kiri atau ke kanan.
 String _formatQuantity(num value) =>
     inventoryQuantity(value, fractionDigits: 1);
 
@@ -3966,8 +4387,7 @@ class _MetricPanel extends StatelessWidget {
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -.35,
-                      color:
-                          emphasized ? AppPalette.roastDeep : AppPalette.ink,
+                      color: emphasized ? AppPalette.roastDeep : AppPalette.ink,
                       fontFeatures: const [FontFeature.tabularFigures()])),
             ),
             if (hint != null) ...[
@@ -3975,9 +4395,7 @@ class _MetricPanel extends StatelessWidget {
               Text(hint!,
                   maxLines: 2,
                   style: const TextStyle(
-                      fontSize: 9,
-                      height: 1.25,
-                      color: AppPalette.inkFaint)),
+                      fontSize: 9, height: 1.25, color: AppPalette.inkFaint)),
             ],
           ],
         ),
@@ -4197,8 +4615,8 @@ class OrderDetailsDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCash = order.paymentMethod == PaymentMethod.cash;
-    final session =
-        ProviderScope.containerOf(context, listen: false).read(posSessionProvider);
+    final session = ProviderScope.containerOf(context, listen: false)
+        .read(posSessionProvider);
     final ownerMode =
         session?.ownerModeExpiresAt?.isAfter(DateTime.now()) ?? false;
     return AlertDialog(
