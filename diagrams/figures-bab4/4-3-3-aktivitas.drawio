@@ -1,40 +1,91 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <mxfile host="Electron" agent="draw.io" pages="1">
   <diagram id="d" name="Diagram">
     <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="650" pageHeight="1480" background="#FFFFFF" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="lane0" value="Owner" style="swimlane;horizontal=0;startSize=30;html=1;fillColor=none;strokeColor=#000000;fontStyle=1;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="0" y="0" width="320" height="1470" as="geometry"/></mxCell>
-        <mxCell id="lane1" value="Sistem" style="swimlane;horizontal=0;startSize=30;html=1;fillColor=none;strokeColor=#000000;fontStyle=1;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="320" y="0" width="320" height="1470" as="geometry"/></mxCell>
-        <mxCell id="n_s" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="143" y="38" width="34" height="34" as="geometry"/></mxCell>
-        <mxCell id="n_i1" value="Membuka daftar menu" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedsize=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="35" y="141" width="250" height="58" as="geometry"/></mxCell>
-        <mxCell id="n_p1" value="Menampilkan daftar menu dan harga" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="365" y="254" width="230" height="62" as="geometry"/></mxCell>
-        <mxCell id="n_i2" value="Memilih menu yang diubah atau
-membuat menu baru" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedsize=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="35" y="371" width="250" height="58" as="geometry"/></mxCell>
-        <mxCell id="n_i3" value="Mengisi nama, harga, dan
-deskripsi menu" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedsize=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="35" y="486" width="250" height="58" as="geometry"/></mxCell>
-        <mxCell id="n_i4" value="Mengisi kategori menu" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedsize=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="35" y="601" width="250" height="58" as="geometry"/></mxCell>
-        <mxCell id="n_i5" value="Mengatur pilihan tambahan
-dan harganya" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedsize=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="35" y="716" width="250" height="58" as="geometry"/></mxCell>
-        <mxCell id="n_i6" value="Mengatur diskon menu" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedsize=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="35" y="831" width="250" height="58" as="geometry"/></mxCell>
-        <mxCell id="n_p2" value="Menyimpan menu
-(POST /menu)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="365" y="944" width="230" height="62" as="geometry"/></mxCell>
-        <mxCell id="n_i7" value="Menandai menu tersedia atau habis" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedsize=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="35" y="1061" width="250" height="58" as="geometry"/></mxCell>
-        <mxCell id="n_p3" value="Menyimpan ketersediaan menu
-(PATCH /menu/:id/availability)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="365" y="1174" width="230" height="62" as="geometry"/></mxCell>
-        <mxCell id="n_e" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="463" y="1303" width="34" height="34" as="geometry"/></mxCell>
-        <mxCell id="ed0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="n_s" target="n_i1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ed1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="n_i1" target="n_p1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ed2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="n_p1" target="n_i2"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ed3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="n_i2" target="n_i3"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ed4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="n_i3" target="n_i4"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ed5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="n_i4" target="n_i5"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ed6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="n_i5" target="n_i6"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ed7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="n_i6" target="n_p2"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ed8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="n_p2" target="n_i7"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ed9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="n_i7" target="n_p3"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="ed10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="n_p3" target="n_e"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="lane0" value="Owner" style="swimlane;horizontal=0;startSize=30;html=1;fillColor=none;strokeColor=#000000;fontStyle=1;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="320" height="1470" as="geometry" />
+        </mxCell>
+        <mxCell id="lane1" value="Sistem" style="swimlane;horizontal=0;startSize=30;html=1;fillColor=none;strokeColor=#000000;fontStyle=1;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="320" y="0" width="320" height="1470" as="geometry" />
+        </mxCell>
+        <mxCell id="n_s" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="143" y="38" width="34" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="n_i1" value="Membuka daftar menu" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedsize=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="25" y="141" width="275" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="n_p1" value="Menampilkan daftar menu dan harga" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="365" y="254" width="230" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n_i2" value="Memilih menu atau membuat menu baru" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedsize=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="25" y="371" width="275" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="n_i3" value="Mengisi nama, harga, dan keterangan menu" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedsize=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="25" y="486" width="275" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="n_i4" value="Mengisi kategori menu" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedsize=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="25" y="601" width="275" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="n_i5" value="Mengatur pilihan tambahan dan harganya" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedsize=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="25" y="716" width="275" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="n_i6" value="Mengatur diskon menu" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedsize=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="25" y="831" width="275" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="n_p2" value="Menyimpan menu" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="365" y="944" width="230" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n_i7" value="Menandai menu tersedia atau habis" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedsize=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="25" y="1061" width="275" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="n_p3" value="Menyimpan ketersediaan menu" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontFamily=Helvetica;fontSize=11;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="365" y="1174" width="230" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n_e" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="463" y="1303" width="34" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="ed0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="n_s" target="n_i1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ed1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="n_i1" target="n_p1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ed2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=0;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="n_p1" target="n_i2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="310" y="285" />
+              <mxPoint x="310" y="340" />
+              <mxPoint x="160" y="340" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ed3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="n_i2" target="n_i3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ed4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="n_i3" target="n_i4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ed5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="n_i4" target="n_i5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ed6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="n_i5" target="n_i6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ed7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="n_i6" target="n_p2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ed8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="n_p2" target="n_i7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ed9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="n_i7" target="n_p3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ed10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;endArrow=classic;endSize=7;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontColor=#000000;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="n_p3" target="n_e">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

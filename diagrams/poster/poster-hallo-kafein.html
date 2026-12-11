@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<title>Poster — Hallo.Kafein POS</title>
+<style>
+  :root{
+    --paper:#F3ECE2;
+    --ink:#1B1410;
+    --ink-soft:#54463C;
+    --line:rgba(27,20,16,.20);
+    --accent:#AE5027;
+    --cream:#F3ECE2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper)}
+  body{
+    font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .sheet{
+    width:1240px;height:1754px;padding:88px 88px 64px;
+    display:flex;flex-direction:column;overflow:hidden;position:relative;
+  }
+  .mono{
+    font-family:Consolas,"Courier New",monospace;
+    text-transform:uppercase;letter-spacing:.24em;font-size:12px;
+  }
+
+  /* ---------- header ---------- */
+  header{display:flex;justify-content:space-between;align-items:baseline;
+         padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .brand{letter-spacing:.30em;font-size:13px;font-weight:600}
+  .brand span{color:var(--accent)}
+  .head-right{color:var(--ink-soft)}
+
+  /* ---------- hero ---------- */
+  .hero{margin-top:58px}
+  .eyebrow{color:var(--accent);letter-spacing:.22em;font-size:11.5px}
+  h1{
+    margin-top:26px;
+    font-size:104px;line-height:.94;letter-spacing:-.038em;font-weight:700;
+  }
+  h1 em{font-style:normal;color:var(--accent)}
+  .hero-foot{display:flex;justify-content:space-between;align-items:flex-end;
+             margin-top:32px;gap:56px}
+  .lede{max-width:600px;font-size:18.5px;line-height:1.62;color:var(--ink-soft)}
+  .lede b{color:var(--ink);font-weight:600}
+  .stamp{text-align:right;flex:0 0 auto}
+  .stamp .num{font-size:64px;line-height:1;letter-spacing:-.04em;font-weight:700}
+  .stamp .cap{margin-top:8px;font-size:10.5px;letter-spacing:.20em;color:var(--ink-soft)}
+  .stamp .rule{width:132px;height:1px;background:var(--ink);margin:14px 0 0 auto}
+
+  /* ---------- feature index ---------- */
+  .index{margin-top:46px;border-top:1px solid var(--ink)}
+  .row{display:grid;grid-template-columns:70px 260px 1fr 118px;align-items:baseline;
+       gap:24px;padding:19px 0;border-bottom:1px solid var(--line)}
+  .row .no{font-size:12px;letter-spacing:.18em;color:var(--accent);padding-top:6px}
+  .row h2{font-size:29px;letter-spacing:-.025em;font-weight:650;line-height:1.1}
+  .row p{font-size:15px;line-height:1.55;color:var(--ink-soft);max-width:520px}
+  .row .metric{text-align:right;font-size:12px;letter-spacing:.16em;color:var(--ink)}
+
+  /* ---------- flow ---------- */
+  .flow{margin-top:40px}
+  .flow .cap{color:var(--ink-soft);font-size:10.5px;letter-spacing:.2em;margin-bottom:26px}
+  .track{display:grid;grid-template-columns:repeat(4,1fr);column-gap:36px;
+         border-top:1px solid var(--ink);padding-top:0}
+  .step{position:relative;padding-top:26px}
+  .step::before{content:"";position:absolute;top:-1px;left:0;width:9px;height:9px;
+                background:var(--accent);transform:translateY(-4px)}
+  .step .s{font-size:10px;letter-spacing:.2em;color:var(--accent)}
+  .step h4{margin-top:12px;font-size:21px;letter-spacing:-.02em;font-weight:650}
+  .step p{margin-top:8px;font-size:13px;line-height:1.55;color:var(--ink-soft)}
+  .step .tag{display:inline-block;margin-top:10px;font-size:9.5px;letter-spacing:.16em;
+             color:var(--ink);border:1px solid var(--line);padding:4px 8px}
+
+  /* ---------- data band ---------- */
+  .band{margin-top:auto;background:var(--ink);color:var(--cream);
+        padding:36px 44px 34px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+  .band .cell{border-left:1px solid rgba(243,236,226,.24);padding-left:22px}
+  .band .cell:first-child{border-left:0;padding-left:0}
+  .band .v{font-size:44px;line-height:1;letter-spacing:-.03em;font-weight:650;font-variant-numeric:tabular-nums}
+  .band .v small{font-size:20px;letter-spacing:0}
+  .band .k{margin-top:14px;font-size:10px;letter-spacing:.18em;color:rgba(243,236,226,.62)}
+
+  /* ---------- roles ---------- */
+  .roles{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:40px}
+  .role h3{font-size:12px;letter-spacing:.22em;padding-bottom:10px;border-bottom:1px solid var(--ink)}
+  .role h3 span{color:var(--accent)}
+  .role ul{list-style:none;margin-top:14px}
+  .role li{font-size:14.5px;line-height:1.9;color:var(--ink-soft);
+           padding-left:16px;position:relative}
+  .role li::before{content:"";position:absolute;left:0;top:.85em;width:6px;height:1px;background:var(--accent)}
+
+  /* ---------- footer ---------- */
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);
+         display:flex;justify-content:space-between;color:var(--ink-soft);font-size:10.5px}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header>
+    <div class="mono brand">Hallo<span>.</span>Kafein</div>
+    <div class="mono head-right">Point of sale · 2026</div>
+  </header>
+
+  <section class="hero">
+    <div class="mono eyebrow">Aplikasi kasir kedai kopi</div>
+    <h1>Satu transaksi,<br>empat lapis <em>manfaat</em>.</h1>
+
+    <div class="hero-foot">
+      <p class="lede">
+        Kasir mencatat pesanan, resep memotong stok bahan, ETL merangkum penjualan
+        tiap 30 menit, lalu riwayat itu dipakai memprediksi permintaan.
+        <b>Harga dan total dihitung ulang di server</b>, jadi struk, stok, dan laporan
+        selalu sepakat.
+      </p>
+      <div class="stamp">
+        <div class="num">2</div>
+        <div class="cap mono">Peran pengguna</div>
+        <div class="rule"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="index">
+    <div class="row">
+      <div class="no mono">01</div>
+      <h2>Kasir</h2>
+      <p>Pesanan, pembayaran tunai atau QRIS, dan antrean dalam satu alur. Pengiriman ulang tidak menggandakan pesanan.</p>
+      <div class="metric mono">PPN 11%</div>
+    </div>
+    <div class="row">
+      <div class="no mono">02</div>
+      <h2>Persediaan</h2>
+      <p>Resep memotong stok per transaksi, dijaga lot FIFO, dan direkonsiliasi lewat opname bulanan.</p>
+      <div class="metric mono">FIFO</div>
+    </div>
+    <div class="row">
+      <div class="no mono">03</div>
+      <h2>Analitik</h2>
+      <p>Transaksi disalin ke gudang data dengan penanda per outlet dan jendela koreksi 48 jam.</p>
+      <div class="metric mono">30 menit</div>
+    </div>
+    <div class="row">
+      <div class="no mono">04</div>
+      <h2>Keputusan</h2>
+      <p>Prediksi 14 hari ke depan dan saran belanja dari titik pemesanan ulang yang dihitung dari pemakaian nyata.</p>
+      <div class="metric mono">14 hari</div>
+    </div>
+  </section>
+
+  <section class="flow">
+    <div class="cap mono">Alur data · satu transaksi</div>
+    <div class="track">
+      <div class="step">
+        <div class="s mono">Transaksi</div>
+        <h4>Dikirim kasir</h4>
+        <p>Pesanan sampai ke server dengan kunci idempotensi.</p>
+        <span class="tag mono">idempoten</span>
+      </div>
+      <div class="step">
+        <div class="s mono">Stok</div>
+        <h4>Dipotong resep</h4>
+        <p>Bahan dikurangi atomik saat checkout, lot tertua keluar dulu.</p>
+        <span class="tag mono">FIFO</span>
+      </div>
+      <div class="step">
+        <div class="s mono">Analitik</div>
+        <h4>Disalin ETL</h4>
+        <p>Penanda per outlet dan jendela koreksi 48 jam.</p>
+        <span class="tag mono">tiap 30 menit</span>
+      </div>
+      <div class="step">
+        <div class="s mono">Prediksi</div>
+        <h4>Jadi saran beli</h4>
+        <p>Random Forest membaca riwayat, ROP menentukan titik pesan ulang.</p>
+        <span class="tag mono">14 hari</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="cell">
+      <div class="v">3,49</div>
+      <div class="k mono">Galat rata-rata · MAE</div>
+    </div>
+    <div class="cell">
+      <div class="v">7,10<small>%</small></div>
+      <div class="k mono">Galat persentase · MAPE</div>
+    </div>
+    <div class="cell">
+      <div class="v">0,900</div>
+      <div class="k mono">Koefisien determinasi · R²</div>
+    </div>
+    <div class="cell">
+      <div class="v">42</div>
+      <div class="k mono">Hari data uji</div>
+    </div>
+  </section>
+
+  <section class="roles">
+    <div class="role">
+      <h3 class="mono"><span>01 ·</span> Barista</h3>
+      <ul>
+        <li>Membuka kasir dan menyusun pesanan</li>
+        <li>Menerima tunai atau QRIS, mencetak nomor antrean</li>
+        <li>Menandai pesanan selesai dan melihat stok</li>
+      </ul>
+    </div>
+    <div class="role">
+      <h3 class="mono"><span>02 ·</span> Owner</h3>
+      <ul>
+        <li>Mode PIN untuk mengelola menu, resep, diskon</li>
+        <li>Opname, impor dan ekspor workbook</li>
+        <li>Laporan penjualan, prediksi, saran belanja</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div class="mono">Flutter · NestJS · Prisma · PostgreSQL · Random Forest</div>
+    <div class="mono">Hallo.Kafein POS</div>
+  </footer>
+
+</div>
+</body>
+</html>
