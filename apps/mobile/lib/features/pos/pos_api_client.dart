@@ -402,6 +402,15 @@ class PosApiClient {
     return response.data!;
   }
 
+  /// Penanda air ETL: sampai kapan data dianggap lengkap.
+  Future<Map<String, dynamic>> fetchFreshness() async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/analytics/freshness',
+      options: _authOptions(),
+    );
+    return response.data ?? const <String, dynamic>{};
+  }
+
   Future<Map<String, dynamic>> fetchSalesForecast({int limit = 3}) async {
     final response = await _dio.get<Map<String, dynamic>>(
       '/api/v1/analytics/sales-forecast',
@@ -864,6 +873,84 @@ class PosApiClient {
     return data;
   }
 
+  /// Omzet hari ini dan kemarin pada jam yang sama.
+  Future<Map<String, dynamic>> fetchSalesComparison({
+    String? day,
+    String? until,
+  }) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/analytics/sales-comparison',
+      queryParameters: {
+        if (day != null) 'day': day,
+        if (until != null) 'until': until,
+      },
+      options: _authOptions(),
+    );
+    final data = response.data;
+    if (data == null || data['current'] is! Map || data['previous'] is! Map) {
+      throw const FormatException('Data pembanding penjualan tidak sesuai');
+    }
+    return data;
+  }
+
+  /// Penjualan per hari dan per jam.
+  Future<List<Map<String, dynamic>>> fetchSalesHourly({
+    required String from,
+    required String to,
+  }) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/analytics/sales-hourly',
+      queryParameters: {'from': from, 'to': to},
+      options: _authOptions(),
+    );
+    final rows = response.data?['rows'];
+    if (rows is! List) {
+      throw const FormatException('Data penjualan per jam tidak sesuai');
+    }
+    return rows
+        .whereType<Map>()
+        .map((row) => Map<String, dynamic>.from(row))
+        .toList(growable: false);
+  }
+
+  /// Pembayaran per hari dan menu terlaris. Menu memakai 28 hari terakhir
+  /// dalam rentang yang diminta.
+  Future<Map<String, dynamic>> fetchSalesBreakdown({
+    required String from,
+    required String to,
+  }) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/analytics/sales-breakdown',
+      queryParameters: {'from': from, 'to': to},
+      options: _authOptions(),
+    );
+    final data = response.data;
+    if (data == null) {
+      throw const FormatException('Rincian penjualan tidak sesuai');
+    }
+    return data;
+  }
+
+  /// Baris penjualan harian, termasuk `targetAmount` per hari.
+  Future<List<Map<String, dynamic>>> fetchSalesDailyRows({
+    required String from,
+    required String to,
+  }) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/analytics/sales-daily',
+      queryParameters: {'from': from, 'to': to},
+      options: _authOptions(),
+    );
+    final rows = response.data?['rows'];
+    if (rows is! List) {
+      throw const FormatException('Data penjualan harian tidak sesuai');
+    }
+    return rows
+        .whereType<Map>()
+        .map((row) => Map<String, dynamic>.from(row))
+        .toList(growable: false);
+  }
+
   Future<Map<String, dynamic>> fetchAnalyticsReport({
     required String from,
     required String to,
@@ -906,6 +993,51 @@ class PosApiClient {
       'freshness': freshness ?? const <String, dynamic>{},
     };
   }
+
+  Future<Map<String, dynamic>> fetchOutletSettings() async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/api/v1/outlet-settings',
+      options: _authOptions(),
+    );
+    return response.data ?? const {};
+  }
+
+  Future<List<Map<String, dynamic>>> putRevenueTarget({
+    required String effectiveFrom,
+    required int amount,
+  }) async {
+    final response = await _dio.put<List<dynamic>>(
+      '/api/v1/outlet-settings/revenue-targets',
+      data: {'effectiveFrom': effectiveFrom, 'amount': amount},
+      options: _authOptions(),
+    );
+    return _settingsRows(response.data);
+  }
+
+  Future<List<Map<String, dynamic>>> deleteRevenueTarget(
+      String effectiveFrom) async {
+    final response = await _dio.delete<List<dynamic>>(
+      '/api/v1/outlet-settings/revenue-targets/$effectiveFrom',
+      options: _authOptions(),
+    );
+    return _settingsRows(response.data);
+  }
+
+  Future<List<Map<String, dynamic>>> putBusinessHours(
+      List<Map<String, Object>> hours) async {
+    final response = await _dio.put<List<dynamic>>(
+      '/api/v1/outlet-settings/business-hours',
+      data: {'hours': hours},
+      options: _authOptions(),
+    );
+    return _settingsRows(response.data);
+  }
+
+  List<Map<String, dynamic>> _settingsRows(List<dynamic>? data) =>
+      (data ?? const [])
+          .whereType<Map>()
+          .map((row) => Map<String, dynamic>.from(row))
+          .toList(growable: false);
 
   Future<Uint8List> exportOutletWorkbook() async {
     final response = await _dio.get<List<int>>(

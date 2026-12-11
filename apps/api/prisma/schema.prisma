@@ -172,6 +172,8 @@ model Outlet {
 
   operatingExpenses OperatingExpense[]
   stocktakes        MonthlyStocktake[]
+  revenueTargets    OutletRevenueTarget[]
+  businessHours     OutletBusinessHour[]
   createdAt         DateTime           @default(now()) @map("created_at")
   updatedAt         DateTime           @updatedAt @map("updated_at")
 
@@ -1162,4 +1164,36 @@ model BrewRating {
   @@unique([brewSampleId, panelistId])
   @@index([outletId, brewSampleId])
   @@map("brew_ratings")
+}
+
+/// Target omzet bersih per hari, berlaku sejak `effective_from` sampai ada baris
+/// yang lebih baru. Baris lama tidak dihapus supaya laporan lama tidak berubah.
+model OutletRevenueTarget {
+  id            String   @id @default(uuid()) @db.Uuid
+  outletId      String   @map("outlet_id") @db.Uuid
+  outlet        Outlet   @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  effectiveFrom DateTime @map("effective_from") @db.Date
+  amount        Int
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@unique([outletId, effectiveFrom])
+  @@map("outlet_revenue_targets")
+}
+
+/// Jam buka per hari. `open_minute` dan `close_minute` adalah menit sejak 00.00
+/// waktu outlet. Bila `close_minute <= open_minute`, outlet tutup lewat tengah malam
+/// (contoh: 18.00-02.00 menjadi 1080-120).
+model OutletBusinessHour {
+  id          String   @id @default(uuid()) @db.Uuid
+  outletId    String   @map("outlet_id") @db.Uuid
+  outlet      Outlet   @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  weekday     Int
+  isClosed    Boolean  @default(false) @map("is_closed")
+  openMinute  Int      @default(0) @map("open_minute")
+  closeMinute Int      @default(0) @map("close_minute")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([outletId, weekday])
+  @@map("outlet_business_hours")
 }

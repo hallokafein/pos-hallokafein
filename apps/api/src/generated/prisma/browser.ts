@@ -233,3 +233,16 @@ export type BrewSample = Prisma.BrewSampleModel
  * 
  */
 export type BrewRating = Prisma.BrewRatingModel
+/**
+ * Model OutletRevenueTarget
+ * Target omzet bersih per hari, berlaku sejak `effective_from` sampai ada baris
+ * yang lebih baru. Baris lama tidak dihapus supaya laporan lama tidak berubah.
+ */
+export type OutletRevenueTarget = Prisma.OutletRevenueTargetModel
+/**
+ * Model OutletBusinessHour
+ * Jam buka per hari. `open_minute` dan `close_minute` adalah menit sejak 00.00
+ * waktu outlet. Bila `close_minute <= open_minute`, outlet tutup lewat tengah malam
+ * (contoh: 18.00-02.00 menjadi 1080-120).
+ */
+export type OutletBusinessHour = Prisma.OutletBusinessHourModel

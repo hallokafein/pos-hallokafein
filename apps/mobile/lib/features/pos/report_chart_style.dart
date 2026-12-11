@@ -12,6 +12,9 @@ abstract final class ReportChart {
   /// Lebar label sumbu nilai pada grafik batang, dipakai juga oleh uji ketuk.
   static const barAxisWidth = 46.0;
 
+  /// Lebar sumbu rupiah bawaan. Dipakai juga untuk memetakan ketukan ke titik.
+  static const moneyAxisWidth = 44.0;
+
   static const axisTextStyleSmall = TextStyle(
     fontFamily: 'Roboto',
     fontSize: 8,
@@ -59,7 +62,7 @@ abstract final class ReportChart {
   /// bertabrakan dengan sumbu bawah.
   static SideTitles moneyTitles({
     required double maximum,
-    double reservedSize = 44,
+    double reservedSize = moneyAxisWidth,
   }) =>
       SideTitles(
         showTitles: true,

@@ -14,7 +14,9 @@ import '../../shared/motion.dart';
 import '../../shared/skeleton.dart';
 import 'forecast_chart.dart';
 import 'inventory_format.dart';
+import 'dashboard_screen.dart';
 import 'inventory_report_tabs.dart';
+import 'outlet_settings_panel.dart';
 import 'pos_api_client.dart';
 import 'pos_controller.dart';
 import 'pos_session.dart';
@@ -299,6 +301,8 @@ class _OutletDataTransferTabState
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
       child: SingleChildScrollView(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const OutletSettingsPanel(),
+          const SizedBox(height: 22),
           Text('Backup dan pindah data outlet',
               style: Theme.of(context)
                   .textTheme
@@ -504,14 +508,30 @@ class _BusinessIntelligenceScreenState
     }
   }
 
+  List<String> get _tabs => widget.isOwner
+      ? const [
+          'Ringkasan',
+          'Bahan Baku',
+          'Penjualan',
+          'Prediksi',
+          'Data outlet'
+        ]
+      : const ['Bahan Baku', 'Penjualan'];
+
+  /// Ketukan pada blok Perlu perhatian membuka tab tujuannya.
+  void _openTab(String label) {
+    final index = _tabs.indexOf(label);
+    if (index >= 0 && index != _selectedTab) {
+      setState(() => _selectedTab = index);
+    }
+  }
+
   String _utcDateLabel(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) {
-    final tabs = widget.isOwner
-        ? const ['Bahan Baku', 'Penjualan', 'Prediksi', 'Data outlet']
-        : const ['Bahan Baku', 'Penjualan'];
+    final tabs = _tabs;
     final selectedIndex = _selectedTab.clamp(0, tabs.length - 1);
     final showPeriodFilter = tabs[selectedIndex] == 'Penjualan';
     final session = ref.watch(posSessionProvider);
@@ -570,6 +590,7 @@ class _BusinessIntelligenceScreenState
       'Bahan Baku' => const InventoryStockReportTab(),
       'Prediksi' => _ForecastReportTab(available: ownerModeActive),
       'Data outlet' => const _OutletDataTransferTab(),
+      'Ringkasan' => DashboardScreen(onOpenTab: _openTab),
       _ => _SalesReportTab(
           orders: orders,
           onExportUsageReport: _exportUsageReport,
@@ -3040,7 +3061,30 @@ class _ProportionChart extends StatefulWidget {
 
 class _ProportionChartState extends State<_ProportionChart> {
   static const _size = 148.0;
-  static const _ringInner = 40.0;
+  static const _hole = 40.0;
+  static const _wideWidth = 330.0;
+  static const _tapSlop = 18.0;
+
+  static const _totalStyle = TextStyle(
+    fontSize: 10,
+    fontWeight: FontWeight.w800,
+    color: AppPalette.inkSoft,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+  static const _hintStyle = TextStyle(fontSize: 9, color: AppPalette.inkFaint);
+  static const _centerPercentStyle = TextStyle(
+    fontSize: 17,
+    height: 1.1,
+    fontWeight: FontWeight.w800,
+    color: AppPalette.ink,
+  );
+  static const _centerLabelStyle =
+      TextStyle(fontSize: 9, color: AppPalette.inkFaint);
+  static const _valueStyle = TextStyle(
+    fontSize: 10,
+    color: AppPalette.inkSoft,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
 
   int _selected = 0;
   Offset? _pointerDown;
@@ -3059,9 +3103,8 @@ class _ProportionChartState extends State<_ProportionChart> {
   /// Mencari irisan di bawah jari. Sudut 0 derajat ada di atas, lalu searah
   /// jarum jam, sama seperti `startDegreeOffset: -90`.
   int? _sliceAt(Offset position, double total) {
-    final center = const Offset(_size / 2, _size / 2);
-    final delta = position - center;
-    if (delta.distance < _ringInner) return null;
+    final delta = position - const Offset(_size / 2, _size / 2);
+    if (delta.distance < _hole) return null;
     var degrees = math.atan2(delta.dy, delta.dx) * 180 / math.pi + 90;
     if (degrees < 0) degrees += 360;
     var swept = 0.0;
@@ -3077,25 +3120,16 @@ class _ProportionChartState extends State<_ProportionChart> {
   Widget build(BuildContext context) {
     final slices = widget.slices;
     final total = slices.fold<double>(0, (sum, slice) => sum + slice.value);
-    if (total <= 0 || slices.isEmpty) {
-      return _ReportEmptyNote(widget.emptyNote);
-    }
-    final selected = slices[_selected.clamp(0, slices.length - 1)];
+    if (slices.isEmpty || total <= 0) return _ReportEmptyNote(widget.emptyNote);
+    final donut = _donut(total, slices[_selected]);
+    final legend = _legend(total);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(widget.totalLabel,
-            style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                color: AppPalette.inkSoft,
-                fontFeatures: [FontFeature.tabularFigures()])),
+        Text(widget.totalLabel, style: _totalStyle),
         const SizedBox(height: 8),
         LayoutBuilder(builder: (context, constraints) {
-          final wide = constraints.maxWidth >= 330;
-          final donut = _buildDonut(total, selected);
-          final legend = _buildLegend(total);
-          if (!wide) {
+          if (constraints.maxWidth < _wideWidth) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -3126,7 +3160,7 @@ class _ProportionChartState extends State<_ProportionChart> {
     );
   }
 
-  Widget _buildDonut(double total, _ProportionSlice selected) {
+  Widget _donut(double total, _ProportionSlice selected) {
     return SizedBox(
       width: _size,
       height: _size,
@@ -3136,9 +3170,9 @@ class _ProportionChartState extends State<_ProportionChart> {
         onPointerUp: (event) {
           final down = _pointerDown;
           _pointerDown = null;
-          if (down == null) return;
           // Geseran tidak dihitung sebagai ketukan, supaya gulir tetap lancar.
-          if ((event.localPosition - down).distance > 18) return;
+          if (down == null) return;
+          if ((event.localPosition - down).distance > _tapSlop) return;
           final index = _sliceAt(event.localPosition, total);
           if (index != null) _select(index);
         },
@@ -3149,19 +3183,12 @@ class _ProportionChartState extends State<_ProportionChart> {
             PieChart(
               PieChartData(
                 sectionsSpace: 2,
-                centerSpaceRadius: _ringInner,
+                centerSpaceRadius: _hole,
                 startDegreeOffset: -90,
                 pieTouchData: PieTouchData(enabled: false),
                 sections: [
                   for (var index = 0; index < widget.slices.length; index++)
-                    PieChartSectionData(
-                      value: widget.slices[index].value,
-                      color: index == _selected
-                          ? widget.slices[index].color
-                          : widget.slices[index].color.withValues(alpha: .45),
-                      radius: index == _selected ? 32 : 24,
-                      showTitle: false,
-                    ),
+                    _section(widget.slices[index], index == _selected),
                 ],
               ),
               duration: const Duration(milliseconds: 220),
@@ -3169,26 +3196,21 @@ class _ProportionChartState extends State<_ProportionChart> {
             ),
             IgnorePointer(
               child: SizedBox(
-                width: _ringInner * 1.8,
+                width: _hole * 1.8,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       _sharePercent(selected.value, total),
                       key: const ValueKey('sales-proportion-focus'),
-                      style: const TextStyle(
-                          fontSize: 17,
-                          height: 1.1,
-                          fontWeight: FontWeight.w800,
-                          color: AppPalette.ink),
+                      style: _centerPercentStyle,
                     ),
                     Text(
                       selected.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontSize: 9, color: AppPalette.inkFaint),
+                      style: _centerLabelStyle,
                     ),
                   ],
                 ),
@@ -3200,22 +3222,29 @@ class _ProportionChartState extends State<_ProportionChart> {
     );
   }
 
-  Widget _buildLegend(double total) {
+  /// Irisan terpilih penuh warna dan lebih tebal; irisan lain dibuat pudar.
+  PieChartSectionData _section(_ProportionSlice slice, bool isSelected) =>
+      PieChartSectionData(
+        value: slice.value,
+        color: isSelected ? slice.color : slice.color.withValues(alpha: .45),
+        radius: isSelected ? 32 : 24,
+        showTitle: false,
+      );
+
+  Widget _legend(double total) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (var index = 0; index < widget.slices.length; index++)
-          _buildLegendRow(index, total),
+          _legendRow(index, total),
         const SizedBox(height: 4),
-        const Text(
-          'Ketuk donat atau baris untuk menyorot bagian.',
-          style: TextStyle(fontSize: 9, color: AppPalette.inkFaint),
-        ),
+        const Text('Ketuk donat atau baris untuk menyorot bagian.',
+            style: _hintStyle),
       ],
     );
   }
 
-  Widget _buildLegendRow(int index, double total) {
+  Widget _legendRow(int index, double total) {
     final slice = widget.slices[index];
     final isSelected = index == _selected;
     final percent = _sharePercent(slice.value, total);
@@ -3264,10 +3293,7 @@ class _ProportionChartState extends State<_ProportionChart> {
                     Text(slice.valueLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontSize: 10,
-                            color: AppPalette.inkSoft,
-                            fontFeatures: [FontFeature.tabularFigures()])),
+                        style: _valueStyle),
                   ],
                 ),
               ),
@@ -3304,23 +3330,26 @@ class _PaymentProportion extends StatelessWidget {
     final qris = Map<String, dynamic>.from(payments['qris'] as Map);
     final cashAmount = (cash['amount'] as num).toDouble();
     final qrisAmount = (qris['amount'] as num).toDouble();
+    final cashCount = (cash['count'] as num).toInt();
+    final qrisCount = (qris['count'] as num).toInt();
+    final total = cashAmount + qrisAmount;
     return _ProportionChart(
       totalLabel:
-          'Total ${formatRupiah((cashAmount + qrisAmount).round())} dari ${((cash['count'] as num) + (qris['count'] as num)).toInt()} transaksi',
+          'Total ${formatRupiah(total.round())} dari ${cashCount + qrisCount} transaksi',
       emptyNote: 'Belum ada pembayaran pada periode ini.',
       slices: [
         _ProportionSlice(
           label: 'Tunai',
           value: cashAmount,
           valueLabel:
-              '${formatRupiah(cashAmount.round())} · ${(cash['count'] as num).toInt()} transaksi',
+              '${formatRupiah(cashAmount.round())} · $cashCount transaksi',
           color: _sliceColors[0],
         ),
         _ProportionSlice(
           label: 'QRIS',
           value: qrisAmount,
           valueLabel:
-              '${formatRupiah(qrisAmount.round())} · ${(qris['count'] as num).toInt()} transaksi',
+              '${formatRupiah(qrisAmount.round())} · $qrisCount transaksi',
           color: _sliceColors[1],
         ),
       ],
@@ -3333,17 +3362,14 @@ class _CategoryProportion extends StatelessWidget {
 
   final List<Map> categories;
 
+  static double _net(Map row) => ((row['net'] as num?) ?? 0).toDouble();
+
   @override
   Widget build(BuildContext context) {
-    final total = categories.fold<double>(
-        0, (sum, row) => sum + ((row['net'] as num?) ?? 0).toDouble());
-    if (categories.isEmpty || total <= 0) {
-      return const _ReportEmptyNote('Belum ada penjualan per kategori.');
-    }
+    final total = categories.fold<double>(0, (sum, row) => sum + _net(row));
     final top = categories.take(5).toList();
     final rest = categories.skip(5).toList();
-    final restNet = rest.fold<double>(
-        0, (sum, row) => sum + ((row['net'] as num?) ?? 0).toDouble());
+    final restNet = rest.fold<double>(0, (sum, row) => sum + _net(row));
     final restUnits =
         rest.fold<num>(0, (sum, row) => sum + ((row['units'] as num?) ?? 0));
     return _ProportionChart(
@@ -3354,9 +3380,9 @@ class _CategoryProportion extends StatelessWidget {
           _ProportionSlice(
             rowKey: ValueKey('sales-category-${top[index]['category']}'),
             label: top[index]['category']?.toString() ?? 'Kategori',
-            value: ((top[index]['net'] as num?) ?? 0).toDouble(),
+            value: _net(top[index]),
             valueLabel:
-                '${formatRupiah(((top[index]['net'] as num?) ?? 0).round())} · ${top[index]['units']} unit',
+                '${formatRupiah(_net(top[index]).round())} · ${top[index]['units']} unit',
             color: _sliceColors[index % _sliceColors.length],
           ),
         if (restNet > 0)

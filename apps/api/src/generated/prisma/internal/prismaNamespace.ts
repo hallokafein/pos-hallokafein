@@ -439,7 +439,9 @@ export const ModelName = {
   MonthlyStocktakeLine: 'MonthlyStocktakeLine',
   MonthlyStocktakeEvent: 'MonthlyStocktakeEvent',
   BrewSample: 'BrewSample',
-  BrewRating: 'BrewRating'
+  BrewRating: 'BrewRating',
+  OutletRevenueTarget: 'OutletRevenueTarget',
+  OutletBusinessHour: 'OutletBusinessHour'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -455,7 +457,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "outlet" | "user" | "menuItem" | "modifierGroup" | "modifierOption" | "menuModifierGroup" | "menuModifierGroupOption" | "authSession" | "order" | "discountPreset" | "discountPresetMenu" | "orderFinancialEvent" | "orderLine" | "orderStatusEvent" | "inventoryItem" | "inventoryPackageLot" | "openedInventoryPackage" | "brewBase" | "inventoryRecipe" | "recipeLine" | "recipeSizeVariant" | "beanProfile" | "recipeSizeVariantLine" | "recipeComponent" | "menuPriceHistory" | "menuRecipeVersion" | "menuRecipeVersionComponent" | "transactionItemComponent" | "menuAvailabilityEvent" | "holidayCalendar" | "operatingExpense" | "purchaseOrder" | "purchaseOrderItem" | "supplier" | "goodsReceipt" | "goodsReceiptLine" | "inventoryReservation" | "stockMovement" | "monthlyStocktake" | "monthlyStocktakeLine" | "monthlyStocktakeEvent" | "brewSample" | "brewRating"
+    modelProps: "outlet" | "user" | "menuItem" | "modifierGroup" | "modifierOption" | "menuModifierGroup" | "menuModifierGroupOption" | "authSession" | "order" | "discountPreset" | "discountPresetMenu" | "orderFinancialEvent" | "orderLine" | "orderStatusEvent" | "inventoryItem" | "inventoryPackageLot" | "openedInventoryPackage" | "brewBase" | "inventoryRecipe" | "recipeLine" | "recipeSizeVariant" | "beanProfile" | "recipeSizeVariantLine" | "recipeComponent" | "menuPriceHistory" | "menuRecipeVersion" | "menuRecipeVersionComponent" | "transactionItemComponent" | "menuAvailabilityEvent" | "holidayCalendar" | "operatingExpense" | "purchaseOrder" | "purchaseOrderItem" | "supplier" | "goodsReceipt" | "goodsReceiptLine" | "inventoryReservation" | "stockMovement" | "monthlyStocktake" | "monthlyStocktakeLine" | "monthlyStocktakeEvent" | "brewSample" | "brewRating" | "outletRevenueTarget" | "outletBusinessHour"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3641,6 +3643,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    OutletRevenueTarget: {
+      payload: Prisma.$OutletRevenueTargetPayload<ExtArgs>
+      fields: Prisma.OutletRevenueTargetFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OutletRevenueTargetFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletRevenueTargetPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OutletRevenueTargetFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletRevenueTargetPayload>
+        }
+        findFirst: {
+          args: Prisma.OutletRevenueTargetFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletRevenueTargetPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OutletRevenueTargetFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletRevenueTargetPayload>
+        }
+        findMany: {
+          args: Prisma.OutletRevenueTargetFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletRevenueTargetPayload>[]
+        }
+        create: {
+          args: Prisma.OutletRevenueTargetCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletRevenueTargetPayload>
+        }
+        createMany: {
+          args: Prisma.OutletRevenueTargetCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OutletRevenueTargetCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletRevenueTargetPayload>[]
+        }
+        delete: {
+          args: Prisma.OutletRevenueTargetDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletRevenueTargetPayload>
+        }
+        update: {
+          args: Prisma.OutletRevenueTargetUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletRevenueTargetPayload>
+        }
+        deleteMany: {
+          args: Prisma.OutletRevenueTargetDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OutletRevenueTargetUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OutletRevenueTargetUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletRevenueTargetPayload>[]
+        }
+        upsert: {
+          args: Prisma.OutletRevenueTargetUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletRevenueTargetPayload>
+        }
+        aggregate: {
+          args: Prisma.OutletRevenueTargetAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOutletRevenueTarget>
+        }
+        groupBy: {
+          args: Prisma.OutletRevenueTargetGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OutletRevenueTargetGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OutletRevenueTargetCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OutletRevenueTargetCountAggregateOutputType> | number
+        }
+      }
+    }
+    OutletBusinessHour: {
+      payload: Prisma.$OutletBusinessHourPayload<ExtArgs>
+      fields: Prisma.OutletBusinessHourFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OutletBusinessHourFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletBusinessHourPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OutletBusinessHourFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletBusinessHourPayload>
+        }
+        findFirst: {
+          args: Prisma.OutletBusinessHourFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletBusinessHourPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OutletBusinessHourFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletBusinessHourPayload>
+        }
+        findMany: {
+          args: Prisma.OutletBusinessHourFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletBusinessHourPayload>[]
+        }
+        create: {
+          args: Prisma.OutletBusinessHourCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletBusinessHourPayload>
+        }
+        createMany: {
+          args: Prisma.OutletBusinessHourCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OutletBusinessHourCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletBusinessHourPayload>[]
+        }
+        delete: {
+          args: Prisma.OutletBusinessHourDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletBusinessHourPayload>
+        }
+        update: {
+          args: Prisma.OutletBusinessHourUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletBusinessHourPayload>
+        }
+        deleteMany: {
+          args: Prisma.OutletBusinessHourDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OutletBusinessHourUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OutletBusinessHourUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletBusinessHourPayload>[]
+        }
+        upsert: {
+          args: Prisma.OutletBusinessHourUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletBusinessHourPayload>
+        }
+        aggregate: {
+          args: Prisma.OutletBusinessHourAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOutletBusinessHour>
+        }
+        groupBy: {
+          args: Prisma.OutletBusinessHourGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OutletBusinessHourGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OutletBusinessHourCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OutletBusinessHourCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4418,6 +4568,31 @@ export const BrewRatingScalarFieldEnum = {
 export type BrewRatingScalarFieldEnum = (typeof BrewRatingScalarFieldEnum)[keyof typeof BrewRatingScalarFieldEnum]
 
 
+export const OutletRevenueTargetScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  effectiveFrom: 'effectiveFrom',
+  amount: 'amount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OutletRevenueTargetScalarFieldEnum = (typeof OutletRevenueTargetScalarFieldEnum)[keyof typeof OutletRevenueTargetScalarFieldEnum]
+
+
+export const OutletBusinessHourScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  weekday: 'weekday',
+  isClosed: 'isClosed',
+  openMinute: 'openMinute',
+  closeMinute: 'closeMinute',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OutletBusinessHourScalarFieldEnum = (typeof OutletBusinessHourScalarFieldEnum)[keyof typeof OutletBusinessHourScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -5064,6 +5239,8 @@ export type GlobalOmitConfig = {
   monthlyStocktakeEvent?: Prisma.MonthlyStocktakeEventOmit
   brewSample?: Prisma.BrewSampleOmit
   brewRating?: Prisma.BrewRatingOmit
+  outletRevenueTarget?: Prisma.OutletRevenueTargetOmit
+  outletBusinessHour?: Prisma.OutletBusinessHourOmit
 }
 
 /* Types for Logging */

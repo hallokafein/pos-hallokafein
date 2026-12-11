@@ -77,7 +77,11 @@ void main() {
     expect(find.textContaining('Supplier master excluded.'), findsOneWidget);
     expect(find.textContaining('Tinjau & impor ke Destination Cafe'),
         findsOneWidget);
-    await tester.tap(find.textContaining('Tinjau & impor ke Destination Cafe'));
+    final confirmButton =
+        find.textContaining('Tinjau & impor ke Destination Cafe');
+    await tester.ensureVisible(confirmButton);
+    await tester.pumpAndSettle();
+    await tester.tap(confirmButton);
     await tester.pumpAndSettle();
     expect(find.text('Terapkan ke outlet ini?'), findsOneWidget);
     await tester.tap(find.text('Konfirmasi impor'));

@@ -11,6 +11,7 @@ import { ForecastingDataModule } from './forecasting-data/forecasting-data.modul
 import { DataTransferModule } from './data-transfer/data-transfer.module.js';
 import { SalesReportModule } from './reports/sales-report.module.js';
 import { AnalyticsModule } from './analytics/analytics.module.js';
+import { OutletSettingsModule } from './outlet-settings/outlet-settings.module.js';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { AnalyticsModule } from './analytics/analytics.module.js';
     DataTransferModule,
     SalesReportModule,
     AnalyticsModule,
+    OutletSettingsModule,
   ],
   controllers: [AppController],
 })

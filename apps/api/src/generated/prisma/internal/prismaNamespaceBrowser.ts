@@ -93,7 +93,9 @@ export const ModelName = {
   MonthlyStocktakeLine: 'MonthlyStocktakeLine',
   MonthlyStocktakeEvent: 'MonthlyStocktakeEvent',
   BrewSample: 'BrewSample',
-  BrewRating: 'BrewRating'
+  BrewRating: 'BrewRating',
+  OutletRevenueTarget: 'OutletRevenueTarget',
+  OutletBusinessHour: 'OutletBusinessHour'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -848,6 +850,31 @@ export const BrewRatingScalarFieldEnum = {
 } as const
 
 export type BrewRatingScalarFieldEnum = (typeof BrewRatingScalarFieldEnum)[keyof typeof BrewRatingScalarFieldEnum]
+
+
+export const OutletRevenueTargetScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  effectiveFrom: 'effectiveFrom',
+  amount: 'amount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OutletRevenueTargetScalarFieldEnum = (typeof OutletRevenueTargetScalarFieldEnum)[keyof typeof OutletRevenueTargetScalarFieldEnum]
+
+
+export const OutletBusinessHourScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  weekday: 'weekday',
+  isClosed: 'isClosed',
+  openMinute: 'openMinute',
+  closeMinute: 'closeMinute',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OutletBusinessHourScalarFieldEnum = (typeof OutletBusinessHourScalarFieldEnum)[keyof typeof OutletBusinessHourScalarFieldEnum]
 
 
 export const SortOrder = {

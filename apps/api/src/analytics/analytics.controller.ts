@@ -5,6 +5,7 @@ import { OwnerGuard } from '../auth/owner.guard.js';
 import {
   AnalyticsRangeQueryDto,
   ForecastQueryDto,
+  SalesComparisonQueryDto,
   SalesForecastQueryDto,
 } from './analytics.dto.js';
 import {
@@ -38,6 +39,56 @@ export class AnalyticsController {
     return {
       range,
       rows: await this.analytics.getSalesDaily(request.identity.outletId, range),
+    };
+  }
+
+  @Get('sales-hourly')
+  async salesHourly(
+    @Req() request: AuthenticatedRequest,
+    @Query() query: AnalyticsRangeQueryDto,
+  ) {
+    const range = resolveAnalyticsRange(
+      query,
+      new Date(),
+      await this.analytics.getOutletTimeZone(request.identity.outletId),
+    );
+    return {
+      range,
+      rows: await this.analytics.getSalesHourly(
+        request.identity.outletId,
+        range,
+      ),
+    };
+  }
+
+  @Get('sales-comparison')
+  async salesComparison(
+    @Req() request: AuthenticatedRequest,
+    @Query() query: SalesComparisonQueryDto,
+  ) {
+    return this.analytics.getSalesComparison(
+      request.identity.outletId,
+      query,
+      await this.analytics.getOutletTimeZone(request.identity.outletId),
+    );
+  }
+
+  @Get('sales-breakdown')
+  async salesBreakdown(
+    @Req() request: AuthenticatedRequest,
+    @Query() query: AnalyticsRangeQueryDto,
+  ) {
+    const range = resolveAnalyticsRange(
+      query,
+      new Date(),
+      await this.analytics.getOutletTimeZone(request.identity.outletId),
+    );
+    return {
+      range,
+      ...(await this.analytics.getSalesBreakdown(
+        request.identity.outletId,
+        range,
+      )),
     };
   }
 

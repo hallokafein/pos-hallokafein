@@ -630,6 +630,8 @@ void main() {
     expect(find.text('Backup dan pindah data outlet'), findsOneWidget);
     expect(find.text('Outlet tujuan dari sesi aktif: Test Outlet'),
         findsOneWidget);
+    await tester.ensureVisible(find.text('Pilih file Excel'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Pilih file Excel'));
     await tester.pumpAndSettle();
     final importButton =
@@ -982,7 +984,10 @@ void main() {
     expect(find.text('7 transaksi tercatat'), findsOneWidget);
     expect(find.textContaining('Tren penjualan harian'), findsOneWidget);
     expect(find.text('Menu terjual'), findsOneWidget);
-    expect(find.text('Latte'), findsOneWidget);
+    // Label menu diberi nomor urut di depannya, misalnya `01  Latte`.
+    final soldMenu = tester.widget<Text>(
+        find.byKey(const ValueKey('sales-menu-card-0')));
+    expect(soldMenu.data, contains('Latte'));
     expect(find.text('14 unit'), findsNWidgets(2));
 
     final selectedDayBefore = tester

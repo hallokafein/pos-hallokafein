@@ -62,6 +62,12 @@ export function localIsoDay(instant: Date, timeZone: string): string {
   return `${year}-${pad(month)}-${pad(day)}`;
 }
 
+/** Jam lokal (HH:mm) dari sebuah instan pada timezone tertentu. */
+export function localIsoTime(instant: Date, timeZone: string): string {
+  const { hour, minute } = zonedParts(instant, resolveTimeZone(timeZone));
+  return `${pad(hour)}:${pad(minute)}`;
+}
+
 const zoneOffsetMs = (instant: Date, timeZone: string): number => {
   const { year, month, day, hour, minute, second } = zonedParts(
     instant,
