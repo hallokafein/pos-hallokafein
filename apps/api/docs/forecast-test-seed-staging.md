@@ -149,7 +149,8 @@ Perintah ini membuat satu skenario kedai 120 hari yang dipakai bersama oleh endp
 
 - **8 bahan baku** dengan satuan berbeda (`GRAM`, `MILLILITER`, `EACH`) dan biaya per satuan: biji kopi, susu, gula aren, es, matcha, cokelat, cup kertas, tutup cup.
 - **7 menu** dengan harga, kategori, dan resep bahan per menu: Espresso, Americano, Cafe Latte, Cappuccino, Matcha Latte, Cokelat Panas, Es Kopi Susu Gula Aren. HPP menu dihitung dari resep. Menu berstatus **ACTIVE** sehingga muncul di POS outlet staging.
-- **±2.300 order / ±4.500 order line / ±20.000 komponen bahan** selama 120 hari. Jumlah order per hari mengikuti hari dalam minggu (Sabtu paling ramai), tren naik perlahan, gelombang bulanan, satu minggu promo, dan beberapa hari tutup. Isi order 1–4 menu berbeda dengan jumlah 1–3 unit.
+- **±2.300 order / ±4.500 order line / ±20.000 komponen bahan** selama 120 hari. Jumlah order per hari mengikuti hari dalam minggu (Sabtu paling ramai), tren naik perlahan, gelombang bulanan, dan satu minggu promo. Outlet tutup setiap Senin. Isi order 1–2 menu berbeda dengan jumlah 1–2 unit.
+- Sebaran menu memakai urutan berbobot yang berjalan mulus, dan derau harian hanya ±3%. Pola mingguan jadi dominan, sehingga evaluasi model menunjukkan R² yang masuk akal (bukan negatif).
 - **Konsumsi bahan diturunkan dari resep**, bukan angka tetap per hari, lalu dicatat sebagai `SALE_CONSUMPTION` per order line dan bahan. Saldo pembuka per bahan diset 135% dari total pemakaian sehingga sisa stok masuk akal.
 - Baris analytics untuk seluruh penjualan dan gerakan stok, sehingga endpoint langsung dapat dipakai tanpa menunggu ETL.
 

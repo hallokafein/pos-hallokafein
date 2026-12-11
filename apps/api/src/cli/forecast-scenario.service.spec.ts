@@ -78,9 +78,13 @@ describe('forecast scenario fixture', () => {
     expect(average(6)).toBeGreaterThan(average(1));
     expect(average(6)).toBeGreaterThan(average(2));
     expect(average(0)).toBeLessThan(average(5));
-    expect(scenario.days.filter((day) => day.closed).length).toBeGreaterThan(0);
+    // Outlet tutup setiap Senin, dan hanya Senin. Hari tutup yang tetap ini
+    // bisa dipelajari model; tutup acak akan merusak evaluasi.
+    const closedDays = scenario.days.filter((day) => day.closed);
+    expect(closedDays.length).toBeGreaterThan(0);
+    expect(closedDays.every((day) => day.weekday === 1)).toBe(true);
     expect(scenario.days.filter((day) => !day.closed).length).toBeGreaterThan(
-      SCENARIO_SEED_DAYS * 0.9,
+      SCENARIO_SEED_DAYS * 0.83,
     );
     expect(scenario.totals.orders).toBeGreaterThan(1500);
     expect(scenario.totals.orders).toBeLessThan(3500);

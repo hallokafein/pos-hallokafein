@@ -102,6 +102,13 @@ class PredictionCard extends StatelessWidget {
             _Legend(color: AppPalette.warning, label: 'MA 7'),
             _Legend(color: AppPalette.inkFaint, label: 'MA 28'),
           ]),
+          const SizedBox(height: 6),
+          Text(
+            '${forecastR2Label(data.r2)} · ${forecastMapeLabel(data.mape)}',
+            key: const ValueKey('prediction-accuracy'),
+            style: TextStyle(
+                fontSize: compact ? 9 : 10, color: AppPalette.inkSoft),
+          ),
         ],
       ]),
     );

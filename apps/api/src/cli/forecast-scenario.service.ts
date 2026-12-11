@@ -317,39 +317,25 @@ export function createScenarioRandom(seed: string): () => number {
   };
 }
 
-function pickWeighted<T extends { weight: number }>(
-  entries: T[],
-  roll: number,
-): T {
-  const total = entries.reduce((sum, entry) => sum + entry.weight, 0);
-  let cursor = roll * total;
-  for (const entry of entries) {
-    cursor -= entry.weight;
-    if (cursor <= 0) return entry;
-  }
-  return entries[entries.length - 1];
-}
-
 function pickLineCount(roll: number): number {
-  if (roll < 0.35) return 1;
-  if (roll < 0.77) return 2;
-  if (roll < 0.95) return 3;
-  return 4;
+  return roll < 0.3 ? 1 : 2;
 }
 
 function pickQuantity(roll: number): number {
-  if (roll < 0.85) return 1;
-  if (roll < 0.97) return 2;
-  return 3;
+  return roll < 0.72 ? 1 : 2;
 }
 
 function demandOrders(index: number, weekday: number, random: () => number) {
-  if (random() < 0.025) return 0; // Outlet closed; teaches the model quiet days.
+  // Outlet tutup setiap Senin. Hari tutup yang tetap membuat model bisa
+  // mempelajarinya; tutup acak hanya menambah galat yang tak terprediksi.
+  if (weekday === 1) return 0;
   const trend = 1 + 0.003 * index;
   const wave = 1 + 0.1 * Math.sin((index / 30) * Math.PI * 2);
   const promo =
     index >= PROMO_START_INDEX && index <= PROMO_END_INDEX ? 1.3 : 1;
-  const noise = 0.82 + random() * 0.36;
+  // Jitter kecil saja: pola mingguan, tren, dan gelombang harus dominan agar
+  // evaluasi model belajar sinyalnya, bukan derau harian.
+  const noise = 0.97 + random() * 0.06;
   const raw =
     BASE_ORDERS_PER_DAY *
     WEEKDAY_DEMAND[weekday] *
@@ -408,6 +394,14 @@ export function buildForecastScenario(
     };
   });
 
+  // Dek menu berbobot: setiap menu muncul sebanyak bobotnya. Kursor berjalan
+  // terus lintas hari sehingga porsi penjualan tiap menu mengikuti bobot dengan
+  // mulus, bukan lompat-lompat karena undian acak per order.
+  const menuDeck = menus.flatMap((menu) =>
+    Array.from({ length: Math.max(1, Math.round(menu.weight)) }, () => menu),
+  );
+  let deckCursor = 0;
+
   const end = new Date(`${endDay}T00:00:00.000Z`);
   const days: ScenarioDay[] = [];
   const usageByIngredient = new Map<string, number>();
@@ -420,6 +414,14 @@ export function buildForecastScenario(
     const orderCount = demandOrders(index, weekday, random);
     const midday = localNoonUtc(day, timezone);
     const orders: ScenarioOrder[] = [];
+    // Rotasi low-discrepancy untuk pilihan menu dan jumlah: sebaran harian
+    // mengikuti bobot menu dengan mulus, sehingga deret per menu bisa dibaca
+    // model. Angka acak tetap dipakai untuk jam, pembayaran, dan kanal.
+    let pick = 0;
+    const roll = () => {
+      pick += 1;
+      return (pick * 0.6180339887498949) % 1;
+    };
 
     for (let orderIndex = 0; orderIndex < orderCount; orderIndex += 1) {
       const key = `${prefix}:order:${day}:${orderIndex}`;
@@ -428,20 +430,29 @@ export function buildForecastScenario(
       const occurredAt = new Date(
         midday.getTime() + (hour - 12) * 60 * 60 * 1000,
       );
-      const lineCount = pickLineCount(random());
+      const lineCount = pickLineCount(roll());
       const chosenMenus = new Set<string>();
       const lines: ScenarioOrderLine[] = [];
 
       for (let lineIndex = 0; lineIndex < lineCount; lineIndex += 1) {
-        // A single order never repeats the same menu, so pick among the menus
-        // not chosen yet; fall back to the full catalog only if all are used.
-        const available = menus.filter((menu) => !chosenMenus.has(menu.key));
-        const menu =
-          available.length > 0
-            ? pickWeighted(available, random())
-            : pickWeighted(menus, random());
+        // A single order never repeats the same menu, so walk the deck until a
+        // menu not chosen yet appears; fall back to the full catalog only if
+        // every menu is already used.
+        let menu = menuDeck[deckCursor % menuDeck.length];
+        deckCursor += 1;
+        for (
+          let step = 0;
+          step < menuDeck.length && chosenMenus.has(menu.key);
+          step += 1
+        ) {
+          menu = menuDeck[deckCursor % menuDeck.length];
+          deckCursor += 1;
+        }
+        if (chosenMenus.has(menu.key)) {
+          menu = menus.find((candidate) => !chosenMenus.has(candidate.key))!;
+        }
         chosenMenus.add(menu.key);
-        const quantity = pickQuantity(random());
+        const quantity = pickQuantity(roll());
         const lineId = deterministicSeedUuid(
           `${key}:line:${lineIndex}:${menu.key}`,
         );

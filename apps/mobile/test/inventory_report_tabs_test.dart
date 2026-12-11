@@ -130,14 +130,21 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    // Tab Ringkasan memuat prediksi untuk kartu dasbor. Hitungan di bawah
+    // hanya mengukur pemuatan dari tab Prediksi.
+    final salesForecastCallsBefore = api.salesForecastCalls;
+
     await tester.ensureVisible(find.text('Prediksi'));
     await tester.tap(find.text('Prediksi'));
     await tester.pumpAndSettle();
 
+    expect(api.salesForecastCalls, salesForecastCallsBefore,
+        reason: 'membuka tab Prediksi tidak memuat model');
+
     await tester.tap(find.text('Muat prediksi penjualan'));
     await tester.pumpAndSettle();
 
-    expect(api.salesForecastCalls, 1,
+    expect(api.salesForecastCalls - salesForecastCallsBefore, 1,
         reason: 'prediksi menu hanya dimuat saat diminta');
     expect(find.byKey(const ValueKey('forecast-chart')), findsNothing,
         reason: 'detail baru dimuat setelah bahan dibuka');
@@ -183,6 +190,11 @@ void main() {
         reason: 'transactions are embedded within the sales report, not a tab');
     expect(find.text('Analisis BI'), findsNothing);
     expect(find.text('Business Intelligence'), findsNothing);
+
+    // Tab awal untuk owner adalah Ringkasan, jadi Bahan Baku dibuka dulu.
+    await tester.tap(find.text('Bahan Baku'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Stok bahan baku'), findsOneWidget);
 
     expect(find.text('Stok masuk'), findsOneWidget);
@@ -278,6 +290,9 @@ void main() {
         findsNothing);
     expect(find.byKey(const ValueKey('forecast-chart')), findsOneWidget);
     expect(find.byKey(const ValueKey('forecast-evaluation')), findsOneWidget);
+    expect(find.textContaining('R² 0,5'), findsOneWidget);
+    expect(find.textContaining('selisih puncak 1,50'), findsOneWidget);
+    expect(find.textContaining('meleset 12,00%'), findsOneWidget);
     expect(api.forecastCalls, 2);
     expect(tester.takeException(), isNull);
   });
@@ -297,12 +312,16 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    // Tab Ringkasan memuat prediksi kartu dasbor sekali saat layar dibuka.
+    // Selisih dihitung dari titik ini agar hanya tab Prediksi yang diukur.
+    final salesForecastCallsBefore = api.salesForecastCalls;
+
     await tester.ensureVisible(find.text('Prediksi'));
     await tester.tap(find.text('Prediksi'));
     await tester.pumpAndSettle();
 
     expect(find.text('Angka pemakaian belum tersedia.'), findsOneWidget);
-    expect(api.salesForecastCalls, 0,
+    expect(api.salesForecastCalls, salesForecastCallsBefore,
         reason: 'membuka tab tidak boleh memicu pelatihan model');
     expect(find.text('Data pemakaian tidak tersedia'), findsNWidgets(2));
     expect(find.byKey(const ValueKey('forecast-item-milk-1')), findsOneWidget);
@@ -511,19 +530,19 @@ class _InventoryReportApi extends PosApiClient {
           'randomForest': {
             'mae': 1.2,
             'rmse': 1.5,
-            'mape': 12.0,
+            'mape': 12.0, 'r2': 0.5,
             'forecastedDays': 42,
           },
           'movingAverage7': {
             'mae': 1.5,
             'rmse': 1.8,
-            'mape': 14.0,
+            'mape': 14.0, 'r2': 0.4,
             'forecastedDays': 42,
           },
           'movingAverage28': {
             'mae': 2.0,
             'rmse': 2.2,
-            'mape': 18.0,
+            'mape': 18.0, 'r2': 0.3,
             'forecastedDays': 42,
           },
           'horizonDays': 14,

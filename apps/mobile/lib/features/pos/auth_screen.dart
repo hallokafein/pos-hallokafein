@@ -30,6 +30,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   bool _isBootstrap = false;
   bool _busy = false;
   bool _obscureSecret = true;
+  bool _obscurePassword = true;
   String? _error;
 
   @override
@@ -218,10 +219,23 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _password,
-                        obscureText: true,
-                        decoration: const InputDecoration(
+                        key: const ValueKey('login-password'),
+                        obscureText: _obscurePassword,
+                        decoration: InputDecoration(
                           labelText: 'Kata sandi (minimal 12 karakter)',
-                          border: OutlineInputBorder(),
+                          border: const OutlineInputBorder(),
+                          suffixIcon: IconButton(
+                            key: const ValueKey('login-password-visibility'),
+                            tooltip: _obscurePassword
+                                ? 'Tampilkan kata sandi'
+                                : 'Sembunyikan kata sandi',
+                            onPressed: () => setState(
+                              () => _obscurePassword = !_obscurePassword,
+                            ),
+                            icon: Icon(_obscurePassword
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined),
+                          ),
                         ),
                         validator: (value) =>
                             value != null && value.length >= 12

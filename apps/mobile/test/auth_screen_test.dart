@@ -20,6 +20,35 @@ void main() {
     expect(api.bootstrapCalls, 0);
   });
 
+  testWidgets('shows and hides the login password', (tester) async {
+    final api = _FakeBootstrapApi(statusCode: 429);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [posApiClientProvider.overrideWithValue(api)],
+        child: MaterialApp(
+          home: AuthScreen(onAuthenticated: (_) {}),
+        ),
+      ),
+    );
+    await tester.enterText(
+        find.byKey(const ValueKey('login-password')), 'password-aman-123');
+
+    EditableText field() => tester.widget<EditableText>(find.descendant(
+          of: find.byKey(const ValueKey('login-password')),
+          matching: find.byType(EditableText),
+        ));
+
+    expect(field().obscureText, isTrue);
+
+    await tester.tap(find.byKey(const ValueKey('login-password-visibility')));
+    await tester.pump();
+    expect(field().obscureText, isFalse);
+
+    await tester.tap(find.byKey(const ValueKey('login-password-visibility')));
+    await tester.pump();
+    expect(field().obscureText, isTrue);
+  });
+
   testWidgets('explains the retry delay after bootstrap is rate limited',
       (tester) async {
     final api = _FakeBootstrapApi(statusCode: 429);

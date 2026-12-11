@@ -14,6 +14,7 @@ void main() {
   Map<String, dynamic> payload({
     bool withMenu = true,
     bool withSkipped = false,
+    bool withEvaluation = true,
     double units = 3,
   }) =>
       {
@@ -21,6 +22,10 @@ void main() {
           if (withMenu)
             {
               'productName': 'Es Kopi Susu',
+              if (withEvaluation)
+                'evaluation': {
+                  'randomForest': {'r2': 0.62, 'mape': 18.4},
+                },
               'forecast': {
                 'days': [
                   for (var step = 0; step < 14; step++) _day(today, step)
@@ -47,7 +52,16 @@ void main() {
       expect(forecast.average7, hasLength(14));
       expect(forecast.average28, hasLength(14));
       expect(forecast.totalUnits, 42);
+      expect(forecast.r2, 0.62);
+      expect(forecast.mape, 18.4);
       expect(forecast.hasData, isTrue);
+    });
+
+    test('leaves the accuracy empty when evaluation is missing', () {
+      final forecast = menuForecast(payload(withEvaluation: false));
+
+      expect(forecast!.r2, isNull);
+      expect(forecast.mape, isNull);
     });
 
     test('drops the card data when the payload has no menu', () {
@@ -62,6 +76,45 @@ void main() {
         }),
         isNull,
       );
+    });
+  });
+
+  group('accuracy labels', () {
+    test('writes R2 with two decimals and a comma', () {
+      expect(forecastR2Label(0.62), 'R² 0,62');
+      expect(forecastR2Label(1), 'R² 1,00');
+    });
+
+    test('writes MAPE with one decimal and a percent sign', () {
+      expect(forecastMapeLabel(18.4), 'MAPE 18,4%');
+      expect(forecastMapeLabel(7), 'MAPE 7,0%');
+    });
+
+    test('writes an em dash for missing values', () {
+      expect(forecastR2Label(null), 'R² —');
+      expect(forecastMapeLabel(null), 'MAPE —');
+    });
+
+    test('keeps a negative R2 visible', () {
+      expect(forecastR2Label(-0.31), 'R² -0,31');
+      expect(forecastR2Label(-0.11), 'R² -0,11');
+    });
+
+    test('does not write a minus sign for a value that rounds to zero', () {
+      expect(accuracyNumber(-0.001, 2), '0,00');
+      expect(accuracyNumber(-0.0, 2), '0,00');
+      expect(forecastR2Label(-0.004), 'R² 0,00');
+    });
+
+    test('adds the suffix only when a value exists', () {
+      expect(accuracyNumber(18.4, 1, suffix: '%'), '18,4%');
+      expect(accuracyNumber(null, 1, suffix: '%'), '—');
+    });
+
+    test('ignores a value that is not a number', () {
+      expect(accuracyValue('0,5'), isNull);
+      expect(accuracyValue(null), isNull);
+      expect(accuracyValue(0.5), 0.5);
     });
   });
 
@@ -118,12 +171,26 @@ void main() {
       expect(find.text('Model'), findsOneWidget);
       expect(find.text('MA 7'), findsOneWidget);
       expect(find.text('MA 28'), findsOneWidget);
+      expect(find.text('R² 0,62 · MAPE 18,4%'), findsOneWidget);
 
       final chart = tester.widget<LineChart>(find.byType(LineChart));
       expect(chart.data.lineBarsData, hasLength(3));
       for (final bar in chart.data.lineBarsData) {
         expect(bar.spots, hasLength(14));
       }
+    });
+
+    testWidgets('shows a dash when the evaluation is missing', (tester) async {
+      final plain = payload(withEvaluation: false);
+      await pump(
+        tester,
+        PredictionCard(
+          forecast: menuForecast(plain),
+          reason: forecastEmptyReason(plain),
+        ),
+      );
+
+      expect(find.text('R² — · MAPE —'), findsOneWidget);
     });
 
     testWidgets('says when there is not enough history', (tester) async {

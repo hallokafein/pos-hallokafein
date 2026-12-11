@@ -14,6 +14,7 @@ import '../../shared/motion.dart';
 import '../../shared/skeleton.dart';
 import 'forecast_chart.dart';
 import 'inventory_format.dart';
+import 'dashboard_forecast.dart';
 import 'dashboard_screen.dart';
 import 'inventory_report_tabs.dart';
 import 'outlet_settings_panel.dart';
@@ -2099,17 +2100,23 @@ class _ForecastReportTabState extends ConsumerState<_ForecastReportTab> {
     );
   }
 
-  Widget _metricRow(String title, Map metrics) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title,
-              style:
-                  const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-          Text(
-              'Selisih rata-rata ${_formatQuantity(metrics['mae'])} · selisih puncak ${_formatQuantity(metrics['rmse'])} · meleset ${metrics['mape'] == null ? '—' : '${_formatQuantity(metrics['mape'])}%'} · ${metrics['forecastedDays'] ?? 0} hari uji',
-              style: const TextStyle(fontSize: 10, color: AppPalette.inkSoft)),
-        ]),
-      );
+  Widget _metricRow(String title, Map metrics) {
+    String number(Object? raw) => accuracyNumber(accuracyValue(raw), 2);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        Text(
+            'Selisih rata-rata ${number(metrics['mae'])} · '
+            'selisih puncak ${number(metrics['rmse'])} · '
+            'meleset ${accuracyNumber(accuracyValue(metrics['mape']), 2, suffix: '%')} · '
+            'R² ${number(metrics['r2'])} · '
+            '${metrics['forecastedDays'] ?? 0} hari uji',
+            style: const TextStyle(fontSize: 10, color: AppPalette.inkSoft)),
+      ]),
+    );
+  }
 }
 
 /// Isi baris masuk dengan fade dan geseran kecil supaya kartu terbaca
@@ -4572,7 +4579,7 @@ class _OrderCard extends StatelessWidget {
 }
 
 class OrderDetailsDialog extends StatelessWidget {
-  const OrderDetailsDialog({required this.order});
+  const OrderDetailsDialog({super.key, required this.order});
 
   final PosOrder order;
 

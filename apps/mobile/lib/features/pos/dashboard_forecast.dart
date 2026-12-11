@@ -13,6 +13,8 @@ class MenuForecast {
     required this.average7,
     required this.average28,
     required this.totalUnits,
+    this.r2,
+    this.mape,
   });
 
   final String name;
@@ -30,6 +32,12 @@ class MenuForecast {
   /// Jumlah unit 14 hari, dibulatkan.
   final int totalUnits;
 
+  /// R² model utama dari evaluasi historis. `null` bila API tidak mengirimnya.
+  final double? r2;
+
+  /// MAPE model utama dalam persen. `null` bila API tidak mengirimnya.
+  final double? mape;
+
   bool get hasData => days.isNotEmpty && model.any((units) => units > 0);
 }
 
@@ -45,6 +53,10 @@ MenuForecast? menuForecast(Map<String, dynamic>? payload) {
   final model = _numbers(forecast['units'] ?? forecast['randomForest']);
   if (days.isEmpty || model.isEmpty) return null;
   final total = model.fold<double>(0, (sum, units) => sum + units);
+  final evaluation = first['evaluation'];
+  final metrics = evaluation is Map && evaluation['randomForest'] is Map
+      ? evaluation['randomForest'] as Map
+      : const {};
   final result = MenuForecast(
     name: first['productName']?.toString() ?? 'Menu',
     days: days,
@@ -52,6 +64,8 @@ MenuForecast? menuForecast(Map<String, dynamic>? payload) {
     average7: _numbers(forecast['movingAverage7']),
     average28: _numbers(forecast['movingAverage28']),
     totalUnits: total.round(),
+    r2: accuracyValue(metrics['r2']),
+    mape: accuracyValue(metrics['mape']),
   );
   // Model yang memprediksi nol unit tidak digambar sebagai garis rata nol.
   return result.hasData ? result : null;
@@ -71,6 +85,28 @@ String? forecastEmptyReason(Map<String, dynamic>? payload) {
   }
   return 'Belum ada penjualan menu';
 }
+
+/// Angka metrik dari balasan API. Nilai yang bukan angka menjadi `null`.
+double? accuracyValue(Object? raw) => raw is num ? raw.toDouble() : null;
+
+/// Angka metrik dengan koma desimal dan akhiran opsional.
+/// Nilai `null` menjadi `—` tanpa akhiran. Nilai negatif yang membulat
+/// menjadi nol ditulis `0,00`, bukan `-0,00`.
+String accuracyNumber(double? value, int digits, {String suffix = ''}) {
+  if (value == null) return '—';
+  var text = value.toStringAsFixed(digits);
+  if (text.startsWith('-') && double.parse(text) == 0) {
+    text = text.substring(1);
+  }
+  return '${text.replaceAll('.', ',')}$suffix';
+}
+
+/// Label R², misalnya `R² 0,62`.
+String forecastR2Label(double? value) => 'R² ${accuracyNumber(value, 2)}';
+
+/// Label MAPE, misalnya `MAPE 18,4%`. Nilai `null` ditulis `MAPE —`.
+String forecastMapeLabel(double? value) =>
+    'MAPE ${accuracyNumber(value, 1, suffix: '%')}';
 
 List<String> _strings(Object? value) => value is List
     ? value.map((item) => item?.toString() ?? '').toList(growable: false)
