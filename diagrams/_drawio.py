@@ -72,6 +72,30 @@ def garis(cells, cid, value, style, source, target):
     return c
 
 
+def garis_rute(cells, cid, style, source, target, titik, keluar, masuk):
+    """Tambahkan panah dengan titik keluar, titik masuk, dan titik belok tetap."""
+    c = ET.SubElement(
+        cells,
+        "mxCell",
+        {
+            "id": cid,
+            "value": "",
+            "style": style,
+            "edge": "1",
+            "parent": "1",
+            "source": source,
+            "target": target,
+        },
+    )
+    g = ET.SubElement(c, "mxGeometry", {"relative": "1"})
+    g.set("as", "geometry")
+    if titik:
+        larik = ET.SubElement(g, "Array", {"as": "points"})
+        for x, y in titik:
+            ET.SubElement(larik, "mxPoint", {"x": str(x), "y": str(y)})
+    return c
+
+
 def ekspor(root, tujuan: Path, skala: int, border: int) -> bool:
     """Tulis pohon XML ke berkas sementara, ekspor ke PNG, lalu cetak ukuran."""
     with tempfile.TemporaryDirectory() as tmp:

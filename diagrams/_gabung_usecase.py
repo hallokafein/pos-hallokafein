@@ -16,13 +16,17 @@ import re
 import sys
 from pathlib import Path
 
-from _drawio import ekspor, garis, halaman, taruh
+from _drawio import ekspor, garis, garis_rute, halaman, taruh
+from _rute import rute
 
 BASE = Path(__file__).resolve().parent
 OUT = BASE / "export-hd"
 SCALE = 3
 
 FONT = "Helvetica"
+
+# Nama lifeline yang digambar sebagai aktor (stickman), bukan kotak.
+AKTOR_NAMA = {"Barista", "Owner", "Sistem"}
 
 # ---------------------------------------------------------------- activity --
 # Setiap butir: (lane, jenis, teks) atau (lane, jenis, teks, kolom).
@@ -489,11 +493,10 @@ ACTIVITY.extend([
         [
             (0, "start", ""),
             (0, "action", "Membuka periode hitung stok"),
-            (0, "action", "Mengisi hitungan fisik setiap bahan"),
+            (0, "action", "Mengisi dan memperbaiki hitungan fisik"),
             (1, "action", "Menyimpan draf dan menghitung selisih"),
             (1, "decision", "Hitungan lengkap dan stok sesuai?"),
             (1, "alt", "Menolak dan meminta periksa ulang"),
-            (0, "action", "Memperbaiki hitungan fisik"),
             (1, "action", "Menyetujui hitung stok"),
             (1, "action", "Menyesuaikan stok dan nilai persediaan"),
             (1, "action", "Menampilkan ringkasan selisih"),
@@ -505,12 +508,11 @@ ACTIVITY.extend([
             (2, 3, ""),
             (3, 4, ""),
             (4, 5, "tidak"),
-            (5, 6, ""),
-            (6, 2, ""),
-            (4, 7, "ya"),
+            (5, 2, ""),
+            (4, 6, "ya"),
+            (6, 7, ""),
             (7, 8, ""),
             (8, 9, ""),
-            (9, 10, ""),
         ],
     ),
     (
@@ -696,10 +698,28 @@ SEQUENCE.extend([
     ),
 ])
 
+# Aktor yang memakai aplikasi pada tiap alur, dipakai sebagai nama lajur kiri.
+AKTOR = {
+    "Login": "Barista",
+    "Mode Owner": "Owner",
+    "Melakukan Transaksi Kasir": "Barista",
+    "Menambahkan Bahan Baku, Modifier, dan Diskon": "Owner",
+    "Membuat Resep": "Owner",
+    "Melihat Laporan": "Owner",
+    "Melakukan Refund dan Void": "Owner",
+    "Melihat Prediksi Penggunaan Bahan Baku": "Owner",
+    "Melihat Dashboard": "Owner",
+    "Opname bulanan": "Owner",
+    "Ekspor dan impor workbook": "Owner",
+    "Akun staf": "Owner",
+    "Data perencanaan": "Owner",
+    "Pemeriksaan kesehatan API": "Sistem",
+}
+
 # Ukuran gambar per butir: (kartu_w, kartu_h, belah_w, belah_h, lane_w, jarak).
 # Satu kolom memakai ukuran besar; beberapa kolom memakai ukuran sempit.
-UKURAN_SATU_KOLOM = (250, 44, 260, 72, 300, 26)
-UKURAN_BANYAK_KOLOM = (190, 58, 190, 66, 220, 16)
+UKURAN_SATU_KOLOM = (250, 44, 260, 72, 320, 56)
+UKURAN_BANYAK_KOLOM = (190, 58, 190, 66, 230, 36)
 
 
 def activity_page(nama, nodes, edges):
@@ -726,8 +746,17 @@ def activity_page(nama, nodes, edges):
         card_w, card_h, dec_w, dec_h, lane_w, jarak = UKURAN_SATU_KOLOM
     lane_x0 = 20
     y = [0] * n
-    kursor = [90] * jumlah_kolom
+    kursor = [130] * jumlah_kolom
+    # Kotak alternatif (pesan galat) tidak ikut alur turun; letaknya di lajur
+    # samping pada baris keputusan, agar garis utama tidak menembusnya.
+    samping = [False] * n
     for i, (lane, kind, text, kol) in enumerate(nodes):
+        if kind == "alt":
+            samping[i] = True
+            continue
+        if kind == "end" and i > 0 and samping[i - 1]:
+            samping[i] = True
+            continue
         y[i] = kursor[kol]
         if kind == "decision":
             kursor[kol] += dec_h + jarak
@@ -735,12 +764,45 @@ def activity_page(nama, nodes, edges):
             kursor[kol] += 40 + jarak
         else:
             kursor[kol] += card_h + jarak
-    tinggi = max(kursor) + 30
-    kolom_w = lane_x0 + 2 * lane_w
-    lebar = jumlah_kolom * kolom_w
+    for i, (lane, kind, text, kol) in enumerate(nodes):
+        if not samping[i]:
+            continue
+        if kind == "alt":
+            induk = max(
+                (j for j in range(i) if nodes[j][1] == "decision" and not samping[j]),
+                default=0,
+            )
+            y[i] = y[induk]
+            if i + 1 < n and nodes[i + 1][1] == "end":
+                y[i + 1] = y[i] + dec_h + 20
+        elif y[i] == 0:
+            y[i] = y[i - 1] + dec_h + 20
+    tinggi = max(max(kursor), max(y) + 90) + 20
+    # Alur tanpa langkah pengguna (mis. pemeriksaan kesehatan API) hanya
+    # memakai lajur Sistem, agar tidak ada lajur kosong di halaman.
+    pakai_lajur_kiri = any(
+        nodes[i][0] == 0 and not samping[i] for i in range(n) if nodes[i][1] != "end"
+    )
+    lane_awal = 0 if pakai_lajur_kiri else 1
+    # Tiap alur memakai dua lajur utama dan satu lajur samping untuk pesan
+    # alternatif, sehingga cabang tidak melintasi alur di sebelahnya.
+    kolom_w = lane_x0 + (3 - lane_awal) * lane_w
+    lebar = jumlah_kolom * kolom_w + 20
 
     def lane_x(kol, lane):
-        return kol * kolom_w + lane_x0 + lane * lane_w
+        return kol * kolom_w + lane_x0 + (lane - lane_awal) * lane_w
+
+    def samping_x(kol):
+        return lane_x(kol, 2)
+
+    # Garis batas lajur tidak boleh diikuti garis alur, agar tidak terlihat
+    # seperti garis kembar. Perutean diberi penalti di dekat batas ini.
+    batas_lajur = []
+    for kol in range(jumlah_kolom):
+        batas_lajur += [lane_x(kol, lane_awal), lane_x(kol, lane_awal) + lane_w]
+        if pakai_lajur_kiri:
+            batas_lajur += [lane_x(kol, 0), lane_x(kol, 0) + lane_w]
+        batas_lajur += [lane_x(kol, 2) + lane_w]
 
     root, cells = halaman(nama, "a", lebar, tinggi)
 
@@ -748,24 +810,48 @@ def activity_page(nama, nodes, edges):
         return taruh(cells, cid, value, style, x, yy, w, h)
 
     lanegaya = "rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;"
+    # Lajur kiri memakai nama aktor alur ini; alur tanpa langkah pengguna tetap
+    # diberi nama Pengguna agar lajur tidak kosong tanpa keterangan.
+    kepala = AKTOR.get(nama, "Pengguna") if pakai_lajur_kiri else ""
     for kol in range(jumlah_kolom):
-        for i in range(2):
-            vertex("lane%d_%d" % (kol, i), "", lanegaya, lane_x(kol, i), 60, lane_w, tinggi - 80)
+        # Lajur Sistem dibuat selebar dua kolom: kolom kedua menampung kotak
+        # pesan alternatif, jadi tidak ada kotak yang berada di luar lajur.
+        for i in range(lane_awal, 2):
+            lebar_lajur = lane_w if i == 0 else 2 * lane_w
+            vertex("lane%d_%d" % (kol, i), "", lanegaya, lane_x(kol, i), 60, lebar_lajur, tinggi - 80)
             vertex(
                 "head%d_%d" % (kol, i),
-                "Pengguna" if i == 0 else "Sistem",
+                kepala if i == 0 else "Sistem",
                 "rounded=0;whiteSpace=wrap;html=1;fillColor=#F0F0F0;strokeColor=#000000;fontSize=13;fontStyle=1;"
                 "fontFamily=%s;fontColor=#000000;" % FONT,
                 lane_x(kol, i),
                 60,
-                lane_w,
+                lebar_lajur,
                 44,
             )
 
+    kotak = {}
     for i, (lane, kind, text, kol) in enumerate(nodes):
-        cx = lane_x(kol, lane) + (lane_w - card_w) // 2
-        tengah = lane_x(kol, lane) + lane_w // 2
+        if samping[i]:
+            cx = samping_x(kol) + (lane_w - card_w) // 2
+            tengah = samping_x(kol) + lane_w // 2
+        else:
+            cx = lane_x(kol, lane) + (lane_w - card_w) // 2
+            tengah = lane_x(kol, lane) + lane_w // 2
         cid = "n%d" % i
+        if kind in ("start", "end"):
+            kotak[i] = (tengah - 20, y[i], tengah + 20, y[i] + 40)
+        elif kind == "decision":
+            kotak[i] = (
+                lane_x(kol, lane) + (lane_w - dec_w) // 2,
+                y[i],
+                lane_x(kol, lane) + (lane_w - dec_w) // 2 + dec_w,
+                y[i] + dec_h,
+            )
+        elif samping[i] and kind != "end":
+            kotak[i] = (cx, y[i], cx + card_w, y[i] + card_h)
+        else:
+            kotak[i] = (cx, y[i], cx + card_w, y[i] + card_h)
         if kind == "start":
             vertex(cid, "", "ellipse;shape=startState;fillColor=#000000;strokeColor=#000000;", tengah - 20, y[i], 40, 40)
         elif kind == "end":
@@ -777,7 +863,7 @@ def activity_page(nama, nodes, edges):
                 text,
                 "rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;"
                 "fontFamily=%s;fontColor=#000000;" % FONT,
-                lane_x(kol, lane) + (lane_w - dec_w) // 2,
+                kotak[i][0],
                 y[i],
                 dec_w,
                 dec_h,
@@ -788,16 +874,164 @@ def activity_page(nama, nodes, edges):
                 isi = "rounded=0;whiteSpace=wrap;html=1;fillColor=#FDF2E9;strokeColor=#000000;"
             vertex(cid, text, isi + 'fontSize=11;fontFamily=%s;fontColor=#000000;spacingLeft=6;spacingRight=6;' % FONT, cx, y[i], card_w, card_h)
 
+    halangan = [
+        (x1 - 3, y1 - 3, x2 + 3, y2 + 3) for x1, y1, x2, y2 in kotak.values()
+    ]
+
+    def terhalang(p1, p2):
+        """Apakah kotak lain menutup koridor langsung antara dua titik."""
+        bx1, bx2 = sorted((p1[0], p2[0]))
+        by1, by2 = sorted((p1[1], p2[1]))
+        for hx1, hy1, hx2, hy2 in halangan:
+            if (
+                min(bx2, hx2) - max(bx1, hx1) > 4
+                and min(by2, hy2) - max(by1, hy1) > 4
+            ):
+                return True
+        return False
+
+    terpakai = []
+    keluar_dipakai = {}
+    sisi_dipakai = {}
+    sisi_lain = {}
+
+    def titik_sisi(box, arah):
+        x1, y1, x2, y2 = box
+        x = x2 if arah[0] == "1" else (x1 if arah[0] == "0" else (x1 + x2) / 2)
+        y = y2 if arah[1] == "1" else (y1 if arah[1] == "0" else (y1 + y2) / 2)
+        return (x, y)
+
+    def sisi_unik(box, arah, kunci, node):
+        """Pilih sisi lain bila sisi ini sudah dipakai garis lain."""
+        pakai = sisi_lain.setdefault(kunci, set())
+        urut = (("1", "0.5"), ("0", "0.5"), ("0.5", "1"), ("0.5", "0"))
+        if arah in pakai:
+            for calon in urut:
+                if calon not in pakai:
+                    arah = calon
+                    return titik_sisi(box, arah), arah
+        pakai.add(arah)
+        return None
+
+    def anchor_unik(box, arah, kunci):
+        """Geser titik sambung bila sisi kotak sudah dipakai garis lain."""
+        n = sisi_dipakai.get(kunci, 0)
+        sisi_dipakai[kunci] = n + 1
+        if n == 0:
+            return None
+        frac = (0.5, 0.3, 0.7, 0.2, 0.8)[n % 5]
+        x1, y1, x2, y2 = box
+        if arah[1] == "0.5":
+            return (x2 if arah[0] == "1" else x1, y1 + (y2 - y1) * frac), (arah[0], "%g" % frac)
+        return (x1 + (x2 - x1) * frac, y2 if arah[1] == "1" else y1), ("%g" % frac, arah[1])
     for k, (a, b, label) in enumerate(edges):
-        style = "edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;"
-        style += (
+        ax1, ay1, ax2, ay2 = kotak[a]
+        bx1, by1, bx2, by2 = kotak[b]
+        acx, acy = (ax1 + ax2) / 2, (ay1 + ay2) / 2
+        bcx, bcy = (bx1 + bx2) / 2, (by1 + by2) / 2
+        dx, dy = bcx - acx, bcy - acy
+
+        def lajur(x):
+            kol = int(x // kolom_w)
+            sisa = x - kol * kolom_w - lane_x0 + lane_awal * lane_w
+            return 0 if sisa < lane_w else (1 if sisa < 2 * lane_w else 2)
+
+        beda_lajur = lajur(acx) != lajur(bcx)
+        utama = lajur(acx) < 2 and lajur(bcx) < 2
+        if (
+            beda_lajur
+            and utama
+            and nodes[a][1] != "decision"
+            and abs(dy) >= 40
+            and abs(dx) >= 30
+        ):
+            # Kotak terpisah lajur dan tujuan jelas di bawah/atas: masuk dari
+            # sisi atas atau bawah agar garis tegak berada di tengah lajur,
+            # bukan menempel pada garis batas lajur.
+            if dy >= 0:
+                p1, keluar = (acx, ay2), ("0.5", "1")
+                p2, masuk = (bcx, by1), ("0.5", "0")
+            else:
+                p1, keluar = (acx, ay1), ("0.5", "0")
+                p2, masuk = (bcx, by2), ("0.5", "1")
+        elif abs(dx) >= abs(dy):
+            if dx >= 0:
+                p1, keluar = (ax2, acy), ("1", "0.5")
+                p2, masuk = (bx1, bcy), ("0", "0.5")
+            else:
+                p1, keluar = (ax1, acy), ("0", "0.5")
+                p2, masuk = (bx2, bcy), ("1", "0.5")
+        else:
+            if dy >= 0:
+                p1, keluar = (acx, ay2), ("0.5", "1")
+                p2, masuk = (bcx, by1), ("0.5", "0")
+            else:
+                p1, keluar = (acx, ay1), ("0.5", "0")
+                p2, masuk = (bcx, by2), ("0.5", "1")
+        # Bila kotak lain menutup koridor langsung (misalnya kotak alternatif di
+        # antara keputusan dan langkah berikutnya), keluar dari sisi samping
+        # agar garis utama tidak menembus kotak itu.
+        if terhalang(p1, p2):
+            kanan = bcx >= acx
+            if nodes[a][1] == "alt":
+                kanan = not kanan
+            p1, keluar = ((ax2, acy), ("1", "0.5")) if kanan else ((ax1, acy), ("0", "0.5"))
+            p2, masuk = ((bx2, bcy), ("1", "0.5")) if kanan else ((bx1, bcy), ("0", "0.5"))
+
+        def geser(p, arah, jarak=max(16, jarak // 2 - 8)):
+            if arah[0] == "1":
+                return (p[0] + jarak, p[1])
+            if arah[0] == "0":
+                return (p[0] - jarak, p[1])
+            if arah[1] == "1":
+                return (p[0], p[1] + jarak)
+            return (p[0], p[1] - jarak)
+
+        if nodes[a][1] == "decision":
+            hasil = sisi_unik(kotak[a], keluar, (a, keluar), a)
+            if hasil:
+                p1, keluar = hasil
+        elif nodes[a][1] not in ("start", "end"):
+            hasil = anchor_unik(kotak[a], keluar, (a, keluar))
+            if hasil:
+                p1, keluar = hasil
+        if nodes[b][1] not in ("decision", "start", "end"):
+            hasil = anchor_unik(kotak[b], masuk, (b, masuk))
+            if hasil:
+                p2, masuk = hasil
+
+        p1s = geser(p1, keluar)
+        p2s = geser(p2, masuk)
+        titik = [p1s] + rute(p1s, p2s, halangan, terpakai, batas_lajur) + [p2s]
+        terpakai.append([p1] + titik + [p2])
+        style = (
+            "edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;"
             "endArrow=block;endFill=1;strokeColor=#000000;fontSize=10;fontFamily=%s;fontColor=#000000;"
-            "labelBackgroundColor=#FFFFFF;" % FONT
+            "exitX=%s;exitY=%s;entryX=%s;entryY=%s;"
+            % (FONT, keluar[0], keluar[1], masuk[0], masuk[1])
         )
-        # Label hanya ditulis pada cabang yang berdekatan, agar tidak menimpa
-        # kartu yang dilewati jalur panjang.
-        teks = "" if label == "ya" or abs(b - a) > 2 else label
-        garis(cells, "e%d" % k, teks, style, "n%d" % a, "n%d" % b)
+        garis_rute(cells, "e%d" % k, style, "n%d" % a, "n%d" % b, titik, keluar, masuk)
+        if label:
+            lx, ly = p1
+            tumpuk = keluar_dipakai.get((a, keluar), 0)
+            keluar_dipakai[(a, keluar)] = tumpuk + 1
+            if keluar[0] in ("0", "1"):
+                lx += 10 if keluar[0] == "1" else -26
+                ly -= 14 + 12 * tumpuk
+            else:
+                lx += 8 + 34 * tumpuk
+                ly += 6 if keluar[1] == "1" else -24
+            taruh(
+                cells,
+                "el%d" % k,
+                label,
+                "text;html=1;align=left;verticalAlign=middle;fontSize=10;fontFamily=%s;"
+                "fontColor=#000000;fillColor=#FFFFFF;strokeColor=none;" % FONT,
+                lx,
+                ly,
+                28,
+                16,
+            )
     return root
 
 
@@ -819,7 +1053,9 @@ def sequence_page(nama, lifelines, messages):
     jarak = 150
     head_w = 140
     lebar = 40 + (n - 1) * jarak + head_w
-    tinggi = 120 + len(messages) * 46 + 40
+    # Pesan pertama turun sedikit agar nama di bawah stickman tidak tertimpa.
+    y_pesan = 152
+    tinggi = y_pesan + 20 + len(messages) * 54 + 40
 
     root, cells = halaman(nama, "s", lebar, tinggi)
 
@@ -828,30 +1064,66 @@ def sequence_page(nama, lifelines, messages):
 
     xs = [40 + i * jarak + head_w // 2 for i in range(n)]
     for i, teks in enumerate(lifelines):
-        vertex(
-            "h%d" % i,
-            bungkus(teks),
-            "rounded=0;whiteSpace=wrap;html=1;fillColor=#EAF2F8;strokeColor=#000000;fontSize=11;"
-            "fontStyle=1;fontFamily=%s;fontColor=#000000;" % FONT,
-            xs[i] - head_w // 2,
-            20,
-            head_w,
-            40,
-        )
-        # Garis lifeline: garis putus-putus dari kepala sampai dasar halaman.
-        vertex("lt%d" % i, "", "ellipse;html=1;fillColor=none;strokeColor=none;", xs[i] - 1, 58, 2, 2)
+        aktor = i == 0 and teks in AKTOR_NAMA
+        if aktor:
+            # Aktor digambar sebagai stickman, bukan kotak.
+            taruh(
+                cells,
+                "h%d" % i,
+                teks,
+                "shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;"
+                "fontSize=11;fontStyle=1;fontFamily=%s;fontColor=#000000;" % FONT,
+                xs[i] - 32,
+                14,
+                64,
+                62,
+            )
+            y_awal = 110
+        else:
+            vertex(
+                "h%d" % i,
+                bungkus(teks),
+                "rounded=0;whiteSpace=wrap;html=1;fillColor=#EAF2F8;strokeColor=#000000;fontSize=11;"
+                "fontStyle=1;fontFamily=%s;fontColor=#000000;" % FONT,
+                xs[i] - head_w // 2,
+                20,
+                head_w,
+                40,
+            )
+            y_awal = 58
+        # Garis lifeline: garis putus-putus dari bawah kepala sampai dasar halaman.
+        vertex("lt%d" % i, "", "ellipse;html=1;fillColor=none;strokeColor=none;", xs[i] - 1, y_awal, 2, 2)
         vertex("lb%d" % i, "", "ellipse;html=1;fillColor=none;strokeColor=none;", xs[i] - 1, tinggi - 20, 2, 2)
         garis(
             cells,
             "l%d" % i,
             "",
-            "endArrow=none;dashed=1;html=1;strokeColor=#666666;",
+            "endArrow=none;dashed=1;dashPattern=6 4;html=1;strokeColor=#000000;strokeWidth=2;",
             "lt%d" % i,
             "lb%d" % i,
         )
 
+    # Kotak aktivasi: batang gelap di atas garis lifeline, dari pesan pertama
+    # sampai pesan terakhir yang melibatkan lifeline itu.
+    for i in range(n):
+        baris = [k for k, (a, b, _t, _r) in enumerate(messages) if i in (a, b)]
+        if not baris:
+            continue
+        atas = y_pesan + min(baris) * 54 - 12
+        bawah = y_pesan + max(baris) * 54 + 14
+        vertex(
+            "act%d" % i,
+            "",
+            "rounded=0;whiteSpace=wrap;html=1;fillColor=#2F3B4A;strokeColor=#2F3B4A;"
+            "strokeWidth=1;shadow=0;",
+            xs[i] - 3,
+            atas,
+            6,
+            bawah - atas,
+        )
+
     for k, (a, b, teks, balas) in enumerate(messages):
-        yy = 90 + k * 46
+        yy = y_pesan + k * 54
         # Titik jangkar pada tiap lifeline, agar pesan berada pada baris yang benar.
         for ujung, indeks in (("a", a), ("b", b)):
             vertex(
@@ -865,11 +1137,38 @@ def sequence_page(nama, lifelines, messages):
             )
         style = (
             "endArrow=block;html=1;strokeColor=#000000;fontSize=11;fontFamily=%s;fontColor=#000000;"
-            "labelBackgroundColor=#FFFFFF;verticalAlign=bottom;" % FONT
+            % FONT
         )
         if balas:
             style += "dashed=1;"
-        garis(cells, "m%d" % k, "%d: %s" % (k + 1, teks), style, "p%da" % k, "p%db" % k)
+        garis(cells, "m%d" % k, "", style, "p%da" % k, "p%db" % k)
+        # Teks pesan diletakkan di atas garis, bukan menempel pada garis, agar
+        # garis tidak memotong huruf. Lebar teks dibatasi jarak antar lifeline.
+        kiri, kanan = sorted((xs[a], xs[b]))
+        lebar_teks = max(90, kanan - kiri - 24)
+        kata = ("%d: %s" % (k + 1, teks)).split()
+        baris, kini = [], ""
+        batas = max(14, int(lebar_teks / 5.6))
+        for bagian in kata:
+            calon = (kini + " " + bagian).strip()
+            if len(calon) > batas and kini:
+                baris.append(kini)
+                kini = bagian
+            else:
+                kini = calon
+        if kini:
+            baris.append(kini)
+        taruh(
+            cells,
+            "t%d" % k,
+            "<br>".join(baris),
+            "text;html=1;align=center;verticalAlign=bottom;fontSize=11;fontFamily=%s;"
+            "fontColor=#000000;fillColor=none;strokeColor=none;" % FONT,
+            kiri,
+            yy - 12 - 15 * len(baris),
+            kanan - kiri,
+            15 * len(baris),
+        )
 
     return root
 

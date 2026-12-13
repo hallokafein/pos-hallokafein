@@ -63,4 +63,8 @@ export1 gambar-bab4/4-1-flowchart.drawio "$OUT/4.1-flowchart.png"
 export1 gambar-bab4/4-3-gambaran-umum.drawio "$OUT/4.3-gambaran-umum.png"
 export1 gambar-bab4/4-14-gantt.drawio "$OUT/4.14-gantt.png"
 
+# 4c. Kelompok menu, resep, dan transaksi disusun dua kolom agar teks kolom
+#     terbaca saat gambar dilebarkan 14 cm di laporan.
+python _susun_erd_tinggi.py
+
 echo "SELESAI skala $SKALA"

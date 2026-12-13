@@ -8,7 +8,7 @@
         <mxCell id="box" value="Hallo.Kafein" style="swimlane;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;startSize=24;fontStyle=1;fontColor=#000000;fontFamily=Helvetica;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="120" y="20" width="760" height="760" as="geometry" />
         </mxCell>
-        <mxCell id="uc-login" value="Masuk aplikasi" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=10;" vertex="1" parent="1">
+        <mxCell id="uc-login" value="Login" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="430" y="60" width="160" height="55" as="geometry" />
         </mxCell>
         <mxCell id="uc-trx" value="Mencatat transaksi penjualan" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=10;" vertex="1" parent="1">
@@ -53,40 +53,40 @@
         <mxCell id="act-owner" value="Owner" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="960" y="420" width="34" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="e-bar-1" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0.5;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="act-barista" target="uc-trx">
+        <mxCell id="e-bar-1" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="act-barista" target="uc-trx">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-bar-2" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0.5;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="act-barista" target="uc-bayar">
+        <mxCell id="e-bar-2" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="act-barista" target="uc-bayar">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-bar-3" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0.5;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="act-barista" target="uc-antrean">
+        <mxCell id="e-bar-3" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="act-barista" target="uc-antrean">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-bar-4" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0.5;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="act-barista" target="uc-laporkasir">
+        <mxCell id="e-bar-4" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="act-barista" target="uc-laporkasir">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-own-1" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0.5;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="act-owner" target="uc-pin">
+        <mxCell id="e-own-1" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="act-owner" target="uc-pin">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-own-2" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0.5;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="act-owner" target="uc-menu">
+        <mxCell id="e-own-2" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="act-owner" target="uc-menu">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-own-3" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0.5;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="act-owner" target="uc-bahan">
+        <mxCell id="e-own-3" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="act-owner" target="uc-bahan">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-own-4" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0.5;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="act-owner" target="uc-stok">
+        <mxCell id="e-own-4" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="act-owner" target="uc-stok">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-own-5" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0.5;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="act-owner" target="uc-void">
+        <mxCell id="e-own-5" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="act-owner" target="uc-void">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-own-6" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0.5;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="act-owner" target="uc-bi">
+        <mxCell id="e-own-6" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="act-owner" target="uc-bi">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-own-7" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0.5;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="act-owner" target="uc-pred">
+        <mxCell id="e-own-7" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="act-owner" target="uc-pred">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-own-8" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0.5;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="act-owner" target="uc-ekspor">
+        <mxCell id="e-own-8" style="html=1;strokeColor=#000000;rounded=0;endArrow=none;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="act-owner" target="uc-ekspor">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="inc-l0" style="html=1;strokeColor=#000000;rounded=0;endArrow=open;endSize=6;dashed=1;exitX=1;exitY=0.5;entryX=0.12;entryY=1;" edge="1" parent="1" source="uc-trx" target="uc-login">
