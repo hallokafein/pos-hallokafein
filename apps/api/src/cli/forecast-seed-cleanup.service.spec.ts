@@ -103,7 +103,9 @@ describe('forecast seed cleanup selection', () => {
 
     const scenario = selectSeedFixtures('scenario');
     expect(scenario.prefixes).toEqual([SCENARIO_SEED_PREFIX_CLEANUP]);
-    expect(scenario.scenarioItemCodes).toHaveLength(8);
-    expect(scenario.scenarioMenuCodes).toHaveLength(7);
+    expect(scenario.scenarioItemCodes).toHaveLength(
+      SCENARIO_INGREDIENTS.length,
+    );
+    expect(scenario.scenarioMenuCodes).toHaveLength(SCENARIO_MENUS.length);
   });
 });

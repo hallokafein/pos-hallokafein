@@ -224,15 +224,20 @@ export type MonthlyStocktakeLine = Prisma.MonthlyStocktakeLineModel
  */
 export type MonthlyStocktakeEvent = Prisma.MonthlyStocktakeEventModel
 /**
- * Model BrewSample
- * 
+ * Model MenuDevelopment
+ * Draf menu baru (mode RnD). Belum menjadi menu sampai disetujui.
  */
-export type BrewSample = Prisma.BrewSampleModel
+export type MenuDevelopment = Prisma.MenuDevelopmentModel
 /**
- * Model BrewRating
- * 
+ * Model MenuDevelopmentLine
+ * Bahan dan takaran per satu porsi draf menu.
  */
-export type BrewRating = Prisma.BrewRatingModel
+export type MenuDevelopmentLine = Prisma.MenuDevelopmentLineModel
+/**
+ * Model MenuDevelopmentTrial
+ * Satu percobaan seduh/racik dari draf menu, dinilai 1-9 oleh pencicip.
+ */
+export type MenuDevelopmentTrial = Prisma.MenuDevelopmentTrialModel
 /**
  * Model OutletRevenueTarget
  * Target omzet bersih per hari, berlaku sejak `effective_from` sampai ada baris

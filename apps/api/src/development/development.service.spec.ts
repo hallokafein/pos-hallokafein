@@ -1,0 +1,304 @@
+import { jest } from '@jest/globals';
+import { ConflictException, NotFoundException } from '@nestjs/common';
+import { DevelopmentService } from './development.service.js';
+
+type AnyFn = (...args: never[]) => Promise<unknown>;
+
+function ingredient(id: string, name: string, cost: number, unit = 'GRAM') {
+  return {
+    id,
+    outletId: 'outlet-1',
+    name,
+    baseUnit: unit,
+    averageUnitCost: { toString: () => cost.toFixed(2), valueOf: () => cost },
+    isActive: true,
+  };
+}
+
+function draftRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 'draft-1',
+    outletId: 'outlet-1',
+    name: 'Es kopi kelapa',
+    category: 'Kopi',
+    description: '',
+    targetMarginPercent: 60,
+    status: 'DRAFT',
+    notes: null,
+    decisionNote: null,
+    menuItemId: null,
+    approvedAt: null,
+    createdAt: new Date('2026-12-14T02:00:00Z'),
+    updatedAt: new Date('2026-12-14T02:00:00Z'),
+    lines: [
+      {
+        id: 'line-1',
+        outletId: 'outlet-1',
+        developmentId: 'draft-1',
+        inventoryItemId: 'item-bean',
+        quantity: { toString: () => '18.000', valueOf: () => 18 },
+        inventoryItem: ingredient('item-bean', 'Biji arabika', 250, 'GRAM'),
+      },
+      {
+        id: 'line-2',
+        outletId: 'outlet-1',
+        developmentId: 'draft-1',
+        inventoryItemId: 'item-coconut',
+        quantity: { toString: () => '120.000', valueOf: () => 120 },
+        inventoryItem: ingredient('item-coconut', 'Kelapa parut', 25, 'GRAM'),
+      },
+    ],
+    menuItem: null,
+    trials: [] as Record<string, unknown>[],
+    ...overrides,
+  };
+}
+
+describe('DevelopmentService', () => {
+  const findMany = jest.fn<AnyFn>();
+  const findFirst = jest.fn<AnyFn>();
+  const create = jest.fn<AnyFn>();
+  const update = jest.fn<AnyFn>();
+  const updateMany = jest.fn<AnyFn>();
+  const deleteMany = jest.fn<AnyFn>();
+  const inventoryItemFindMany = jest.fn<AnyFn>();
+  const lineDeleteMany = jest.fn<AnyFn>();
+  const lineCreateMany = jest.fn<AnyFn>();
+  const menuItemUpdate = jest.fn<AnyFn>();
+  const trialCreate = jest.fn<AnyFn>();
+  const createRecipe = jest.fn<AnyFn>();
+  const deleteRecipe = jest.fn<AnyFn>();
+
+  const prisma = {
+    menuDevelopment: { findMany, findFirst, create, update, updateMany, deleteMany },
+    menuDevelopmentLine: { deleteMany: lineDeleteMany, createMany: lineCreateMany },
+    menuItem: { update: menuItemUpdate },
+    menuDevelopmentTrial: { create: trialCreate },
+    inventoryItem: { findMany: inventoryItemFindMany },
+    $transaction: jest.fn(
+      async (operation: (tx: unknown) => Promise<unknown>) =>
+        operation({
+          menuDevelopment: { update },
+          menuDevelopmentLine: {
+            deleteMany: lineDeleteMany,
+            createMany: lineCreateMany,
+          },
+        }),
+    ),
+  };
+
+  const service = new DevelopmentService(
+    prisma as never,
+    { createRecipe, deleteRecipe } as never,
+  );
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    deleteRecipe.mockResolvedValue({ deleted: true });
+    updateMany.mockResolvedValue({ count: 1 });
+  });
+
+  it('menolak bahan yang tidak ditemukan atau nonaktif', async () => {
+    inventoryItemFindMany.mockResolvedValue([{ id: 'item-bean' }]);
+
+    await expect(
+      service.create('outlet-1', 'user-1', {
+        name: 'Es kopi kelapa',
+        lines: [
+          { inventoryItemId: 'item-bean', quantity: 18 },
+          { inventoryItemId: 'item-gone', quantity: 120 },
+        ],
+      }),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('menolak bahan yang dipakai dua kali', async () => {
+    await expect(
+      service.create('outlet-1', 'user-1', {
+        name: 'Es kopi kelapa',
+        lines: [
+          { inventoryItemId: 'item-bean', quantity: 18 },
+          { inventoryItemId: 'item-bean', quantity: 10 },
+        ],
+      }),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(inventoryItemFindMany).not.toHaveBeenCalled();
+  });
+
+  it('membuat draf dengan HPP dan harga saran dari harga bahan', async () => {
+    inventoryItemFindMany.mockResolvedValue([
+      { id: 'item-bean' },
+      { id: 'item-coconut' },
+    ]);
+    create.mockResolvedValue(draftRow());
+
+    const result = await service.create('outlet-1', 'user-1', {
+      name: 'Es kopi kelapa',
+      lines: [
+        { inventoryItemId: 'item-bean', quantity: 18 },
+        { inventoryItemId: 'item-coconut', quantity: 120 },
+      ],
+    });
+
+    // 18 g x Rp250 + 120 g x Rp25 = Rp7.500, harga saran 60% = Rp18.750
+    expect(result.hpp).toBe(7500);
+    expect(result.suggestedPrice).toBe(18750);
+    expect(result.status).toBe('DRAFT');
+    expect(result.lines).toHaveLength(2);
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('menyetujui draf lewat alur resep lalu menandai menu', async () => {
+    findFirst.mockResolvedValue(
+      draftRow({ status: 'TESTING', trials: [{ id: 'trial-1' }] }),
+    );
+    createRecipe.mockResolvedValue({ id: 'recipe-1', menuItemId: 'menu-1' });
+    update.mockResolvedValue(
+      draftRow({
+        status: 'APPROVED',
+        menuItemId: 'menu-1',
+        menuItem: { id: 'menu-1', name: 'Es kopi kelapa', code: 'es-kopi-kelapa', price: 18750 },
+        approvedAt: new Date('2026-12-14T03:00:00Z'),
+      }),
+    );
+
+    const result = await service.approve('outlet-1', 'user-owner', 'draft-1');
+
+    expect(createRecipe).toHaveBeenCalledWith(
+      'outlet-1',
+      expect.objectContaining({
+        name: 'Es kopi kelapa',
+        createMenu: true,
+        targetMarginPercent: 60,
+        lines: [
+          { inventoryItemId: 'item-bean', quantity: 18 },
+          { inventoryItemId: 'item-coconut', quantity: 120 },
+        ],
+      }),
+      'OWNER',
+    );
+    const claim = updateMany.mock.calls[0] as unknown as [
+      { data: { status: string } },
+    ];
+    expect(claim[0].data.status).toBe('APPROVED');
+    const save = update.mock.calls[0] as unknown as [
+      { data: { menuItemId: string } },
+    ];
+    expect(save[0].data.menuItemId).toBe('menu-1');
+    expect(result.menuItemId).toBe('menu-1');
+    expect(result.status).toBe('APPROVED');
+  });
+
+  it('tidak menyetujui draf dua kali', async () => {
+    findFirst.mockResolvedValue(
+      draftRow({
+        status: 'APPROVED',
+        menuItemId: 'menu-1',
+        trials: [{ id: 'trial-1' }],
+      }),
+    );
+
+    await expect(
+      service.approve('outlet-1', 'user-owner', 'draft-1'),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(createRecipe).not.toHaveBeenCalled();
+  });
+
+  it('menolak persetujuan bila belum ada uji coba', async () => {
+    findFirst.mockResolvedValue(draftRow({ status: 'TESTING' }));
+
+    await expect(
+      service.approve('outlet-1', 'user-owner', 'draft-1'),
+    ).rejects.toThrow('Catat minimal satu uji coba sebelum menyetujui menu');
+    expect(createRecipe).not.toHaveBeenCalled();
+  });
+
+  it('menyimpan uji coba dengan rasio dari dosis dan air', async () => {
+    findFirst
+      .mockResolvedValueOnce({ id: 'draft-1', status: 'DRAFT' })
+      .mockResolvedValueOnce(
+        draftRow({
+          trials: [
+            {
+              id: 'trial-1',
+              doseGram: 18,
+              waterMl: 300,
+              ratio: 16.667,
+              score: 8,
+              brewSeconds: 150,
+              brewTempC: 93,
+              servingMl: 250,
+              grindSetting: '1.4',
+              notes: 'Manis pas',
+              brewedAt: new Date('2026-12-14T04:00:00Z'),
+            },
+          ],
+        }),
+      );
+
+    const result = await service.addTrial('outlet-1', 'user-1', 'draft-1', {
+      doseGram: 18,
+      waterMl: 300,
+      score: 8,
+    });
+
+    const saved = trialCreate.mock.calls[0] as unknown as [
+      { data: { ratio: { toString(): string }; score: number } },
+    ];
+    expect(saved[0].data.score).toBe(8);
+    expect(saved[0].data.ratio.toString()).toBe('16.667');
+    expect(result.trialCount).toBe(1);
+    expect(result.averageScore).toBe(8);
+  });
+
+  it('menolak uji coba pada draf yang sudah disetujui', async () => {
+    findFirst.mockResolvedValue({ id: 'draft-1', status: 'APPROVED' });
+
+    await expect(
+      service.addTrial('outlet-1', 'user-1', 'draft-1', { score: 9 }),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(trialCreate).not.toHaveBeenCalled();
+  });
+
+  it('menolak persetujuan kedua saat draf sudah dikunci', async () => {
+    findFirst.mockResolvedValue(
+      draftRow({ status: 'TESTING', trials: [{ id: 'trial-1' }] }),
+    );
+    updateMany.mockResolvedValue({ count: 0 });
+
+    await expect(
+      service.approve('outlet-1', 'user-owner', 'draft-1'),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(createRecipe).not.toHaveBeenCalled();
+  });
+
+  it('menghapus menu lagi bila draf gagal ditandai', async () => {
+    findFirst.mockResolvedValue(
+      draftRow({ status: 'TESTING', trials: [{ id: 'trial-1' }] }),
+    );
+    createRecipe.mockResolvedValue({ id: 'recipe-1', menuItemId: 'menu-1' });
+    update.mockRejectedValue(new Error('database down'));
+
+    await expect(
+      service.approve('outlet-1', 'user-owner', 'draft-1'),
+    ).rejects.toThrow('database down');
+    expect(deleteRecipe).toHaveBeenCalledWith('outlet-1', 'recipe-1');
+  });
+
+  it('menolak draf yang sudah diputuskan', async () => {
+    updateMany.mockResolvedValue({ count: 0 });
+
+    await expect(
+      service.reject('outlet-1', 'user-owner', 'draft-1', 'Terlalu manis'),
+    ).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('mengembalikan 404 saat draf tidak ada', async () => {
+    findFirst.mockResolvedValue(null);
+
+    await expect(
+      service.update('outlet-1', 'draft-1', { name: 'Baru' }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+});

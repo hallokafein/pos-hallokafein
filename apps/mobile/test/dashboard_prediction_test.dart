@@ -243,16 +243,18 @@ void main() {
         child: const MaterialApp(home: Scaffold(body: DashboardScreen())),
       ));
       await tester.pumpAndSettle();
+      // Ponsel: kartu prediksi ada di kategori Operasional.
+      await tester.tap(find.byKey(const ValueKey('section-chip-2')));
+      await tester.pumpAndSettle();
     }
 
     testWidgets('shows the forecast card with the menu numbers',
         (tester) async {
       await pumpScreen(tester, _PredictionApi(forecast: payload()));
 
-      await tester.scrollUntilVisible(
-        find.byKey(const ValueKey('dashboard-prediction-card')),
-        200,
-      );
+      await tester.ensureVisible(
+          find.byKey(const ValueKey('dashboard-prediction-card')));
+      await tester.pumpAndSettle();
       expect(find.text('Es Kopi Susu · 42 unit'), findsOneWidget);
       expect(
         find.descendant(
@@ -267,10 +269,9 @@ void main() {
         (tester) async {
       await pumpScreen(tester, _PredictionApi(forecast: null, fail: true));
 
-      await tester.scrollUntilVisible(
-        find.byKey(const ValueKey('dashboard-prediction-card')),
-        200,
-      );
+      await tester.ensureVisible(
+          find.byKey(const ValueKey('dashboard-prediction-card')));
+      await tester.pumpAndSettle();
       expect(find.text('Prediksi tidak dapat dimuat'), findsOneWidget);
     });
   });

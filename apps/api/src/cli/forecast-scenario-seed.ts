@@ -5,6 +5,8 @@ import { Prisma, PrismaClient } from '../generated/prisma/client.js';
 import {
   buildForecastScenario,
   ForecastScenarioSeed,
+  SCENARIO_INGREDIENTS,
+  SCENARIO_MENUS,
   SCENARIO_SEED_PREFIX,
   SCENARIO_SEED_DAYS,
 } from './forecast-scenario.service.js';
@@ -12,7 +14,6 @@ import {
   assertDatabaseConfirmation,
   deterministicSeedHash,
   deterministicSeedUuid,
-  localNoonUtc,
   parseStagingDatabaseTarget,
 } from './forecast-test-seed.service.js';
 
@@ -82,9 +83,10 @@ export function parseScenarioArgs(args: string[]): ScenarioArgs {
 export function forecastScenarioHelp(): string {
   return [
     'Buat skenario kafe lengkap 120 hari pada outlet dan akun Owner test yang dipilih.',
-    'Fixture berisi 8 bahan baku, 7 menu aktif dengan resep (HPP dihitung dari resep),',
-    'transaksi harian bervariasi (jumlah order mengikuti hari dalam minggu, tren, promo,',
-    'dan hari tutup), konsumsi bahan yang diturunkan dari resep, serta saldo pembuka.',
+    `Fixture berisi ${SCENARIO_INGREDIENTS.length} bahan baku dan ${SCENARIO_MENUS.length} menu aktif dengan resep`,
+    '(HPP dihitung dari resep), transaksi setiap hari (jumlah order mengikuti hari',
+    'dalam minggu, tren, dan promo), konsumsi bahan yang diturunkan dari resep,',
+    'serta saldo pembuka dan pembelian ulang dua mingguan dari pemasok.',
     'Data ditandai kode DEMO-SCN-* dan hanya menulis pada outlet terpilih.',
     'Tidak mengubah transaksi, item, atau saldo stok yang sudah ada di luar fixture.',
     '',
@@ -313,7 +315,7 @@ async function seedScenarioFixture(
             code: menu.code,
             name: menu.name,
             category: menu.category,
-            description: 'Menu skenario demo Forecast (synthetic).',
+            description: menu.description,
             price: new Prisma.Decimal(menu.price.toFixed(2)),
             status: 'ACTIVE',
             // HPP dihitung dari resep bahan, bukan angka manual.
@@ -360,32 +362,32 @@ async function seedScenarioFixture(
         const components: Prisma.TransactionItemComponentCreateManyInput[] = [];
         const movements: Prisma.StockMovementCreateManyInput[] = [];
 
-        // Opening balance is recorded before any sale on the first day.
-        const openingAt = new Date(
-          localNoonUtc(scenario.startDay, outlet.timezone).getTime() -
-            6 * 60 * 60 * 1000,
-        );
-        for (const ingredient of scenario.ingredients) {
-          const id = deterministicSeedUuid(
-            `${scenario.prefix}:opening:${ingredient.key}`,
-          );
-          const quantity = ingredient.openingQuantity;
+        // Saldo pembuka dan pembelian ulang dua mingguan dicatat sebelum kasir
+        // buka, supaya kartu stok tidak pernah minus dan laporan stok masuk
+        // berisi pembelian yang wajar.
+        for (const receipt of scenario.receipts) {
+          const ingredient = scenario.ingredients.find(
+            (candidate) => candidate.key === receipt.ingredientKey,
+          )!;
           movements.push({
-            id,
+            id: receipt.id,
             outletId: outlet.id,
             inventoryItemId: ingredient.id,
             kind: 'RECEIPT',
-            quantityDelta: new Prisma.Decimal(quantity.toFixed(3)),
+            quantityDelta: new Prisma.Decimal(receipt.quantity.toFixed(3)),
             unitCostSnapshot: new Prisma.Decimal(
-              ingredient.unitCost.toFixed(2),
+              receipt.unitCost.toFixed(2),
             ),
             valueDelta: new Prisma.Decimal(
-              (quantity * ingredient.unitCost).toFixed(2),
+              (receipt.quantity * receipt.unitCost).toFixed(2),
             ),
-            idempotencyKey: `${scenario.prefix}:opening:${ingredient.key}`,
-            reason: 'Forecast scenario seed: saldo pembuka bahan demo',
+            idempotencyKey: receipt.key,
+            reason:
+              receipt.kind === 'OPENING'
+                ? 'Saldo awal stok bahan'
+                : 'Pembelian bahan dari pemasok',
             createdById: user.id,
-            createdAt: openingAt,
+            createdAt: receipt.occurredAt,
           });
         }
 
@@ -612,16 +614,13 @@ async function refreshScenarioWarehouse(
   }
 
   const movementFacts: Prisma.Sql[] = [];
-  const openingAt = new Date(
-    localNoonUtc(scenario.startDay, timezone).getTime() - 6 * 60 * 60 * 1000,
-  );
-  for (const ingredient of scenario.ingredients) {
+  for (const receipt of scenario.receipts) {
     movementFacts.push(Prisma.sql`(
-      ${deterministicSeedUuid(`${scenario.prefix}:opening:${ingredient.key}`)}::uuid,
-      ${outletId}::uuid, ${ingredient.id}::uuid, 'RECEIPT',
-      ${ingredient.openingQuantity.toFixed(3)}::numeric,
-      ${(ingredient.openingQuantity * ingredient.unitCost).toFixed(2)}::numeric,
-      ${scenario.startDay}::date, ${openingAt}::timestamptz
+      ${receipt.id}::uuid,
+      ${outletId}::uuid, ${ingredientId(scenario, receipt.ingredientKey)}::uuid, 'RECEIPT',
+      ${receipt.quantity.toFixed(3)}::numeric,
+      ${(receipt.quantity * receipt.unitCost).toFixed(2)}::numeric,
+      ${receipt.day}::date, ${receipt.occurredAt.toISOString()}::timestamptz
     )`);
   }
   for (const day of scenario.days) {
@@ -728,7 +727,7 @@ async function run(): Promise<void> {
     );
     console.log('Menu       : GET /api/v1/analytics/sales-forecast?limit=5');
     console.log(
-      'Data demo ditandai synthetic/DEMO-SCN dan hanya memakai bahan, menu, serta transaksi fixture ini.',
+      'Data demo ditandai DEMO-SCN/DEMO dan hanya memakai bahan, menu, serta transaksi fixture ini.',
     );
   } finally {
     await prisma.$disconnect();

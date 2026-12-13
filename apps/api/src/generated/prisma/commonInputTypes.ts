@@ -837,6 +837,23 @@ export type EnumStocktakeEventTypeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumStocktakeEventTypeFilter<$PrismaModel>
 }
 
+export type EnumMenuDevelopmentStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.MenuDevelopmentStatus | Prisma.EnumMenuDevelopmentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.MenuDevelopmentStatus[] | Prisma.ListEnumMenuDevelopmentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MenuDevelopmentStatus[] | Prisma.ListEnumMenuDevelopmentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMenuDevelopmentStatusFilter<$PrismaModel> | $Enums.MenuDevelopmentStatus
+}
+
+export type EnumMenuDevelopmentStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MenuDevelopmentStatus | Prisma.EnumMenuDevelopmentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.MenuDevelopmentStatus[] | Prisma.ListEnumMenuDevelopmentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MenuDevelopmentStatus[] | Prisma.ListEnumMenuDevelopmentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMenuDevelopmentStatusWithAggregatesFilter<$PrismaModel> | $Enums.MenuDevelopmentStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMenuDevelopmentStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMenuDevelopmentStatusFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1613,6 +1630,23 @@ export type NestedEnumStocktakeEventTypeWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumStocktakeEventTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumStocktakeEventTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumMenuDevelopmentStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.MenuDevelopmentStatus | Prisma.EnumMenuDevelopmentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.MenuDevelopmentStatus[] | Prisma.ListEnumMenuDevelopmentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MenuDevelopmentStatus[] | Prisma.ListEnumMenuDevelopmentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMenuDevelopmentStatusFilter<$PrismaModel> | $Enums.MenuDevelopmentStatus
+}
+
+export type NestedEnumMenuDevelopmentStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MenuDevelopmentStatus | Prisma.EnumMenuDevelopmentStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.MenuDevelopmentStatus[] | Prisma.ListEnumMenuDevelopmentStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MenuDevelopmentStatus[] | Prisma.ListEnumMenuDevelopmentStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMenuDevelopmentStatusWithAggregatesFilter<$PrismaModel> | $Enums.MenuDevelopmentStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMenuDevelopmentStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMenuDevelopmentStatusFilter<$PrismaModel>
 }
 
 

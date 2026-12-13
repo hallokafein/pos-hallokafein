@@ -200,6 +200,9 @@ void main() {
     await tester.ensureVisible(find.text('Penjualan'));
     await tester.tap(find.text('Penjualan'));
     await tester.pumpAndSettle();
+    // Ponsel: grafik jam dan hari ada di kategori Analisis.
+    await tester.tap(find.text('Analisis'));
+    await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('Jam ramai'));
     await tester.pumpAndSettle();
@@ -330,6 +333,10 @@ void main() {
       expect(tester.getSize(report).width, size.width);
       expect(
           find.byKey(const ValueKey('sales-ledger-summary')), findsOneWidget);
+      if (find.text('Tren').evaluate().isNotEmpty) {
+        await tester.tap(find.text('Tren'));
+        await tester.pumpAndSettle();
+      }
       expect(find.byKey(const ValueKey('sales-trend-chart')), findsOneWidget);
       expect(find.byKey(const ValueKey('sales-menu-card-0')), findsOneWidget);
       expect(tester.takeException(), isNull);

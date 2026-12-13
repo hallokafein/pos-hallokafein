@@ -148,8 +148,9 @@ model Outlet {
   modifierMenuMappings    MenuModifierGroupOption[]
   orders                  Order[]
   inventoryItems          InventoryItem[]
-  brewSamples             BrewSample[]
-  brewRatings             BrewRating[]
+  menuDevelopments        MenuDevelopment[]
+  menuDevelopmentLines    MenuDevelopmentLine[]
+  menuDevelopmentTrials   MenuDevelopmentTrial[]
   beanProfiles            BeanProfile[]
   inventoryRecipes        InventoryRecipe[]
   recipeSizeVariants      RecipeSizeVariant[]
@@ -205,8 +206,9 @@ model User {
   stocktakeCountEvents   MonthlyStocktakeLine[]   @relation("StocktakeCounter")
   stocktakeEvents        MonthlyStocktakeEvent[]  @relation("StocktakeActor")
   openedPackages         OpenedInventoryPackage[]
-  brewSamples            BrewSample[]            @relation("BrewSampleCreator")
-  brewRatings            BrewRating[]            @relation("BrewPanelist")
+  menuDevelopments       MenuDevelopment[]        @relation("MenuDevelopmentCreator")
+  approvedDevelopments   MenuDevelopment[]        @relation("MenuDevelopmentApprover")
+  developmentTrials      MenuDevelopmentTrial[]    @relation("MenuDevelopmentTrialCreator")
   createdAt              DateTime                 @default(now()) @map("created_at")
   updatedAt              DateTime                 @updatedAt @map("updated_at")
 
@@ -237,7 +239,7 @@ model MenuItem {
   recipeSizeVariants  RecipeSizeVariant[]
   recipeLines         RecipeLine[]
   orderLines          OrderLine[]
-  brewSamples         BrewSample[]
+  menuDevelopment     MenuDevelopment?
   discountPresets     DiscountPresetMenu[]
   priceHistory        MenuPriceHistory[]
   recipeVersions      MenuRecipeVersion[]
@@ -532,7 +534,7 @@ model InventoryItem {
   recipeVersionComponents MenuRecipeVersionComponent[]
   transactionComponents   TransactionItemComponent[]
   packageLots             InventoryPackageLot[]
-  brewSamples             BrewSample[]
+  developmentLines        MenuDevelopmentLine[]
   openedPackages          OpenedInventoryPackage[]
   reservations            InventoryReservation[]
   modifierOptions         ModifierOption[]             @relation("ModifierOptionInventoryItem")
@@ -1113,57 +1115,88 @@ model MonthlyStocktakeEvent {
   @@map("monthly_stocktake_events")
 }
 
-model BrewSample {
-  id            String        @id @default(uuid()) @db.Uuid
-  outletId      String        @map("outlet_id") @db.Uuid
-  outlet        Outlet        @relation(fields: [outletId], references: [id], onDelete: Restrict)
-  menuItemId    String        @map("menu_item_id") @db.Uuid
-  menuItem      MenuItem      @relation(fields: [menuItemId, outletId], references: [id, outletId], onDelete: Restrict)
-  beanItemId    String        @map("bean_item_id") @db.Uuid
-  beanItem      InventoryItem @relation(fields: [beanItemId, outletId], references: [id, outletId], onDelete: Restrict)
-  beanSpecies   BeanSpecies?  @map("bean_species")
-  roastLevel    RoastLevel?   @map("roast_level")
-  doseGram      Decimal         @db.Decimal(6, 2) @map("dose_gram")
-  yieldMl       Decimal         @db.Decimal(6, 1) @map("yield_ml")
-  ratio         Decimal         @db.Decimal(6, 3)
-  shotCount     Int           @map("shot_count")
-  servingMl     Int           @map("serving_ml")
-  grindSetting  String?       @map("grind_setting")
-  brewSeconds   Decimal?        @db.Decimal(5, 1) @map("brew_seconds")
-  modifierCodes Json          @default("[]") @map("modifier_codes")
-  tdsPercent    Decimal?        @db.Decimal(5, 2) @map("tds_percent")
-  sessionId     String?       @map("session_id")
-  notes         String?
-  brewedAt      DateTime      @default(now()) @map("brewed_at") @db.Timestamptz(3)
-  createdById   String?       @map("created_by_id") @db.Uuid
-  createdBy     User?         @relation("BrewSampleCreator", fields: [createdById, outletId], references: [id, outletId], onDelete: Restrict)
-  ratings       BrewRating[]
-  createdAt     DateTime      @default(now()) @map("created_at")
-  updatedAt     DateTime      @updatedAt @map("updated_at")
-
-  @@unique([id, outletId])
-  @@index([outletId, brewedAt])
-  @@index([outletId, beanItemId])
-  @@map("brew_samples")
+/// Status riset menu baru. Menu hanya masuk katalog setelah disetujui Owner.
+enum MenuDevelopmentStatus {
+  DRAFT
+  TESTING
+  APPROVED
+  REJECTED
 }
 
-model BrewRating {
-  id           String     @id @default(uuid()) @db.Uuid
-  outletId     String     @map("outlet_id") @db.Uuid
-  outlet       Outlet     @relation(fields: [outletId], references: [id], onDelete: Restrict)
-  brewSampleId String     @map("brew_sample_id") @db.Uuid
-  brewSample   BrewSample @relation(fields: [brewSampleId, outletId], references: [id, outletId], onDelete: Cascade)
-  panelistId   String     @map("panelist_id") @db.Uuid
-  panelist     User       @relation("BrewPanelist", fields: [panelistId, outletId], references: [id, outletId], onDelete: Restrict)
-  score        Int
-  notes        String?
-  createdAt    DateTime   @default(now()) @map("created_at")
-  updatedAt    DateTime   @updatedAt @map("updated_at")
+/// Draf menu baru (mode RnD). Belum menjadi menu sampai disetujui.
+model MenuDevelopment {
+  id                  String                @id @default(uuid()) @db.Uuid
+  outletId            String                @map("outlet_id") @db.Uuid
+  outlet              Outlet                @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  name                String
+  category            String                @default("Menu")
+  description         String                @default("")
+  targetMarginPercent Int                   @default(60) @map("target_margin_percent")
+  status              MenuDevelopmentStatus @default(DRAFT)
+  notes               String?
+  decisionNote        String?               @map("decision_note")
+  menuItemId          String?               @map("menu_item_id") @db.Uuid
+  menuItem            MenuItem?             @relation(fields: [menuItemId, outletId], references: [id, outletId], onDelete: Restrict)
+  createdById         String?               @map("created_by_id") @db.Uuid
+  createdBy           User?                 @relation("MenuDevelopmentCreator", fields: [createdById, outletId], references: [id, outletId], onDelete: Restrict)
+  approvedById        String?               @map("approved_by_id") @db.Uuid
+  approvedBy          User?                 @relation("MenuDevelopmentApprover", fields: [approvedById, outletId], references: [id, outletId], onDelete: Restrict)
+  approvedAt          DateTime?             @map("approved_at") @db.Timestamptz(3)
+  lines               MenuDevelopmentLine[]
+  trials              MenuDevelopmentTrial[]
+  createdAt           DateTime              @default(now()) @map("created_at")
+  updatedAt           DateTime              @updatedAt @map("updated_at")
 
   @@unique([id, outletId])
-  @@unique([brewSampleId, panelistId])
-  @@index([outletId, brewSampleId])
-  @@map("brew_ratings")
+  @@unique([menuItemId, outletId])
+  @@index([outletId, status, updatedAt])
+  @@map("menu_developments")
+}
+
+/// Bahan dan takaran per satu porsi draf menu.
+model MenuDevelopmentLine {
+  id              String          @id @default(uuid()) @db.Uuid
+  outletId        String          @map("outlet_id") @db.Uuid
+  outlet          Outlet          @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  developmentId   String          @map("development_id") @db.Uuid
+  development     MenuDevelopment @relation(fields: [developmentId, outletId], references: [id, outletId], onDelete: Cascade)
+  inventoryItemId String          @map("inventory_item_id") @db.Uuid
+  inventoryItem   InventoryItem   @relation(fields: [inventoryItemId, outletId], references: [id, outletId], onDelete: Restrict)
+  quantity        Decimal         @db.Decimal(14, 3)
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  @@unique([id, outletId])
+  @@unique([outletId, developmentId, inventoryItemId])
+  @@index([outletId, developmentId])
+  @@map("menu_development_lines")
+}
+
+/// Satu percobaan seduh/racik dari draf menu, dinilai 1-9 oleh pencicip.
+model MenuDevelopmentTrial {
+  id            String          @id @default(uuid()) @db.Uuid
+  outletId      String          @map("outlet_id") @db.Uuid
+  outlet        Outlet          @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  developmentId String          @map("development_id") @db.Uuid
+  development   MenuDevelopment @relation(fields: [developmentId, outletId], references: [id, outletId], onDelete: Cascade)
+  doseGram      Decimal?        @map("dose_gram") @db.Decimal(8, 2)
+  waterMl       Decimal?        @map("water_ml") @db.Decimal(8, 2)
+  brewTempC     Decimal?        @map("brew_temp_c") @db.Decimal(4, 1)
+  brewSeconds   Int?            @map("brew_seconds")
+  grindSetting  String?         @map("grind_setting")
+  servingMl     Int?            @map("serving_ml")
+  ratio         Decimal?        @db.Decimal(6, 3)
+  score         Int
+  notes         String?
+  brewedAt      DateTime        @default(now()) @map("brewed_at") @db.Timestamptz(3)
+  createdById   String?         @map("created_by_id") @db.Uuid
+  createdBy     User?           @relation("MenuDevelopmentTrialCreator", fields: [createdById, outletId], references: [id, outletId], onDelete: Restrict)
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+
+  @@unique([id, outletId])
+  @@index([outletId, developmentId, brewedAt])
+  @@map("menu_development_trials")
 }
 
 /// Target omzet bersih per hari, berlaku sejak `effective_from` sampai ada baris

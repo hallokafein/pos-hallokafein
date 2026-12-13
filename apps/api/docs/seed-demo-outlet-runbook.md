@@ -155,8 +155,8 @@ sudo docker exec hallo-kafein-db-1 \
   sh -c "psql -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -c \"select count(distinct local_day) as days, count(*) as orders from orders where outlet_id = '<OUTLET_ID>'::uuid;\" -c \"select count(*) as sale_lines from analytics.fact_sale_line where outlet_id = '<OUTLET_ID>'::uuid;\" -c \"select count(*) as stock_movements from analytics.fact_stock_movement where outlet_id = '<OUTLET_ID>'::uuid;\""
 ```
 
-Angka yang diharapkan: `days` sekitar 120 (bisa 118–120 karena hari tutup),
-`orders` > 2000, `sale_lines` > 4000, `stock_movements` > 20000.
+Angka yang diharapkan: `days` = 120 (kafe buka setiap hari), `orders` > 3000,
+`sale_lines` > 5000, `stock_movements` > 25000.
 
 Lalu dari aplikasi:
 

@@ -22,6 +22,12 @@ void main() {
   Rect rectOf(WidgetTester tester, String key) =>
       tester.getRect(find.byKey(ValueKey(key)));
 
+  // Ponsel menampilkan satu kategori; 0 penjualan, 1 menu, 2 operasional.
+  Future<void> selectSection(WidgetTester tester, int index) async {
+    await tester.tap(find.byKey(ValueKey('section-chip-$index')));
+    await tester.pumpAndSettle();
+  }
+
   void expectNoClippedText(WidgetTester tester) {
     final paragraphs = tester
         .renderObjectList<RenderParagraph>(find.byType(RichText))
@@ -49,9 +55,14 @@ void main() {
     expect(omzet.width, closeTo(average.width, 0.5));
     expect(find.byKey(const ValueKey('range-today')), findsOneWidget);
     expect(find.text('30 hari'), findsOneWidget);
+    expect(find.text('Jam ramai · 7 hari'), findsOneWidget,
+        reason: 'kategori Penjualan tampil lebih dulu di ponsel');
+    expect(find.text('Perlu perhatian'), findsNothing,
+        reason: 'kartu kategori lain baru tampil setelah chip dipilih');
+
+    await selectSection(tester, 2);
     expect(find.text('Perlu perhatian'), findsOneWidget);
     expect(find.text('Susu UHT · 2 hari · beli 12 L'), findsOneWidget);
-    expect(find.text('Jam ramai · 7 hari'), findsOneWidget);
     expectNoClippedText(tester);
   });
 
@@ -165,19 +176,26 @@ void main() {
       (tester) async {
     await pumpAt(tester, 400);
 
-    expect(find.byKey(const ValueKey('dashboard-stock-card')), findsOneWidget);
+    await selectSection(tester, 1);
     expect(find.byKey(const ValueKey('dashboard-menu-card')), findsOneWidget);
     expect(
         find.byKey(const ValueKey('dashboard-payment-card')), findsOneWidget);
+    expect(find.text('Rp 100rb · 66,7%'), findsOneWidget);
+    expect(find.text('Rp 50rb · 33,3%'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('range-7')));
+    await tester.pumpAndSettle();
+    expect(find.text('Rp 700rb · 66,7%'), findsOneWidget);
+    expect(find.text('Rp 350rb · 33,3%'), findsOneWidget);
+
+    await selectSection(tester, 2);
+    expect(find.byKey(const ValueKey('dashboard-stock-card')), findsOneWidget);
     expect(
         find.byKey(const ValueKey('dashboard-anomaly-card')), findsOneWidget);
     expect(
         find.byKey(const ValueKey('dashboard-prediction-card')), findsOneWidget);
-    expect(find.text('Es Kopi Susu · 28 unit'), findsOneWidget);
     expect(find.text('4,2 L / 6 L'), findsOneWidget);
-    expect(find.text('Es Kopi Susu'), findsOneWidget);
-    expect(find.text('Rp 100rb · 66,7%'), findsOneWidget);
-    expect(find.text('Rp 50rb · 33,3%'), findsOneWidget);
+    expect(find.text('Es Kopi Susu · 28 unit'), findsOneWidget);
     // Kemarin Rp 690rb di atas dasar Rp 300rb, jadi lonjakan.
     final yesterday = shiftIsoDay(
       DateTime.now().toIso8601String().substring(0, 10),
@@ -185,11 +203,6 @@ void main() {
     );
     expect(find.byKey(ValueKey('anomaly-$yesterday')), findsOneWidget);
     expect(find.textContaining('Lonjakan · Rp 690rb'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('range-7')));
-    await tester.pumpAndSettle();
-    expect(find.text('Rp 700rb · 66,7%'), findsOneWidget);
-    expect(find.text('Rp 350rb · 33,3%'), findsOneWidget);
     expectNoClippedText(tester);
   });
 
@@ -197,9 +210,9 @@ void main() {
     await pumpAt(tester, 999);
     final narrowChart = rectOf(tester, 'dashboard-revenue-chart');
     final narrowAttention = rectOf(tester, 'dashboard-attention');
-    expect(narrowAttention.top,
+    expect(narrowChart.top,
         greaterThan(rectOf(tester, 'dashboard-revenue-card').bottom));
-    expect(narrowChart.top, greaterThan(narrowAttention.bottom));
+    expect(narrowAttention.top, greaterThan(narrowChart.bottom));
     expect(narrowChart.width, closeTo(narrowAttention.width, 0.5));
 
     await pumpAt(tester, 1000);

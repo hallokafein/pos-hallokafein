@@ -78,16 +78,11 @@ describe('forecast scenario fixture', () => {
     expect(average(6)).toBeGreaterThan(average(1));
     expect(average(6)).toBeGreaterThan(average(2));
     expect(average(0)).toBeLessThan(average(5));
-    // Outlet tutup setiap Senin, dan hanya Senin. Hari tutup yang tetap ini
-    // bisa dipelajari model; tutup acak akan merusak evaluasi.
-    const closedDays = scenario.days.filter((day) => day.closed);
-    expect(closedDays.length).toBeGreaterThan(0);
-    expect(closedDays.every((day) => day.weekday === 1)).toBe(true);
-    expect(scenario.days.filter((day) => !day.closed).length).toBeGreaterThan(
-      SCENARIO_SEED_DAYS * 0.83,
-    );
-    expect(scenario.totals.orders).toBeGreaterThan(1500);
-    expect(scenario.totals.orders).toBeLessThan(3500);
+    // Kafe buka setiap hari, jadi tidak ada hari tanpa penjualan di laporan.
+    expect(scenario.days.filter((day) => day.closed)).toHaveLength(0);
+    expect(scenario.days.every((day) => day.orders.length > 0)).toBe(true);
+    expect(scenario.totals.orders).toBeGreaterThan(2500);
+    expect(scenario.totals.orders).toBeLessThan(4500);
   });
 
   it('keeps order amounts consistent with their menu lines', () => {
@@ -141,14 +136,21 @@ describe('forecast scenario fixture', () => {
       }
     }
     expect(scenario.ingredients).toHaveLength(SCENARIO_INGREDIENTS.length);
+    const received = new Map<string, number>();
+    for (const receipt of scenario.receipts) {
+      received.set(
+        receipt.ingredientKey,
+        (received.get(receipt.ingredientKey) ?? 0) + receipt.quantity,
+      );
+    }
     for (const ingredient of scenario.ingredients) {
       expect(ingredient.totalUsage).toBeCloseTo(
         expected.get(ingredient.key) ?? 0,
         3,
       );
       expect(ingredient.onHand).toBeCloseTo(
-        ingredient.openingQuantity - ingredient.totalUsage,
-        3,
+        (received.get(ingredient.key) ?? 0) - ingredient.totalUsage,
+        2,
       );
       expect(ingredient.onHand).toBeGreaterThan(0);
       expect(ingredient.reorderLevel).toBeGreaterThan(0);
@@ -171,6 +173,48 @@ describe('forecast scenario fixture', () => {
       dailyBeans.add(Math.round(grams * 1000) / 1000);
     }
     expect(dailyBeans.size).toBeGreaterThan(20);
+  });
+
+  it('uses every ingredient and gives each menu a real description', () => {
+    const used = new Set<string>();
+    for (const menu of scenario.menus) {
+      expect(menu.description.trim().length).toBeGreaterThan(20);
+      expect(menu.recipe.length).toBeGreaterThan(0);
+      for (const line of menu.recipe) used.add(line.ingredientKey);
+    }
+    // Tidak ada bahan fixture yang berakhir tanpa pemakaian.
+    expect([...used].sort()).toEqual(
+      SCENARIO_INGREDIENTS.map((ingredient) => ingredient.key).sort(),
+    );
+    for (const ingredient of scenario.ingredients) {
+      expect(ingredient.category).toBeTruthy();
+      expect(ingredient.name).not.toMatch(/^Bahan|^Item|^Lainnya/i);
+      expect(ingredient.totalUsage).toBeGreaterThan(0);
+    }
+  });
+
+  it('restocks ingredients before stock runs out', () => {
+    const received = new Map<string, number>();
+    for (const receipt of scenario.receipts) {
+      received.set(
+        receipt.ingredientKey,
+        (received.get(receipt.ingredientKey) ?? 0) + receipt.quantity,
+      );
+    }
+    expect(
+      scenario.receipts.filter((receipt) => receipt.kind === 'OPENING'),
+    ).toHaveLength(SCENARIO_INGREDIENTS.length);
+    expect(
+      scenario.receipts.filter((receipt) => receipt.kind === 'RESTOCK').length,
+    ).toBeGreaterThan(0);
+    for (const ingredient of scenario.ingredients) {
+      expect(received.get(ingredient.key) ?? 0).toBeGreaterThanOrEqual(
+        ingredient.totalUsage,
+      );
+    }
+    expect(scenario.totals.movements).toBe(
+      scenario.totals.components + scenario.receipts.length,
+    );
   });
 
   it('computes menu HPP from recipe costs', () => {

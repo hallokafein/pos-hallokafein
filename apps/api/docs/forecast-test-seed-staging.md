@@ -4,7 +4,7 @@ Panduan ini untuk developer/operator yang menjalankan perintah di VPS staging da
 
 ## Yang akan dibuat
 
-Ada dua perintah seed. Gunakan **seed skenario** (bagian 3b) untuk demo atau evaluasi Forecast yang ingin terlihat seperti kedai sungguhan: 8 bahan baku, 7 menu aktif dengan resep, dan transaksi harian yang bervariasi. Seed fixture minimal (bagian 3) tetap tersedia untuk uji cepat satu bahan.
+Ada dua perintah seed. Gunakan **seed skenario** (bagian 3b) untuk demo atau evaluasi Forecast yang ingin terlihat seperti kedai sungguhan: 16 bahan baku dengan nama pemasok sungguhan, 13 menu aktif dengan resep, dan transaksi setiap hari. Seed fixture minimal (bagian 3) tetap tersedia untuk uji cepat satu bahan.
 
 ### Seed fixture minimal
 
@@ -147,11 +147,11 @@ exit
 
 Perintah ini membuat satu skenario kedai 120 hari yang dipakai bersama oleh endpoint Forecast bahan dan prediksi penjualan menu:
 
-- **8 bahan baku** dengan satuan berbeda (`GRAM`, `MILLILITER`, `EACH`) dan biaya per satuan: biji kopi, susu, gula aren, es, matcha, cokelat, cup kertas, tutup cup.
-- **7 menu** dengan harga, kategori, dan resep bahan per menu: Espresso, Americano, Cafe Latte, Cappuccino, Matcha Latte, Cokelat Panas, Es Kopi Susu Gula Aren. HPP menu dihitung dari resep. Menu berstatus **ACTIVE** sehingga muncul di POS outlet staging.
-- **±2.300 order / ±4.500 order line / ±20.000 komponen bahan** selama 120 hari. Jumlah order per hari mengikuti hari dalam minggu (Sabtu paling ramai), tren naik perlahan, gelombang bulanan, dan satu minggu promo. Outlet tutup setiap Senin. Isi order 1–2 menu berbeda dengan jumlah 1–2 unit.
+- **16 bahan baku** dengan satuan berbeda (`GRAM`, `MILLILITER`, `EACH`) dan harga beli per satuan: biji Arabika Gayo, robusta Lampung, susu full cream, susu low fat, sirup gula aren, sirup vanila, saus karamel, matcha, cokelat bubuk, teh hitam, es batu, cup kertas 8 oz, tutup 8 oz, cup plastik 22 oz, tutup 22 oz, sedotan kertas. Setiap bahan dipakai minimal satu resep.
+- **13 menu** dengan harga, kategori, deskripsi, dan resep bahan per menu: Espresso, Americano, Cafe Latte, Flat White, Cappuccino, Es Kopi Susu Gula Aren, Caramel Macchiato, Vanilla Latte, Skinny Latte, Matcha Latte, Cokelat Panas, Es Teh Manis, Kopi Tubruk. HPP menu dihitung dari resep. Menu berstatus **ACTIVE** sehingga muncul di POS outlet staging.
+- **±3.700 order / ±6.000 order line / ±30.000 komponen bahan** selama 120 hari. Jumlah order per hari mengikuti hari dalam minggu (Sabtu paling ramai), tren naik perlahan, gelombang bulanan, dan satu minggu promo. Kafe buka setiap hari, jadi tidak ada hari tanpa penjualan. Isi order 1–2 menu berbeda dengan jumlah 1–2 unit.
 - Sebaran menu memakai urutan berbobot yang berjalan mulus, dan derau harian hanya ±3%. Pola mingguan jadi dominan, sehingga evaluasi model menunjukkan R² yang masuk akal (bukan negatif).
-- **Konsumsi bahan diturunkan dari resep**, bukan angka tetap per hari, lalu dicatat sebagai `SALE_CONSUMPTION` per order line dan bahan. Saldo pembuka per bahan diset 135% dari total pemakaian sehingga sisa stok masuk akal.
+- **Konsumsi bahan diturunkan dari resep**, bukan angka tetap per hari, lalu dicatat sebagai `SALE_CONSUMPTION` per order line dan bahan. Saldo pembuka dan pembelian ulang tiap 14 hari dicatat sebagai `RECEIPT`, sehingga kartu stok tidak pernah minus dan laporan stok masuk berisi pembelian yang wajar.
 - Baris analytics untuk seluruh penjualan dan gerakan stok, sehingga endpoint langsung dapat dipakai tanpa menunggu ETL.
 
 Semua kode memakai awalan `DEMO-SCN-` dan nama menu/bahan dapat dikenali pada outlet staging. Seed tidak mengubah data lain dan tetap memakai pengaman database staging yang sama. Bila outlet sudah berisi fixture skenario yang lengkap, perintah tidak menambah transaksi ganda.
@@ -176,11 +176,11 @@ Database   : hallo_kafein_staging @ ...
 Outlet     : ...
 Akun test  : owner-test@example.test
 Tanggal    : ... s.d. ... (120 hari)
-Transaksi  : 2424 order, 4661 order line, 5538 unit menu
-Katalog    : 8 bahan, 7 menu aktif dengan resep
-Warehouse  : 4661 baris penjualan dan 20579 gerakan stok
+Transaksi  : 3677 order, 6036 order line, 8763 unit menu
+Katalog    : 16 bahan, 13 menu aktif dengan resep
+Warehouse  : 6036 baris penjualan dan 30004 gerakan stok
 Bahan untuk Forecast (inventoryItemId):
-  DEMO-SCN-BEANS  GRAM        <UUID>  Biji Kopi House Blend
+  DEMO-SCN-BEANS  GRAM        <UUID>  Biji Kopi Arabika Gayo 1 kg
   ...
 Forecast   : GET /api/v1/analytics/forecast?inventoryItemId=<Item ID di atas>
 Menu       : GET /api/v1/analytics/sales-forecast?limit=5
@@ -260,7 +260,7 @@ Pilihan cakupan:
 
 ```bash
 --seed minimal     # hanya fixture 1 bahan/1 order per hari
---seed scenario    # hanya 8 bahan + 7 menu + resep + transaksi
+--seed scenario    # hanya 16 bahan + 13 menu + resep + transaksi
 --seed all         # default
 --outlet <UUID>    # batasi ke satu outlet
 ```
@@ -271,9 +271,9 @@ Contoh keluaran dry run:
 Mode       : DRY RUN
 Database   : hallo_kafein_staging @ ...
 Seed       : minimal, scenario
-Ditemukan  : 2424 order, 4661 order line, 20571 komponen, 20579 gerakan stok
-Katalog    : 8 bahan, 7 menu, 7 resep (31 baris resep)
-Warehouse  : 4661 baris penjualan, 20579 gerakan stok, 8 dimensi bahan
+Ditemukan  : 3677 order, 6036 order line, 29860 komponen, 30004 gerakan stok
+Katalog    : 16 bahan, 13 menu, 13 resep (61 baris resep)
+Warehouse  : 6036 baris penjualan, 30004 gerakan stok, 16 dimensi bahan
 DRY RUN: tidak ada yang dihapus. Jalankan ulang dengan --apply (backup database lebih dulu).
 ```
 

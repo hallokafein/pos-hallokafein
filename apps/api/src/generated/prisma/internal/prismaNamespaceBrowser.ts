@@ -92,8 +92,9 @@ export const ModelName = {
   MonthlyStocktake: 'MonthlyStocktake',
   MonthlyStocktakeLine: 'MonthlyStocktakeLine',
   MonthlyStocktakeEvent: 'MonthlyStocktakeEvent',
-  BrewSample: 'BrewSample',
-  BrewRating: 'BrewRating',
+  MenuDevelopment: 'MenuDevelopment',
+  MenuDevelopmentLine: 'MenuDevelopmentLine',
+  MenuDevelopmentTrial: 'MenuDevelopmentTrial',
   OutletRevenueTarget: 'OutletRevenueTarget',
   OutletBusinessHour: 'OutletBusinessHour'
 } as const
@@ -811,23 +812,52 @@ export const MonthlyStocktakeEventScalarFieldEnum = {
 export type MonthlyStocktakeEventScalarFieldEnum = (typeof MonthlyStocktakeEventScalarFieldEnum)[keyof typeof MonthlyStocktakeEventScalarFieldEnum]
 
 
-export const BrewSampleScalarFieldEnum = {
+export const MenuDevelopmentScalarFieldEnum = {
   id: 'id',
   outletId: 'outletId',
+  name: 'name',
+  category: 'category',
+  description: 'description',
+  targetMarginPercent: 'targetMarginPercent',
+  status: 'status',
+  notes: 'notes',
+  decisionNote: 'decisionNote',
   menuItemId: 'menuItemId',
-  beanItemId: 'beanItemId',
-  beanSpecies: 'beanSpecies',
-  roastLevel: 'roastLevel',
+  createdById: 'createdById',
+  approvedById: 'approvedById',
+  approvedAt: 'approvedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MenuDevelopmentScalarFieldEnum = (typeof MenuDevelopmentScalarFieldEnum)[keyof typeof MenuDevelopmentScalarFieldEnum]
+
+
+export const MenuDevelopmentLineScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  developmentId: 'developmentId',
+  inventoryItemId: 'inventoryItemId',
+  quantity: 'quantity',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MenuDevelopmentLineScalarFieldEnum = (typeof MenuDevelopmentLineScalarFieldEnum)[keyof typeof MenuDevelopmentLineScalarFieldEnum]
+
+
+export const MenuDevelopmentTrialScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  developmentId: 'developmentId',
   doseGram: 'doseGram',
-  yieldMl: 'yieldMl',
-  ratio: 'ratio',
-  shotCount: 'shotCount',
-  servingMl: 'servingMl',
-  grindSetting: 'grindSetting',
+  waterMl: 'waterMl',
+  brewTempC: 'brewTempC',
   brewSeconds: 'brewSeconds',
-  modifierCodes: 'modifierCodes',
-  tdsPercent: 'tdsPercent',
-  sessionId: 'sessionId',
+  grindSetting: 'grindSetting',
+  servingMl: 'servingMl',
+  ratio: 'ratio',
+  score: 'score',
   notes: 'notes',
   brewedAt: 'brewedAt',
   createdById: 'createdById',
@@ -835,21 +865,7 @@ export const BrewSampleScalarFieldEnum = {
   updatedAt: 'updatedAt'
 } as const
 
-export type BrewSampleScalarFieldEnum = (typeof BrewSampleScalarFieldEnum)[keyof typeof BrewSampleScalarFieldEnum]
-
-
-export const BrewRatingScalarFieldEnum = {
-  id: 'id',
-  outletId: 'outletId',
-  brewSampleId: 'brewSampleId',
-  panelistId: 'panelistId',
-  score: 'score',
-  notes: 'notes',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type BrewRatingScalarFieldEnum = (typeof BrewRatingScalarFieldEnum)[keyof typeof BrewRatingScalarFieldEnum]
+export type MenuDevelopmentTrialScalarFieldEnum = (typeof MenuDevelopmentTrialScalarFieldEnum)[keyof typeof MenuDevelopmentTrialScalarFieldEnum]
 
 
 export const OutletRevenueTargetScalarFieldEnum = {

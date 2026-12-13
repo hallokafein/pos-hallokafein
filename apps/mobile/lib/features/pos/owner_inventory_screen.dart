@@ -13,8 +13,8 @@ import 'nutrition_ocr_service.dart';
 import 'pos_api_client.dart';
 import 'pos_controller.dart';
 import 'pos_models.dart';
-import 'brew_sample_screen.dart';
 import 'pos_session.dart';
+import 'rnd_screen.dart';
 import 'rupiah_input_formatter.dart';
 
 class OwnerInventoryScreen extends ConsumerStatefulWidget {
@@ -320,17 +320,65 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
     }
   }
 
-  void _openBrewSamples() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const BrewSampleScreen()),
+  /// Mode RnD hanya terbuka lewat PIN Owner, supaya tidak semua orang bisa
+  /// membuat atau menyetujui menu baru.
+  Future<void> _openRnd() async {
+    final session = ref.read(posSessionProvider);
+    if (session == null) return;
+    final ownerMode = session.ownerModeExpiresAt;
+    final unlocked = session.role == 'OWNER' &&
+        ownerMode != null &&
+        ownerMode.isAfter(DateTime.now());
+    if (!unlocked) {
+      if (session.accountRole != 'OWNER') {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Mode RnD hanya bisa dibuka dari akun Owner.'),
+          ),
+        );
+        return;
+      }
+      final pin = await showDialog<String>(
+        context: context,
+        builder: (_) => const _RndPinDialog(),
+      );
+      if (pin == null || pin.isEmpty || !mounted) return;
+      try {
+        final result = await ref.read(posApiClientProvider).unlockOwnerMode(pin);
+        if (!mounted) return;
+        ref.read(posSessionProvider.notifier).setOwnerMode(result);
+        if (ref.exists(posControllerProvider)) {
+          await ref.read(posControllerProvider.notifier).refreshMenu();
+        }
+      } on DioException catch (error) {
+        if (!mounted) return;
+        final status = error.response?.statusCode;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              status == 429
+                  ? 'Terlalu banyak percobaan. Coba lagi nanti.'
+                  : status == 401
+                      ? 'PIN Owner salah.'
+                      : 'Tidak dapat membuka Mode RnD. Periksa koneksi.',
+            ),
+          ),
+        );
+        return;
+      }
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const RndScreen()),
     );
   }
 
-  Future<void> _addInventoryItem() async {
+  Future<void> _addInventoryItem({bool beanMode = false}) async {
     final draft = await showDialog<_NewInventoryItem>(
       context: context,
       builder: (_) => _InventoryItemDialog(
         readLabelLines: ref.read(nutritionLabelReaderProvider),
+        beanMode: beanMode,
       ),
     );
     if (draft == null || !mounted) return;
@@ -363,6 +411,23 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
     });
   }
 
+  static bool _hasBeanValue(Object? raw) =>
+      raw != null && raw.toString().trim().isNotEmpty;
+
+  /// Kategori berawalan Kopi, misalnya Kopi Premium, dihitung sebagai biji.
+  static bool _hasBeanCategory(Object? raw) =>
+      raw?.toString().trim().toLowerCase().startsWith('kopi') ?? false;
+
+  /// Bahan dengan data profil biji atau kategori berawalan Kopi dibuka memakai
+  /// form biji kopi, supaya profil biji tetap bisa diisi pada bahan lama.
+  bool _isBeanItem(Map<String, dynamic> item) =>
+      _hasBeanValue(item['beanSpecies']) ||
+      _hasBeanValue(item['roastLevel']) ||
+      _hasBeanValue(item['process']) ||
+      item['altitudeMaslMin'] != null ||
+      item['altitudeMaslMax'] != null ||
+      _hasBeanCategory(item['category']);
+
   Future<void> _editInventoryItem(Map<String, dynamic> item) async {
     if (!_canManageInventory) return;
     final draft = await showDialog<_NewInventoryItem>(
@@ -370,6 +435,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
       builder: (_) => _InventoryItemDialog(
         item: item,
         readLabelLines: ref.read(nutritionLabelReaderProvider),
+        beanMode: _isBeanItem(item),
       ),
     );
     if (draft == null || !mounted) return;
@@ -1016,6 +1082,7 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
           _canManageInventory && cost > 0 ? formatRupiahDecimal(cost) : null,
       thumbnailUrl: item['imageUrl']?.toString(),
       compact: true,
+      isBean: _isBeanItem(item),
       onTap: () => _showInventoryDetails(item),
       isLowStock: isLowStock,
       isActive: item['isActive'] == true,
@@ -1247,13 +1314,22 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
                       _addActionTile(
                         label: 'Tambah bahan',
                         icon: Icons.add_rounded,
-                        onTap: _busy ? null : _addInventoryItem,
+                        onTap: _busy ? null : () => _addInventoryItem(),
                       ),
                       const SizedBox(height: 8),
                       _addActionTile(
-                        label: 'Catat sampel seduh',
-                        icon: Icons.local_cafe_outlined,
-                        onTap: _busy ? null : _openBrewSamples,
+                        label: 'Tambah biji kopi',
+                        // Ikon cangkir sama dengan penanda biji di kartu bahan.
+                        icon: Icons.coffee_rounded,
+                        onTap: _busy
+                            ? null
+                            : () => _addInventoryItem(beanMode: true),
+                      ),
+                      const SizedBox(height: 8),
+                      _addActionTile(
+                        label: 'Mode RnD',
+                        icon: Icons.science_outlined,
+                        onTap: _busy ? null : _openRnd,
                       ),
                     ],
                   ],
@@ -1668,7 +1744,11 @@ class _OwnerInventoryScreenState extends ConsumerState<OwnerInventoryScreen>
             child: FilledButton.icon(
               onPressed: onTap,
               icon: Icon(icon, size: 20),
-              label: Text(label),
+              label: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               style: FilledButton.styleFrom(
                 backgroundColor: AppPalette.roast,
                 foregroundColor: Colors.white,
@@ -3062,10 +3142,17 @@ typedef _NewInventoryItem = ({
 });
 
 class _InventoryItemDialog extends StatefulWidget {
-  const _InventoryItemDialog({this.item, required this.readLabelLines});
+  const _InventoryItemDialog({
+    this.item,
+    required this.readLabelLines,
+    this.beanMode = false,
+  });
 
   final Map<String, dynamic>? item;
   final NutritionLabelReader readLabelLines;
+
+  /// True untuk form biji kopi: profil biji terbuka, label nutrisi disembunyikan.
+  final bool beanMode;
 
   @override
   State<_InventoryItemDialog> createState() => _InventoryItemDialogState();
@@ -3113,7 +3200,13 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
     super.initState();
     _nutrition.addAll(_nutritionFields.map((_) => TextEditingController()));
     final item = widget.item;
-    if (item == null) return;
+    if (item == null) {
+      if (widget.beanMode) {
+        _category.text = 'Kopi';
+        _type = 'FOOD';
+      }
+      return;
+    }
     _name.text = item['name']?.toString() ?? '';
     _category.text = item['category']?.toString() ?? '';
     _type = item['type']?.toString() ?? 'UNCATEGORIZED';
@@ -3339,6 +3432,25 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
     return fromPhoto ? 'LABEL_OCR' : 'LABEL_MANUAL';
   }
 
+  /// Bahan lama yang sudah punya label nutrisi tetap menampilkan bagian itu,
+  /// termasuk pada form biji kopi, agar datanya dapat diperiksa dan diubah.
+  bool get _showsStoredNutrition {
+    final nutrition = widget.item?['nutrition'];
+    return widget.item != null && nutrition is Map && nutrition.isNotEmpty;
+  }
+
+  String get _dialogTitle {
+    if (widget.beanMode) {
+      return widget.item == null ? 'Tambah biji kopi' : 'Edit biji kopi';
+    }
+    return widget.item == null ? 'Tambah bahan baku' : 'Edit bahan baku';
+  }
+
+  String get _saveLabel {
+    if (widget.item != null) return 'Simpan perubahan';
+    return widget.beanMode ? 'Simpan biji kopi' : 'Simpan bahan';
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewport = MediaQuery.sizeOf(context);
@@ -3374,41 +3486,44 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
                 ? 'Kategori bahan wajib diisi'
                 : null,
           ),
-          const SizedBox(height: 9),
-          DropdownButtonFormField<String>(
-            key: ValueKey('inventory-type-$_type'),
-            initialValue: _type,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Jenis bahan'),
-            items: const [
-              DropdownMenuItem(value: 'FOOD', child: Text('Bahan pangan')),
-              DropdownMenuItem(value: 'PACKAGING', child: Text('Kemasan')),
-              DropdownMenuItem(
-                value: 'UNCATEGORIZED',
-                child: Text('Belum diklasifikasi'),
-              ),
-            ],
-            onChanged: (value) => setState(() {
-              _type = value ?? 'UNCATEGORIZED';
-              if (_type == 'PACKAGING' && widget.item == null) {
-                _unit = 'EACH';
-              }
-            }),
-            validator: (value) {
-              if (value != 'PACKAGING' || widget.item == null) return null;
-              if (widget.item?['openedShelfLifeDays'] != null ||
-                  (widget.item?['packageLots'] as List<dynamic>? ?? const [])
-                      .any((lot) =>
-                          lot is Map &&
-                          (lot['sealedCount'] as num? ?? 0) > 0) ||
-                  (widget.item?['openedPackages'] as List<dynamic>? ?? const [])
-                      .any((package) =>
-                          package is Map && package['status'] == 'OPEN')) {
-                return 'Selesaikan pelacakan masa simpan sebelum memilih Kemasan';
-              }
-              return null;
-            },
-          ),
+          if (!widget.beanMode) ...[
+            const SizedBox(height: 9),
+            DropdownButtonFormField<String>(
+              key: ValueKey('inventory-type-$_type'),
+              initialValue: _type,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Jenis bahan'),
+              items: const [
+                DropdownMenuItem(value: 'FOOD', child: Text('Bahan pangan')),
+                DropdownMenuItem(value: 'PACKAGING', child: Text('Kemasan')),
+                DropdownMenuItem(
+                  value: 'UNCATEGORIZED',
+                  child: Text('Belum diklasifikasi'),
+                ),
+              ],
+              onChanged: (value) => setState(() {
+                _type = value ?? 'UNCATEGORIZED';
+                if (_type == 'PACKAGING' && widget.item == null) {
+                  _unit = 'EACH';
+                }
+              }),
+              validator: (value) {
+                if (value != 'PACKAGING' || widget.item == null) return null;
+                if (widget.item?['openedShelfLifeDays'] != null ||
+                    (widget.item?['packageLots'] as List<dynamic>? ?? const [])
+                        .any((lot) =>
+                            lot is Map &&
+                            (lot['sealedCount'] as num? ?? 0) > 0) ||
+                    (widget.item?['openedPackages'] as List<dynamic>? ??
+                            const [])
+                        .any((package) =>
+                            package is Map && package['status'] == 'OPEN')) {
+                  return 'Selesaikan pelacakan masa simpan sebelum memilih Kemasan';
+                }
+                return null;
+              },
+            ),
+          ],
           const SizedBox(height: 9),
           DropdownButtonFormField<String>(
             key: ValueKey('inventory-unit-$_unit'),
@@ -3738,89 +3853,87 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
             ],
             const SizedBox(height: 16),
           ],
-          ExpansionTile(
-            key: const ValueKey('inventory-bean-profile'),
-            shape: const Border(),
-            collapsedShape: const Border(),
-            tilePadding: EdgeInsets.zero,
-            childrenPadding: const EdgeInsets.only(top: 4),
-            title: _sectionLabel('PROFIL BIJI KOPI', trailing: 'opsional'),
-            subtitle: const Padding(
-              padding: EdgeInsets.only(top: 2),
-              child: Text('Isi hanya untuk bahan berupa biji kopi',
-                  style: TextStyle(color: AppPalette.inkFaint, fontSize: 10)),
+          if (widget.beanMode) ...[
+            const SizedBox(height: 16),
+            _sectionLabel('PROFIL BIJI KOPI'),
+            const SizedBox(height: 6),
+            DropdownButtonFormField<String>(
+              key: const ValueKey('inventory-bean-species'),
+              initialValue: _beanSpecies,
+              decoration: const InputDecoration(labelText: 'Jenis biji'),
+              items: const [
+                DropdownMenuItem(value: 'ARABIKA', child: Text('Arabika')),
+                DropdownMenuItem(value: 'ROBUSTA', child: Text('Robusta')),
+                DropdownMenuItem(value: 'LIBERIKA', child: Text('Liberika')),
+                DropdownMenuItem(value: 'BLEND', child: Text('Blend')),
+                DropdownMenuItem(value: 'OTHER', child: Text('Lainnya')),
+              ],
+              onChanged: (value) => setState(() => _beanSpecies = value),
+              // Hanya bahan baru yang wajib memilih jenis biji. Bahan lama
+              // berkategori Kopi tetap bisa disimpan tanpa mengisinya.
+              validator: (value) => widget.beanMode &&
+                      widget.item == null &&
+                      (value == null || value.trim().isEmpty)
+                  ? 'Jenis biji wajib dipilih'
+                  : null,
             ),
-            children: [
-              DropdownButtonFormField<String>(
-                key: const ValueKey('inventory-bean-species'),
-                initialValue: _beanSpecies,
-                decoration: const InputDecoration(labelText: 'Jenis biji'),
-                items: const [
-                  DropdownMenuItem(value: 'ARABIKA', child: Text('Arabika')),
-                  DropdownMenuItem(value: 'ROBUSTA', child: Text('Robusta')),
-                  DropdownMenuItem(value: 'LIBERIKA', child: Text('Liberika')),
-                  DropdownMenuItem(value: 'BLEND', child: Text('Blend')),
-                  DropdownMenuItem(value: 'OTHER', child: Text('Lainnya')),
-                ],
-                onChanged: (value) =>
-                    setState(() => _beanSpecies = value),
+            const SizedBox(height: 9),
+            DropdownButtonFormField<String>(
+              key: const ValueKey('inventory-roast-level'),
+              initialValue: _roastLevel,
+              decoration: const InputDecoration(labelText: 'Tingkat sangrai'),
+              items: const [
+                DropdownMenuItem(value: 'LIGHT', child: Text('Light')),
+                DropdownMenuItem(value: 'MEDIUM', child: Text('Medium')),
+                DropdownMenuItem(value: 'DARK', child: Text('Dark')),
+              ],
+              onChanged: (value) => setState(() => _roastLevel = value),
+            ),
+            const SizedBox(height: 9),
+            TextFormField(
+              key: const ValueKey('inventory-bean-process'),
+              controller: _process,
+              maxLength: 40,
+              decoration: const InputDecoration(
+                labelText: 'Proses (opsional)',
+                helperText: 'Natural, washed, honey',
               ),
-              const SizedBox(height: 9),
-              DropdownButtonFormField<String>(
-                key: const ValueKey('inventory-roast-level'),
-                initialValue: _roastLevel,
-                decoration: const InputDecoration(labelText: 'Tingkat sangrai'),
-                items: const [
-                  DropdownMenuItem(value: 'LIGHT', child: Text('Light')),
-                  DropdownMenuItem(value: 'MEDIUM', child: Text('Medium')),
-                  DropdownMenuItem(value: 'DARK', child: Text('Dark')),
-                ],
-                onChanged: (value) => setState(() => _roastLevel = value),
-              ),
-              const SizedBox(height: 9),
-              TextFormField(
-                key: const ValueKey('inventory-bean-process'),
-                controller: _process,
-                maxLength: 40,
-                decoration: const InputDecoration(
-                  labelText: 'Proses (opsional)',
-                  helperText: 'Natural, washed, honey',
+            ),
+            const SizedBox(height: 9),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    key: const ValueKey('inventory-bean-altitude-min'),
+                    controller: _altitudeMin,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Ketinggian min',
+                      suffixText: 'mdpl',
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 9),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      key: const ValueKey('inventory-bean-altitude-min'),
-                      controller: _altitudeMin,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Ketinggian min',
-                        suffixText: 'mdpl',
-                      ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: TextFormField(
+                    key: const ValueKey('inventory-bean-altitude-max'),
+                    controller: _altitudeMax,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Ketinggian maks',
+                      suffixText: 'mdpl',
                     ),
                   ),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: TextFormField(
-                      key: const ValueKey('inventory-bean-altitude-max'),
-                      controller: _altitudeMax,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Ketinggian maks',
-                        suffixText: 'mdpl',
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          if (_type != 'PACKAGING')
+                ),
+              ],
+            ),
+          ],
+          if ((!widget.beanMode || _showsStoredNutrition) &&
+              _type != 'PACKAGING')
             ExpansionTile(
               key: const ValueKey('inventory-nutrition-section'),
+              initiallyExpanded: widget.beanMode && _showsStoredNutrition,
               shape: const Border(),
               collapsedShape: const Border(),
               tilePadding: EdgeInsets.zero,
@@ -3897,7 +4010,7 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
                   ),
               ],
             ),
-          if (isEditing)
+          if (isEditing && (!widget.beanMode || _showsStoredNutrition))
             CheckboxListTile(
               key: const ValueKey('inventory-clear-nutrition'),
               contentPadding: EdgeInsets.zero,
@@ -3961,7 +4074,7 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
           Navigator.pop(context, draft);
         },
         icon: Icon(isEditing ? Icons.save_outlined : Icons.add, size: 18),
-        label: Text(isEditing ? 'Simpan perubahan' : 'Simpan bahan'),
+        label: Text(_saveLabel),
       ),
     ];
 
@@ -3983,7 +4096,7 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        isEditing ? 'Edit bahan baku' : 'Tambah bahan baku',
+                        _dialogTitle,
                         style: const TextStyle(
                           color: AppPalette.ink,
                           fontSize: 19,
@@ -4053,7 +4166,7 @@ class _InventoryItemDialogState extends State<_InventoryItemDialog> {
     }
 
     return AlertDialog(
-      title: Text(isEditing ? 'Edit bahan baku' : 'Tambah bahan baku'),
+      title: Text(_dialogTitle),
       content: SizedBox(
         width: 480,
         child: SingleChildScrollView(child: fields),
@@ -4645,4 +4758,66 @@ class _EmptyInventory extends StatelessWidget {
         child: Text(text,
             style: const TextStyle(fontSize: 12, color: AppPalette.inkFaint)),
       );
+}
+
+/// PIN untuk membuka Mode RnD. Tanpa PIN, draf menu tidak bisa disentuh.
+class _RndPinDialog extends StatefulWidget {
+  const _RndPinDialog();
+
+  @override
+  State<_RndPinDialog> createState() => _RndPinDialogState();
+}
+
+class _RndPinDialogState extends State<_RndPinDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Buka Mode RnD'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Masukkan PIN Owner untuk membuat dan menyetujui menu baru.',
+            style: TextStyle(color: AppPalette.inkSoft, fontSize: 12),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const ValueKey('rnd-pin'),
+            controller: _controller,
+            autofocus: true,
+            obscureText: true,
+            keyboardType: TextInputType.number,
+            maxLength: 12,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onSubmitted: (value) =>
+                Navigator.of(context).pop(value.trim()),
+            decoration: const InputDecoration(
+              labelText: 'PIN Owner',
+              border: OutlineInputBorder(),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          key: const ValueKey('rnd-pin-submit'),
+          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+          child: const Text('Buka'),
+        ),
+      ],
+    );
+  }
 }

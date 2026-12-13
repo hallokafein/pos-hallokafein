@@ -364,6 +364,7 @@ void main() {
       'category': 'Coffee',
       'menuCode': 'latte',
       'createMenu': false,
+      'targetYieldMl': null,
       'lines': lines,
       'components': components,
       'sizeVariants': sizeVariants,

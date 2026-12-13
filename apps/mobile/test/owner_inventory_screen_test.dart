@@ -551,8 +551,14 @@ void main() {
     expect(find.text('Bahan baku'), findsOneWidget);
     expect(find.text('Biji kopi'), findsOneWidget);
     expect(find.text('1250 g'), findsOneWidget);
-    expect(find.byIcon(Icons.coffee_rounded), findsOneWidget,
-        reason: 'coffee beans get a recognizable visual when no photo is set');
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('inventory-item-inventory-1')),
+        matching: find.byIcon(Icons.coffee_rounded),
+      ),
+      findsOneWidget,
+      reason: 'coffee beans get a recognizable visual when no photo is set',
+    );
     expect(find.byKey(const ValueKey('inventory-item-inventory-1')),
         findsOneWidget);
     expect(find.text('Stok menipis · perlu dibeli'), findsNothing);
@@ -717,6 +723,7 @@ void main() {
       'menuCode': 'latte',
       'targetMarginPercent': 60,
       'createMenu': false,
+      'targetYieldMl': null,
       'components': <Map<String, Object?>>[],
       'lines': [
         {'inventoryItemId': 'inventory-1', 'quantity': 18.0},
@@ -726,6 +733,7 @@ void main() {
         {
           'name': 'Reguler',
           'priceAdjustment': 0,
+          'servingMl': null,
           'lines': [
             {'inventoryItemId': 'inventory-1', 'quantity': 18.0},
             {'inventoryItemId': 'milk-1', 'quantity': 150.0},
@@ -827,6 +835,7 @@ void main() {
       'name': 'Kopi Susu Baru',
       'category': 'Minuman dingin',
       'createMenu': true,
+      'targetYieldMl': null,
       'components': <Map<String, Object?>>[],
       'lines': [
         {'inventoryItemId': 'inventory-1', 'quantity': 18.0},
@@ -835,6 +844,7 @@ void main() {
         {
           'name': 'Reguler',
           'priceAdjustment': 0,
+          'servingMl': null,
           'lines': [
             {'inventoryItemId': 'inventory-1', 'quantity': 18.0},
           ],
@@ -1154,8 +1164,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView).last, const Offset(0, -360));
     await tester.pumpAndSettle();
-    await tester.tap(
-        find.byKey(const ValueKey('inventory-nutrition-section')));
+    await tester.tap(find.byKey(const ValueKey('inventory-nutrition-section')));
     await tester.pumpAndSettle();
     await tester.enterText(
         find.widgetWithText(TextFormField, 'Takaran saji (contoh: 100 ml)'),
@@ -1816,6 +1825,7 @@ void main() {
       'category': 'Kopi barista',
       'menuCode': 'latte',
       'createMenu': false,
+      'targetYieldMl': null,
       'components': <Map<String, Object?>>[],
       'lines': [
         {'inventoryItemId': 'milk-1', 'quantity': 100.0},
@@ -1824,6 +1834,7 @@ void main() {
         {
           'name': 'Reguler',
           'priceAdjustment': 0,
+          'servingMl': null,
           'lines': [
             {'inventoryItemId': 'milk-1', 'quantity': 100.0},
           ],
@@ -1943,7 +1954,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('inventory-edit')));
     await tester.pumpAndSettle();
-    expect(find.text('Edit bahan baku'), findsOneWidget);
+    expect(find.text('Edit biji kopi'), findsOneWidget,
+        reason: 'bahan kategori Kopi diubah lewat form biji');
+    expect(find.text('PROFIL BIJI KOPI'), findsOneWidget);
     expect(find.text('Satuan dasar'), findsOneWidget);
     await tester.enterText(
         find.widgetWithText(TextFormField, 'Nama bahan'), 'Biji House Blend');
@@ -2287,6 +2300,7 @@ void main() {
       'targetMarginPercent': 60,
       'salePrice': 30000,
       'createMenu': false,
+      'targetYieldMl': null,
       'components': <Map<String, Object?>>[],
       'lines': [
         {
@@ -2300,6 +2314,7 @@ void main() {
         {
           'name': 'Large',
           'priceAdjustment': 6,
+          'servingMl': null,
           'lines': [
             {'inventoryItemId': 'inventory-1', 'quantity': 2.0},
           ],
@@ -2344,20 +2359,21 @@ void main() {
     for (final size in sizes) {
       await tester.tap(find.byKey(const ValueKey('recipe-add-size')));
       await tester.pumpAndSettle();
-      final nameField = find.byWidgetPredicate((widget) =>
-          widget is TextFormField &&
-          widget.key is ValueKey<String> &&
-          (widget.key as ValueKey<String>)
-              .value
-              .startsWith('recipe-size-name-')).last;
+      final nameField = find
+          .byWidgetPredicate((widget) =>
+              widget is TextFormField &&
+              widget.key is ValueKey<String> &&
+              (widget.key as ValueKey<String>)
+                  .value
+                  .startsWith('recipe-size-name-'))
+          .last;
       final sizeNameKey =
           (tester.widget<TextFormField>(nameField).key as ValueKey<String>)
               .value;
       final sizeId = sizeNameKey.substring('recipe-size-name-'.length);
       await tester.enterText(nameField, size.name);
 
-      final priceField =
-          find.byKey(ValueKey('recipe-size-price-$sizeId'));
+      final priceField = find.byKey(ValueKey('recipe-size-price-$sizeId'));
       await tester.ensureVisible(priceField);
       await tester.enterText(priceField, size.adjustment);
 
@@ -2430,12 +2446,14 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('recipe-add-size')));
     await tester.pumpAndSettle();
-    final nameField = find.byWidgetPredicate((widget) =>
-        widget is TextFormField &&
-        widget.key is ValueKey<String> &&
-        (widget.key as ValueKey<String>)
-            .value
-            .startsWith('recipe-size-name-')).last;
+    final nameField = find
+        .byWidgetPredicate((widget) =>
+            widget is TextFormField &&
+            widget.key is ValueKey<String> &&
+            (widget.key as ValueKey<String>)
+                .value
+                .startsWith('recipe-size-name-'))
+        .last;
     final sizeId =
         ((tester.widget<TextFormField>(nameField).key as ValueKey<String>)
                 .value)
@@ -2467,7 +2485,8 @@ void main() {
     expect(find.text('Kosongkan untuk otomatis: Rp6'), findsNothing);
   });
 
-  testWidgets('Owner can enter a manual size HPP and the auto HPP is the fallback',
+  testWidgets(
+      'Owner can enter a manual size HPP and the auto HPP is the fallback',
       (tester) async {
     final adapter = _InventoryAdapter()..items.first['averageUnitCost'] = '3';
     final client = _client(adapter);
@@ -2498,12 +2517,14 @@ void main() {
     for (final name in ['Regular', 'Large']) {
       await tester.tap(find.byKey(const ValueKey('recipe-add-size')));
       await tester.pumpAndSettle();
-      final nameField = find.byWidgetPredicate((widget) =>
-          widget is TextFormField &&
-          widget.key is ValueKey<String> &&
-          (widget.key as ValueKey<String>)
-              .value
-              .startsWith('recipe-size-name-')).last;
+      final nameField = find
+          .byWidgetPredicate((widget) =>
+              widget is TextFormField &&
+              widget.key is ValueKey<String> &&
+              (widget.key as ValueKey<String>)
+                  .value
+                  .startsWith('recipe-size-name-'))
+          .last;
       final sizeId =
           ((tester.widget<TextFormField>(nameField).key as ValueKey<String>)
                   .value)
@@ -2531,7 +2552,8 @@ void main() {
     await tester.ensureVisible(manualField);
     await tester.enterText(manualField, '9000');
     await tester.pumpAndSettle();
-    expect(find.text('Harga pokok bahan ukuran: Rp9.000 (manual)'), findsOneWidget);
+    expect(find.text('Harga pokok bahan ukuran: Rp9.000 (manual)'),
+        findsOneWidget);
 
     // Large: left empty, so the auto HPP is used: 2 units x averageUnitCost 3 = Rp 6.
     expect(find.text('Harga pokok bahan ukuran: Rp6'), findsOneWidget);
@@ -2605,6 +2627,7 @@ void main() {
       'name': 'Resep mandiri',
       'category': 'Menu',
       'createMenu': true,
+      'targetYieldMl': null,
       'components': <Map<String, Object?>>[],
       'lines': [
         {'inventoryItemId': 'inventory-1', 'quantity': 18.0},
@@ -2676,8 +2699,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('inventory-nutrition-section')));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(
-        find.byKey(const ValueKey('inventory-nutrition-ocr')));
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('inventory-nutrition-ocr')));
     await tester.tap(find.byKey(const ValueKey('inventory-nutrition-ocr')));
     await tester.pumpAndSettle();
 
@@ -2704,6 +2727,439 @@ void main() {
       {'takaranSaji': '20 g', 'gula': '12 g'},
     );
     expect(tester.takeException(), isNull);
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('form biji kopi terpisah dan tersimpan lewat API',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 740);
+    final adapter = _InventoryAdapter();
+    final client = _client(adapter);
+    final container = ProviderContainer(
+      overrides: [
+        posApiClientProvider.overrideWithValue(client),
+        posSessionProvider.overrideWith(_OwnerSessionNotifier.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(client.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: OwnerInventoryScreen()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final ingredients = find.byKey(
+      const PageStorageKey<String>('inventory-ingredients'),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Tambah biji kopi'),
+      280,
+      scrollable: find
+          .descendant(of: ingredients, matching: find.byType(Scrollable))
+          .first,
+    );
+    expect(find.text('Tambah bahan'), findsOneWidget,
+        reason: 'form bahan biasa tetap punya tombol sendiri');
+    await tester.tap(find.text('Tambah biji kopi'));
+    await tester.pumpAndSettle();
+
+    final dialog = find.byType(Dialog);
+    expect(
+      find.descendant(of: dialog, matching: find.text('Tambah biji kopi')),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<TextFormField>(
+              find.widgetWithText(TextFormField, 'Kategori bahan'))
+          .controller!
+          .text,
+      'Kopi',
+      reason: 'kategori biji kopi sudah terisi',
+    );
+    expect(find.text('Jenis bahan'), findsNothing,
+        reason: 'jenis bahan selalu bahan pangan di form biji kopi');
+    expect(find.text('LABEL NUTRISI'), findsNothing);
+    expect(find.text('PROFIL BIJI KOPI'), findsOneWidget);
+    expect(find.text('Jenis biji'), findsOneWidget);
+    expect(find.text('Simpan biji kopi'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('inventory-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('Jenis biji wajib dipilih'), findsOneWidget);
+
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Nama bahan'), 'Arabika Gayo');
+    await tester.enterText(
+        find.byKey(const ValueKey('inventory-package-label')), 'pack');
+    await tester.enterText(
+        find.byKey(const ValueKey('inventory-package-quantity')), '1000');
+    await tester.pump();
+    await tester.enterText(
+        find.byKey(const ValueKey('inventory-package-count')), '2');
+    await tester.pump();
+    await tester.enterText(
+        find.byKey(const ValueKey('inventory-opening-unit-cost')), '180000');
+    await tester.pumpAndSettle();
+
+    final species = find.byKey(const ValueKey('inventory-bean-species'));
+    await tester.ensureVisible(species);
+    await tester.pumpAndSettle();
+    await tester.tap(species);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Arabika').last);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const ValueKey('inventory-save')));
+    await tester.tap(find.byKey(const ValueKey('inventory-save')));
+    await tester.pumpAndSettle();
+
+    final creation = adapter.requests.lastWhere((request) =>
+        request.method == 'POST' && request.path.endsWith('/inventory/items'));
+    expect(creation.data, {
+      'name': 'Arabika Gayo',
+      'baseUnit': 'GRAM',
+      'type': 'FOOD',
+      'packageLabel': 'pack',
+      'packageQuantity': 1000.0,
+      'reorderLevel': 0.0,
+      'initialPackageCost': 180000,
+      'initialPackageCount': 2,
+      'category': 'Kopi',
+      'beanSpecies': 'ARABIKA',
+    });
+
+    await tester.ensureVisible(find.text('Tambah bahan'));
+    await tester.tap(find.text('Tambah bahan'));
+    await tester.pumpAndSettle();
+    expect(find.text('LABEL NUTRISI'), findsOneWidget);
+    expect(find.text('PROFIL BIJI KOPI'), findsNothing,
+        reason: 'form bahan biasa tidak menampilkan profil biji');
+    expect(find.text('Jenis bahan'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('kartu daftar menandai bahan biji kopi saja', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 800);
+    final adapter = _InventoryAdapter();
+    adapter.items = [
+      {...adapter.items.first, 'beanSpecies': 'ARABIKA'},
+      {
+        ...adapter.items.first,
+        'id': 'inventory-2',
+        'name': 'Susu UHT',
+        'category': 'Susu',
+        'beanSpecies': null,
+      },
+    ];
+    final client = _client(adapter);
+    final container = ProviderContainer(
+      overrides: [
+        posApiClientProvider.overrideWithValue(client),
+        posSessionProvider.overrideWith(_OwnerSessionNotifier.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(client.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: OwnerInventoryScreen()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Susu UHT'), findsOneWidget);
+    expect(find.textContaining('BIJI KOPI'), findsOneWidget,
+        reason: 'hanya bahan dengan profil biji yang diberi penanda');
+    expect(tester.takeException(), isNull);
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('bahan kategori Kopi tanpa profil biji diubah lewat form biji',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 800);
+    final adapter = _InventoryAdapter();
+    final client = _client(adapter);
+    final container = ProviderContainer(
+      overrides: [
+        posApiClientProvider.overrideWithValue(client),
+        posSessionProvider.overrideWith(_OwnerSessionNotifier.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(client.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: OwnerInventoryScreen()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    // Bahan bawaan tes: kategori Kopi, tanpa jenis biji, sangrai, atau proses.
+    await tester.tap(find.byKey(const ValueKey('inventory-item-inventory-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('inventory-edit')));
+    await tester.pumpAndSettle();
+
+    final dialog = find.byType(Dialog);
+    expect(
+      find.descendant(of: dialog, matching: find.text('Edit biji kopi')),
+      findsOneWidget,
+      reason: 'bahan kategori Kopi memakai form biji saat diubah',
+    );
+    expect(find.text('PROFIL BIJI KOPI'), findsOneWidget);
+    expect(find.text('LABEL NUTRISI'), findsOneWidget,
+        reason: 'label nutrisi lama tetap tampil di form biji');
+
+    final species = find.byKey(const ValueKey('inventory-bean-species'));
+    await tester.ensureVisible(species);
+    await tester.pumpAndSettle();
+    await tester.tap(species);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Robusta').last);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const ValueKey('inventory-save')));
+    await tester.tap(find.byKey(const ValueKey('inventory-save')));
+    await tester.pumpAndSettle();
+
+    final update = adapter.requests.lastWhere((request) =>
+        request.method == 'PATCH' &&
+        request.path.endsWith('/inventory/items/inventory-1'));
+    expect(update.data, containsPair('beanSpecies', 'ROBUSTA'));
+    expect(update.data, containsPair('category', 'Kopi'));
+    expect(tester.takeException(), isNull);
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('kategori berawalan Kopi memakai form biji dan diberi penanda',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 800);
+    final adapter = _InventoryAdapter();
+    adapter.items = [
+      {
+        ...adapter.items.first,
+        'name': 'Arabika Premium',
+        'category': 'Kopi Premium',
+        'beanSpecies': null,
+        'nutrition': null,
+      },
+    ];
+    final client = _client(adapter);
+    final container = ProviderContainer(
+      overrides: [
+        posApiClientProvider.overrideWithValue(client),
+        posSessionProvider.overrideWith(_OwnerSessionNotifier.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(client.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: OwnerInventoryScreen()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('BIJI KOPI'), findsOneWidget,
+        reason: 'kategori berawalan Kopi tetap diberi penanda');
+
+    await tester.tap(find.byKey(const ValueKey('inventory-item-inventory-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('inventory-edit')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Edit biji kopi'),
+      ),
+      findsOneWidget,
+      reason: 'kategori Kopi Premium memakai form biji saat diubah',
+    );
+    expect(find.text('PROFIL BIJI KOPI'), findsOneWidget);
+    expect(find.text('Jenis bahan'), findsNothing);
+    expect(find.text('LABEL NUTRISI'), findsNothing,
+        reason: 'bahan ini belum punya data nutrisi');
+    expect(tester.takeException(), isNull);
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets(
+      'bahan biji lama tetap menampilkan, mengubah, dan menghapus nutrisi',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 800);
+    final adapter = _InventoryAdapter();
+    adapter.items = [
+      {
+        ...adapter.items.first,
+        'beanSpecies': 'ARABIKA',
+        'roastLevel': 'MEDIUM',
+        'nutrition': {'takaranSaji': '100 g', 'protein': '2 g'},
+        'nutritionSource': 'LABEL_MANUAL',
+      },
+    ];
+    final client = _client(adapter);
+    final container = ProviderContainer(
+      overrides: [
+        posApiClientProvider.overrideWithValue(client),
+        posSessionProvider.overrideWith(_OwnerSessionNotifier.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(client.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: OwnerInventoryScreen()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    Future<void> openEdit() async {
+      await tester.tap(find.byKey(const ValueKey('inventory-item-inventory-1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('inventory-edit')));
+      await tester.pumpAndSettle();
+    }
+
+    await openEdit();
+    expect(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Edit biji kopi'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('LABEL NUTRISI'), findsOneWidget,
+        reason: 'label nutrisi lama tetap tampil di form biji');
+
+    final protein = find.widgetWithText(TextFormField, 'Protein (g)');
+    await tester.ensureVisible(protein);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextFormField>(protein).controller!.text, '2 g',
+        reason: 'nilai nutrisi lama terbaca di form biji');
+
+    await tester.enterText(protein, '3 g');
+    await tester.ensureVisible(find.byKey(const ValueKey('inventory-save')));
+    await tester.tap(find.byKey(const ValueKey('inventory-save')));
+    await tester.pumpAndSettle();
+    final update = adapter.requests.lastWhere((request) =>
+        request.method == 'PATCH' &&
+        request.path.endsWith('/inventory/items/inventory-1'));
+    expect(update.data,
+        containsPair('nutrition', {'takaranSaji': '100 g', 'protein': '3 g'}));
+    expect(update.data, containsPair('nutritionSource', 'LABEL_MANUAL'));
+    expect(update.data, isNot(contains('clearNutrition')));
+
+    await openEdit();
+    final clear = find.byKey(const ValueKey('inventory-clear-nutrition'));
+    await tester.ensureVisible(clear);
+    await tester.pumpAndSettle();
+    await tester.tap(clear);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('inventory-save')));
+    await tester.tap(find.byKey(const ValueKey('inventory-save')));
+    await tester.pumpAndSettle();
+    final cleared = adapter.requests.lastWhere((request) =>
+        request.method == 'PATCH' &&
+        request.path.endsWith('/inventory/items/inventory-1'));
+    expect(cleared.data, containsPair('clearNutrition', true));
+    expect(cleared.data, isNot(contains('nutrition')));
+    expect(tester.takeException(), isNull);
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('tombol tambah bahan dan tambah biji kopi rapi di layar sempit',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    final adapter = _InventoryAdapter();
+    final client = _client(adapter);
+    final container = ProviderContainer(
+      overrides: [
+        posApiClientProvider.overrideWithValue(client),
+        posSessionProvider.overrideWith(_OwnerSessionNotifier.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(client.close);
+
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(body: OwnerInventoryScreen()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    final ingredients = find.byKey(
+      const PageStorageKey<String>('inventory-ingredients'),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Mode RnD'),
+      280,
+      scrollable: find
+          .descendant(of: ingredients, matching: find.byType(Scrollable))
+          .first,
+    );
+
+    final bahan = find.widgetWithText(FilledButton, 'Tambah bahan');
+    final biji = find.widgetWithText(FilledButton, 'Tambah biji kopi');
+    final rnd = find.widgetWithText(FilledButton, 'Mode RnD');
+    expect(bahan, findsOneWidget);
+    expect(biji, findsOneWidget);
+    expect(rnd, findsOneWidget);
+    expect(find.descendant(of: bahan, matching: find.byIcon(Icons.add_rounded)),
+        findsOneWidget);
+    expect(
+      find.descendant(of: biji, matching: find.byIcon(Icons.coffee_rounded)),
+      findsOneWidget,
+      reason: 'ikon biji kopi berbeda dari ikon tambah bahan',
+    );
+
+    final rects = [
+      tester.getRect(bahan),
+      tester.getRect(biji),
+      tester.getRect(rnd),
+    ];
+    expect(rects[1].top, greaterThanOrEqualTo(rects[0].bottom));
+    expect(rects[2].top, greaterThanOrEqualTo(rects[1].bottom));
+    for (final rect in rects) {
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(320));
+      expect(rect.width, rects.first.width);
+    }
+    expect(tester.takeException(), isNull);
+
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });

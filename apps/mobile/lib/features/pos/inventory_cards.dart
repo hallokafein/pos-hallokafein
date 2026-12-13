@@ -27,6 +27,7 @@ class InventoryIngredientCard extends StatelessWidget {
     this.unitCostLabel,
     this.thumbnailUrl,
     this.compact = false,
+    this.isBean = false,
     this.onTap,
     this.onReceipt,
     this.onAdjustment,
@@ -43,6 +44,9 @@ class InventoryIngredientCard extends StatelessWidget {
   final String? unitCostLabel;
   final String? thumbnailUrl;
   final bool compact;
+
+  /// Menandai bahan berupa biji kopi supaya mudah dibedakan di daftar.
+  final bool isBean;
   final VoidCallback? onTap;
   final bool isLowStock;
   final bool isActive;
@@ -50,6 +54,7 @@ class InventoryIngredientCard extends StatelessWidget {
   final VoidCallback? onReceipt;
   final VoidCallback? onAdjustment;
   final VoidCallback? onReorderLevel;
+
   /// Menus that cannot be made for one serving because of this ingredient.
   final List<String> shortageMenuNames;
 
@@ -99,12 +104,21 @@ class InventoryIngredientCard extends StatelessWidget {
                           letterSpacing: -.15,
                         ),
                       ),
-                      if (typeLabel != null)
+                      if (isBean || typeLabel != null)
                         Text(
-                          typeLabel!,
-                          style: const TextStyle(
-                            color: _InventoryCardPalette.secondary,
+                          [
+                            if (isBean) 'BIJI KOPI',
+                            if (typeLabel != null) typeLabel!,
+                          ].join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: isBean
+                                ? AppPalette.roast
+                                : _InventoryCardPalette.secondary,
                             fontSize: 10,
+                            fontWeight:
+                                isBean ? FontWeight.w800 : FontWeight.w400,
                           ),
                         ),
                     ],

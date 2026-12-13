@@ -122,7 +122,7 @@ sudo docker exec "$DB_CONTAINER" \
     -c \"select count(*) as stock_rows from analytics.fact_stock_movement where outlet_id = '$OUTLET_ID'::uuid;\""
 ```
 
-Harapan: `days` ≈ 120, `orders` > 2000, `sale_lines` > 4000, `stock_rows` > 20000.
+Harapan: `days` = 120, `orders` > 3000, `sale_lines` > 5000, `stock_rows` > 25000.
 
 Cek di aplikasi: login Owner demo → Owner Mode (PIN) → **Laporan → Penjualan**
 (tren harian & konsumsi bahan terisi) → **Forecast** (grafik 14 hari, bukan 503) →

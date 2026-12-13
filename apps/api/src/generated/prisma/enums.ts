@@ -209,3 +209,13 @@ export const BrewMethod = {
 } as const
 
 export type BrewMethod = (typeof BrewMethod)[keyof typeof BrewMethod]
+
+
+export const MenuDevelopmentStatus = {
+  DRAFT: 'DRAFT',
+  TESTING: 'TESTING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type MenuDevelopmentStatus = (typeof MenuDevelopmentStatus)[keyof typeof MenuDevelopmentStatus]

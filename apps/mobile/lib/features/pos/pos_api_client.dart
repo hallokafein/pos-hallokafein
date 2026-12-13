@@ -436,10 +436,9 @@ class PosApiClient {
     return response.data!;
   }
 
-  Future<List<Map<String, dynamic>>> fetchBrewSamples({int limit = 50}) async {
+  Future<List<Map<String, dynamic>>> fetchMenuDevelopments() async {
     final response = await _dio.get<List<dynamic>>(
-      '/api/v1/brew/samples',
-      queryParameters: {'limit': limit},
+      '/api/v1/development',
       options: _authOptions(),
     );
     return (response.data ?? const [])
@@ -447,32 +446,77 @@ class PosApiClient {
         .toList(growable: false);
   }
 
-  Future<Map<String, dynamic>> createBrewSample({
-    required String menuItemId,
-    required String beanItemId,
-    required double doseGram,
-    required double yieldMl,
-    required int servingMl,
+  Future<Map<String, dynamic>> createMenuDevelopment({
+    required String name,
+    String? category,
+    String? description,
+    int targetMarginPercent = 60,
+    String? notes,
+    required List<Map<String, Object?>> lines,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/development',
+      data: {
+        'name': name.trim(),
+        if (category != null && category.trim().isNotEmpty)
+          'category': category.trim(),
+        if (description != null && description.trim().isNotEmpty)
+          'description': description.trim(),
+        'targetMarginPercent': targetMarginPercent,
+        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+        'lines': lines,
+      },
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
+  Future<Map<String, dynamic>> updateMenuDevelopment(
+    String id, {
+    required String name,
+    String? category,
+    String? description,
+    int targetMarginPercent = 60,
+    String? notes,
+    required List<Map<String, Object?>> lines,
+  }) async {
+    final response = await _dio.patch<Map<String, dynamic>>(
+      '/api/v1/development/${Uri.encodeComponent(id)}',
+      data: {
+        'name': name.trim(),
+        'category': category ?? 'Menu',
+        'description': description?.trim() ?? '',
+        'targetMarginPercent': targetMarginPercent,
+        'notes': notes?.trim() ?? '',
+        'lines': lines,
+      },
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
+  Future<Map<String, dynamic>> addMenuDevelopmentTrial(
+    String id, {
+    double? doseGram,
+    double? waterMl,
+    double? brewTempC,
+    int? brewSeconds,
     String? grindSetting,
-    double? brewSeconds,
-    List<String> modifierCodes = const [],
-    String? sessionId,
+    int? servingMl,
+    required int score,
     String? notes,
   }) async {
     final response = await _dio.post<Map<String, dynamic>>(
-      '/api/v1/brew/samples',
+      '/api/v1/development/${Uri.encodeComponent(id)}/trials',
       data: {
-        'menuItemId': menuItemId,
-        'beanItemId': beanItemId,
-        'doseGram': doseGram,
-        'yieldMl': yieldMl,
-        'servingMl': servingMl,
+        if (doseGram != null) 'doseGram': doseGram,
+        if (waterMl != null) 'waterMl': waterMl,
+        if (brewTempC != null) 'brewTempC': brewTempC,
+        if (brewSeconds != null) 'brewSeconds': brewSeconds,
         if (grindSetting != null && grindSetting.trim().isNotEmpty)
           'grindSetting': grindSetting.trim(),
-        if (brewSeconds != null) 'brewSeconds': brewSeconds,
-        if (modifierCodes.isNotEmpty) 'modifierCodes': modifierCodes,
-        if (sessionId != null && sessionId.trim().isNotEmpty)
-          'sessionId': sessionId.trim(),
+        if (servingMl != null) 'servingMl': servingMl,
+        'score': score,
         if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
       },
       options: _authOptions(),
@@ -480,20 +524,39 @@ class PosApiClient {
     return response.data!;
   }
 
-  Future<Map<String, dynamic>> submitBrewRating(
-    String sampleId, {
-    required int score,
-    String? notes,
-  }) async {
+  Future<Map<String, dynamic>> submitMenuDevelopment(String id) async {
     final response = await _dio.post<Map<String, dynamic>>(
-      '/api/v1/brew/samples/${Uri.encodeComponent(sampleId)}/ratings',
-      data: {
-        'score': score,
-        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
-      },
+      '/api/v1/development/${Uri.encodeComponent(id)}/submit',
       options: _authOptions(),
     );
     return response.data!;
+  }
+
+  Future<Map<String, dynamic>> approveMenuDevelopment(String id) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/development/${Uri.encodeComponent(id)}/approve',
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
+  Future<Map<String, dynamic>> rejectMenuDevelopment(
+    String id, {
+    required String reason,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/development/${Uri.encodeComponent(id)}/reject',
+      data: {'reason': reason.trim()},
+      options: _authOptions(),
+    );
+    return response.data!;
+  }
+
+  Future<void> deleteMenuDevelopment(String id) async {
+    await _dio.delete<void>(
+      '/api/v1/development/${Uri.encodeComponent(id)}',
+      options: _authOptions(),
+    );
   }
 
   Future<List<Map<String, dynamic>>> fetchInventoryItems() async {

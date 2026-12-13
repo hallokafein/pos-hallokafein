@@ -17,6 +17,7 @@ import 'dashboard_kpi_cards.dart';
 import 'dashboard_prediction_card.dart';
 import 'dashboard_revenue_chart.dart';
 import 'pos_api_client.dart';
+import 'report_sections.dart';
 import 'revenue_target.dart';
 
 /// Ringkasan dashboard dengan pemilih rentang. Omzet, transaksi, rata-rata,
@@ -40,6 +41,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   bool _failed = false;
   int _windowDays = 1;
   int _hourWindow = 7;
+  // Kategori kartu yang tampil pada layar ponsel: 0 penjualan, 1 menu,
+  // 2 operasional. Layar lebar menampilkan semuanya dalam dua kolom.
+  int _section = 0;
   String _today = '';
 
   List<Map<String, dynamic>> _rows = const [];
@@ -396,6 +400,39 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ],
             )
           else ...[
+            if (width < 700) ...[
+              ReportSectionChips(
+                labels: const ['Penjualan', 'Menu', 'Operasional'],
+                selected: _section,
+                onSelected: (index) => setState(() => _section = index),
+              ),
+              const SizedBox(height: 12),
+            ],
+            for (final card in width < 700
+                ? _cardsFor(_section, kpi, compact)
+                : [
+                    for (var section = 0; section < 3; section++)
+                      ..._cardsFor(section, kpi, compact),
+                  ])
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: card,
+              ),
+          ],
+        ],
+      ]),
+    );
+  }
+
+  /// Kartu untuk satu kategori. Layar ponsel menampilkan satu kategori,
+  /// layar lebar menampilkan semuanya.
+  List<Widget> _cardsFor(int section, DashboardKpi kpi, bool compact) =>
+      switch (section) {
+        1 => [
+            MenuCard(menus: topMenus(_menus), compact: compact),
+            PaymentCard(shares: _paymentShares, compact: compact),
+          ],
+        2 => [
             AttentionCard(
               items: buildAttentionItems(
                 restockSuggestions: _restock,
@@ -406,9 +443,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   ? null
                   : (target) => widget.onOpenTab!(attentionTabLabel(target)),
             ),
-            const SizedBox(height: 12),
+            StockCard(items: _restock, compact: compact),
+            AnomalyCard(
+              items: salesAnomalies(_rows, today: _today),
+              compact: compact,
+            ),
+            PredictionCard(
+              forecast: menuForecast(_forecast),
+              reason: forecastEmptyReason(_forecast),
+              compact: compact,
+            ),
+          ],
+        _ => [
             RevenueChartCard(series: kpi.revenueSeries, compact: compact),
-            const SizedBox(height: 12),
             HoursCard(
               totals: hourTotals(
                 _hourly,
@@ -419,35 +466,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               onChanged: (days) => setState(() => _hourWindow = days),
               compact: compact,
             ),
-            const SizedBox(height: 12),
             WeekdayCard(
               bars: _weekdayBars,
               busiest: busiestWeekday(_weekdayBars),
               quietest: quietestWeekday(_weekdayBars),
               compact: compact,
             ),
-            const SizedBox(height: 12),
-            StockCard(items: _restock, compact: compact),
-            const SizedBox(height: 12),
-            MenuCard(menus: topMenus(_menus), compact: compact),
-            const SizedBox(height: 12),
-            PredictionCard(
-              forecast: menuForecast(_forecast),
-              reason: forecastEmptyReason(_forecast),
-              compact: compact,
-            ),
-            const SizedBox(height: 12),
-            PaymentCard(shares: _paymentShares, compact: compact),
-            const SizedBox(height: 12),
-            AnomalyCard(
-              items: salesAnomalies(_rows, today: _today),
-              compact: compact,
-            ),
           ],
-        ],
-      ]),
-    );
-  }
+      };
 }
 
 /// Dua kolom tetap: kiri 58%, kanan 42%, celah 12 px. Tiap kolom bertumpuk

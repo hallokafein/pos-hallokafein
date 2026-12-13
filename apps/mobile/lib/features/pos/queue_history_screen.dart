@@ -22,6 +22,7 @@ import 'pos_api_client.dart';
 import 'pos_controller.dart';
 import 'pos_session.dart';
 import 'pos_models.dart';
+import 'report_sections.dart';
 
 class QueueScreen extends ConsumerWidget {
   const QueueScreen({super.key});
@@ -2296,42 +2297,58 @@ class _SalesReportTab extends StatelessWidget {
                               label: const Text('Coba lagi')),
                         ]),
                       ),
-                    if (summary != null)
-                      _LedgerSummaryPanel(
-                        summary: summary,
-                        payments: payments,
-                      ),
-                    if (operational != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 18),
-                        child: _SalesTrend(
-                          data: operational,
-                          owner: ownerData != null,
-                          periodLabel: periodLabel,
-                        ),
-                      ),
-                    if (analyticsRequest != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 18),
-                        child: _AnalyticsSection(future: analyticsRequest!),
-                      ),
-                    if (ownerData != null) ...[
-                      const SizedBox(height: 18),
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: const BoxDecoration(
-                          color: AppPalette.surface,
-                          border: Border(
-                            top: BorderSide(
-                                color: AppPalette.roastDeep, width: 2),
-                            bottom: BorderSide(color: AppPalette.line),
-                            left: BorderSide(color: AppPalette.line),
-                            right: BorderSide(color: AppPalette.line),
+                    ReportSections(
+                      sections: [
+                        if (summary != null)
+                          ReportSection(
+                            label: 'Ringkasan',
+                            child: _LedgerSummaryPanel(
+                              summary: summary,
+                              payments: payments,
+                            ),
                           ),
-                        ),
-                        child: _OwnerSalesAnalysis(data: ownerData),
-                      ),
-                    ],
+                        if (operational != null || analyticsRequest != null)
+                          ReportSection(
+                            label: 'Tren',
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (operational != null)
+                                  _SalesTrend(
+                                    data: operational,
+                                    owner: ownerData != null,
+                                    periodLabel: periodLabel,
+                                  ),
+                                if (analyticsRequest != null)
+                                  Padding(
+                                    padding: EdgeInsets.only(
+                                        top: operational != null ? 18 : 0),
+                                    child: _AnalyticsSection(
+                                        future: analyticsRequest!),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        if (ownerData != null)
+                          ReportSection(
+                            label: 'Analisis',
+                            child: Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: const BoxDecoration(
+                                color: AppPalette.surface,
+                                border: Border(
+                                  top: BorderSide(
+                                      color: AppPalette.roastDeep, width: 2),
+                                  bottom: BorderSide(color: AppPalette.line),
+                                  left: BorderSide(color: AppPalette.line),
+                                  right: BorderSide(color: AppPalette.line),
+                                ),
+                              ),
+                              child: _OwnerSalesAnalysis(data: ownerData),
+                            ),
+                          ),
+                      ],
+                    ),
                     const SizedBox(height: 12),
                     Row(
                       children: [

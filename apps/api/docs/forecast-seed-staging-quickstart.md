@@ -80,11 +80,11 @@ Keluaran yang diharapkan (angka dapat sedikit berbeda):
 
 ```text
 Seed skenario selesai.
-Transaksi  : 2424 order, 4661 order line, 5538 unit menu
-Katalog    : 8 bahan, 7 menu aktif dengan resep
-Warehouse  : 4661 baris penjualan dan 20579 gerakan stok
+Transaksi  : 3677 order, 6036 order line, 8763 unit menu
+Katalog    : 16 bahan, 13 menu aktif dengan resep
+Warehouse  : 6036 baris penjualan dan 30004 gerakan stok
 Bahan untuk Forecast (inventoryItemId):
-  DEMO-SCN-BEANS   GRAM        <UUID>  Biji Kopi House Blend
+  DEMO-SCN-BEANS   GRAM        <UUID>  Biji Kopi Arabika Gayo 1 kg
   ...
 ```
 

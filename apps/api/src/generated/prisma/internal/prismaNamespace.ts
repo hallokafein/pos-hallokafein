@@ -438,8 +438,9 @@ export const ModelName = {
   MonthlyStocktake: 'MonthlyStocktake',
   MonthlyStocktakeLine: 'MonthlyStocktakeLine',
   MonthlyStocktakeEvent: 'MonthlyStocktakeEvent',
-  BrewSample: 'BrewSample',
-  BrewRating: 'BrewRating',
+  MenuDevelopment: 'MenuDevelopment',
+  MenuDevelopmentLine: 'MenuDevelopmentLine',
+  MenuDevelopmentTrial: 'MenuDevelopmentTrial',
   OutletRevenueTarget: 'OutletRevenueTarget',
   OutletBusinessHour: 'OutletBusinessHour'
 } as const
@@ -457,7 +458,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "outlet" | "user" | "menuItem" | "modifierGroup" | "modifierOption" | "menuModifierGroup" | "menuModifierGroupOption" | "authSession" | "order" | "discountPreset" | "discountPresetMenu" | "orderFinancialEvent" | "orderLine" | "orderStatusEvent" | "inventoryItem" | "inventoryPackageLot" | "openedInventoryPackage" | "brewBase" | "inventoryRecipe" | "recipeLine" | "recipeSizeVariant" | "beanProfile" | "recipeSizeVariantLine" | "recipeComponent" | "menuPriceHistory" | "menuRecipeVersion" | "menuRecipeVersionComponent" | "transactionItemComponent" | "menuAvailabilityEvent" | "holidayCalendar" | "operatingExpense" | "purchaseOrder" | "purchaseOrderItem" | "supplier" | "goodsReceipt" | "goodsReceiptLine" | "inventoryReservation" | "stockMovement" | "monthlyStocktake" | "monthlyStocktakeLine" | "monthlyStocktakeEvent" | "brewSample" | "brewRating" | "outletRevenueTarget" | "outletBusinessHour"
+    modelProps: "outlet" | "user" | "menuItem" | "modifierGroup" | "modifierOption" | "menuModifierGroup" | "menuModifierGroupOption" | "authSession" | "order" | "discountPreset" | "discountPresetMenu" | "orderFinancialEvent" | "orderLine" | "orderStatusEvent" | "inventoryItem" | "inventoryPackageLot" | "openedInventoryPackage" | "brewBase" | "inventoryRecipe" | "recipeLine" | "recipeSizeVariant" | "beanProfile" | "recipeSizeVariantLine" | "recipeComponent" | "menuPriceHistory" | "menuRecipeVersion" | "menuRecipeVersionComponent" | "transactionItemComponent" | "menuAvailabilityEvent" | "holidayCalendar" | "operatingExpense" | "purchaseOrder" | "purchaseOrderItem" | "supplier" | "goodsReceipt" | "goodsReceiptLine" | "inventoryReservation" | "stockMovement" | "monthlyStocktake" | "monthlyStocktakeLine" | "monthlyStocktakeEvent" | "menuDevelopment" | "menuDevelopmentLine" | "menuDevelopmentTrial" | "outletRevenueTarget" | "outletBusinessHour"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3495,151 +3496,225 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    BrewSample: {
-      payload: Prisma.$BrewSamplePayload<ExtArgs>
-      fields: Prisma.BrewSampleFieldRefs
+    MenuDevelopment: {
+      payload: Prisma.$MenuDevelopmentPayload<ExtArgs>
+      fields: Prisma.MenuDevelopmentFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.BrewSampleFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewSamplePayload> | null
+          args: Prisma.MenuDevelopmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.BrewSampleFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewSamplePayload>
+          args: Prisma.MenuDevelopmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentPayload>
         }
         findFirst: {
-          args: Prisma.BrewSampleFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewSamplePayload> | null
+          args: Prisma.MenuDevelopmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.BrewSampleFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewSamplePayload>
+          args: Prisma.MenuDevelopmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentPayload>
         }
         findMany: {
-          args: Prisma.BrewSampleFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewSamplePayload>[]
+          args: Prisma.MenuDevelopmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentPayload>[]
         }
         create: {
-          args: Prisma.BrewSampleCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewSamplePayload>
+          args: Prisma.MenuDevelopmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentPayload>
         }
         createMany: {
-          args: Prisma.BrewSampleCreateManyArgs<ExtArgs>
+          args: Prisma.MenuDevelopmentCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.BrewSampleCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewSamplePayload>[]
+          args: Prisma.MenuDevelopmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentPayload>[]
         }
         delete: {
-          args: Prisma.BrewSampleDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewSamplePayload>
+          args: Prisma.MenuDevelopmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentPayload>
         }
         update: {
-          args: Prisma.BrewSampleUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewSamplePayload>
+          args: Prisma.MenuDevelopmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentPayload>
         }
         deleteMany: {
-          args: Prisma.BrewSampleDeleteManyArgs<ExtArgs>
+          args: Prisma.MenuDevelopmentDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.BrewSampleUpdateManyArgs<ExtArgs>
+          args: Prisma.MenuDevelopmentUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.BrewSampleUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewSamplePayload>[]
+          args: Prisma.MenuDevelopmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentPayload>[]
         }
         upsert: {
-          args: Prisma.BrewSampleUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewSamplePayload>
+          args: Prisma.MenuDevelopmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentPayload>
         }
         aggregate: {
-          args: Prisma.BrewSampleAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateBrewSample>
+          args: Prisma.MenuDevelopmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMenuDevelopment>
         }
         groupBy: {
-          args: Prisma.BrewSampleGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.BrewSampleGroupByOutputType>[]
+          args: Prisma.MenuDevelopmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MenuDevelopmentGroupByOutputType>[]
         }
         count: {
-          args: Prisma.BrewSampleCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.BrewSampleCountAggregateOutputType> | number
+          args: Prisma.MenuDevelopmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MenuDevelopmentCountAggregateOutputType> | number
         }
       }
     }
-    BrewRating: {
-      payload: Prisma.$BrewRatingPayload<ExtArgs>
-      fields: Prisma.BrewRatingFieldRefs
+    MenuDevelopmentLine: {
+      payload: Prisma.$MenuDevelopmentLinePayload<ExtArgs>
+      fields: Prisma.MenuDevelopmentLineFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.BrewRatingFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewRatingPayload> | null
+          args: Prisma.MenuDevelopmentLineFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentLinePayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.BrewRatingFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewRatingPayload>
+          args: Prisma.MenuDevelopmentLineFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentLinePayload>
         }
         findFirst: {
-          args: Prisma.BrewRatingFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewRatingPayload> | null
+          args: Prisma.MenuDevelopmentLineFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentLinePayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.BrewRatingFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewRatingPayload>
+          args: Prisma.MenuDevelopmentLineFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentLinePayload>
         }
         findMany: {
-          args: Prisma.BrewRatingFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewRatingPayload>[]
+          args: Prisma.MenuDevelopmentLineFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentLinePayload>[]
         }
         create: {
-          args: Prisma.BrewRatingCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewRatingPayload>
+          args: Prisma.MenuDevelopmentLineCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentLinePayload>
         }
         createMany: {
-          args: Prisma.BrewRatingCreateManyArgs<ExtArgs>
+          args: Prisma.MenuDevelopmentLineCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.BrewRatingCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewRatingPayload>[]
+          args: Prisma.MenuDevelopmentLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentLinePayload>[]
         }
         delete: {
-          args: Prisma.BrewRatingDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewRatingPayload>
+          args: Prisma.MenuDevelopmentLineDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentLinePayload>
         }
         update: {
-          args: Prisma.BrewRatingUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewRatingPayload>
+          args: Prisma.MenuDevelopmentLineUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentLinePayload>
         }
         deleteMany: {
-          args: Prisma.BrewRatingDeleteManyArgs<ExtArgs>
+          args: Prisma.MenuDevelopmentLineDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.BrewRatingUpdateManyArgs<ExtArgs>
+          args: Prisma.MenuDevelopmentLineUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.BrewRatingUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewRatingPayload>[]
+          args: Prisma.MenuDevelopmentLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentLinePayload>[]
         }
         upsert: {
-          args: Prisma.BrewRatingUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrewRatingPayload>
+          args: Prisma.MenuDevelopmentLineUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentLinePayload>
         }
         aggregate: {
-          args: Prisma.BrewRatingAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateBrewRating>
+          args: Prisma.MenuDevelopmentLineAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMenuDevelopmentLine>
         }
         groupBy: {
-          args: Prisma.BrewRatingGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.BrewRatingGroupByOutputType>[]
+          args: Prisma.MenuDevelopmentLineGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MenuDevelopmentLineGroupByOutputType>[]
         }
         count: {
-          args: Prisma.BrewRatingCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.BrewRatingCountAggregateOutputType> | number
+          args: Prisma.MenuDevelopmentLineCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MenuDevelopmentLineCountAggregateOutputType> | number
+        }
+      }
+    }
+    MenuDevelopmentTrial: {
+      payload: Prisma.$MenuDevelopmentTrialPayload<ExtArgs>
+      fields: Prisma.MenuDevelopmentTrialFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MenuDevelopmentTrialFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentTrialPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MenuDevelopmentTrialFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentTrialPayload>
+        }
+        findFirst: {
+          args: Prisma.MenuDevelopmentTrialFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentTrialPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MenuDevelopmentTrialFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentTrialPayload>
+        }
+        findMany: {
+          args: Prisma.MenuDevelopmentTrialFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentTrialPayload>[]
+        }
+        create: {
+          args: Prisma.MenuDevelopmentTrialCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentTrialPayload>
+        }
+        createMany: {
+          args: Prisma.MenuDevelopmentTrialCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MenuDevelopmentTrialCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentTrialPayload>[]
+        }
+        delete: {
+          args: Prisma.MenuDevelopmentTrialDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentTrialPayload>
+        }
+        update: {
+          args: Prisma.MenuDevelopmentTrialUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentTrialPayload>
+        }
+        deleteMany: {
+          args: Prisma.MenuDevelopmentTrialDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MenuDevelopmentTrialUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MenuDevelopmentTrialUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentTrialPayload>[]
+        }
+        upsert: {
+          args: Prisma.MenuDevelopmentTrialUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MenuDevelopmentTrialPayload>
+        }
+        aggregate: {
+          args: Prisma.MenuDevelopmentTrialAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMenuDevelopmentTrial>
+        }
+        groupBy: {
+          args: Prisma.MenuDevelopmentTrialGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MenuDevelopmentTrialGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MenuDevelopmentTrialCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MenuDevelopmentTrialCountAggregateOutputType> | number
         }
       }
     }
@@ -4527,23 +4602,52 @@ export const MonthlyStocktakeEventScalarFieldEnum = {
 export type MonthlyStocktakeEventScalarFieldEnum = (typeof MonthlyStocktakeEventScalarFieldEnum)[keyof typeof MonthlyStocktakeEventScalarFieldEnum]
 
 
-export const BrewSampleScalarFieldEnum = {
+export const MenuDevelopmentScalarFieldEnum = {
   id: 'id',
   outletId: 'outletId',
+  name: 'name',
+  category: 'category',
+  description: 'description',
+  targetMarginPercent: 'targetMarginPercent',
+  status: 'status',
+  notes: 'notes',
+  decisionNote: 'decisionNote',
   menuItemId: 'menuItemId',
-  beanItemId: 'beanItemId',
-  beanSpecies: 'beanSpecies',
-  roastLevel: 'roastLevel',
+  createdById: 'createdById',
+  approvedById: 'approvedById',
+  approvedAt: 'approvedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MenuDevelopmentScalarFieldEnum = (typeof MenuDevelopmentScalarFieldEnum)[keyof typeof MenuDevelopmentScalarFieldEnum]
+
+
+export const MenuDevelopmentLineScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  developmentId: 'developmentId',
+  inventoryItemId: 'inventoryItemId',
+  quantity: 'quantity',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MenuDevelopmentLineScalarFieldEnum = (typeof MenuDevelopmentLineScalarFieldEnum)[keyof typeof MenuDevelopmentLineScalarFieldEnum]
+
+
+export const MenuDevelopmentTrialScalarFieldEnum = {
+  id: 'id',
+  outletId: 'outletId',
+  developmentId: 'developmentId',
   doseGram: 'doseGram',
-  yieldMl: 'yieldMl',
-  ratio: 'ratio',
-  shotCount: 'shotCount',
-  servingMl: 'servingMl',
-  grindSetting: 'grindSetting',
+  waterMl: 'waterMl',
+  brewTempC: 'brewTempC',
   brewSeconds: 'brewSeconds',
-  modifierCodes: 'modifierCodes',
-  tdsPercent: 'tdsPercent',
-  sessionId: 'sessionId',
+  grindSetting: 'grindSetting',
+  servingMl: 'servingMl',
+  ratio: 'ratio',
+  score: 'score',
   notes: 'notes',
   brewedAt: 'brewedAt',
   createdById: 'createdById',
@@ -4551,21 +4655,7 @@ export const BrewSampleScalarFieldEnum = {
   updatedAt: 'updatedAt'
 } as const
 
-export type BrewSampleScalarFieldEnum = (typeof BrewSampleScalarFieldEnum)[keyof typeof BrewSampleScalarFieldEnum]
-
-
-export const BrewRatingScalarFieldEnum = {
-  id: 'id',
-  outletId: 'outletId',
-  brewSampleId: 'brewSampleId',
-  panelistId: 'panelistId',
-  score: 'score',
-  notes: 'notes',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type BrewRatingScalarFieldEnum = (typeof BrewRatingScalarFieldEnum)[keyof typeof BrewRatingScalarFieldEnum]
+export type MenuDevelopmentTrialScalarFieldEnum = (typeof MenuDevelopmentTrialScalarFieldEnum)[keyof typeof MenuDevelopmentTrialScalarFieldEnum]
 
 
 export const OutletRevenueTargetScalarFieldEnum = {
@@ -5033,6 +5123,20 @@ export type ListEnumStocktakeEventTypeFieldRefInput<$PrismaModel> = FieldRefInpu
 
 
 /**
+ * Reference to a field of type 'MenuDevelopmentStatus'
+ */
+export type EnumMenuDevelopmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MenuDevelopmentStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'MenuDevelopmentStatus[]'
+ */
+export type ListEnumMenuDevelopmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MenuDevelopmentStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -5237,8 +5341,9 @@ export type GlobalOmitConfig = {
   monthlyStocktake?: Prisma.MonthlyStocktakeOmit
   monthlyStocktakeLine?: Prisma.MonthlyStocktakeLineOmit
   monthlyStocktakeEvent?: Prisma.MonthlyStocktakeEventOmit
-  brewSample?: Prisma.BrewSampleOmit
-  brewRating?: Prisma.BrewRatingOmit
+  menuDevelopment?: Prisma.MenuDevelopmentOmit
+  menuDevelopmentLine?: Prisma.MenuDevelopmentLineOmit
+  menuDevelopmentTrial?: Prisma.MenuDevelopmentTrialOmit
   outletRevenueTarget?: Prisma.OutletRevenueTargetOmit
   outletBusinessHour?: Prisma.OutletBusinessHourOmit
 }

@@ -386,7 +386,7 @@ export type InventoryItemWhereInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentListRelationFilter
   transactionComponents?: Prisma.TransactionItemComponentListRelationFilter
   packageLots?: Prisma.InventoryPackageLotListRelationFilter
-  brewSamples?: Prisma.BrewSampleListRelationFilter
+  developmentLines?: Prisma.MenuDevelopmentLineListRelationFilter
   openedPackages?: Prisma.OpenedInventoryPackageListRelationFilter
   reservations?: Prisma.InventoryReservationListRelationFilter
   modifierOptions?: Prisma.ModifierOptionListRelationFilter
@@ -428,7 +428,7 @@ export type InventoryItemOrderByWithRelationInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentOrderByRelationAggregateInput
   transactionComponents?: Prisma.TransactionItemComponentOrderByRelationAggregateInput
   packageLots?: Prisma.InventoryPackageLotOrderByRelationAggregateInput
-  brewSamples?: Prisma.BrewSampleOrderByRelationAggregateInput
+  developmentLines?: Prisma.MenuDevelopmentLineOrderByRelationAggregateInput
   openedPackages?: Prisma.OpenedInventoryPackageOrderByRelationAggregateInput
   reservations?: Prisma.InventoryReservationOrderByRelationAggregateInput
   modifierOptions?: Prisma.ModifierOptionOrderByRelationAggregateInput
@@ -475,7 +475,7 @@ export type InventoryItemWhereUniqueInput = Prisma.AtLeast<{
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentListRelationFilter
   transactionComponents?: Prisma.TransactionItemComponentListRelationFilter
   packageLots?: Prisma.InventoryPackageLotListRelationFilter
-  brewSamples?: Prisma.BrewSampleListRelationFilter
+  developmentLines?: Prisma.MenuDevelopmentLineListRelationFilter
   openedPackages?: Prisma.OpenedInventoryPackageListRelationFilter
   reservations?: Prisma.InventoryReservationListRelationFilter
   modifierOptions?: Prisma.ModifierOptionListRelationFilter
@@ -576,7 +576,7 @@ export type InventoryItemCreateInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
@@ -617,7 +617,7 @@ export type InventoryItemUncheckedCreateInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -658,7 +658,7 @@ export type InventoryItemUpdateInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
@@ -699,7 +699,7 @@ export type InventoryItemUncheckedUpdateInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -1184,18 +1184,18 @@ export type InventoryItemUpdateOneRequiredWithoutMonthlyStocktakeLinesNestedInpu
   update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryItemUpdateToOneWithWhereWithoutMonthlyStocktakeLinesInput, Prisma.InventoryItemUpdateWithoutMonthlyStocktakeLinesInput>, Prisma.InventoryItemUncheckedUpdateWithoutMonthlyStocktakeLinesInput>
 }
 
-export type InventoryItemCreateNestedOneWithoutBrewSamplesInput = {
-  create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutBrewSamplesInput, Prisma.InventoryItemUncheckedCreateWithoutBrewSamplesInput>
-  connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutBrewSamplesInput
+export type InventoryItemCreateNestedOneWithoutDevelopmentLinesInput = {
+  create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutDevelopmentLinesInput, Prisma.InventoryItemUncheckedCreateWithoutDevelopmentLinesInput>
+  connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutDevelopmentLinesInput
   connect?: Prisma.InventoryItemWhereUniqueInput
 }
 
-export type InventoryItemUpdateOneRequiredWithoutBrewSamplesNestedInput = {
-  create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutBrewSamplesInput, Prisma.InventoryItemUncheckedCreateWithoutBrewSamplesInput>
-  connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutBrewSamplesInput
-  upsert?: Prisma.InventoryItemUpsertWithoutBrewSamplesInput
+export type InventoryItemUpdateOneRequiredWithoutDevelopmentLinesNestedInput = {
+  create?: Prisma.XOR<Prisma.InventoryItemCreateWithoutDevelopmentLinesInput, Prisma.InventoryItemUncheckedCreateWithoutDevelopmentLinesInput>
+  connectOrCreate?: Prisma.InventoryItemCreateOrConnectWithoutDevelopmentLinesInput
+  upsert?: Prisma.InventoryItemUpsertWithoutDevelopmentLinesInput
   connect?: Prisma.InventoryItemWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryItemUpdateToOneWithWhereWithoutBrewSamplesInput, Prisma.InventoryItemUpdateWithoutBrewSamplesInput>, Prisma.InventoryItemUncheckedUpdateWithoutBrewSamplesInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InventoryItemUpdateToOneWithWhereWithoutDevelopmentLinesInput, Prisma.InventoryItemUpdateWithoutDevelopmentLinesInput>, Prisma.InventoryItemUncheckedUpdateWithoutDevelopmentLinesInput>
 }
 
 export type InventoryItemCreateWithoutOutletInput = {
@@ -1230,7 +1230,7 @@ export type InventoryItemCreateWithoutOutletInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
@@ -1270,7 +1270,7 @@ export type InventoryItemUncheckedCreateWithoutOutletInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -1366,7 +1366,7 @@ export type InventoryItemCreateWithoutModifierOptionsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
@@ -1406,7 +1406,7 @@ export type InventoryItemUncheckedCreateWithoutModifierOptionsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -1462,7 +1462,7 @@ export type InventoryItemUpdateWithoutModifierOptionsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
@@ -1502,7 +1502,7 @@ export type InventoryItemUncheckedUpdateWithoutModifierOptionsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -1541,7 +1541,7 @@ export type InventoryItemCreateWithoutPackageLotsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemCreateNestedManyWithoutInventoryItemInput
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
@@ -1581,7 +1581,7 @@ export type InventoryItemUncheckedCreateWithoutPackageLotsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedCreateNestedManyWithoutInventoryItemInput
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -1637,7 +1637,7 @@ export type InventoryItemUpdateWithoutPackageLotsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUpdateManyWithoutInventoryItemNestedInput
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
@@ -1677,7 +1677,7 @@ export type InventoryItemUncheckedUpdateWithoutPackageLotsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedUpdateManyWithoutInventoryItemNestedInput
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -1718,7 +1718,7 @@ export type InventoryItemCreateWithoutOpenedPackagesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
@@ -1758,7 +1758,7 @@ export type InventoryItemUncheckedCreateWithoutOpenedPackagesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -1814,7 +1814,7 @@ export type InventoryItemUpdateWithoutOpenedPackagesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
@@ -1854,7 +1854,7 @@ export type InventoryItemUncheckedUpdateWithoutOpenedPackagesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -1893,7 +1893,7 @@ export type InventoryItemCreateWithoutRecipeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
@@ -1933,7 +1933,7 @@ export type InventoryItemUncheckedCreateWithoutRecipeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -1978,7 +1978,7 @@ export type InventoryItemCreateWithoutReplacedRecipeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
@@ -2018,7 +2018,7 @@ export type InventoryItemUncheckedCreateWithoutReplacedRecipeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -2074,7 +2074,7 @@ export type InventoryItemUpdateWithoutRecipeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
@@ -2114,7 +2114,7 @@ export type InventoryItemUncheckedUpdateWithoutRecipeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -2165,7 +2165,7 @@ export type InventoryItemUpdateWithoutReplacedRecipeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
@@ -2205,7 +2205,7 @@ export type InventoryItemUncheckedUpdateWithoutReplacedRecipeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -2246,7 +2246,7 @@ export type InventoryItemCreateWithoutBeanProfileInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
@@ -2286,7 +2286,7 @@ export type InventoryItemUncheckedCreateWithoutBeanProfileInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -2342,7 +2342,7 @@ export type InventoryItemUpdateWithoutBeanProfileInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
@@ -2382,7 +2382,7 @@ export type InventoryItemUncheckedUpdateWithoutBeanProfileInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -2421,7 +2421,7 @@ export type InventoryItemCreateWithoutSizeVariantLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
@@ -2461,7 +2461,7 @@ export type InventoryItemUncheckedCreateWithoutSizeVariantLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -2517,7 +2517,7 @@ export type InventoryItemUpdateWithoutSizeVariantLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
@@ -2557,7 +2557,7 @@ export type InventoryItemUncheckedUpdateWithoutSizeVariantLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -2597,7 +2597,7 @@ export type InventoryItemCreateWithoutRecipeVersionComponentsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
@@ -2637,7 +2637,7 @@ export type InventoryItemUncheckedCreateWithoutRecipeVersionComponentsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -2693,7 +2693,7 @@ export type InventoryItemUpdateWithoutRecipeVersionComponentsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
@@ -2733,7 +2733,7 @@ export type InventoryItemUncheckedUpdateWithoutRecipeVersionComponentsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -2773,7 +2773,7 @@ export type InventoryItemCreateWithoutTransactionComponentsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemCreateNestedManyWithoutInventoryItemInput
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
@@ -2813,7 +2813,7 @@ export type InventoryItemUncheckedCreateWithoutTransactionComponentsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedCreateNestedManyWithoutInventoryItemInput
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -2869,7 +2869,7 @@ export type InventoryItemUpdateWithoutTransactionComponentsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUpdateManyWithoutInventoryItemNestedInput
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
@@ -2909,7 +2909,7 @@ export type InventoryItemUncheckedUpdateWithoutTransactionComponentsInput = {
   purchaseOrderItems?: Prisma.PurchaseOrderItemUncheckedUpdateManyWithoutInventoryItemNestedInput
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -2949,7 +2949,7 @@ export type InventoryItemCreateWithoutPurchaseOrderItemsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
@@ -2989,7 +2989,7 @@ export type InventoryItemUncheckedCreateWithoutPurchaseOrderItemsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -3045,7 +3045,7 @@ export type InventoryItemUpdateWithoutPurchaseOrderItemsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
@@ -3085,7 +3085,7 @@ export type InventoryItemUncheckedUpdateWithoutPurchaseOrderItemsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -3125,7 +3125,7 @@ export type InventoryItemCreateWithoutReceiptLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
@@ -3165,7 +3165,7 @@ export type InventoryItemUncheckedCreateWithoutReceiptLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -3221,7 +3221,7 @@ export type InventoryItemUpdateWithoutReceiptLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
@@ -3261,7 +3261,7 @@ export type InventoryItemUncheckedUpdateWithoutReceiptLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -3302,7 +3302,7 @@ export type InventoryItemCreateWithoutReservationsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineCreateNestedManyWithoutInventoryItemInput
@@ -3342,7 +3342,7 @@ export type InventoryItemUncheckedCreateWithoutReservationsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -3398,7 +3398,7 @@ export type InventoryItemUpdateWithoutReservationsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUpdateManyWithoutInventoryItemNestedInput
@@ -3438,7 +3438,7 @@ export type InventoryItemUncheckedUpdateWithoutReservationsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
   monthlyStocktakeLines?: Prisma.MonthlyStocktakeLineUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -3477,7 +3477,7 @@ export type InventoryItemCreateWithoutMovementsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
@@ -3517,7 +3517,7 @@ export type InventoryItemUncheckedCreateWithoutMovementsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -3573,7 +3573,7 @@ export type InventoryItemUpdateWithoutMovementsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
@@ -3613,7 +3613,7 @@ export type InventoryItemUncheckedUpdateWithoutMovementsInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -3654,7 +3654,7 @@ export type InventoryItemCreateWithoutMonthlyStocktakeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionCreateNestedManyWithoutInventoryItemInput
@@ -3694,7 +3694,7 @@ export type InventoryItemUncheckedCreateWithoutMonthlyStocktakeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedCreateNestedManyWithoutInventoryItemInput
   packageLots?: Prisma.InventoryPackageLotUncheckedCreateNestedManyWithoutInventoryItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutBeanItemInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedCreateNestedManyWithoutInventoryItemInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedCreateNestedManyWithoutInventoryItemInput
   reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutInventoryItemInput
   modifierOptions?: Prisma.ModifierOptionUncheckedCreateNestedManyWithoutInventoryItemInput
@@ -3750,7 +3750,7 @@ export type InventoryItemUpdateWithoutMonthlyStocktakeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
@@ -3790,14 +3790,14 @@ export type InventoryItemUncheckedUpdateWithoutMonthlyStocktakeLinesInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
   beanProfile?: Prisma.BeanProfileUncheckedUpdateOneWithoutInventoryItemNestedInput
 }
 
-export type InventoryItemCreateWithoutBrewSamplesInput = {
+export type InventoryItemCreateWithoutDevelopmentLinesInput = {
   id?: string
   code: string
   name: string
@@ -3837,7 +3837,7 @@ export type InventoryItemCreateWithoutBrewSamplesInput = {
   beanProfile?: Prisma.BeanProfileCreateNestedOneWithoutInventoryItemInput
 }
 
-export type InventoryItemUncheckedCreateWithoutBrewSamplesInput = {
+export type InventoryItemUncheckedCreateWithoutDevelopmentLinesInput = {
   id?: string
   outletId: string
   code: string
@@ -3877,23 +3877,23 @@ export type InventoryItemUncheckedCreateWithoutBrewSamplesInput = {
   beanProfile?: Prisma.BeanProfileUncheckedCreateNestedOneWithoutInventoryItemInput
 }
 
-export type InventoryItemCreateOrConnectWithoutBrewSamplesInput = {
+export type InventoryItemCreateOrConnectWithoutDevelopmentLinesInput = {
   where: Prisma.InventoryItemWhereUniqueInput
-  create: Prisma.XOR<Prisma.InventoryItemCreateWithoutBrewSamplesInput, Prisma.InventoryItemUncheckedCreateWithoutBrewSamplesInput>
+  create: Prisma.XOR<Prisma.InventoryItemCreateWithoutDevelopmentLinesInput, Prisma.InventoryItemUncheckedCreateWithoutDevelopmentLinesInput>
 }
 
-export type InventoryItemUpsertWithoutBrewSamplesInput = {
-  update: Prisma.XOR<Prisma.InventoryItemUpdateWithoutBrewSamplesInput, Prisma.InventoryItemUncheckedUpdateWithoutBrewSamplesInput>
-  create: Prisma.XOR<Prisma.InventoryItemCreateWithoutBrewSamplesInput, Prisma.InventoryItemUncheckedCreateWithoutBrewSamplesInput>
+export type InventoryItemUpsertWithoutDevelopmentLinesInput = {
+  update: Prisma.XOR<Prisma.InventoryItemUpdateWithoutDevelopmentLinesInput, Prisma.InventoryItemUncheckedUpdateWithoutDevelopmentLinesInput>
+  create: Prisma.XOR<Prisma.InventoryItemCreateWithoutDevelopmentLinesInput, Prisma.InventoryItemUncheckedCreateWithoutDevelopmentLinesInput>
   where?: Prisma.InventoryItemWhereInput
 }
 
-export type InventoryItemUpdateToOneWithWhereWithoutBrewSamplesInput = {
+export type InventoryItemUpdateToOneWithWhereWithoutDevelopmentLinesInput = {
   where?: Prisma.InventoryItemWhereInput
-  data: Prisma.XOR<Prisma.InventoryItemUpdateWithoutBrewSamplesInput, Prisma.InventoryItemUncheckedUpdateWithoutBrewSamplesInput>
+  data: Prisma.XOR<Prisma.InventoryItemUpdateWithoutDevelopmentLinesInput, Prisma.InventoryItemUncheckedUpdateWithoutDevelopmentLinesInput>
 }
 
-export type InventoryItemUpdateWithoutBrewSamplesInput = {
+export type InventoryItemUpdateWithoutDevelopmentLinesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3933,7 +3933,7 @@ export type InventoryItemUpdateWithoutBrewSamplesInput = {
   beanProfile?: Prisma.BeanProfileUpdateOneWithoutInventoryItemNestedInput
 }
 
-export type InventoryItemUncheckedUpdateWithoutBrewSamplesInput = {
+export type InventoryItemUncheckedUpdateWithoutDevelopmentLinesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   outletId?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4030,7 +4030,7 @@ export type InventoryItemUpdateWithoutOutletInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUpdateManyWithoutInventoryItemNestedInput
@@ -4070,7 +4070,7 @@ export type InventoryItemUncheckedUpdateWithoutOutletInput = {
   recipeVersionComponents?: Prisma.MenuRecipeVersionComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   transactionComponents?: Prisma.TransactionItemComponentUncheckedUpdateManyWithoutInventoryItemNestedInput
   packageLots?: Prisma.InventoryPackageLotUncheckedUpdateManyWithoutInventoryItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutBeanItemNestedInput
+  developmentLines?: Prisma.MenuDevelopmentLineUncheckedUpdateManyWithoutInventoryItemNestedInput
   openedPackages?: Prisma.OpenedInventoryPackageUncheckedUpdateManyWithoutInventoryItemNestedInput
   reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutInventoryItemNestedInput
   modifierOptions?: Prisma.ModifierOptionUncheckedUpdateManyWithoutInventoryItemNestedInput
@@ -4118,7 +4118,7 @@ export type InventoryItemCountOutputType = {
   recipeVersionComponents: number
   transactionComponents: number
   packageLots: number
-  brewSamples: number
+  developmentLines: number
   openedPackages: number
   reservations: number
   modifierOptions: number
@@ -4135,7 +4135,7 @@ export type InventoryItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Ext
   recipeVersionComponents?: boolean | InventoryItemCountOutputTypeCountRecipeVersionComponentsArgs
   transactionComponents?: boolean | InventoryItemCountOutputTypeCountTransactionComponentsArgs
   packageLots?: boolean | InventoryItemCountOutputTypeCountPackageLotsArgs
-  brewSamples?: boolean | InventoryItemCountOutputTypeCountBrewSamplesArgs
+  developmentLines?: boolean | InventoryItemCountOutputTypeCountDevelopmentLinesArgs
   openedPackages?: boolean | InventoryItemCountOutputTypeCountOpenedPackagesArgs
   reservations?: boolean | InventoryItemCountOutputTypeCountReservationsArgs
   modifierOptions?: boolean | InventoryItemCountOutputTypeCountModifierOptionsArgs
@@ -4218,8 +4218,8 @@ export type InventoryItemCountOutputTypeCountPackageLotsArgs<ExtArgs extends run
 /**
  * InventoryItemCountOutputType without action
  */
-export type InventoryItemCountOutputTypeCountBrewSamplesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.BrewSampleWhereInput
+export type InventoryItemCountOutputTypeCountDevelopmentLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MenuDevelopmentLineWhereInput
 }
 
 /**
@@ -4285,7 +4285,7 @@ export type InventoryItemSelect<ExtArgs extends runtime.Types.Extensions.Interna
   recipeVersionComponents?: boolean | Prisma.InventoryItem$recipeVersionComponentsArgs<ExtArgs>
   transactionComponents?: boolean | Prisma.InventoryItem$transactionComponentsArgs<ExtArgs>
   packageLots?: boolean | Prisma.InventoryItem$packageLotsArgs<ExtArgs>
-  brewSamples?: boolean | Prisma.InventoryItem$brewSamplesArgs<ExtArgs>
+  developmentLines?: boolean | Prisma.InventoryItem$developmentLinesArgs<ExtArgs>
   openedPackages?: boolean | Prisma.InventoryItem$openedPackagesArgs<ExtArgs>
   reservations?: boolean | Prisma.InventoryItem$reservationsArgs<ExtArgs>
   modifierOptions?: boolean | Prisma.InventoryItem$modifierOptionsArgs<ExtArgs>
@@ -4386,7 +4386,7 @@ export type InventoryItemInclude<ExtArgs extends runtime.Types.Extensions.Intern
   recipeVersionComponents?: boolean | Prisma.InventoryItem$recipeVersionComponentsArgs<ExtArgs>
   transactionComponents?: boolean | Prisma.InventoryItem$transactionComponentsArgs<ExtArgs>
   packageLots?: boolean | Prisma.InventoryItem$packageLotsArgs<ExtArgs>
-  brewSamples?: boolean | Prisma.InventoryItem$brewSamplesArgs<ExtArgs>
+  developmentLines?: boolean | Prisma.InventoryItem$developmentLinesArgs<ExtArgs>
   openedPackages?: boolean | Prisma.InventoryItem$openedPackagesArgs<ExtArgs>
   reservations?: boolean | Prisma.InventoryItem$reservationsArgs<ExtArgs>
   modifierOptions?: boolean | Prisma.InventoryItem$modifierOptionsArgs<ExtArgs>
@@ -4414,7 +4414,7 @@ export type $InventoryItemPayload<ExtArgs extends runtime.Types.Extensions.Inter
     recipeVersionComponents: Prisma.$MenuRecipeVersionComponentPayload<ExtArgs>[]
     transactionComponents: Prisma.$TransactionItemComponentPayload<ExtArgs>[]
     packageLots: Prisma.$InventoryPackageLotPayload<ExtArgs>[]
-    brewSamples: Prisma.$BrewSamplePayload<ExtArgs>[]
+    developmentLines: Prisma.$MenuDevelopmentLinePayload<ExtArgs>[]
     openedPackages: Prisma.$OpenedInventoryPackagePayload<ExtArgs>[]
     reservations: Prisma.$InventoryReservationPayload<ExtArgs>[]
     modifierOptions: Prisma.$ModifierOptionPayload<ExtArgs>[]
@@ -4849,7 +4849,7 @@ export interface Prisma__InventoryItemClient<T, Null = never, ExtArgs extends ru
   recipeVersionComponents<T extends Prisma.InventoryItem$recipeVersionComponentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$recipeVersionComponentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MenuRecipeVersionComponentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   transactionComponents<T extends Prisma.InventoryItem$transactionComponentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$transactionComponentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransactionItemComponentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   packageLots<T extends Prisma.InventoryItem$packageLotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$packageLotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryPackageLotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  brewSamples<T extends Prisma.InventoryItem$brewSamplesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$brewSamplesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BrewSamplePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  developmentLines<T extends Prisma.InventoryItem$developmentLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$developmentLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MenuDevelopmentLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   openedPackages<T extends Prisma.InventoryItem$openedPackagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$openedPackagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OpenedInventoryPackagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reservations<T extends Prisma.InventoryItem$reservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$reservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   modifierOptions<T extends Prisma.InventoryItem$modifierOptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.InventoryItem$modifierOptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ModifierOptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -5524,27 +5524,27 @@ export type InventoryItem$packageLotsArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 /**
- * InventoryItem.brewSamples
+ * InventoryItem.developmentLines
  */
-export type InventoryItem$brewSamplesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type InventoryItem$developmentLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the BrewSample
+   * Select specific fields to fetch from the MenuDevelopmentLine
    */
-  select?: Prisma.BrewSampleSelect<ExtArgs> | null
+  select?: Prisma.MenuDevelopmentLineSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the BrewSample
+   * Omit specific fields from the MenuDevelopmentLine
    */
-  omit?: Prisma.BrewSampleOmit<ExtArgs> | null
+  omit?: Prisma.MenuDevelopmentLineOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.BrewSampleInclude<ExtArgs> | null
-  where?: Prisma.BrewSampleWhereInput
-  orderBy?: Prisma.BrewSampleOrderByWithRelationInput | Prisma.BrewSampleOrderByWithRelationInput[]
-  cursor?: Prisma.BrewSampleWhereUniqueInput
+  include?: Prisma.MenuDevelopmentLineInclude<ExtArgs> | null
+  where?: Prisma.MenuDevelopmentLineWhereInput
+  orderBy?: Prisma.MenuDevelopmentLineOrderByWithRelationInput | Prisma.MenuDevelopmentLineOrderByWithRelationInput[]
+  cursor?: Prisma.MenuDevelopmentLineWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.BrewSampleScalarFieldEnum | Prisma.BrewSampleScalarFieldEnum[]
+  distinct?: Prisma.MenuDevelopmentLineScalarFieldEnum | Prisma.MenuDevelopmentLineScalarFieldEnum[]
 }
 
 /**

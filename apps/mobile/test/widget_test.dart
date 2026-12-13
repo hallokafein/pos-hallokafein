@@ -805,6 +805,8 @@ void main() {
     await tester.tap(find.text('Penjualan'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 20));
+    await tester.tap(find.text('Analisis'));
+    await tester.pumpAndSettle();
     expect(find.text('Ringkasan keuangan'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('bi-period-last7Days')));
     await tester.pumpAndSettle();
@@ -980,8 +982,11 @@ void main() {
       'allHistory': false,
       'ownerAnalysis': false,
     });
-    expect(find.byKey(const ValueKey('sales-trend-chart')), findsOneWidget);
     expect(find.text('7 transaksi tercatat'), findsOneWidget);
+
+    await tester.tap(find.text('Tren'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('sales-trend-chart')), findsOneWidget);
     expect(find.textContaining('Tren penjualan harian'), findsOneWidget);
     expect(find.text('Menu terjual'), findsOneWidget);
     // Label menu diberi nomor urut di depannya, misalnya `01  Latte`.
@@ -1997,6 +2002,17 @@ class _WidgetOwnerReportApi extends PosApiClient {
     bool ownerAnalysis = false,
   }) async =>
       _report(ownerAnalysis);
+
+  @override
+  Future<Map<String, dynamic>> fetchAnalyticsReport({
+    required String from,
+    required String to,
+  }) async => {
+        'salesDaily': const [],
+        'stockConsumption': const [],
+        'menuMonthly': const [],
+        'freshness': {'loadedThrough': '2026-10-07T03:00:00.000Z'},
+      };
 
   Map<String, dynamic> _report(bool includeOwner) => {
         'period': {

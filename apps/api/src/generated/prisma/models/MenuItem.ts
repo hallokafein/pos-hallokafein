@@ -326,7 +326,7 @@ export type MenuItemWhereInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantListRelationFilter
   recipeLines?: Prisma.RecipeLineListRelationFilter
   orderLines?: Prisma.OrderLineListRelationFilter
-  brewSamples?: Prisma.BrewSampleListRelationFilter
+  menuDevelopment?: Prisma.XOR<Prisma.MenuDevelopmentNullableScalarRelationFilter, Prisma.MenuDevelopmentWhereInput> | null
   discountPresets?: Prisma.DiscountPresetMenuListRelationFilter
   priceHistory?: Prisma.MenuPriceHistoryListRelationFilter
   recipeVersions?: Prisma.MenuRecipeVersionListRelationFilter
@@ -357,7 +357,7 @@ export type MenuItemOrderByWithRelationInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantOrderByRelationAggregateInput
   recipeLines?: Prisma.RecipeLineOrderByRelationAggregateInput
   orderLines?: Prisma.OrderLineOrderByRelationAggregateInput
-  brewSamples?: Prisma.BrewSampleOrderByRelationAggregateInput
+  menuDevelopment?: Prisma.MenuDevelopmentOrderByWithRelationInput
   discountPresets?: Prisma.DiscountPresetMenuOrderByRelationAggregateInput
   priceHistory?: Prisma.MenuPriceHistoryOrderByRelationAggregateInput
   recipeVersions?: Prisma.MenuRecipeVersionOrderByRelationAggregateInput
@@ -393,7 +393,7 @@ export type MenuItemWhereUniqueInput = Prisma.AtLeast<{
   recipeSizeVariants?: Prisma.RecipeSizeVariantListRelationFilter
   recipeLines?: Prisma.RecipeLineListRelationFilter
   orderLines?: Prisma.OrderLineListRelationFilter
-  brewSamples?: Prisma.BrewSampleListRelationFilter
+  menuDevelopment?: Prisma.XOR<Prisma.MenuDevelopmentNullableScalarRelationFilter, Prisma.MenuDevelopmentWhereInput> | null
   discountPresets?: Prisma.DiscountPresetMenuListRelationFilter
   priceHistory?: Prisma.MenuPriceHistoryListRelationFilter
   recipeVersions?: Prisma.MenuRecipeVersionListRelationFilter
@@ -471,7 +471,7 @@ export type MenuItemCreateInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuCreateNestedManyWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionCreateNestedManyWithoutMenuItemInput
@@ -501,7 +501,7 @@ export type MenuItemUncheckedCreateInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineUncheckedCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedCreateNestedManyWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedCreateNestedManyWithoutMenuItemInput
@@ -531,7 +531,7 @@ export type MenuItemUpdateInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUpdateManyWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUpdateManyWithoutMenuItemNestedInput
@@ -561,7 +561,7 @@ export type MenuItemUncheckedUpdateInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUncheckedUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedUpdateManyWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedUpdateManyWithoutMenuItemNestedInput
@@ -935,18 +935,20 @@ export type MenuItemUpdateOneRequiredWithoutAvailabilityEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MenuItemUpdateToOneWithWhereWithoutAvailabilityEventsInput, Prisma.MenuItemUpdateWithoutAvailabilityEventsInput>, Prisma.MenuItemUncheckedUpdateWithoutAvailabilityEventsInput>
 }
 
-export type MenuItemCreateNestedOneWithoutBrewSamplesInput = {
-  create?: Prisma.XOR<Prisma.MenuItemCreateWithoutBrewSamplesInput, Prisma.MenuItemUncheckedCreateWithoutBrewSamplesInput>
-  connectOrCreate?: Prisma.MenuItemCreateOrConnectWithoutBrewSamplesInput
+export type MenuItemCreateNestedOneWithoutMenuDevelopmentInput = {
+  create?: Prisma.XOR<Prisma.MenuItemCreateWithoutMenuDevelopmentInput, Prisma.MenuItemUncheckedCreateWithoutMenuDevelopmentInput>
+  connectOrCreate?: Prisma.MenuItemCreateOrConnectWithoutMenuDevelopmentInput
   connect?: Prisma.MenuItemWhereUniqueInput
 }
 
-export type MenuItemUpdateOneRequiredWithoutBrewSamplesNestedInput = {
-  create?: Prisma.XOR<Prisma.MenuItemCreateWithoutBrewSamplesInput, Prisma.MenuItemUncheckedCreateWithoutBrewSamplesInput>
-  connectOrCreate?: Prisma.MenuItemCreateOrConnectWithoutBrewSamplesInput
-  upsert?: Prisma.MenuItemUpsertWithoutBrewSamplesInput
+export type MenuItemUpdateOneWithoutMenuDevelopmentNestedInput = {
+  create?: Prisma.XOR<Prisma.MenuItemCreateWithoutMenuDevelopmentInput, Prisma.MenuItemUncheckedCreateWithoutMenuDevelopmentInput>
+  connectOrCreate?: Prisma.MenuItemCreateOrConnectWithoutMenuDevelopmentInput
+  upsert?: Prisma.MenuItemUpsertWithoutMenuDevelopmentInput
+  disconnect?: Prisma.MenuItemWhereInput | boolean
+  delete?: Prisma.MenuItemWhereInput | boolean
   connect?: Prisma.MenuItemWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.MenuItemUpdateToOneWithWhereWithoutBrewSamplesInput, Prisma.MenuItemUpdateWithoutBrewSamplesInput>, Prisma.MenuItemUncheckedUpdateWithoutBrewSamplesInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MenuItemUpdateToOneWithWhereWithoutMenuDevelopmentInput, Prisma.MenuItemUpdateWithoutMenuDevelopmentInput>, Prisma.MenuItemUncheckedUpdateWithoutMenuDevelopmentInput>
 }
 
 export type MenuItemCreateWithoutOutletInput = {
@@ -971,7 +973,7 @@ export type MenuItemCreateWithoutOutletInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuCreateNestedManyWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionCreateNestedManyWithoutMenuItemInput
@@ -1000,7 +1002,7 @@ export type MenuItemUncheckedCreateWithoutOutletInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineUncheckedCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedCreateNestedManyWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedCreateNestedManyWithoutMenuItemInput
@@ -1078,7 +1080,7 @@ export type MenuItemCreateWithoutModifierMappingsInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuCreateNestedManyWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionCreateNestedManyWithoutMenuItemInput
@@ -1107,7 +1109,7 @@ export type MenuItemUncheckedCreateWithoutModifierMappingsInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineUncheckedCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedCreateNestedManyWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedCreateNestedManyWithoutMenuItemInput
@@ -1152,7 +1154,7 @@ export type MenuItemUpdateWithoutModifierMappingsInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUpdateManyWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUpdateManyWithoutMenuItemNestedInput
@@ -1181,7 +1183,7 @@ export type MenuItemUncheckedUpdateWithoutModifierMappingsInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUncheckedUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedUpdateManyWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedUpdateManyWithoutMenuItemNestedInput
@@ -1211,7 +1213,7 @@ export type MenuItemCreateWithoutDiscountPresetsInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentCreateNestedOneWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionCreateNestedManyWithoutMenuItemInput
   availabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutMenuItemInput
@@ -1240,7 +1242,7 @@ export type MenuItemUncheckedCreateWithoutDiscountPresetsInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineUncheckedCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedCreateNestedOneWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedCreateNestedManyWithoutMenuItemInput
   availabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutMenuItemInput
@@ -1285,7 +1287,7 @@ export type MenuItemUpdateWithoutDiscountPresetsInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUpdateOneWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUpdateManyWithoutMenuItemNestedInput
   availabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutMenuItemNestedInput
@@ -1314,7 +1316,7 @@ export type MenuItemUncheckedUpdateWithoutDiscountPresetsInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUncheckedUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedUpdateOneWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedUpdateManyWithoutMenuItemNestedInput
   availabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutMenuItemNestedInput
@@ -1342,7 +1344,7 @@ export type MenuItemCreateWithoutOrderLinesInput = {
   inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutMenuItemInput
   recipeSizeVariants?: Prisma.RecipeSizeVariantCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuCreateNestedManyWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionCreateNestedManyWithoutMenuItemInput
@@ -1371,7 +1373,7 @@ export type MenuItemUncheckedCreateWithoutOrderLinesInput = {
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutMenuItemInput
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedCreateNestedManyWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedCreateNestedManyWithoutMenuItemInput
@@ -1416,7 +1418,7 @@ export type MenuItemUpdateWithoutOrderLinesInput = {
   inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutMenuItemNestedInput
   recipeSizeVariants?: Prisma.RecipeSizeVariantUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUpdateManyWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUpdateManyWithoutMenuItemNestedInput
@@ -1445,7 +1447,7 @@ export type MenuItemUncheckedUpdateWithoutOrderLinesInput = {
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedUpdateManyWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedUpdateManyWithoutMenuItemNestedInput
@@ -1474,7 +1476,7 @@ export type MenuItemCreateWithoutInventoryRecipesInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuCreateNestedManyWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionCreateNestedManyWithoutMenuItemInput
@@ -1503,7 +1505,7 @@ export type MenuItemUncheckedCreateWithoutInventoryRecipesInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineUncheckedCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedCreateNestedManyWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedCreateNestedManyWithoutMenuItemInput
@@ -1548,7 +1550,7 @@ export type MenuItemUpdateWithoutInventoryRecipesInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUpdateManyWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUpdateManyWithoutMenuItemNestedInput
@@ -1577,7 +1579,7 @@ export type MenuItemUncheckedUpdateWithoutInventoryRecipesInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUncheckedUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedUpdateManyWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedUpdateManyWithoutMenuItemNestedInput
@@ -1606,7 +1608,7 @@ export type MenuItemCreateWithoutRecipeLinesInput = {
   inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutMenuItemInput
   recipeSizeVariants?: Prisma.RecipeSizeVariantCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuCreateNestedManyWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionCreateNestedManyWithoutMenuItemInput
@@ -1635,7 +1637,7 @@ export type MenuItemUncheckedCreateWithoutRecipeLinesInput = {
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutMenuItemInput
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineUncheckedCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedCreateNestedManyWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedCreateNestedManyWithoutMenuItemInput
@@ -1680,7 +1682,7 @@ export type MenuItemUpdateWithoutRecipeLinesInput = {
   inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutMenuItemNestedInput
   recipeSizeVariants?: Prisma.RecipeSizeVariantUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUpdateManyWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUpdateManyWithoutMenuItemNestedInput
@@ -1709,7 +1711,7 @@ export type MenuItemUncheckedUpdateWithoutRecipeLinesInput = {
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUncheckedUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedUpdateManyWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedUpdateManyWithoutMenuItemNestedInput
@@ -1738,7 +1740,7 @@ export type MenuItemCreateWithoutRecipeSizeVariantsInput = {
   inventoryRecipes?: Prisma.InventoryRecipeCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuCreateNestedManyWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionCreateNestedManyWithoutMenuItemInput
@@ -1767,7 +1769,7 @@ export type MenuItemUncheckedCreateWithoutRecipeSizeVariantsInput = {
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineUncheckedCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedCreateNestedManyWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedCreateNestedManyWithoutMenuItemInput
@@ -1812,7 +1814,7 @@ export type MenuItemUpdateWithoutRecipeSizeVariantsInput = {
   inventoryRecipes?: Prisma.InventoryRecipeUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUpdateManyWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUpdateManyWithoutMenuItemNestedInput
@@ -1841,7 +1843,7 @@ export type MenuItemUncheckedUpdateWithoutRecipeSizeVariantsInput = {
   inventoryRecipes?: Prisma.InventoryRecipeUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUncheckedUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedUpdateManyWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedUpdateManyWithoutMenuItemNestedInput
@@ -1871,7 +1873,7 @@ export type MenuItemCreateWithoutPriceHistoryInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionCreateNestedManyWithoutMenuItemInput
   availabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutMenuItemInput
@@ -1900,7 +1902,7 @@ export type MenuItemUncheckedCreateWithoutPriceHistoryInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineUncheckedCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedCreateNestedManyWithoutMenuItemInput
   availabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutMenuItemInput
@@ -1945,7 +1947,7 @@ export type MenuItemUpdateWithoutPriceHistoryInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUpdateManyWithoutMenuItemNestedInput
   availabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutMenuItemNestedInput
@@ -1974,7 +1976,7 @@ export type MenuItemUncheckedUpdateWithoutPriceHistoryInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUncheckedUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedUpdateManyWithoutMenuItemNestedInput
   availabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutMenuItemNestedInput
@@ -2003,7 +2005,7 @@ export type MenuItemCreateWithoutRecipeVersionsInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuCreateNestedManyWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryCreateNestedManyWithoutMenuItemInput
   availabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutMenuItemInput
@@ -2032,7 +2034,7 @@ export type MenuItemUncheckedCreateWithoutRecipeVersionsInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineUncheckedCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedCreateNestedManyWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedCreateNestedManyWithoutMenuItemInput
   availabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutMenuItemInput
@@ -2077,7 +2079,7 @@ export type MenuItemUpdateWithoutRecipeVersionsInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUpdateManyWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUpdateManyWithoutMenuItemNestedInput
   availabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutMenuItemNestedInput
@@ -2106,7 +2108,7 @@ export type MenuItemUncheckedUpdateWithoutRecipeVersionsInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUncheckedUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedUpdateManyWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedUpdateManyWithoutMenuItemNestedInput
   availabilityEvents?: Prisma.MenuAvailabilityEventUncheckedUpdateManyWithoutMenuItemNestedInput
@@ -2135,7 +2137,7 @@ export type MenuItemCreateWithoutAvailabilityEventsInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuCreateNestedManyWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionCreateNestedManyWithoutMenuItemInput
@@ -2164,7 +2166,7 @@ export type MenuItemUncheckedCreateWithoutAvailabilityEventsInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedCreateNestedManyWithoutMenuItemInput
   recipeLines?: Prisma.RecipeLineUncheckedCreateNestedManyWithoutMenuItemInput
   orderLines?: Prisma.OrderLineUncheckedCreateNestedManyWithoutMenuItemInput
-  brewSamples?: Prisma.BrewSampleUncheckedCreateNestedManyWithoutMenuItemInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedCreateNestedOneWithoutMenuItemInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedCreateNestedManyWithoutMenuItemInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedCreateNestedManyWithoutMenuItemInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedCreateNestedManyWithoutMenuItemInput
@@ -2209,7 +2211,7 @@ export type MenuItemUpdateWithoutAvailabilityEventsInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUpdateManyWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUpdateManyWithoutMenuItemNestedInput
@@ -2238,13 +2240,13 @@ export type MenuItemUncheckedUpdateWithoutAvailabilityEventsInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUncheckedUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedUpdateManyWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedUpdateManyWithoutMenuItemNestedInput
 }
 
-export type MenuItemCreateWithoutBrewSamplesInput = {
+export type MenuItemCreateWithoutMenuDevelopmentInput = {
   id?: string
   code: string
   name: string
@@ -2273,7 +2275,7 @@ export type MenuItemCreateWithoutBrewSamplesInput = {
   availabilityEvents?: Prisma.MenuAvailabilityEventCreateNestedManyWithoutMenuItemInput
 }
 
-export type MenuItemUncheckedCreateWithoutBrewSamplesInput = {
+export type MenuItemUncheckedCreateWithoutMenuDevelopmentInput = {
   id?: string
   outletId: string
   code: string
@@ -2302,23 +2304,23 @@ export type MenuItemUncheckedCreateWithoutBrewSamplesInput = {
   availabilityEvents?: Prisma.MenuAvailabilityEventUncheckedCreateNestedManyWithoutMenuItemInput
 }
 
-export type MenuItemCreateOrConnectWithoutBrewSamplesInput = {
+export type MenuItemCreateOrConnectWithoutMenuDevelopmentInput = {
   where: Prisma.MenuItemWhereUniqueInput
-  create: Prisma.XOR<Prisma.MenuItemCreateWithoutBrewSamplesInput, Prisma.MenuItemUncheckedCreateWithoutBrewSamplesInput>
+  create: Prisma.XOR<Prisma.MenuItemCreateWithoutMenuDevelopmentInput, Prisma.MenuItemUncheckedCreateWithoutMenuDevelopmentInput>
 }
 
-export type MenuItemUpsertWithoutBrewSamplesInput = {
-  update: Prisma.XOR<Prisma.MenuItemUpdateWithoutBrewSamplesInput, Prisma.MenuItemUncheckedUpdateWithoutBrewSamplesInput>
-  create: Prisma.XOR<Prisma.MenuItemCreateWithoutBrewSamplesInput, Prisma.MenuItemUncheckedCreateWithoutBrewSamplesInput>
+export type MenuItemUpsertWithoutMenuDevelopmentInput = {
+  update: Prisma.XOR<Prisma.MenuItemUpdateWithoutMenuDevelopmentInput, Prisma.MenuItemUncheckedUpdateWithoutMenuDevelopmentInput>
+  create: Prisma.XOR<Prisma.MenuItemCreateWithoutMenuDevelopmentInput, Prisma.MenuItemUncheckedCreateWithoutMenuDevelopmentInput>
   where?: Prisma.MenuItemWhereInput
 }
 
-export type MenuItemUpdateToOneWithWhereWithoutBrewSamplesInput = {
+export type MenuItemUpdateToOneWithWhereWithoutMenuDevelopmentInput = {
   where?: Prisma.MenuItemWhereInput
-  data: Prisma.XOR<Prisma.MenuItemUpdateWithoutBrewSamplesInput, Prisma.MenuItemUncheckedUpdateWithoutBrewSamplesInput>
+  data: Prisma.XOR<Prisma.MenuItemUpdateWithoutMenuDevelopmentInput, Prisma.MenuItemUncheckedUpdateWithoutMenuDevelopmentInput>
 }
 
-export type MenuItemUpdateWithoutBrewSamplesInput = {
+export type MenuItemUpdateWithoutMenuDevelopmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2347,7 +2349,7 @@ export type MenuItemUpdateWithoutBrewSamplesInput = {
   availabilityEvents?: Prisma.MenuAvailabilityEventUpdateManyWithoutMenuItemNestedInput
 }
 
-export type MenuItemUncheckedUpdateWithoutBrewSamplesInput = {
+export type MenuItemUncheckedUpdateWithoutMenuDevelopmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   outletId?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2417,7 +2419,7 @@ export type MenuItemUpdateWithoutOutletInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUpdateManyWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUpdateManyWithoutMenuItemNestedInput
@@ -2446,7 +2448,7 @@ export type MenuItemUncheckedUpdateWithoutOutletInput = {
   recipeSizeVariants?: Prisma.RecipeSizeVariantUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeLines?: Prisma.RecipeLineUncheckedUpdateManyWithoutMenuItemNestedInput
   orderLines?: Prisma.OrderLineUncheckedUpdateManyWithoutMenuItemNestedInput
-  brewSamples?: Prisma.BrewSampleUncheckedUpdateManyWithoutMenuItemNestedInput
+  menuDevelopment?: Prisma.MenuDevelopmentUncheckedUpdateOneWithoutMenuItemNestedInput
   discountPresets?: Prisma.DiscountPresetMenuUncheckedUpdateManyWithoutMenuItemNestedInput
   priceHistory?: Prisma.MenuPriceHistoryUncheckedUpdateManyWithoutMenuItemNestedInput
   recipeVersions?: Prisma.MenuRecipeVersionUncheckedUpdateManyWithoutMenuItemNestedInput
@@ -2483,7 +2485,6 @@ export type MenuItemCountOutputType = {
   recipeSizeVariants: number
   recipeLines: number
   orderLines: number
-  brewSamples: number
   discountPresets: number
   priceHistory: number
   recipeVersions: number
@@ -2496,7 +2497,6 @@ export type MenuItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   recipeSizeVariants?: boolean | MenuItemCountOutputTypeCountRecipeSizeVariantsArgs
   recipeLines?: boolean | MenuItemCountOutputTypeCountRecipeLinesArgs
   orderLines?: boolean | MenuItemCountOutputTypeCountOrderLinesArgs
-  brewSamples?: boolean | MenuItemCountOutputTypeCountBrewSamplesArgs
   discountPresets?: boolean | MenuItemCountOutputTypeCountDiscountPresetsArgs
   priceHistory?: boolean | MenuItemCountOutputTypeCountPriceHistoryArgs
   recipeVersions?: boolean | MenuItemCountOutputTypeCountRecipeVersionsArgs
@@ -2546,13 +2546,6 @@ export type MenuItemCountOutputTypeCountRecipeLinesArgs<ExtArgs extends runtime.
  */
 export type MenuItemCountOutputTypeCountOrderLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.OrderLineWhereInput
-}
-
-/**
- * MenuItemCountOutputType without action
- */
-export type MenuItemCountOutputTypeCountBrewSamplesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.BrewSampleWhereInput
 }
 
 /**
@@ -2608,7 +2601,7 @@ export type MenuItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   recipeSizeVariants?: boolean | Prisma.MenuItem$recipeSizeVariantsArgs<ExtArgs>
   recipeLines?: boolean | Prisma.MenuItem$recipeLinesArgs<ExtArgs>
   orderLines?: boolean | Prisma.MenuItem$orderLinesArgs<ExtArgs>
-  brewSamples?: boolean | Prisma.MenuItem$brewSamplesArgs<ExtArgs>
+  menuDevelopment?: boolean | Prisma.MenuItem$menuDevelopmentArgs<ExtArgs>
   discountPresets?: boolean | Prisma.MenuItem$discountPresetsArgs<ExtArgs>
   priceHistory?: boolean | Prisma.MenuItem$priceHistoryArgs<ExtArgs>
   recipeVersions?: boolean | Prisma.MenuItem$recipeVersionsArgs<ExtArgs>
@@ -2686,7 +2679,7 @@ export type MenuItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   recipeSizeVariants?: boolean | Prisma.MenuItem$recipeSizeVariantsArgs<ExtArgs>
   recipeLines?: boolean | Prisma.MenuItem$recipeLinesArgs<ExtArgs>
   orderLines?: boolean | Prisma.MenuItem$orderLinesArgs<ExtArgs>
-  brewSamples?: boolean | Prisma.MenuItem$brewSamplesArgs<ExtArgs>
+  menuDevelopment?: boolean | Prisma.MenuItem$menuDevelopmentArgs<ExtArgs>
   discountPresets?: boolean | Prisma.MenuItem$discountPresetsArgs<ExtArgs>
   priceHistory?: boolean | Prisma.MenuItem$priceHistoryArgs<ExtArgs>
   recipeVersions?: boolean | Prisma.MenuItem$recipeVersionsArgs<ExtArgs>
@@ -2709,7 +2702,7 @@ export type $MenuItemPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     recipeSizeVariants: Prisma.$RecipeSizeVariantPayload<ExtArgs>[]
     recipeLines: Prisma.$RecipeLinePayload<ExtArgs>[]
     orderLines: Prisma.$OrderLinePayload<ExtArgs>[]
-    brewSamples: Prisma.$BrewSamplePayload<ExtArgs>[]
+    menuDevelopment: Prisma.$MenuDevelopmentPayload<ExtArgs> | null
     discountPresets: Prisma.$DiscountPresetMenuPayload<ExtArgs>[]
     priceHistory: Prisma.$MenuPriceHistoryPayload<ExtArgs>[]
     recipeVersions: Prisma.$MenuRecipeVersionPayload<ExtArgs>[]
@@ -3133,7 +3126,7 @@ export interface Prisma__MenuItemClient<T, Null = never, ExtArgs extends runtime
   recipeSizeVariants<T extends Prisma.MenuItem$recipeSizeVariantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MenuItem$recipeSizeVariantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecipeSizeVariantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recipeLines<T extends Prisma.MenuItem$recipeLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MenuItem$recipeLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecipeLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orderLines<T extends Prisma.MenuItem$orderLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MenuItem$orderLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  brewSamples<T extends Prisma.MenuItem$brewSamplesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MenuItem$brewSamplesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BrewSamplePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  menuDevelopment<T extends Prisma.MenuItem$menuDevelopmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MenuItem$menuDevelopmentArgs<ExtArgs>>): Prisma.Prisma__MenuDevelopmentClient<runtime.Types.Result.GetResult<Prisma.$MenuDevelopmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   discountPresets<T extends Prisma.MenuItem$discountPresetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MenuItem$discountPresetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DiscountPresetMenuPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   priceHistory<T extends Prisma.MenuItem$priceHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MenuItem$priceHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MenuPriceHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recipeVersions<T extends Prisma.MenuItem$recipeVersionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MenuItem$recipeVersionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MenuRecipeVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3705,27 +3698,22 @@ export type MenuItem$orderLinesArgs<ExtArgs extends runtime.Types.Extensions.Int
 }
 
 /**
- * MenuItem.brewSamples
+ * MenuItem.menuDevelopment
  */
-export type MenuItem$brewSamplesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type MenuItem$menuDevelopmentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the BrewSample
+   * Select specific fields to fetch from the MenuDevelopment
    */
-  select?: Prisma.BrewSampleSelect<ExtArgs> | null
+  select?: Prisma.MenuDevelopmentSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the BrewSample
+   * Omit specific fields from the MenuDevelopment
    */
-  omit?: Prisma.BrewSampleOmit<ExtArgs> | null
+  omit?: Prisma.MenuDevelopmentOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.BrewSampleInclude<ExtArgs> | null
-  where?: Prisma.BrewSampleWhereInput
-  orderBy?: Prisma.BrewSampleOrderByWithRelationInput | Prisma.BrewSampleOrderByWithRelationInput[]
-  cursor?: Prisma.BrewSampleWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.BrewSampleScalarFieldEnum | Prisma.BrewSampleScalarFieldEnum[]
+  include?: Prisma.MenuDevelopmentInclude<ExtArgs> | null
+  where?: Prisma.MenuDevelopmentWhereInput
 }
 
 /**

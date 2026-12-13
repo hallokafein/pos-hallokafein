@@ -322,10 +322,14 @@ void main() {
       final opened = <String>[];
       await pumpDashboard(tester, api, onOpenTab: opened.add);
 
+      await tester.ensureVisible(find.text('Susu UHT · 2 hari · beli 12 L'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Susu UHT · 2 hari · beli 12 L'));
       await tester.pump();
       expect(opened, ['Bahan Baku']);
 
+      await tester.ensureVisible(find.text('HPP 3 baris belum lengkap'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('HPP 3 baris belum lengkap'));
       await tester.pump();
       expect(opened, ['Bahan Baku', 'Penjualan']);
