@@ -157,18 +157,20 @@ export class MonthlyStocktakeService {
       if (current) throw new ConflictException('A stocktake already exists for this period');
       return tx.monthlyStocktake.create({
         data: {
-          outletId,
+          // Nested create butuh `connect`, bukan kolom FK mentah.
+          outlet: { connect: { id: outletId } },
           periodKey: input.periodKey,
           kind: input.kind ?? (previous ? 'MONTHLY' : 'BASELINE'),
           timezoneSnapshot: timezone,
           cutoffAt,
-          createdById: actorId,
-          ...(previous ? { previousStocktakeId: previous.id } : {}),
-          lines: { create: lines },
+          createdBy: { connect: { id: actorId } },
+          ...(previous
+            ? { previousStocktake: { connect: { id: previous.id } } }
+            : {}),
+          lines: { create: lines.map(({ outletId: _outletId, ...line }) => line) },
           events: {
             create: {
-              outletId,
-              actorId,
+              actor: { connect: { id: actorId } },
               type: 'CREATED',
               details: { rosterCount: lines.length, startAt: startAt.toISOString() },
             },
@@ -211,7 +213,12 @@ export class MonthlyStocktakeService {
         ]);
         if (!item) throw new NotFoundException('Inventory item not found');
         const reconstructedCutoff = numberOf(item.onHand) - afterCutoff.reduce((sum, row) => sum + numberOf(row.quantityDelta), 0);
-        if (Math.abs(input.physicalQuantity - reconstructedCutoff) > 0.001) {
+        // Stok satuan utuh hanya bisa bilangan bulat. Sisa pecahan di buku
+        // (mis. 176,72 cup) berasal dari pembulatan resep, jadi dibulatkan dulu.
+        const expectedCutoff = line.baseUnitSnapshot === 'EACH'
+          ? Math.round(reconstructedCutoff)
+          : reconstructedCutoff;
+        if (Math.abs(input.physicalQuantity - expectedCutoff) > 0.001) {
           throw new ConflictException('A delayed count differs from the reconstructed cutoff balance; pause posting and recount at a controlled cutoff before approval');
         }
       }
@@ -287,11 +294,17 @@ export class MonthlyStocktakeService {
         const currentDelta = previousRevision
           ? count - previousCount! - (afterByItem.get(item.id) ?? 0)
           : deltaAtCutoff;
-        const nextQuantity = item.onHand.add(new Prisma.Decimal(currentDelta.toFixed(3)));
+        const bookedQuantity = item.onHand.add(new Prisma.Decimal(currentDelta.toFixed(3)));
+        // Satuan utuh disimpan sebagai bilangan bulat; selisih pecahan sisa
+        // resep ikut dibereskan di gerakan penyesuaian.
+        const nextQuantity = line.baseUnitSnapshot === 'EACH'
+          ? new Prisma.Decimal(Math.round(numberOf(bookedQuantity)))
+          : bookedQuantity;
+        const appliedDelta = numberOf(nextQuantity) - numberOf(item.onHand);
         if (nextQuantity.lt(item.reservedQuantity) || nextQuantity.isNegative()) {
           throw new ConflictException(`Count for ${line.itemCodeSnapshot} would put stock below active reservations`);
         }
-        if (Math.abs(currentDelta) > 0.001) {
+        if (Math.abs(appliedDelta) > 0.001) {
           const update = await tx.inventoryItem.updateMany({
             where: { id: item.id, outletId, onHand: item.onHand },
             data: { onHand: nextQuantity },
@@ -302,9 +315,9 @@ export class MonthlyStocktakeService {
               outletId,
               inventoryItemId: item.id,
               kind: 'ADJUSTMENT',
-              quantityDelta: new Prisma.Decimal(currentDelta.toFixed(3)),
+              quantityDelta: new Prisma.Decimal(appliedDelta.toFixed(3)),
               unitCostSnapshot: item.averageUnitCost,
-              valueDelta: new Prisma.Decimal(currentDelta.toFixed(3)).mul(item.averageUnitCost),
+              valueDelta: new Prisma.Decimal(appliedDelta.toFixed(3)).mul(item.averageUnitCost),
               idempotencyKey: `stocktake:${id}:${item.id}`,
               requestHash: `${stocktake.periodKey}:${stocktake.revision}:${count}`,
               reason: `Monthly stocktake ${stocktake.periodKey} revision ${stocktake.revision}`,
@@ -358,18 +371,17 @@ export class MonthlyStocktakeService {
       const nextRevision = (priorRevisions[0]?.revision ?? current.revision) + 1;
       const revision = await tx.monthlyStocktake.create({
         data: {
-          outletId,
+          outlet: { connect: { id: outletId } },
           periodKey: current.periodKey,
           kind: current.kind,
           revision: nextRevision,
           timezoneSnapshot: current.timezoneSnapshot,
           cutoffAt: current.cutoffAt,
-          previousStocktakeId: current.id,
-          createdById: actorId,
+          previousStocktake: { connect: { id: current.id } },
+          createdBy: { connect: { id: actorId } },
           reopenedReason: input.reason.trim(),
           lines: {
             create: current.lines.map((line) => ({
-              outletId,
               inventoryItemId: line.inventoryItemId,
               itemCodeSnapshot: line.itemCodeSnapshot,
               itemNameSnapshot: line.itemNameSnapshot,
@@ -383,8 +395,7 @@ export class MonthlyStocktakeService {
           },
           events: {
             create: {
-              outletId,
-              actorId,
+              actor: { connect: { id: actorId } },
               type: 'REOPENED',
               reason: input.reason.trim(),
               details: { previousRevision: current.revision },

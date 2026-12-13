@@ -7,6 +7,7 @@ import {
   Max,
   MaxLength,
   Min,
+  MinLength,
 } from 'class-validator';
 import { StocktakeKind } from '../generated/prisma/enums.js';
 
@@ -34,7 +35,8 @@ export class UpdateMonthlyStocktakeCountDto {
 
 export class ReopenMonthlyStocktakeDto {
   @IsString()
-  @Min(3)
+  // Teks wajib panjang minimal; @Min berlaku untuk angka, bukan string.
+  @MinLength(3)
   @MaxLength(500)
   reason!: string;
 }

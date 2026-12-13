@@ -73,6 +73,37 @@ describe('MonthlyStocktakeService', () => {
     expect(stocktakeLineUpdate).not.toHaveBeenCalled();
   });
 
+  it('menerima hitungan bulat walau saldo EACH masih pecahan', async () => {
+    const cutoffAt = new Date('2000-10-01T00:00:00Z');
+    stocktakeFindFirst.mockResolvedValue({ id: 'take-1', status: 'DRAFT', cutoffAt });
+    stocktakeLineFindFirst.mockResolvedValue({ baseUnitSnapshot: 'EACH' });
+    movementFindMany.mockResolvedValue([]);
+    inventoryItemFindFirst.mockResolvedValue({
+      onHand: new Prisma.Decimal('176.72'),
+    });
+    stocktakeLineUpdate.mockResolvedValue({});
+    transaction.mockImplementation((...args) => {
+      const callback = args[0] as (tx: unknown) => unknown;
+      return Promise.resolve(callback({
+        monthlyStocktake: { findFirst: stocktakeFindFirst },
+        monthlyStocktakeLine: {
+          findFirst: stocktakeLineFindFirst,
+          update: stocktakeLineUpdate,
+        },
+        monthlyStocktakeEvent: { create: stocktakeEventCreate },
+        inventoryItem: { findFirst: inventoryItemFindFirst },
+        stockMovement: { findMany: movementFindMany },
+      }));
+    });
+
+    await expect(
+      service.updateCount('outlet-1', 'user-1', 'take-1', 'item-1', {
+        physicalQuantity: 177,
+      }),
+    ).resolves.toEqual({});
+    expect(stocktakeLineUpdate).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps audit revisions monotonic after prior revisions were superseded', async () => {
     const current = {
       id: 'take-1', outletId: 'outlet-1', periodKey: '2026-09', kind: 'BASELINE', revision: 2,
