@@ -3,6 +3,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { Prisma } from '../generated/prisma/client.js';
 import { InventoryService } from '../inventory/inventory.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -16,6 +18,11 @@ import {
 const OPEN_STATUSES = ['DRAFT', 'TESTING'] as const;
 const VOID_EVENTS = ['VOID', 'REFUND'] as const;
 const PHOTO_MIMES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+
+/// Foto baru ditulis ke folder ini, bukan ke database. Di kontainer, arahkan
+/// RND_PHOTO_DIR ke volume agar foto tidak hilang saat image dibangun ulang.
+const photoDir = () =>
+  process.env.RND_PHOTO_DIR ?? join(process.cwd(), 'rnd-photos');
 
 /// Foto tidak ikut diambil saat daftar dimuat; penanda ada foto memakai mime.
 const trialSelect = {
@@ -469,6 +476,10 @@ export class DevelopmentService {
   async remove(outletId: string, id: string) {
     // Bahan dari uji yang sudah dicatat tetap dianggap terpakai; stok tidak
     // dikembalikan saat draf dihapus.
+    const trials = await this.prisma.menuDevelopmentTrial.findMany({
+      where: { developmentId: id, outletId, photoKey: { not: null } },
+      select: { photoKey: true },
+    });
     const result = await this.prisma.menuDevelopment.deleteMany({
       where: {
         id,
@@ -482,6 +493,14 @@ export class DevelopmentService {
         'Hanya draf baru atau draf yang ditolak bisa dihapus',
       );
     }
+    // Berkas foto ikut dihapus supaya folder tidak menumpuk berkas yatim.
+    await Promise.all(
+      trials.map((trial) =>
+        trial.photoKey
+          ? unlink(join(photoDir(), trial.photoKey)).catch(() => undefined)
+          : null,
+      ),
+    );
     return { deleted: true };
   }
 
@@ -507,9 +526,14 @@ export class DevelopmentService {
       select: { id: true },
     });
     if (!trial) throw new NotFoundException('Uji coba tidak ditemukan');
+    // Kunci disimpan dengan pemisah "/" supaya sama di Windows dan Linux.
+    const key = `${outletId}/${trialId}.bin`;
+    const fullPath = join(photoDir(), outletId, `${trialId}.bin`);
+    await mkdir(dirname(fullPath), { recursive: true });
+    await writeFile(fullPath, file.buffer);
     await this.prisma.menuDevelopmentTrial.update({
       where: { id: trialId },
-      data: { photo: new Uint8Array(file.buffer), photoMime: file.mimetype },
+      data: { photoKey: key, photoMime: file.mimetype, photo: null },
     });
     return { saved: true };
   }
@@ -517,10 +541,18 @@ export class DevelopmentService {
   async readTrialPhoto(outletId: string, trialId: string) {
     const trial = await this.prisma.menuDevelopmentTrial.findFirst({
       where: { id: trialId, outletId },
-      select: { photo: true, photoMime: true },
+      select: { photo: true, photoKey: true, photoMime: true },
     });
+    const mime = trial?.photoMime ?? 'image/jpeg';
+    if (trial?.photoKey) {
+      // Foto lama yang belum dipindah masih ada di kolom photo.
+      const data = await readFile(join(photoDir(), trial.photoKey)).catch(
+        () => null,
+      );
+      if (data) return { data, mime };
+    }
     if (!trial?.photo) throw new NotFoundException('Foto tidak ditemukan');
-    return { data: trial.photo, mime: trial.photoMime ?? 'image/jpeg' };
+    return { data: trial.photo, mime };
   }
 
   private normalizeLines(lines: DevelopmentLineDto[]) {

@@ -1,0 +1,67 @@
+# Compose staging. Salin berkas ini ke /opt/hallo-kafein-staging/compose.yml.
+# Clone repo ada di /opt/hallo-kafein-staging/app, jadi context build memakai ./app.
+#
+# Volume `rnd_photos` menyimpan foto uji RnD di luar database. Setelah volume
+# dibuat pertama kali, folder miliknya root, sedangkan API jalan sebagai uid 1000.
+# Jalankan sekali (lihat DEPLOY.md bagian "Volume foto RnD"):
+#   docker run --rm -v hallo-kafein-staging_rnd_photos:/d alpine chown -R 1000:1000 /d
+services:
+  db:
+    image: postgres:18
+    container_name: hallo-kafein-staging-db-1
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hallo_kafein
+      POSTGRES_USER: hallo_kafein
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - hallo_kafein_staging_pg:/var/lib/postgresql
+
+  api:
+    build:
+      context: ./app
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      RND_PHOTO_DIR: /data/rnd-photos
+    volumes:
+      - rnd_photos:/data/rnd-photos
+    depends_on:
+      - db
+    ports:
+      - "127.0.0.1:3001:3000"
+    stop_grace_period: 30s
+
+  # Jalankan sekali lalu berhenti. Tahap `build` dipakai karena Prisma CLI
+  # ada di devDependencies dan tidak terpasang pada image runtime.
+  migrate:
+    build:
+      context: ./app
+      dockerfile: apps/api/Dockerfile
+      target: build
+    env_file:
+      - .env
+    command: ["npm", "run", "db:deploy", "--workspace", "@hallo-kafein/api"]
+    depends_on:
+      - db
+    restart: "no"
+
+  ml:
+    build:
+      context: ./app/apps/ml-forecast
+    restart: unless-stopped
+    environment:
+      ML_FORECAST_HOST: 0.0.0.0
+      ML_FORECAST_PORT: "8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket;socket.create_connection(('127.0.0.1',8001),2).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+volumes:
+  hallo_kafein_staging_pg:
+  rnd_photos:

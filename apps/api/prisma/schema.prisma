@@ -1199,6 +1199,7 @@ model MenuDevelopmentTrial {
   costIdr       Int?            @map("cost_idr")
   stockIssue    String?         @map("stock_issue")
   photo         Bytes?
+  photoKey      String?         @map("photo_key")
   photoMime     String?         @map("photo_mime")
   notes         String?
   brewedAt      DateTime        @default(now()) @map("brewed_at") @db.Timestamptz(3)

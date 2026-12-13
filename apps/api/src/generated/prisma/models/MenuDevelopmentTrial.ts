@@ -80,6 +80,7 @@ export type MenuDevelopmentTrialMinAggregateOutputType = {
   costIdr: number | null
   stockIssue: string | null
   photo: runtime.Bytes | null
+  photoKey: string | null
   photoMime: string | null
   notes: string | null
   brewedAt: Date | null
@@ -110,6 +111,7 @@ export type MenuDevelopmentTrialMaxAggregateOutputType = {
   costIdr: number | null
   stockIssue: string | null
   photo: runtime.Bytes | null
+  photoKey: string | null
   photoMime: string | null
   notes: string | null
   brewedAt: Date | null
@@ -140,6 +142,7 @@ export type MenuDevelopmentTrialCountAggregateOutputType = {
   costIdr: number
   stockIssue: number
   photo: number
+  photoKey: number
   photoMime: number
   notes: number
   brewedAt: number
@@ -204,6 +207,7 @@ export type MenuDevelopmentTrialMinAggregateInputType = {
   costIdr?: true
   stockIssue?: true
   photo?: true
+  photoKey?: true
   photoMime?: true
   notes?: true
   brewedAt?: true
@@ -234,6 +238,7 @@ export type MenuDevelopmentTrialMaxAggregateInputType = {
   costIdr?: true
   stockIssue?: true
   photo?: true
+  photoKey?: true
   photoMime?: true
   notes?: true
   brewedAt?: true
@@ -264,6 +269,7 @@ export type MenuDevelopmentTrialCountAggregateInputType = {
   costIdr?: true
   stockIssue?: true
   photo?: true
+  photoKey?: true
   photoMime?: true
   notes?: true
   brewedAt?: true
@@ -381,6 +387,7 @@ export type MenuDevelopmentTrialGroupByOutputType = {
   costIdr: number | null
   stockIssue: string | null
   photo: runtime.Bytes | null
+  photoKey: string | null
   photoMime: string | null
   notes: string | null
   brewedAt: Date
@@ -434,6 +441,7 @@ export type MenuDevelopmentTrialWhereInput = {
   costIdr?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
   stockIssue?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   photo?: Prisma.BytesNullableFilter<"MenuDevelopmentTrial"> | runtime.Bytes | null
+  photoKey?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   photoMime?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   notes?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   brewedAt?: Prisma.DateTimeFilter<"MenuDevelopmentTrial"> | Date | string
@@ -467,6 +475,7 @@ export type MenuDevelopmentTrialOrderByWithRelationInput = {
   costIdr?: Prisma.SortOrderInput | Prisma.SortOrder
   stockIssue?: Prisma.SortOrderInput | Prisma.SortOrder
   photo?: Prisma.SortOrderInput | Prisma.SortOrder
+  photoKey?: Prisma.SortOrderInput | Prisma.SortOrder
   photoMime?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   brewedAt?: Prisma.SortOrder
@@ -504,6 +513,7 @@ export type MenuDevelopmentTrialWhereUniqueInput = Prisma.AtLeast<{
   costIdr?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
   stockIssue?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   photo?: Prisma.BytesNullableFilter<"MenuDevelopmentTrial"> | runtime.Bytes | null
+  photoKey?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   photoMime?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   notes?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   brewedAt?: Prisma.DateTimeFilter<"MenuDevelopmentTrial"> | Date | string
@@ -537,6 +547,7 @@ export type MenuDevelopmentTrialOrderByWithAggregationInput = {
   costIdr?: Prisma.SortOrderInput | Prisma.SortOrder
   stockIssue?: Prisma.SortOrderInput | Prisma.SortOrder
   photo?: Prisma.SortOrderInput | Prisma.SortOrder
+  photoKey?: Prisma.SortOrderInput | Prisma.SortOrder
   photoMime?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   brewedAt?: Prisma.SortOrder
@@ -575,6 +586,7 @@ export type MenuDevelopmentTrialScalarWhereWithAggregatesInput = {
   costIdr?: Prisma.IntNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | number | null
   stockIssue?: Prisma.StringNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | string | null
   photo?: Prisma.BytesNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | runtime.Bytes | null
+  photoKey?: Prisma.StringNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | string | null
   photoMime?: Prisma.StringNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | string | null
   brewedAt?: Prisma.DateTimeWithAggregatesFilter<"MenuDevelopmentTrial"> | Date | string
@@ -603,6 +615,7 @@ export type MenuDevelopmentTrialCreateInput = {
   costIdr?: number | null
   stockIssue?: string | null
   photo?: runtime.Bytes | null
+  photoKey?: string | null
   photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
@@ -635,6 +648,7 @@ export type MenuDevelopmentTrialUncheckedCreateInput = {
   costIdr?: number | null
   stockIssue?: string | null
   photo?: runtime.Bytes | null
+  photoKey?: string | null
   photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
@@ -663,6 +677,7 @@ export type MenuDevelopmentTrialUpdateInput = {
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -695,6 +710,7 @@ export type MenuDevelopmentTrialUncheckedUpdateInput = {
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -725,6 +741,7 @@ export type MenuDevelopmentTrialCreateManyInput = {
   costIdr?: number | null
   stockIssue?: string | null
   photo?: runtime.Bytes | null
+  photoKey?: string | null
   photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
@@ -753,6 +770,7 @@ export type MenuDevelopmentTrialUpdateManyMutationInput = {
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -782,6 +800,7 @@ export type MenuDevelopmentTrialUncheckedUpdateManyInput = {
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -827,6 +846,7 @@ export type MenuDevelopmentTrialCountOrderByAggregateInput = {
   costIdr?: Prisma.SortOrder
   stockIssue?: Prisma.SortOrder
   photo?: Prisma.SortOrder
+  photoKey?: Prisma.SortOrder
   photoMime?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   brewedAt?: Prisma.SortOrder
@@ -873,6 +893,7 @@ export type MenuDevelopmentTrialMaxOrderByAggregateInput = {
   costIdr?: Prisma.SortOrder
   stockIssue?: Prisma.SortOrder
   photo?: Prisma.SortOrder
+  photoKey?: Prisma.SortOrder
   photoMime?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   brewedAt?: Prisma.SortOrder
@@ -903,6 +924,7 @@ export type MenuDevelopmentTrialMinOrderByAggregateInput = {
   costIdr?: Prisma.SortOrder
   stockIssue?: Prisma.SortOrder
   photo?: Prisma.SortOrder
+  photoKey?: Prisma.SortOrder
   photoMime?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   brewedAt?: Prisma.SortOrder
@@ -1077,6 +1099,7 @@ export type MenuDevelopmentTrialCreateWithoutOutletInput = {
   costIdr?: number | null
   stockIssue?: string | null
   photo?: runtime.Bytes | null
+  photoKey?: string | null
   photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
@@ -1107,6 +1130,7 @@ export type MenuDevelopmentTrialUncheckedCreateWithoutOutletInput = {
   costIdr?: number | null
   stockIssue?: string | null
   photo?: runtime.Bytes | null
+  photoKey?: string | null
   photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
@@ -1166,6 +1190,7 @@ export type MenuDevelopmentTrialScalarWhereInput = {
   costIdr?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
   stockIssue?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   photo?: Prisma.BytesNullableFilter<"MenuDevelopmentTrial"> | runtime.Bytes | null
+  photoKey?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   photoMime?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   notes?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   brewedAt?: Prisma.DateTimeFilter<"MenuDevelopmentTrial"> | Date | string
@@ -1194,6 +1219,7 @@ export type MenuDevelopmentTrialCreateWithoutCreatedByInput = {
   costIdr?: number | null
   stockIssue?: string | null
   photo?: runtime.Bytes | null
+  photoKey?: string | null
   photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
@@ -1224,6 +1250,7 @@ export type MenuDevelopmentTrialUncheckedCreateWithoutCreatedByInput = {
   costIdr?: number | null
   stockIssue?: string | null
   photo?: runtime.Bytes | null
+  photoKey?: string | null
   photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
@@ -1277,6 +1304,7 @@ export type MenuDevelopmentTrialCreateWithoutDevelopmentInput = {
   costIdr?: number | null
   stockIssue?: string | null
   photo?: runtime.Bytes | null
+  photoKey?: string | null
   photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
@@ -1306,6 +1334,7 @@ export type MenuDevelopmentTrialUncheckedCreateWithoutDevelopmentInput = {
   costIdr?: number | null
   stockIssue?: string | null
   photo?: runtime.Bytes | null
+  photoKey?: string | null
   photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
@@ -1361,6 +1390,7 @@ export type MenuDevelopmentTrialCreateManyOutletInput = {
   costIdr?: number | null
   stockIssue?: string | null
   photo?: runtime.Bytes | null
+  photoKey?: string | null
   photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
@@ -1389,6 +1419,7 @@ export type MenuDevelopmentTrialUpdateWithoutOutletInput = {
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1419,6 +1450,7 @@ export type MenuDevelopmentTrialUncheckedUpdateWithoutOutletInput = {
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1448,6 +1480,7 @@ export type MenuDevelopmentTrialUncheckedUpdateManyWithoutOutletInput = {
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1477,6 +1510,7 @@ export type MenuDevelopmentTrialCreateManyCreatedByInput = {
   costIdr?: number | null
   stockIssue?: string | null
   photo?: runtime.Bytes | null
+  photoKey?: string | null
   photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
@@ -1504,6 +1538,7 @@ export type MenuDevelopmentTrialUpdateWithoutCreatedByInput = {
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1534,6 +1569,7 @@ export type MenuDevelopmentTrialUncheckedUpdateWithoutCreatedByInput = {
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1562,6 +1598,7 @@ export type MenuDevelopmentTrialUncheckedUpdateManyWithoutCreatedByInput = {
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1589,6 +1626,7 @@ export type MenuDevelopmentTrialCreateManyDevelopmentInput = {
   costIdr?: number | null
   stockIssue?: string | null
   photo?: runtime.Bytes | null
+  photoKey?: string | null
   photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
@@ -1617,6 +1655,7 @@ export type MenuDevelopmentTrialUpdateWithoutDevelopmentInput = {
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1646,6 +1685,7 @@ export type MenuDevelopmentTrialUncheckedUpdateWithoutDevelopmentInput = {
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1674,6 +1714,7 @@ export type MenuDevelopmentTrialUncheckedUpdateManyWithoutDevelopmentInput = {
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1706,6 +1747,7 @@ export type MenuDevelopmentTrialSelect<ExtArgs extends runtime.Types.Extensions.
   costIdr?: boolean
   stockIssue?: boolean
   photo?: boolean
+  photoKey?: boolean
   photoMime?: boolean
   notes?: boolean
   brewedAt?: boolean
@@ -1739,6 +1781,7 @@ export type MenuDevelopmentTrialSelectCreateManyAndReturn<ExtArgs extends runtim
   costIdr?: boolean
   stockIssue?: boolean
   photo?: boolean
+  photoKey?: boolean
   photoMime?: boolean
   notes?: boolean
   brewedAt?: boolean
@@ -1772,6 +1815,7 @@ export type MenuDevelopmentTrialSelectUpdateManyAndReturn<ExtArgs extends runtim
   costIdr?: boolean
   stockIssue?: boolean
   photo?: boolean
+  photoKey?: boolean
   photoMime?: boolean
   notes?: boolean
   brewedAt?: boolean
@@ -1805,6 +1849,7 @@ export type MenuDevelopmentTrialSelectScalar = {
   costIdr?: boolean
   stockIssue?: boolean
   photo?: boolean
+  photoKey?: boolean
   photoMime?: boolean
   notes?: boolean
   brewedAt?: boolean
@@ -1813,7 +1858,7 @@ export type MenuDevelopmentTrialSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MenuDevelopmentTrialOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "developmentId" | "doseGram" | "waterMl" | "brewTempC" | "brewSeconds" | "grindSetting" | "servingMl" | "ratio" | "score" | "aroma" | "acidity" | "body" | "sweetness" | "aftertaste" | "taster" | "nextStep" | "costIdr" | "stockIssue" | "photo" | "photoMime" | "notes" | "brewedAt" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["menuDevelopmentTrial"]>
+export type MenuDevelopmentTrialOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "developmentId" | "doseGram" | "waterMl" | "brewTempC" | "brewSeconds" | "grindSetting" | "servingMl" | "ratio" | "score" | "aroma" | "acidity" | "body" | "sweetness" | "aftertaste" | "taster" | "nextStep" | "costIdr" | "stockIssue" | "photo" | "photoKey" | "photoMime" | "notes" | "brewedAt" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["menuDevelopmentTrial"]>
 export type MenuDevelopmentTrialInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   development?: boolean | Prisma.MenuDevelopmentDefaultArgs<ExtArgs>
@@ -1859,6 +1904,7 @@ export type $MenuDevelopmentTrialPayload<ExtArgs extends runtime.Types.Extension
     costIdr: number | null
     stockIssue: string | null
     photo: runtime.Bytes | null
+    photoKey: string | null
     photoMime: string | null
     notes: string | null
     brewedAt: Date
@@ -2312,6 +2358,7 @@ export interface MenuDevelopmentTrialFieldRefs {
   readonly costIdr: Prisma.FieldRef<"MenuDevelopmentTrial", 'Int'>
   readonly stockIssue: Prisma.FieldRef<"MenuDevelopmentTrial", 'String'>
   readonly photo: Prisma.FieldRef<"MenuDevelopmentTrial", 'Bytes'>
+  readonly photoKey: Prisma.FieldRef<"MenuDevelopmentTrial", 'String'>
   readonly photoMime: Prisma.FieldRef<"MenuDevelopmentTrial", 'String'>
   readonly notes: Prisma.FieldRef<"MenuDevelopmentTrial", 'String'>
   readonly brewedAt: Prisma.FieldRef<"MenuDevelopmentTrial", 'DateTime'>

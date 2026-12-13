@@ -103,6 +103,36 @@ Lalu dari aplikasi kasir:
    ```
 2. Migrasi Prisma tidak otomatis bisa dibatalkan. Kode lama biasanya masih bisa membaca skema baru, tetapi bila ada data rusak, pulihkan dari backup langkah 1 setelah Anda setujui. Simpan dulu data terbaru sebelum memulihkan.
 
+## Volume foto RnD
+
+Foto uji RnD disimpan di volume Docker `rnd_photos`, bukan di database. Di compose staging (`deploy/staging/compose.yml` di repo) service `api` memakai `RND_PHOTO_DIR=/data/rnd-photos` dan volume itu. Produksi memakai pengaturan yang sama; tambahkan ke compose produksi sebelum modul RnD dirilis di sana.
+
+Saat volume pertama kali dibuat, pemiliknya `root`, sedangkan API jalan sebagai uid 1000. Tanpa langkah ini unggah foto gagal dengan `EACCES` dan API membalas 500. Jalankan sekali setelah `docker compose up -d api` yang pertama:
+
+```bash
+cd /opt/hallo-kafein-staging
+sudo docker run --rm -v hallo-kafein-staging_rnd_photos:/d alpine chown -R 1000:1000 /d
+sudo docker exec hallo-kafein-staging-api-1 ls -ld /data/rnd-photos
+```
+
+Hasil yang benar: pemilik `1000 1000`. Untuk produksi, ganti nama volume menjadi `hallo-kafein_rnd_photos` dan container menjadi `hallo-kafein-api-1`.
+
+Pindahkan foto lama dari kolom `photo` ke folder (aman diulang, ada `--dry-run` dan `--limit`):
+
+```bash
+sudo docker exec -w /workspace/apps/api hallo-kafein-staging-api-1 node dist/cli/migrate-rnd-photos.js
+```
+
+Hasil yang benar: `gagal: 0` dan `sisa foto di database: 0`. Skrip menulis berkas, membaca ulang, lalu membandingkan isinya sebelum mengosongkan kolom. Jalankan berulang dengan `--limit` kecil bila jumlah foto banyak.
+
+Periksa setelah unggah satu foto:
+
+```bash
+sudo docker exec hallo-kafein-staging-api-1 ls -lR /data/rnd-photos | head
+```
+
+Folder `/data/rnd-photos` tidak ikut `pg_dump`. Cadangkan terpisah, misalnya dengan `restic` atau `rclone`.
+
 ## Catatan
 
 - Langkah 2 sampai 4 mengubah produksi. Jalankan hanya setelah staging lulus dan Anda menyetujuinya.

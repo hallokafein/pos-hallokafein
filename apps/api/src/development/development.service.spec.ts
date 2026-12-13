@@ -1,3 +1,6 @@
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { jest } from '@jest/globals';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { DevelopmentService } from './development.service.js';
@@ -70,6 +73,8 @@ describe('DevelopmentService', () => {
   const menuItemUpdate = jest.fn<AnyFn>();
   const trialCreate = jest.fn<AnyFn>();
   const trialUpdate = jest.fn<AnyFn>();
+  const trialFindFirst = jest.fn<AnyFn>();
+  const trialFindMany = jest.fn<AnyFn>();
   const createRecipe = jest.fn<AnyFn>();
   const deleteRecipe = jest.fn<AnyFn>();
   const orderLineAggregate = jest.fn<AnyFn>();
@@ -91,7 +96,12 @@ describe('DevelopmentService', () => {
     },
     menuItem: { update: menuItemUpdate },
     orderLine: { aggregate: orderLineAggregate, groupBy: orderLineGroupBy },
-    menuDevelopmentTrial: { create: trialCreate, update: trialUpdate },
+    menuDevelopmentTrial: {
+      create: trialCreate,
+      update: trialUpdate,
+      findFirst: trialFindFirst,
+      findMany: trialFindMany,
+    },
     inventoryItem: { findMany: inventoryItemFindMany },
     $transaction: jest.fn(
       async (operation: (tx: unknown) => Promise<unknown>) =>
@@ -470,6 +480,57 @@ describe('DevelopmentService', () => {
     expect(saved[0].data.revision).toBeUndefined();
   });
 
+  it('menulis foto baru ke folder, bukan ke database', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'rnd-foto-'));
+    process.env.RND_PHOTO_DIR = dir;
+    try {
+      trialFindFirst.mockResolvedValue({ id: 'trial-1' });
+
+      await service.saveTrialPhoto('outlet-1', 'trial-1', {
+        buffer: Buffer.from('isi-foto'),
+        mimetype: 'image/png',
+      });
+
+      expect(
+        await readFile(join(dir, 'outlet-1', 'trial-1.bin'), 'utf8'),
+      ).toBe('isi-foto');
+      expect(trialUpdate).toHaveBeenCalledWith({
+        where: { id: 'trial-1' },
+        data: {
+          photoKey: 'outlet-1/trial-1.bin',
+          photoMime: 'image/png',
+          photo: null,
+        },
+      });
+    } finally {
+      delete process.env.RND_PHOTO_DIR;
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('membaca foto dari kunci berkas', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'rnd-foto-'));
+    process.env.RND_PHOTO_DIR = dir;
+    try {
+      const { mkdir, writeFile } = await import('node:fs/promises');
+      await mkdir(join(dir, 'outlet-1'), { recursive: true });
+      await writeFile(join(dir, 'outlet-1', 'trial-1.bin'), 'dari-berkas');
+      trialFindFirst.mockResolvedValue({
+        photo: null,
+        photoKey: 'outlet-1/trial-1.bin',
+        photoMime: 'image/jpeg',
+      });
+
+      const photo = await service.readTrialPhoto('outlet-1', 'trial-1');
+
+      expect(photo.data.toString()).toBe('dari-berkas');
+      expect(photo.mime).toBe('image/jpeg');
+    } finally {
+      delete process.env.RND_PHOTO_DIR;
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it('menolak foto selain JPEG, PNG, dan WebP', async () => {
     await expect(
       service.saveTrialPhoto('outlet-1', 'trial-1', {
@@ -500,6 +561,28 @@ describe('DevelopmentService', () => {
       in: ['VOID', 'REFUND'],
     });
     expect(rows[0].soldQuantity).toBe(3);
+  });
+
+  it('menghapus berkas foto saat draf dihapus', async () => {
+    const { mkdir, writeFile, access } = await import('node:fs/promises');
+    const dir = await mkdtemp(join(tmpdir(), 'rnd-hapus-'));
+    process.env.RND_PHOTO_DIR = dir;
+    try {
+      const file = join(dir, 'outlet-1', 'trial-1.bin');
+      await mkdir(join(dir, 'outlet-1'), { recursive: true });
+      await writeFile(file, 'foto');
+      trialFindMany.mockResolvedValue([
+        { photoKey: 'outlet-1/trial-1.bin' },
+      ]);
+      deleteMany.mockResolvedValue({ count: 1 });
+
+      await service.remove('outlet-1', 'draft-1');
+
+      await expect(access(file)).rejects.toThrow();
+    } finally {
+      delete process.env.RND_PHOTO_DIR;
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   it('mengembalikan 404 saat draf tidak ada', async () => {

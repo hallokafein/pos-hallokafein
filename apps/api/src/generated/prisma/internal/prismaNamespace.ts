@@ -4660,6 +4660,7 @@ export const MenuDevelopmentTrialScalarFieldEnum = {
   costIdr: 'costIdr',
   stockIssue: 'stockIssue',
   photo: 'photo',
+  photoKey: 'photoKey',
   photoMime: 'photoMime',
   notes: 'notes',
   brewedAt: 'brewedAt',
