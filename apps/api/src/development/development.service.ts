@@ -16,7 +16,7 @@ import {
 } from './development.dto.js';
 
 const OPEN_STATUSES = ['DRAFT', 'TESTING'] as const;
-const VOID_EVENTS = ['VOID', 'REFUND'] as const;
+const VOID_EVENTS = ['VOID'] as const;
 const PHOTO_MIMES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
 /// Foto baru ditulis ke folder ini, bukan ke database. Di kontainer, arahkan
@@ -92,30 +92,107 @@ export class DevelopmentService {
     if (approved.length === 0) {
       return rows.map((row) => this.withSold(this.toClient(row), null));
     }
-    // Satu query untuk semua menu yang lolos, bukan satu query per menu.
+    // Satu hitungan untuk semua menu yang lolos, bukan satu query per menu.
+    const sold = await this.soldByMenu(
+      outletId,
+      approved.map((row) => ({
+        menuItemId: row.menuItemId as string,
+        approvedAt: row.approvedAt as Date,
+      })),
+    );
+    return rows.map((row) => {
+      const client = this.toClient(row);
+      if (row.status !== 'APPROVED' || !row.menuItemId) {
+        return this.withSold(client, null);
+      }
+      return this.withSold(client, sold.get(row.menuItemId) ?? null);
+    });
+  }
+
+  /// Terjual = baris pesanan setelah menu lolos, dikurangi porsi yang di-refund.
+  /// Pesanan yang di-void tidak dihitung sama sekali.
+  private async soldByMenu(
+    outletId: string,
+    approved: Array<{ menuItemId: string; approvedAt: Date }>,
+  ) {
+    const sold = new Map<string, { quantity: number; total: number }>();
+    if (approved.length === 0) return sold;
+    const window = approved.map((row) => ({
+      menuItemId: row.menuItemId,
+      order: { createdAt: { gte: row.approvedAt } },
+    }));
     const totals = await this.prisma.orderLine.groupBy({
       by: ['menuItemId'],
       where: {
         outletId,
-        OR: approved.map((row) => ({
-          menuItemId: row.menuItemId as string,
-          order: { createdAt: { gte: row.approvedAt as Date } },
-        })),
+        OR: window,
         order: {
           financialEvents: { none: { type: { in: [...VOID_EVENTS] } } },
         },
       },
       _sum: { quantity: true, total: true },
     });
-    const byMenu = new Map(totals.map((row) => [row.menuItemId, row]));
-    return rows.map((row) => {
-      const client = this.toClient(row);
-      const sum = row.menuItemId ? byMenu.get(row.menuItemId) : undefined;
-      if (row.status !== 'APPROVED' || !row.menuItemId) {
-        return this.withSold(client, null);
-      }
-      return this.withSold(client, sum?._sum ?? null);
+    for (const row of totals) {
+      if (!row.menuItemId) continue;
+      sold.set(row.menuItemId, {
+        quantity: row._sum.quantity ?? 0,
+        total: row._sum.total ?? 0,
+      });
+    }
+
+    // Refund sebagian mengurangi takaran dan uang sebesar porsi yang kembali.
+    const refunds = await this.prisma.orderFinancialEvent.findMany({
+      where: {
+        outletId,
+        type: 'REFUND',
+        order: {
+          lines: { some: { menuItemId: { in: [...sold.keys()] } } },
+        },
+      },
+      select: { allocations: true },
     });
+    const refundedQuantity = new Map<string, number>();
+    const refundedAmount = new Map<string, number>();
+    for (const event of refunds) {
+      if (!Array.isArray(event.allocations)) continue;
+      for (const raw of event.allocations) {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
+        const row = raw as Prisma.JsonObject;
+        if (typeof row.orderLineId !== 'string') continue;
+        if (typeof row.quantity === 'number') {
+          refundedQuantity.set(
+            row.orderLineId,
+            (refundedQuantity.get(row.orderLineId) ?? 0) + row.quantity,
+          );
+        }
+        if (typeof row.amount === 'number') {
+          refundedAmount.set(
+            row.orderLineId,
+            (refundedAmount.get(row.orderLineId) ?? 0) + row.amount,
+          );
+        }
+      }
+    }
+    if (refundedAmount.size === 0) return sold;
+    const lines = await this.prisma.orderLine.findMany({
+      where: {
+        outletId,
+        id: { in: [...refundedAmount.keys()] },
+        OR: window,
+        order: {
+          financialEvents: { none: { type: { in: [...VOID_EVENTS] } } },
+        },
+      },
+      select: { id: true, menuItemId: true },
+    });
+    for (const line of lines) {
+      if (!line.menuItemId) continue;
+      const current = sold.get(line.menuItemId) ?? { quantity: 0, total: 0 };
+      current.quantity -= refundedQuantity.get(line.id) ?? 0;
+      current.total -= refundedAmount.get(line.id) ?? 0;
+      sold.set(line.menuItemId, current);
+    }
+    return sold;
   }
 
   private withSold(
@@ -135,19 +212,10 @@ export class DevelopmentService {
     if (row.status !== 'APPROVED' || !row.menuItemId || !row.approvedAt) {
       return this.withSold(client, null);
     }
-    const totals = await this.prisma.orderLine.aggregate({
-      where: {
-        outletId,
-        menuItemId: row.menuItemId,
-        order: {
-          createdAt: { gte: row.approvedAt },
-          // Pesanan yang dibatalkan atau di-refund tidak dihitung terjual.
-          financialEvents: { none: { type: { in: [...VOID_EVENTS] } } },
-        },
-      },
-      _sum: { quantity: true, total: true },
-    });
-    return this.withSold(client, totals._sum);
+    const sold = await this.soldByMenu(outletId, [
+      { menuItemId: row.menuItemId, approvedAt: row.approvedAt },
+    ]);
+    return this.withSold(client, sold.get(row.menuItemId) ?? null);
   }
 
   async create(

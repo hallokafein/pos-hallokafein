@@ -77,8 +77,9 @@ describe('DevelopmentService', () => {
   const trialFindMany = jest.fn<AnyFn>();
   const createRecipe = jest.fn<AnyFn>();
   const deleteRecipe = jest.fn<AnyFn>();
-  const orderLineAggregate = jest.fn<AnyFn>();
   const orderLineGroupBy = jest.fn<AnyFn>();
+  const orderLineFindMany = jest.fn<AnyFn>();
+  const refundFindMany = jest.fn<AnyFn>();
 
   const prisma = {
     menuDevelopment: {
@@ -95,7 +96,8 @@ describe('DevelopmentService', () => {
       findMany: lineFindMany,
     },
     menuItem: { update: menuItemUpdate },
-    orderLine: { aggregate: orderLineAggregate, groupBy: orderLineGroupBy },
+    orderLine: { groupBy: orderLineGroupBy, findMany: orderLineFindMany },
+    orderFinancialEvent: { findMany: refundFindMany },
     menuDevelopmentTrial: {
       create: trialCreate,
       update: trialUpdate,
@@ -551,6 +553,7 @@ describe('DevelopmentService', () => {
     orderLineGroupBy.mockResolvedValue([
       { menuItemId: 'menu-1', _sum: { quantity: 3, total: 45000 } },
     ]);
+    refundFindMany.mockResolvedValue([]);
 
     const rows = await service.list('outlet-1');
 
@@ -558,9 +561,37 @@ describe('DevelopmentService', () => {
       { where: { order: { financialEvents: { none: { type: unknown } } } } },
     ];
     expect(call[0].where.order.financialEvents.none.type).toEqual({
-      in: ['VOID', 'REFUND'],
+      in: ['VOID'],
     });
     expect(rows[0].soldQuantity).toBe(3);
+  });
+
+  it('mengurangi hanya porsi yang di-refund dari penjualan', async () => {
+    findMany.mockResolvedValue([
+      draftRow({
+        status: 'APPROVED',
+        menuItemId: 'menu-1',
+        approvedAt: new Date('2026-12-01T00:00:00Z'),
+      }),
+    ]);
+    orderLineGroupBy.mockResolvedValue([
+      { menuItemId: 'menu-1', _sum: { quantity: 4, total: 40000 } },
+    ]);
+    refundFindMany.mockResolvedValue([
+      {
+        allocations: [
+          { orderLineId: 'line-a', quantity: 1, amount: 10000 },
+        ],
+      },
+    ]);
+    orderLineFindMany.mockResolvedValue([
+      { id: 'line-a', menuItemId: 'menu-1' },
+    ]);
+
+    const rows = await service.list('outlet-1');
+
+    expect(rows[0].soldQuantity).toBe(3);
+    expect(rows[0].soldRevenue).toBe(30000);
   });
 
   it('menghapus berkas foto saat draf dihapus', async () => {
