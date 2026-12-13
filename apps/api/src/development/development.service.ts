@@ -177,7 +177,7 @@ export class DevelopmentService {
       where: { outletId, developmentId: id },
       include: {
         inventoryItem: {
-          select: { id: true, averageUnitCost: true },
+          select: { id: true, name: true, averageUnitCost: true },
         },
       },
     });
@@ -217,7 +217,9 @@ export class DevelopmentService {
       },
     });
     // Bahan yang dipakai saat uji ikut mengurangi stok. Kalau stok tidak cukup,
-    // uji tetap tersimpan supaya catatan rasa tidak hilang.
+    // uji tetap tersimpan supaya catatan rasa tidak hilang, tetapi alasannya
+    // dicatat agar biaya uji tidak terlihat sudah masuk ke stok.
+    const stockIssues: string[] = [];
     for (const line of lines) {
       await this.inventory
         .adjustStock(outletId, actorUserId, line.inventoryItem.id, {
@@ -225,9 +227,29 @@ export class DevelopmentService {
           reason: `Uji RnD ${development.name}`.trim(),
           idempotencyKey: `rnd-trial:${trial.id}:${line.inventoryItem.id}`,
         })
-        .catch(() => undefined);
+        .catch((error: unknown) => {
+          stockIssues.push(
+            `${line.inventoryItem.name}: ${this.stockIssueReason(error)}`,
+          );
+        });
+    }
+    if (stockIssues.length) {
+      await this.prisma.menuDevelopmentTrial.update({
+        where: { id: trial.id },
+        data: { stockIssue: stockIssues.join('; ') },
+      });
     }
     return this.get(outletId, id);
+  }
+
+  /// Alasan singkat berbahasa Indonesia untuk baris uji yang stoknya gagal
+  /// dipotong. Pesan asli layanan stok berbahasa Inggris.
+  private stockIssueReason(error: unknown): string {
+    const detail = error instanceof Error ? error.message : '';
+    if (/below 0|insufficient|stok .*tidak|tidak cukup/i.test(detail)) {
+      return 'stok bahan tidak cukup';
+    }
+    return 'stok tidak bisa dipotong';
   }
 
   async submit(outletId: string, id: string) {
@@ -474,6 +496,7 @@ export class DevelopmentService {
       taster: trial.taster,
       nextStep: trial.nextStep,
       costIdr: trial.costIdr,
+      stockIssue: trial.stockIssue,
       hasPhoto: Boolean(trial.photo),
       notes: trial.notes,
       brewedAt: trial.brewedAt.toISOString(),

@@ -1197,6 +1197,7 @@ model MenuDevelopmentTrial {
   taster        String?
   nextStep      String?         @map("next_step")
   costIdr       Int?            @map("cost_idr")
+  stockIssue    String?         @map("stock_issue")
   photo         Bytes?
   photoMime     String?         @map("photo_mime")
   notes         String?

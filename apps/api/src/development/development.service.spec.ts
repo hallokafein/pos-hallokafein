@@ -69,6 +69,7 @@ describe('DevelopmentService', () => {
   const adjustStock = jest.fn<AnyFn>();
   const menuItemUpdate = jest.fn<AnyFn>();
   const trialCreate = jest.fn<AnyFn>();
+  const trialUpdate = jest.fn<AnyFn>();
   const createRecipe = jest.fn<AnyFn>();
   const deleteRecipe = jest.fn<AnyFn>();
 
@@ -87,7 +88,7 @@ describe('DevelopmentService', () => {
       findMany: lineFindMany,
     },
     menuItem: { update: menuItemUpdate },
-    menuDevelopmentTrial: { create: trialCreate },
+    menuDevelopmentTrial: { create: trialCreate, update: trialUpdate },
     inventoryItem: { findMany: inventoryItemFindMany },
     $transaction: jest.fn(
       async (operation: (tx: unknown) => Promise<unknown>) =>
@@ -111,6 +112,7 @@ describe('DevelopmentService', () => {
     deleteRecipe.mockResolvedValue({ deleted: true });
     updateMany.mockResolvedValue({ count: 1 });
     trialCreate.mockResolvedValue({ id: 'trial-new' });
+    trialUpdate.mockResolvedValue({});
     lineFindMany.mockResolvedValue([]);
   });
 
@@ -338,6 +340,55 @@ describe('DevelopmentService', () => {
     );
     expect(result.trialCount).toBe(1);
     expect(result.averageScore).toBe(8);
+  });
+
+  it('mencatat alasan saat stok uji tidak terpotong', async () => {
+    findFirst.mockResolvedValue(draftRow());
+    lineFindMany.mockResolvedValue([
+      {
+        quantity: { toString: () => '18.000', valueOf: () => 18 },
+        inventoryItem: {
+          id: 'item-bean',
+          name: 'Biji arabika',
+          averageUnitCost: { toString: () => '250', valueOf: () => 250 },
+        },
+      },
+    ]);
+    adjustStock.mockRejectedValue(new ConflictException('Stok tidak cukup'));
+
+    await service.addTrial('outlet-1', 'user-1', 'draft-1', { score: 7 });
+
+    const saved = trialUpdate.mock.calls[0] as unknown as [
+      { where: { id: string }; data: { stockIssue: string } },
+    ];
+    expect(saved[0].where.id).toBe('trial-new');
+    expect(saved[0].data.stockIssue).toBe(
+      'Biji arabika: stok bahan tidak cukup',
+    );
+  });
+
+  it('memakai alasan Indonesia untuk kegagalan stok lain', async () => {
+    findFirst.mockResolvedValue(draftRow());
+    lineFindMany.mockResolvedValue([
+      {
+        quantity: { toString: () => '18.000', valueOf: () => 18 },
+        inventoryItem: {
+          id: 'item-bean',
+          name: 'Biji arabika',
+          averageUnitCost: { toString: () => '250', valueOf: () => 250 },
+        },
+      },
+    ]);
+    adjustStock.mockRejectedValue(new Error('Something exploded'));
+
+    await service.addTrial('outlet-1', 'user-1', 'draft-1', { score: 7 });
+
+    const saved = trialUpdate.mock.calls[0] as unknown as [
+      { data: { stockIssue: string } },
+    ];
+    expect(saved[0].data.stockIssue).toBe(
+      'Biji arabika: stok tidak bisa dipotong',
+    );
   });
 
   it('menolak uji coba pada draf yang sudah disetujui', async () => {

@@ -78,6 +78,7 @@ export type MenuDevelopmentTrialMinAggregateOutputType = {
   taster: string | null
   nextStep: string | null
   costIdr: number | null
+  stockIssue: string | null
   photo: runtime.Bytes | null
   photoMime: string | null
   notes: string | null
@@ -107,6 +108,7 @@ export type MenuDevelopmentTrialMaxAggregateOutputType = {
   taster: string | null
   nextStep: string | null
   costIdr: number | null
+  stockIssue: string | null
   photo: runtime.Bytes | null
   photoMime: string | null
   notes: string | null
@@ -136,6 +138,7 @@ export type MenuDevelopmentTrialCountAggregateOutputType = {
   taster: number
   nextStep: number
   costIdr: number
+  stockIssue: number
   photo: number
   photoMime: number
   notes: number
@@ -199,6 +202,7 @@ export type MenuDevelopmentTrialMinAggregateInputType = {
   taster?: true
   nextStep?: true
   costIdr?: true
+  stockIssue?: true
   photo?: true
   photoMime?: true
   notes?: true
@@ -228,6 +232,7 @@ export type MenuDevelopmentTrialMaxAggregateInputType = {
   taster?: true
   nextStep?: true
   costIdr?: true
+  stockIssue?: true
   photo?: true
   photoMime?: true
   notes?: true
@@ -257,6 +262,7 @@ export type MenuDevelopmentTrialCountAggregateInputType = {
   taster?: true
   nextStep?: true
   costIdr?: true
+  stockIssue?: true
   photo?: true
   photoMime?: true
   notes?: true
@@ -373,6 +379,7 @@ export type MenuDevelopmentTrialGroupByOutputType = {
   taster: string | null
   nextStep: string | null
   costIdr: number | null
+  stockIssue: string | null
   photo: runtime.Bytes | null
   photoMime: string | null
   notes: string | null
@@ -425,6 +432,7 @@ export type MenuDevelopmentTrialWhereInput = {
   taster?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   nextStep?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   costIdr?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  stockIssue?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   photo?: Prisma.BytesNullableFilter<"MenuDevelopmentTrial"> | runtime.Bytes | null
   photoMime?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   notes?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
@@ -457,6 +465,7 @@ export type MenuDevelopmentTrialOrderByWithRelationInput = {
   taster?: Prisma.SortOrderInput | Prisma.SortOrder
   nextStep?: Prisma.SortOrderInput | Prisma.SortOrder
   costIdr?: Prisma.SortOrderInput | Prisma.SortOrder
+  stockIssue?: Prisma.SortOrderInput | Prisma.SortOrder
   photo?: Prisma.SortOrderInput | Prisma.SortOrder
   photoMime?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -493,6 +502,7 @@ export type MenuDevelopmentTrialWhereUniqueInput = Prisma.AtLeast<{
   taster?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   nextStep?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   costIdr?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  stockIssue?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   photo?: Prisma.BytesNullableFilter<"MenuDevelopmentTrial"> | runtime.Bytes | null
   photoMime?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   notes?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
@@ -525,6 +535,7 @@ export type MenuDevelopmentTrialOrderByWithAggregationInput = {
   taster?: Prisma.SortOrderInput | Prisma.SortOrder
   nextStep?: Prisma.SortOrderInput | Prisma.SortOrder
   costIdr?: Prisma.SortOrderInput | Prisma.SortOrder
+  stockIssue?: Prisma.SortOrderInput | Prisma.SortOrder
   photo?: Prisma.SortOrderInput | Prisma.SortOrder
   photoMime?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -562,6 +573,7 @@ export type MenuDevelopmentTrialScalarWhereWithAggregatesInput = {
   taster?: Prisma.StringNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | string | null
   nextStep?: Prisma.StringNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | string | null
   costIdr?: Prisma.IntNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | number | null
+  stockIssue?: Prisma.StringNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | string | null
   photo?: Prisma.BytesNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | runtime.Bytes | null
   photoMime?: Prisma.StringNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | string | null
@@ -589,6 +601,7 @@ export type MenuDevelopmentTrialCreateInput = {
   taster?: string | null
   nextStep?: string | null
   costIdr?: number | null
+  stockIssue?: string | null
   photo?: runtime.Bytes | null
   photoMime?: string | null
   notes?: string | null
@@ -620,6 +633,7 @@ export type MenuDevelopmentTrialUncheckedCreateInput = {
   taster?: string | null
   nextStep?: string | null
   costIdr?: number | null
+  stockIssue?: string | null
   photo?: runtime.Bytes | null
   photoMime?: string | null
   notes?: string | null
@@ -647,6 +661,7 @@ export type MenuDevelopmentTrialUpdateInput = {
   taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -678,6 +693,7 @@ export type MenuDevelopmentTrialUncheckedUpdateInput = {
   taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -707,6 +723,7 @@ export type MenuDevelopmentTrialCreateManyInput = {
   taster?: string | null
   nextStep?: string | null
   costIdr?: number | null
+  stockIssue?: string | null
   photo?: runtime.Bytes | null
   photoMime?: string | null
   notes?: string | null
@@ -734,6 +751,7 @@ export type MenuDevelopmentTrialUpdateManyMutationInput = {
   taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -762,6 +780,7 @@ export type MenuDevelopmentTrialUncheckedUpdateManyInput = {
   taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -806,6 +825,7 @@ export type MenuDevelopmentTrialCountOrderByAggregateInput = {
   taster?: Prisma.SortOrder
   nextStep?: Prisma.SortOrder
   costIdr?: Prisma.SortOrder
+  stockIssue?: Prisma.SortOrder
   photo?: Prisma.SortOrder
   photoMime?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -851,6 +871,7 @@ export type MenuDevelopmentTrialMaxOrderByAggregateInput = {
   taster?: Prisma.SortOrder
   nextStep?: Prisma.SortOrder
   costIdr?: Prisma.SortOrder
+  stockIssue?: Prisma.SortOrder
   photo?: Prisma.SortOrder
   photoMime?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -880,6 +901,7 @@ export type MenuDevelopmentTrialMinOrderByAggregateInput = {
   taster?: Prisma.SortOrder
   nextStep?: Prisma.SortOrder
   costIdr?: Prisma.SortOrder
+  stockIssue?: Prisma.SortOrder
   photo?: Prisma.SortOrder
   photoMime?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -1053,6 +1075,7 @@ export type MenuDevelopmentTrialCreateWithoutOutletInput = {
   taster?: string | null
   nextStep?: string | null
   costIdr?: number | null
+  stockIssue?: string | null
   photo?: runtime.Bytes | null
   photoMime?: string | null
   notes?: string | null
@@ -1082,6 +1105,7 @@ export type MenuDevelopmentTrialUncheckedCreateWithoutOutletInput = {
   taster?: string | null
   nextStep?: string | null
   costIdr?: number | null
+  stockIssue?: string | null
   photo?: runtime.Bytes | null
   photoMime?: string | null
   notes?: string | null
@@ -1140,6 +1164,7 @@ export type MenuDevelopmentTrialScalarWhereInput = {
   taster?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   nextStep?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   costIdr?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  stockIssue?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   photo?: Prisma.BytesNullableFilter<"MenuDevelopmentTrial"> | runtime.Bytes | null
   photoMime?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   notes?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
@@ -1167,6 +1192,7 @@ export type MenuDevelopmentTrialCreateWithoutCreatedByInput = {
   taster?: string | null
   nextStep?: string | null
   costIdr?: number | null
+  stockIssue?: string | null
   photo?: runtime.Bytes | null
   photoMime?: string | null
   notes?: string | null
@@ -1196,6 +1222,7 @@ export type MenuDevelopmentTrialUncheckedCreateWithoutCreatedByInput = {
   taster?: string | null
   nextStep?: string | null
   costIdr?: number | null
+  stockIssue?: string | null
   photo?: runtime.Bytes | null
   photoMime?: string | null
   notes?: string | null
@@ -1248,6 +1275,7 @@ export type MenuDevelopmentTrialCreateWithoutDevelopmentInput = {
   taster?: string | null
   nextStep?: string | null
   costIdr?: number | null
+  stockIssue?: string | null
   photo?: runtime.Bytes | null
   photoMime?: string | null
   notes?: string | null
@@ -1276,6 +1304,7 @@ export type MenuDevelopmentTrialUncheckedCreateWithoutDevelopmentInput = {
   taster?: string | null
   nextStep?: string | null
   costIdr?: number | null
+  stockIssue?: string | null
   photo?: runtime.Bytes | null
   photoMime?: string | null
   notes?: string | null
@@ -1330,6 +1359,7 @@ export type MenuDevelopmentTrialCreateManyOutletInput = {
   taster?: string | null
   nextStep?: string | null
   costIdr?: number | null
+  stockIssue?: string | null
   photo?: runtime.Bytes | null
   photoMime?: string | null
   notes?: string | null
@@ -1357,6 +1387,7 @@ export type MenuDevelopmentTrialUpdateWithoutOutletInput = {
   taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1386,6 +1417,7 @@ export type MenuDevelopmentTrialUncheckedUpdateWithoutOutletInput = {
   taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1414,6 +1446,7 @@ export type MenuDevelopmentTrialUncheckedUpdateManyWithoutOutletInput = {
   taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1442,6 +1475,7 @@ export type MenuDevelopmentTrialCreateManyCreatedByInput = {
   taster?: string | null
   nextStep?: string | null
   costIdr?: number | null
+  stockIssue?: string | null
   photo?: runtime.Bytes | null
   photoMime?: string | null
   notes?: string | null
@@ -1468,6 +1502,7 @@ export type MenuDevelopmentTrialUpdateWithoutCreatedByInput = {
   taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1497,6 +1532,7 @@ export type MenuDevelopmentTrialUncheckedUpdateWithoutCreatedByInput = {
   taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1524,6 +1560,7 @@ export type MenuDevelopmentTrialUncheckedUpdateManyWithoutCreatedByInput = {
   taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1550,6 +1587,7 @@ export type MenuDevelopmentTrialCreateManyDevelopmentInput = {
   taster?: string | null
   nextStep?: string | null
   costIdr?: number | null
+  stockIssue?: string | null
   photo?: runtime.Bytes | null
   photoMime?: string | null
   notes?: string | null
@@ -1577,6 +1615,7 @@ export type MenuDevelopmentTrialUpdateWithoutDevelopmentInput = {
   taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1605,6 +1644,7 @@ export type MenuDevelopmentTrialUncheckedUpdateWithoutDevelopmentInput = {
   taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1632,6 +1672,7 @@ export type MenuDevelopmentTrialUncheckedUpdateManyWithoutDevelopmentInput = {
   taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  stockIssue?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
   photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1663,6 +1704,7 @@ export type MenuDevelopmentTrialSelect<ExtArgs extends runtime.Types.Extensions.
   taster?: boolean
   nextStep?: boolean
   costIdr?: boolean
+  stockIssue?: boolean
   photo?: boolean
   photoMime?: boolean
   notes?: boolean
@@ -1695,6 +1737,7 @@ export type MenuDevelopmentTrialSelectCreateManyAndReturn<ExtArgs extends runtim
   taster?: boolean
   nextStep?: boolean
   costIdr?: boolean
+  stockIssue?: boolean
   photo?: boolean
   photoMime?: boolean
   notes?: boolean
@@ -1727,6 +1770,7 @@ export type MenuDevelopmentTrialSelectUpdateManyAndReturn<ExtArgs extends runtim
   taster?: boolean
   nextStep?: boolean
   costIdr?: boolean
+  stockIssue?: boolean
   photo?: boolean
   photoMime?: boolean
   notes?: boolean
@@ -1759,6 +1803,7 @@ export type MenuDevelopmentTrialSelectScalar = {
   taster?: boolean
   nextStep?: boolean
   costIdr?: boolean
+  stockIssue?: boolean
   photo?: boolean
   photoMime?: boolean
   notes?: boolean
@@ -1768,7 +1813,7 @@ export type MenuDevelopmentTrialSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MenuDevelopmentTrialOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "developmentId" | "doseGram" | "waterMl" | "brewTempC" | "brewSeconds" | "grindSetting" | "servingMl" | "ratio" | "score" | "aroma" | "acidity" | "body" | "sweetness" | "aftertaste" | "taster" | "nextStep" | "costIdr" | "photo" | "photoMime" | "notes" | "brewedAt" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["menuDevelopmentTrial"]>
+export type MenuDevelopmentTrialOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "developmentId" | "doseGram" | "waterMl" | "brewTempC" | "brewSeconds" | "grindSetting" | "servingMl" | "ratio" | "score" | "aroma" | "acidity" | "body" | "sweetness" | "aftertaste" | "taster" | "nextStep" | "costIdr" | "stockIssue" | "photo" | "photoMime" | "notes" | "brewedAt" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["menuDevelopmentTrial"]>
 export type MenuDevelopmentTrialInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   development?: boolean | Prisma.MenuDevelopmentDefaultArgs<ExtArgs>
@@ -1812,6 +1857,7 @@ export type $MenuDevelopmentTrialPayload<ExtArgs extends runtime.Types.Extension
     taster: string | null
     nextStep: string | null
     costIdr: number | null
+    stockIssue: string | null
     photo: runtime.Bytes | null
     photoMime: string | null
     notes: string | null
@@ -2264,6 +2310,7 @@ export interface MenuDevelopmentTrialFieldRefs {
   readonly taster: Prisma.FieldRef<"MenuDevelopmentTrial", 'String'>
   readonly nextStep: Prisma.FieldRef<"MenuDevelopmentTrial", 'String'>
   readonly costIdr: Prisma.FieldRef<"MenuDevelopmentTrial", 'Int'>
+  readonly stockIssue: Prisma.FieldRef<"MenuDevelopmentTrial", 'String'>
   readonly photo: Prisma.FieldRef<"MenuDevelopmentTrial", 'Bytes'>
   readonly photoMime: Prisma.FieldRef<"MenuDevelopmentTrial", 'String'>
   readonly notes: Prisma.FieldRef<"MenuDevelopmentTrial", 'String'>

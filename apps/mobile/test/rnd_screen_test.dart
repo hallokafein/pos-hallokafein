@@ -32,6 +32,11 @@ void main() {
     expect(find.textContaining('Rina'), findsOneWidget);
     expect(find.textContaining('→ Giling lebih halus'), findsOneWidget);
     expect(find.textContaining('Biaya bahan uji Rp8.500'), findsOneWidget);
+    expect(
+      find.textContaining('Stok tidak terpotong: Biji arabika: Stok tidak cukup'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('1 uji tanpa potong stok'), findsOneWidget);
     expect(find.byKey(const ValueKey('rnd-submit-draft-1')), findsOneWidget);
     expect(
       find.byKey(const ValueKey('rnd-approve-draft-1')),
@@ -414,6 +419,7 @@ class _RndAdapter implements HttpClientAdapter {
           'score': 6,
           'taster': 'Budi',
           'costIdr': 4000,
+          'stockIssue': 'Biji arabika: Stok tidak cukup',
         },
       ],
       'lines': [

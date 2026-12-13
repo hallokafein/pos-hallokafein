@@ -316,14 +316,23 @@ class _RndScreenState extends ConsumerState<RndScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const ValueKey('rnd-add-draft'),
-        onPressed: _busy ? null : _addDraft,
-        backgroundColor: AppPalette.roast,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Eksperimen baru'),
-      ),
+      floatingActionButton: MediaQuery.sizeOf(context).width < 400
+          ? FloatingActionButton(
+              key: const ValueKey('rnd-add-draft'),
+              tooltip: 'Eksperimen baru',
+              onPressed: _busy ? null : _addDraft,
+              backgroundColor: AppPalette.roast,
+              foregroundColor: Colors.white,
+              child: const Icon(Icons.add_rounded),
+            )
+          : FloatingActionButton.extended(
+              key: const ValueKey('rnd-add-draft'),
+              onPressed: _busy ? null : _addDraft,
+              backgroundColor: AppPalette.roast,
+              foregroundColor: Colors.white,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Eksperimen baru'),
+            ),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _load,
@@ -594,10 +603,11 @@ class _DraftCard extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 8),
-          Row(
+          Wrap(
+            spacing: 18,
+            runSpacing: 6,
             children: [
               _Fact(label: 'HPP', value: formatRupiah(hpp.toInt())),
-              const SizedBox(width: 18),
               _Fact(
                 label: 'Harga saran ($margin%)',
                 value: price > 0 ? formatRupiah(price.toInt()) : '—',
@@ -842,10 +852,12 @@ class _TrialSummary extends StatelessWidget {
     final average = draft['averageScore'] as num?;
     var best = 0;
     var totalCost = 0;
+    var tanpaPotong = 0;
     for (final trial in trials) {
       final score = (trial['score'] as num? ?? 0).toInt();
       if (score > best) best = score;
       totalCost += (trial['costIdr'] as num? ?? 0).toInt();
+      if ((trial['stockIssue']?.toString() ?? '').isNotEmpty) tanpaPotong++;
     }
 
     return Column(
@@ -862,16 +874,21 @@ class _TrialSummary extends StatelessWidget {
                 letterSpacing: .8,
               ),
             ),
-            const Spacer(),
-            Text(
-              average == null
-                  ? '$count uji'
-                  : '$count uji · rata-rata '
-                      '${average.toStringAsFixed(1).replaceAll('.', ',')}/9',
-              style: const TextStyle(
-                color: AppPalette.inkSoft,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                average == null
+                    ? '$count uji'
+                    : '$count uji · rata-rata '
+                        '${average.toStringAsFixed(1).replaceAll('.', ',')}/9',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.right,
+                style: const TextStyle(
+                  color: AppPalette.inkSoft,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -886,6 +903,7 @@ class _TrialSummary extends StatelessWidget {
             nextStep: trials[index]['nextStep']?.toString() ?? '',
             trialId: trials[index]['id']?.toString() ?? '',
             hasPhoto: trials[index]['hasPhoto'] == true,
+            stockIssue: trials[index]['stockIssue']?.toString() ?? '',
             score: (trials[index]['score'] as num? ?? 0).toInt(),
             best: (trials[index]['score'] as num? ?? 0).toInt() == best,
             onRepeat: () => onRepeat(
@@ -898,10 +916,14 @@ class _TrialSummary extends StatelessWidget {
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               'Biaya bahan uji ${formatRupiah(totalCost)} '
-              '(${trials.length} percobaan)',
-              style: const TextStyle(
-                color: AppPalette.inkFaint,
+              '(${trials.length} percobaan)'
+              '${tanpaPotong == 0 ? '' : ' · $tanpaPotong uji tanpa potong stok'}',
+              style: TextStyle(
+                color: tanpaPotong == 0
+                    ? AppPalette.inkFaint
+                    : AppPalette.warning,
                 fontSize: 11,
+                fontWeight: tanpaPotong == 0 ? FontWeight.w400 : FontWeight.w600,
               ),
             ),
           ),
@@ -919,6 +941,7 @@ class _TrialRow extends StatelessWidget {
     required this.nextStep,
     required this.trialId,
     required this.hasPhoto,
+    required this.stockIssue,
     required this.score,
     required this.best,
     required this.onRepeat,
@@ -932,6 +955,7 @@ class _TrialRow extends StatelessWidget {
   final String nextStep;
   final String trialId;
   final bool hasPhoto;
+  final String stockIssue;
   final int score;
   final bool best;
   final VoidCallback onRepeat;
@@ -985,6 +1009,31 @@ class _TrialRow extends StatelessWidget {
                       color: AppPalette.roast,
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                if (stockIssue.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.warning_amber_rounded,
+                          size: 12,
+                          color: AppPalette.warning,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            'Stok tidak terpotong: $stockIssue',
+                            style: const TextStyle(
+                              color: AppPalette.warning,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
               ],
@@ -1048,10 +1097,22 @@ class _CompareDialogState extends State<_CompareDialog> {
     _right = widget.trials[1];
   }
 
-  String _value(Object? value) =>
-      value == null ? '—' : inventoryQuantity(value);
+  static const _scoreKeys = {
+    'score',
+    'aroma',
+    'acidity',
+    'body',
+    'sweetness',
+    'aftertaste',
+  };
 
-  String _score(Object? value) => value == null ? '—' : '$value/9';
+  String _cell(String key, Map<dynamic, dynamic> trial) {
+    final value = trial[key];
+    if (value == null) return '—';
+    if (_scoreKeys.contains(key)) return '$value/9';
+    if (value is num) return inventoryQuantity(value);
+    return value.toString();
+  }
 
   List<(String, String)> _rows() {
     final pairs = <(String, Object?)>[
@@ -1075,9 +1136,9 @@ class _CompareDialogState extends State<_CompareDialog> {
       for (final pair in pairs)
         (
           pair.$1,
-          '${pair.$2 == 'score' || pair.$2 == 'aroma' || pair.$2 == 'acidity' || pair.$2 == 'body' || pair.$2 == 'sweetness' || pair.$2 == 'aftertaste' ? _score(_left[pair.$2]) : _value(_left[pair.$2])}'
+          '${_cell(pair.$2 as String, _left)}'
               '  |  '
-              '${pair.$2 == 'score' || pair.$2 == 'aroma' || pair.$2 == 'acidity' || pair.$2 == 'body' || pair.$2 == 'sweetness' || pair.$2 == 'aftertaste' ? _score(_right[pair.$2]) : _value(_right[pair.$2])}'
+              '${_cell(pair.$2 as String, _right)}'
         ),
     ];
   }
@@ -1142,8 +1203,8 @@ class _CompareDialogState extends State<_CompareDialog> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(
-                        width: 120,
+                      Expanded(
+                        flex: 2,
                         child: Text(
                           row.$1,
                           style: const TextStyle(
@@ -1152,7 +1213,9 @@ class _CompareDialogState extends State<_CompareDialog> {
                           ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Expanded(
+                        flex: 3,
                         child: Text(
                           row.$2,
                           style: const TextStyle(
@@ -1526,26 +1589,19 @@ class _TrialDialogState extends State<_TrialDialog> {
                 style: TextStyle(color: AppPalette.inkFaint, fontSize: 12),
               ),
               const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: _TrialNumberField(
-                      fieldKey: 'rnd-trial-dose',
-                      controller: _dose,
-                      label: 'Dosis (g)',
-                      onChanged: (_) => setState(() {}),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _TrialNumberField(
-                      fieldKey: 'rnd-trial-water',
-                      controller: _water,
-                      label: 'Air (ml)',
-                      onChanged: (_) => setState(() {}),
-                    ),
-                  ),
-                ],
+              _FieldDuo(
+                first: _TrialNumberField(
+                  fieldKey: 'rnd-trial-dose',
+                  controller: _dose,
+                  label: 'Dosis (g)',
+                  onChanged: (_) => setState(() {}),
+                ),
+                second: _TrialNumberField(
+                  fieldKey: 'rnd-trial-water',
+                  controller: _water,
+                  label: 'Air (ml)',
+                  onChanged: (_) => setState(() {}),
+                ),
               ),
               const SizedBox(height: 6),
               Text(
@@ -1558,51 +1614,37 @@ class _TrialDialogState extends State<_TrialDialog> {
                 ),
               ),
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: _TrialNumberField(
-                      fieldKey: 'rnd-trial-temp',
-                      controller: _temperature,
-                      label: 'Suhu (°C)',
-                      decimal: true,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _TrialNumberField(
-                      fieldKey: 'rnd-trial-seconds',
-                      controller: _seconds,
-                      label: 'Waktu (detik)',
-                    ),
-                  ),
-                ],
+              _FieldDuo(
+                first: _TrialNumberField(
+                  fieldKey: 'rnd-trial-temp',
+                  controller: _temperature,
+                  label: 'Suhu (°C)',
+                  decimal: true,
+                ),
+                second: _TrialNumberField(
+                  fieldKey: 'rnd-trial-seconds',
+                  controller: _seconds,
+                  label: 'Waktu (detik)',
+                ),
               ),
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      key: const ValueKey('rnd-trial-grind'),
-                      controller: _grind,
-                      maxLength: 60,
-                      decoration: const InputDecoration(
-                        labelText: 'Ukuran giling (opsional)',
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                        counterText: '',
-                      ),
-                    ),
+              _FieldDuo(
+                first: TextField(
+                  key: const ValueKey('rnd-trial-grind'),
+                  controller: _grind,
+                  maxLength: 60,
+                  decoration: const InputDecoration(
+                    labelText: 'Ukuran giling',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                    counterText: '',
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _TrialNumberField(
-                      fieldKey: 'rnd-trial-serving',
-                      controller: _serving,
-                      label: 'Sajian (ml)',
-                    ),
-                  ),
-                ],
+                ),
+                second: _TrialNumberField(
+                  fieldKey: 'rnd-trial-serving',
+                  controller: _serving,
+                  label: 'Sajian (ml)',
+                ),
               ),
               const SizedBox(height: 16),
               const Text(
@@ -1713,7 +1755,10 @@ class _TrialDialogState extends State<_TrialDialog> {
                 ),
               ),
               const SizedBox(height: 10),
-              Row(
+              Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   OutlinedButton.icon(
                     key: const ValueKey('rnd-trial-photo'),
@@ -1721,7 +1766,6 @@ class _TrialDialogState extends State<_TrialDialog> {
                     icon: const Icon(Icons.add_a_photo_outlined, size: 18),
                     label: Text(_photo == null ? 'Foto hasil' : 'Ganti foto'),
                   ),
-                  const SizedBox(width: 10),
                   if (_photo != null)
                     ClipRRect(
                       borderRadius: BorderRadius.circular(8),
@@ -1768,6 +1812,36 @@ class _TrialDialogState extends State<_TrialDialog> {
           child: const Text('Simpan uji'),
         ),
       ],
+    );
+  }
+}
+
+/// Dua kolom isian. Di layar sempit kolomnya ditumpuk supaya label tidak
+/// terpotong.
+class _FieldDuo extends StatelessWidget {
+  const _FieldDuo({required this.first, required this.second});
+
+  final Widget first;
+  final Widget second;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 300) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [first, const SizedBox(height: 10), second],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: first),
+            const SizedBox(width: 10),
+            Expanded(child: second),
+          ],
+        );
+      },
     );
   }
 }
