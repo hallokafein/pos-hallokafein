@@ -4608,6 +4608,8 @@ export const MenuDevelopmentScalarFieldEnum = {
   name: 'name',
   category: 'category',
   description: 'description',
+  cupSize: 'cupSize',
+  revision: 'revision',
   targetMarginPercent: 'targetMarginPercent',
   status: 'status',
   notes: 'notes',
@@ -4648,6 +4650,16 @@ export const MenuDevelopmentTrialScalarFieldEnum = {
   servingMl: 'servingMl',
   ratio: 'ratio',
   score: 'score',
+  aroma: 'aroma',
+  acidity: 'acidity',
+  body: 'body',
+  sweetness: 'sweetness',
+  aftertaste: 'aftertaste',
+  taster: 'taster',
+  nextStep: 'nextStep',
+  costIdr: 'costIdr',
+  photo: 'photo',
+  photoMime: 'photoMime',
   notes: 'notes',
   brewedAt: 'brewedAt',
   createdById: 'createdById',
@@ -5133,6 +5145,20 @@ export type EnumMenuDevelopmentStatusFieldRefInput<$PrismaModel> = FieldRefInput
  * Reference to a field of type 'MenuDevelopmentStatus[]'
  */
 export type ListEnumMenuDevelopmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MenuDevelopmentStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Bytes'
+ */
+export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
+    
+
+
+/**
+ * Reference to a field of type 'Bytes[]'
+ */
+export type ListBytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes[]'>
     
 
 

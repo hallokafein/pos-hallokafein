@@ -3,6 +3,7 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsIn,
   IsInt,
   IsNumber,
   IsOptional,
@@ -14,6 +15,8 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
+
+export const CUP_SIZES = ['ESPRESSO', 'REGULAR', 'LARGE'] as const;
 
 export class DevelopmentLineDto {
   @IsUUID()
@@ -46,6 +49,10 @@ export class CreateMenuDevelopmentDto {
   @Min(0)
   @Max(99)
   targetMarginPercent?: number;
+
+  @IsOptional()
+  @IsIn(CUP_SIZES)
+  cupSize?: string;
 
   @IsOptional()
   @IsString()
@@ -82,6 +89,10 @@ export class UpdateMenuDevelopmentDto {
   @Min(0)
   @Max(99)
   targetMarginPercent?: number;
+
+  @IsOptional()
+  @IsIn(CUP_SIZES)
+  cupSize?: string;
 
   @IsOptional()
   @IsString()
@@ -137,6 +148,46 @@ export class CreateDevelopmentTrialDto {
   @Min(1)
   @Max(9)
   score!: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(9)
+  aroma?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(9)
+  acidity?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(9)
+  body?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(9)
+  sweetness?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(9)
+  aftertaste?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  taster?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  nextStep?: string;
 
   @IsOptional()
   @IsString()

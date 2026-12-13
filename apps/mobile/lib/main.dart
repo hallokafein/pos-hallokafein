@@ -20,6 +20,7 @@ import 'features/pos/pos_api_client.dart';
 import 'features/pos/pos_order_repository.dart';
 import 'features/pos/pos_session.dart';
 import 'features/pos/queue_history_screen.dart';
+import 'features/pos/rnd_screen.dart';
 import 'shared/app_theme.dart';
 import 'shared/motion.dart';
 import 'shared/brand_cat_icon.dart';
@@ -50,6 +51,7 @@ GoRouter _createRouter(
   AppRole role, {
   required VoidCallback onLogout,
   required ValueChanged<BuildContext> onOwnerModeAction,
+  required ValueChanged<BuildContext> onRndAction,
   required bool canUnlockOwner,
   required bool canViewInventory,
 }) =>
@@ -62,6 +64,7 @@ GoRouter _createRouter(
             role: role,
             onLogout: onLogout,
             onOwnerModeAction: onOwnerModeAction,
+            onRndAction: onRndAction,
             canUnlockOwner: canUnlockOwner,
             canViewInventory: canViewInventory,
           ),
@@ -156,6 +159,7 @@ class _HalloKafeinAppState extends ConsumerState<HalloKafeinApp> {
         role,
         onLogout: _logout,
         onOwnerModeAction: (context) => _toggleOwnerMode(context),
+        onRndAction: (context) => _openRnd(context),
         canUnlockOwner: canUnlockOwner,
         canViewInventory: canViewInventory,
       );
@@ -171,19 +175,33 @@ class _HalloKafeinAppState extends ConsumerState<HalloKafeinApp> {
       return;
     }
 
+    await _unlockOwnerMode(context);
+  }
+
+  /// Opens the RnD screen, asking for the Owner PIN first when needed.
+  Future<void> _openRnd(BuildContext context) async {
+    if (_role != AppRole.owner && !await _unlockOwnerMode(context)) return;
+    if (!mounted || !context.mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const RndScreen()),
+    );
+  }
+
+  Future<bool> _unlockOwnerMode(BuildContext context) async {
     final pin = await showDialog<String>(
       context: context,
       requestFocus: false,
       builder: (_) => const _OwnerPinDialog(),
     );
-    if (pin == null || pin.isEmpty || !mounted) return;
+    if (pin == null || pin.isEmpty || !mounted) return false;
 
     try {
       final result = await ref.read(posApiClientProvider).unlockOwnerMode(pin);
-      if (!mounted) return;
+      if (!mounted) return false;
       ref.read(posSessionProvider.notifier).setOwnerMode(result);
       ref.invalidate(posControllerProvider);
       _activateRole(AppRole.owner);
+      return true;
     } on DioException catch (error) {
       final status = error.response?.statusCode;
       final retryAfter = error.response?.headers.value('retry-after');
@@ -197,6 +215,7 @@ class _HalloKafeinAppState extends ConsumerState<HalloKafeinApp> {
       _scaffoldMessengerKey.currentState?.showSnackBar(
         SnackBar(content: Text(message)),
       );
+      return false;
     }
   }
 
@@ -990,6 +1009,7 @@ class PosShell extends ConsumerWidget {
     required this.role,
     required this.onLogout,
     required this.onOwnerModeAction,
+    required this.onRndAction,
     required this.canUnlockOwner,
     required this.canViewInventory,
   });
@@ -998,6 +1018,7 @@ class PosShell extends ConsumerWidget {
   final AppRole role;
   final VoidCallback onLogout;
   final ValueChanged<BuildContext> onOwnerModeAction;
+  final ValueChanged<BuildContext> onRndAction;
   final bool canUnlockOwner;
   final bool canViewInventory;
 
@@ -1067,15 +1088,29 @@ class PosShell extends ConsumerWidget {
           tooltip: 'Coba sambungkan',
           icon: const Icon(Icons.refresh_rounded),
         ),
-      if (canUnlockOwner)
-        IconButton(
-          onPressed: () => onOwnerModeAction(context),
-          icon: Icon(role == AppRole.owner
-              ? Icons.lock_outline
-              : Icons.admin_panel_settings_outlined),
+      if (canUnlockOwner) ...[
+        _ShellModeButton(
+          key: const ValueKey('owner-mode-button'),
+          icon: role == AppRole.owner
+              ? Icons.lock_rounded
+              : Icons.lock_open_rounded,
+          label: role == AppRole.owner ? 'Owner aktif' : 'Mode Owner',
           tooltip:
               role == AppRole.owner ? 'Kunci mode Owner' : 'Buka mode Owner',
+          active: role == AppRole.owner,
+          compact: compact,
+          onPressed: () => onOwnerModeAction(context),
         ),
+        _ShellModeButton(
+          key: const ValueKey('rnd-mode-button'),
+          icon: Icons.science_outlined,
+          label: 'RnD',
+          tooltip: 'Buka mode RnD',
+          active: false,
+          compact: compact,
+          onPressed: () => onRndAction(context),
+        ),
+      ],
       IconButton(
         onPressed: onLogout,
         icon: const Icon(Icons.logout_outlined),
@@ -1525,6 +1560,62 @@ class _DesktopSidebarItem extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// Pill button for the Owner and RnD modes in the top bar.
+class _ShellModeButton extends StatelessWidget {
+  const _ShellModeButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.tooltip,
+    required this.active,
+    required this.compact,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String label;
+  final String tooltip;
+  final bool active;
+  final bool compact;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = active ? Colors.white : AppPalette.roast;
+    return Tooltip(
+      message: tooltip,
+      child: compact
+          ? IconButton(
+              onPressed: onPressed,
+              icon: Icon(icon, size: 20, color: foreground),
+            )
+          : Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: TextButton.icon(
+                onPressed: onPressed,
+                icon: Icon(icon, size: 15),
+                label: Text(label),
+                style: TextButton.styleFrom(
+                  foregroundColor: foreground,
+                  backgroundColor:
+                      active ? AppPalette.roast : AppPalette.crema,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  shape: const StadiumBorder(),
+                  textStyle: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.1,
+                  ),
+                ),
+              ),
+            ),
+    );
+  }
 }
 
 class _Destination {

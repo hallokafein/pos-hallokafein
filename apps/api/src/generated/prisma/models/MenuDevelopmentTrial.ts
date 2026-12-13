@@ -34,6 +34,12 @@ export type MenuDevelopmentTrialAvgAggregateOutputType = {
   servingMl: number | null
   ratio: runtime.Decimal | null
   score: number | null
+  aroma: number | null
+  acidity: number | null
+  body: number | null
+  sweetness: number | null
+  aftertaste: number | null
+  costIdr: number | null
 }
 
 export type MenuDevelopmentTrialSumAggregateOutputType = {
@@ -44,6 +50,12 @@ export type MenuDevelopmentTrialSumAggregateOutputType = {
   servingMl: number | null
   ratio: runtime.Decimal | null
   score: number | null
+  aroma: number | null
+  acidity: number | null
+  body: number | null
+  sweetness: number | null
+  aftertaste: number | null
+  costIdr: number | null
 }
 
 export type MenuDevelopmentTrialMinAggregateOutputType = {
@@ -58,6 +70,16 @@ export type MenuDevelopmentTrialMinAggregateOutputType = {
   servingMl: number | null
   ratio: runtime.Decimal | null
   score: number | null
+  aroma: number | null
+  acidity: number | null
+  body: number | null
+  sweetness: number | null
+  aftertaste: number | null
+  taster: string | null
+  nextStep: string | null
+  costIdr: number | null
+  photo: runtime.Bytes | null
+  photoMime: string | null
   notes: string | null
   brewedAt: Date | null
   createdById: string | null
@@ -77,6 +99,16 @@ export type MenuDevelopmentTrialMaxAggregateOutputType = {
   servingMl: number | null
   ratio: runtime.Decimal | null
   score: number | null
+  aroma: number | null
+  acidity: number | null
+  body: number | null
+  sweetness: number | null
+  aftertaste: number | null
+  taster: string | null
+  nextStep: string | null
+  costIdr: number | null
+  photo: runtime.Bytes | null
+  photoMime: string | null
   notes: string | null
   brewedAt: Date | null
   createdById: string | null
@@ -96,6 +128,16 @@ export type MenuDevelopmentTrialCountAggregateOutputType = {
   servingMl: number
   ratio: number
   score: number
+  aroma: number
+  acidity: number
+  body: number
+  sweetness: number
+  aftertaste: number
+  taster: number
+  nextStep: number
+  costIdr: number
+  photo: number
+  photoMime: number
   notes: number
   brewedAt: number
   createdById: number
@@ -113,6 +155,12 @@ export type MenuDevelopmentTrialAvgAggregateInputType = {
   servingMl?: true
   ratio?: true
   score?: true
+  aroma?: true
+  acidity?: true
+  body?: true
+  sweetness?: true
+  aftertaste?: true
+  costIdr?: true
 }
 
 export type MenuDevelopmentTrialSumAggregateInputType = {
@@ -123,6 +171,12 @@ export type MenuDevelopmentTrialSumAggregateInputType = {
   servingMl?: true
   ratio?: true
   score?: true
+  aroma?: true
+  acidity?: true
+  body?: true
+  sweetness?: true
+  aftertaste?: true
+  costIdr?: true
 }
 
 export type MenuDevelopmentTrialMinAggregateInputType = {
@@ -137,6 +191,16 @@ export type MenuDevelopmentTrialMinAggregateInputType = {
   servingMl?: true
   ratio?: true
   score?: true
+  aroma?: true
+  acidity?: true
+  body?: true
+  sweetness?: true
+  aftertaste?: true
+  taster?: true
+  nextStep?: true
+  costIdr?: true
+  photo?: true
+  photoMime?: true
   notes?: true
   brewedAt?: true
   createdById?: true
@@ -156,6 +220,16 @@ export type MenuDevelopmentTrialMaxAggregateInputType = {
   servingMl?: true
   ratio?: true
   score?: true
+  aroma?: true
+  acidity?: true
+  body?: true
+  sweetness?: true
+  aftertaste?: true
+  taster?: true
+  nextStep?: true
+  costIdr?: true
+  photo?: true
+  photoMime?: true
   notes?: true
   brewedAt?: true
   createdById?: true
@@ -175,6 +249,16 @@ export type MenuDevelopmentTrialCountAggregateInputType = {
   servingMl?: true
   ratio?: true
   score?: true
+  aroma?: true
+  acidity?: true
+  body?: true
+  sweetness?: true
+  aftertaste?: true
+  taster?: true
+  nextStep?: true
+  costIdr?: true
+  photo?: true
+  photoMime?: true
   notes?: true
   brewedAt?: true
   createdById?: true
@@ -281,6 +365,16 @@ export type MenuDevelopmentTrialGroupByOutputType = {
   servingMl: number | null
   ratio: runtime.Decimal | null
   score: number
+  aroma: number | null
+  acidity: number | null
+  body: number | null
+  sweetness: number | null
+  aftertaste: number | null
+  taster: string | null
+  nextStep: string | null
+  costIdr: number | null
+  photo: runtime.Bytes | null
+  photoMime: string | null
   notes: string | null
   brewedAt: Date
   createdById: string | null
@@ -323,6 +417,16 @@ export type MenuDevelopmentTrialWhereInput = {
   servingMl?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
   ratio?: Prisma.DecimalNullableFilter<"MenuDevelopmentTrial"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score?: Prisma.IntFilter<"MenuDevelopmentTrial"> | number
+  aroma?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  acidity?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  body?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  sweetness?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  aftertaste?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  taster?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
+  nextStep?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
+  costIdr?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  photo?: Prisma.BytesNullableFilter<"MenuDevelopmentTrial"> | runtime.Bytes | null
+  photoMime?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   notes?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   brewedAt?: Prisma.DateTimeFilter<"MenuDevelopmentTrial"> | Date | string
   createdById?: Prisma.UuidNullableFilter<"MenuDevelopmentTrial"> | string | null
@@ -345,6 +449,16 @@ export type MenuDevelopmentTrialOrderByWithRelationInput = {
   servingMl?: Prisma.SortOrderInput | Prisma.SortOrder
   ratio?: Prisma.SortOrderInput | Prisma.SortOrder
   score?: Prisma.SortOrder
+  aroma?: Prisma.SortOrderInput | Prisma.SortOrder
+  acidity?: Prisma.SortOrderInput | Prisma.SortOrder
+  body?: Prisma.SortOrderInput | Prisma.SortOrder
+  sweetness?: Prisma.SortOrderInput | Prisma.SortOrder
+  aftertaste?: Prisma.SortOrderInput | Prisma.SortOrder
+  taster?: Prisma.SortOrderInput | Prisma.SortOrder
+  nextStep?: Prisma.SortOrderInput | Prisma.SortOrder
+  costIdr?: Prisma.SortOrderInput | Prisma.SortOrder
+  photo?: Prisma.SortOrderInput | Prisma.SortOrder
+  photoMime?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   brewedAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -371,6 +485,16 @@ export type MenuDevelopmentTrialWhereUniqueInput = Prisma.AtLeast<{
   servingMl?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
   ratio?: Prisma.DecimalNullableFilter<"MenuDevelopmentTrial"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score?: Prisma.IntFilter<"MenuDevelopmentTrial"> | number
+  aroma?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  acidity?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  body?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  sweetness?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  aftertaste?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  taster?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
+  nextStep?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
+  costIdr?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  photo?: Prisma.BytesNullableFilter<"MenuDevelopmentTrial"> | runtime.Bytes | null
+  photoMime?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   notes?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   brewedAt?: Prisma.DateTimeFilter<"MenuDevelopmentTrial"> | Date | string
   createdById?: Prisma.UuidNullableFilter<"MenuDevelopmentTrial"> | string | null
@@ -393,6 +517,16 @@ export type MenuDevelopmentTrialOrderByWithAggregationInput = {
   servingMl?: Prisma.SortOrderInput | Prisma.SortOrder
   ratio?: Prisma.SortOrderInput | Prisma.SortOrder
   score?: Prisma.SortOrder
+  aroma?: Prisma.SortOrderInput | Prisma.SortOrder
+  acidity?: Prisma.SortOrderInput | Prisma.SortOrder
+  body?: Prisma.SortOrderInput | Prisma.SortOrder
+  sweetness?: Prisma.SortOrderInput | Prisma.SortOrder
+  aftertaste?: Prisma.SortOrderInput | Prisma.SortOrder
+  taster?: Prisma.SortOrderInput | Prisma.SortOrder
+  nextStep?: Prisma.SortOrderInput | Prisma.SortOrder
+  costIdr?: Prisma.SortOrderInput | Prisma.SortOrder
+  photo?: Prisma.SortOrderInput | Prisma.SortOrder
+  photoMime?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   brewedAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -420,6 +554,16 @@ export type MenuDevelopmentTrialScalarWhereWithAggregatesInput = {
   servingMl?: Prisma.IntNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | number | null
   ratio?: Prisma.DecimalNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score?: Prisma.IntWithAggregatesFilter<"MenuDevelopmentTrial"> | number
+  aroma?: Prisma.IntNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | number | null
+  acidity?: Prisma.IntNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | number | null
+  body?: Prisma.IntNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | number | null
+  sweetness?: Prisma.IntNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | number | null
+  aftertaste?: Prisma.IntNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | number | null
+  taster?: Prisma.StringNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | string | null
+  nextStep?: Prisma.StringNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | string | null
+  costIdr?: Prisma.IntNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | number | null
+  photo?: Prisma.BytesNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | runtime.Bytes | null
+  photoMime?: Prisma.StringNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | string | null
   brewedAt?: Prisma.DateTimeWithAggregatesFilter<"MenuDevelopmentTrial"> | Date | string
   createdById?: Prisma.UuidNullableWithAggregatesFilter<"MenuDevelopmentTrial"> | string | null
@@ -437,6 +581,16 @@ export type MenuDevelopmentTrialCreateInput = {
   servingMl?: number | null
   ratio?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score: number
+  aroma?: number | null
+  acidity?: number | null
+  body?: number | null
+  sweetness?: number | null
+  aftertaste?: number | null
+  taster?: string | null
+  nextStep?: string | null
+  costIdr?: number | null
+  photo?: runtime.Bytes | null
+  photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
   createdAt?: Date | string
@@ -458,6 +612,16 @@ export type MenuDevelopmentTrialUncheckedCreateInput = {
   servingMl?: number | null
   ratio?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score: number
+  aroma?: number | null
+  acidity?: number | null
+  body?: number | null
+  sweetness?: number | null
+  aftertaste?: number | null
+  taster?: string | null
+  nextStep?: string | null
+  costIdr?: number | null
+  photo?: runtime.Bytes | null
+  photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
   createdById?: string | null
@@ -475,6 +639,16 @@ export type MenuDevelopmentTrialUpdateInput = {
   servingMl?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ratio?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score?: Prisma.IntFieldUpdateOperationsInput | number
+  aroma?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  acidity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  body?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sweetness?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aftertaste?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -496,6 +670,16 @@ export type MenuDevelopmentTrialUncheckedUpdateInput = {
   servingMl?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ratio?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score?: Prisma.IntFieldUpdateOperationsInput | number
+  aroma?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  acidity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  body?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sweetness?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aftertaste?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -515,6 +699,16 @@ export type MenuDevelopmentTrialCreateManyInput = {
   servingMl?: number | null
   ratio?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score: number
+  aroma?: number | null
+  acidity?: number | null
+  body?: number | null
+  sweetness?: number | null
+  aftertaste?: number | null
+  taster?: string | null
+  nextStep?: string | null
+  costIdr?: number | null
+  photo?: runtime.Bytes | null
+  photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
   createdById?: string | null
@@ -532,6 +726,16 @@ export type MenuDevelopmentTrialUpdateManyMutationInput = {
   servingMl?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ratio?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score?: Prisma.IntFieldUpdateOperationsInput | number
+  aroma?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  acidity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  body?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sweetness?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aftertaste?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -550,6 +754,16 @@ export type MenuDevelopmentTrialUncheckedUpdateManyInput = {
   servingMl?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ratio?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score?: Prisma.IntFieldUpdateOperationsInput | number
+  aroma?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  acidity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  body?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sweetness?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aftertaste?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -584,6 +798,16 @@ export type MenuDevelopmentTrialCountOrderByAggregateInput = {
   servingMl?: Prisma.SortOrder
   ratio?: Prisma.SortOrder
   score?: Prisma.SortOrder
+  aroma?: Prisma.SortOrder
+  acidity?: Prisma.SortOrder
+  body?: Prisma.SortOrder
+  sweetness?: Prisma.SortOrder
+  aftertaste?: Prisma.SortOrder
+  taster?: Prisma.SortOrder
+  nextStep?: Prisma.SortOrder
+  costIdr?: Prisma.SortOrder
+  photo?: Prisma.SortOrder
+  photoMime?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   brewedAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -599,6 +823,12 @@ export type MenuDevelopmentTrialAvgOrderByAggregateInput = {
   servingMl?: Prisma.SortOrder
   ratio?: Prisma.SortOrder
   score?: Prisma.SortOrder
+  aroma?: Prisma.SortOrder
+  acidity?: Prisma.SortOrder
+  body?: Prisma.SortOrder
+  sweetness?: Prisma.SortOrder
+  aftertaste?: Prisma.SortOrder
+  costIdr?: Prisma.SortOrder
 }
 
 export type MenuDevelopmentTrialMaxOrderByAggregateInput = {
@@ -613,6 +843,16 @@ export type MenuDevelopmentTrialMaxOrderByAggregateInput = {
   servingMl?: Prisma.SortOrder
   ratio?: Prisma.SortOrder
   score?: Prisma.SortOrder
+  aroma?: Prisma.SortOrder
+  acidity?: Prisma.SortOrder
+  body?: Prisma.SortOrder
+  sweetness?: Prisma.SortOrder
+  aftertaste?: Prisma.SortOrder
+  taster?: Prisma.SortOrder
+  nextStep?: Prisma.SortOrder
+  costIdr?: Prisma.SortOrder
+  photo?: Prisma.SortOrder
+  photoMime?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   brewedAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -632,6 +872,16 @@ export type MenuDevelopmentTrialMinOrderByAggregateInput = {
   servingMl?: Prisma.SortOrder
   ratio?: Prisma.SortOrder
   score?: Prisma.SortOrder
+  aroma?: Prisma.SortOrder
+  acidity?: Prisma.SortOrder
+  body?: Prisma.SortOrder
+  sweetness?: Prisma.SortOrder
+  aftertaste?: Prisma.SortOrder
+  taster?: Prisma.SortOrder
+  nextStep?: Prisma.SortOrder
+  costIdr?: Prisma.SortOrder
+  photo?: Prisma.SortOrder
+  photoMime?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   brewedAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -647,6 +897,12 @@ export type MenuDevelopmentTrialSumOrderByAggregateInput = {
   servingMl?: Prisma.SortOrder
   ratio?: Prisma.SortOrder
   score?: Prisma.SortOrder
+  aroma?: Prisma.SortOrder
+  acidity?: Prisma.SortOrder
+  body?: Prisma.SortOrder
+  sweetness?: Prisma.SortOrder
+  aftertaste?: Prisma.SortOrder
+  costIdr?: Prisma.SortOrder
 }
 
 export type MenuDevelopmentTrialCreateNestedManyWithoutOutletInput = {
@@ -775,6 +1031,10 @@ export type MenuDevelopmentTrialUncheckedUpdateManyWithoutDevelopmentNestedInput
   deleteMany?: Prisma.MenuDevelopmentTrialScalarWhereInput | Prisma.MenuDevelopmentTrialScalarWhereInput[]
 }
 
+export type NullableBytesFieldUpdateOperationsInput = {
+  set?: runtime.Bytes | null
+}
+
 export type MenuDevelopmentTrialCreateWithoutOutletInput = {
   id?: string
   doseGram?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -785,6 +1045,16 @@ export type MenuDevelopmentTrialCreateWithoutOutletInput = {
   servingMl?: number | null
   ratio?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score: number
+  aroma?: number | null
+  acidity?: number | null
+  body?: number | null
+  sweetness?: number | null
+  aftertaste?: number | null
+  taster?: string | null
+  nextStep?: string | null
+  costIdr?: number | null
+  photo?: runtime.Bytes | null
+  photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
   createdAt?: Date | string
@@ -804,6 +1074,16 @@ export type MenuDevelopmentTrialUncheckedCreateWithoutOutletInput = {
   servingMl?: number | null
   ratio?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score: number
+  aroma?: number | null
+  acidity?: number | null
+  body?: number | null
+  sweetness?: number | null
+  aftertaste?: number | null
+  taster?: string | null
+  nextStep?: string | null
+  costIdr?: number | null
+  photo?: runtime.Bytes | null
+  photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
   createdById?: string | null
@@ -852,6 +1132,16 @@ export type MenuDevelopmentTrialScalarWhereInput = {
   servingMl?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
   ratio?: Prisma.DecimalNullableFilter<"MenuDevelopmentTrial"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score?: Prisma.IntFilter<"MenuDevelopmentTrial"> | number
+  aroma?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  acidity?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  body?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  sweetness?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  aftertaste?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  taster?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
+  nextStep?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
+  costIdr?: Prisma.IntNullableFilter<"MenuDevelopmentTrial"> | number | null
+  photo?: Prisma.BytesNullableFilter<"MenuDevelopmentTrial"> | runtime.Bytes | null
+  photoMime?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   notes?: Prisma.StringNullableFilter<"MenuDevelopmentTrial"> | string | null
   brewedAt?: Prisma.DateTimeFilter<"MenuDevelopmentTrial"> | Date | string
   createdById?: Prisma.UuidNullableFilter<"MenuDevelopmentTrial"> | string | null
@@ -869,6 +1159,16 @@ export type MenuDevelopmentTrialCreateWithoutCreatedByInput = {
   servingMl?: number | null
   ratio?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score: number
+  aroma?: number | null
+  acidity?: number | null
+  body?: number | null
+  sweetness?: number | null
+  aftertaste?: number | null
+  taster?: string | null
+  nextStep?: string | null
+  costIdr?: number | null
+  photo?: runtime.Bytes | null
+  photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
   createdAt?: Date | string
@@ -888,6 +1188,16 @@ export type MenuDevelopmentTrialUncheckedCreateWithoutCreatedByInput = {
   servingMl?: number | null
   ratio?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score: number
+  aroma?: number | null
+  acidity?: number | null
+  body?: number | null
+  sweetness?: number | null
+  aftertaste?: number | null
+  taster?: string | null
+  nextStep?: string | null
+  costIdr?: number | null
+  photo?: runtime.Bytes | null
+  photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
   createdAt?: Date | string
@@ -930,6 +1240,16 @@ export type MenuDevelopmentTrialCreateWithoutDevelopmentInput = {
   servingMl?: number | null
   ratio?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score: number
+  aroma?: number | null
+  acidity?: number | null
+  body?: number | null
+  sweetness?: number | null
+  aftertaste?: number | null
+  taster?: string | null
+  nextStep?: string | null
+  costIdr?: number | null
+  photo?: runtime.Bytes | null
+  photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
   createdAt?: Date | string
@@ -948,6 +1268,16 @@ export type MenuDevelopmentTrialUncheckedCreateWithoutDevelopmentInput = {
   servingMl?: number | null
   ratio?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score: number
+  aroma?: number | null
+  acidity?: number | null
+  body?: number | null
+  sweetness?: number | null
+  aftertaste?: number | null
+  taster?: string | null
+  nextStep?: string | null
+  costIdr?: number | null
+  photo?: runtime.Bytes | null
+  photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
   createdById?: string | null
@@ -992,6 +1322,16 @@ export type MenuDevelopmentTrialCreateManyOutletInput = {
   servingMl?: number | null
   ratio?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score: number
+  aroma?: number | null
+  acidity?: number | null
+  body?: number | null
+  sweetness?: number | null
+  aftertaste?: number | null
+  taster?: string | null
+  nextStep?: string | null
+  costIdr?: number | null
+  photo?: runtime.Bytes | null
+  photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
   createdById?: string | null
@@ -1009,6 +1349,16 @@ export type MenuDevelopmentTrialUpdateWithoutOutletInput = {
   servingMl?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ratio?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score?: Prisma.IntFieldUpdateOperationsInput | number
+  aroma?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  acidity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  body?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sweetness?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aftertaste?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1028,6 +1378,16 @@ export type MenuDevelopmentTrialUncheckedUpdateWithoutOutletInput = {
   servingMl?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ratio?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score?: Prisma.IntFieldUpdateOperationsInput | number
+  aroma?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  acidity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  body?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sweetness?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aftertaste?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1046,6 +1406,16 @@ export type MenuDevelopmentTrialUncheckedUpdateManyWithoutOutletInput = {
   servingMl?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ratio?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score?: Prisma.IntFieldUpdateOperationsInput | number
+  aroma?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  acidity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  body?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sweetness?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aftertaste?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1064,6 +1434,16 @@ export type MenuDevelopmentTrialCreateManyCreatedByInput = {
   servingMl?: number | null
   ratio?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score: number
+  aroma?: number | null
+  acidity?: number | null
+  body?: number | null
+  sweetness?: number | null
+  aftertaste?: number | null
+  taster?: string | null
+  nextStep?: string | null
+  costIdr?: number | null
+  photo?: runtime.Bytes | null
+  photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
   createdAt?: Date | string
@@ -1080,6 +1460,16 @@ export type MenuDevelopmentTrialUpdateWithoutCreatedByInput = {
   servingMl?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ratio?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score?: Prisma.IntFieldUpdateOperationsInput | number
+  aroma?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  acidity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  body?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sweetness?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aftertaste?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1099,6 +1489,16 @@ export type MenuDevelopmentTrialUncheckedUpdateWithoutCreatedByInput = {
   servingMl?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ratio?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score?: Prisma.IntFieldUpdateOperationsInput | number
+  aroma?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  acidity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  body?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sweetness?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aftertaste?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1116,6 +1516,16 @@ export type MenuDevelopmentTrialUncheckedUpdateManyWithoutCreatedByInput = {
   servingMl?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ratio?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score?: Prisma.IntFieldUpdateOperationsInput | number
+  aroma?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  acidity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  body?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sweetness?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aftertaste?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1132,6 +1542,16 @@ export type MenuDevelopmentTrialCreateManyDevelopmentInput = {
   servingMl?: number | null
   ratio?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score: number
+  aroma?: number | null
+  acidity?: number | null
+  body?: number | null
+  sweetness?: number | null
+  aftertaste?: number | null
+  taster?: string | null
+  nextStep?: string | null
+  costIdr?: number | null
+  photo?: runtime.Bytes | null
+  photoMime?: string | null
   notes?: string | null
   brewedAt?: Date | string
   createdById?: string | null
@@ -1149,6 +1569,16 @@ export type MenuDevelopmentTrialUpdateWithoutDevelopmentInput = {
   servingMl?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ratio?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score?: Prisma.IntFieldUpdateOperationsInput | number
+  aroma?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  acidity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  body?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sweetness?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aftertaste?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1167,6 +1597,16 @@ export type MenuDevelopmentTrialUncheckedUpdateWithoutDevelopmentInput = {
   servingMl?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ratio?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score?: Prisma.IntFieldUpdateOperationsInput | number
+  aroma?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  acidity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  body?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sweetness?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aftertaste?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1184,6 +1624,16 @@ export type MenuDevelopmentTrialUncheckedUpdateManyWithoutDevelopmentInput = {
   servingMl?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   ratio?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   score?: Prisma.IntFieldUpdateOperationsInput | number
+  aroma?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  acidity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  body?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sweetness?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aftertaste?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  taster?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  costIdr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  photo?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  photoMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   brewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1205,6 +1655,16 @@ export type MenuDevelopmentTrialSelect<ExtArgs extends runtime.Types.Extensions.
   servingMl?: boolean
   ratio?: boolean
   score?: boolean
+  aroma?: boolean
+  acidity?: boolean
+  body?: boolean
+  sweetness?: boolean
+  aftertaste?: boolean
+  taster?: boolean
+  nextStep?: boolean
+  costIdr?: boolean
+  photo?: boolean
+  photoMime?: boolean
   notes?: boolean
   brewedAt?: boolean
   createdById?: boolean
@@ -1227,6 +1687,16 @@ export type MenuDevelopmentTrialSelectCreateManyAndReturn<ExtArgs extends runtim
   servingMl?: boolean
   ratio?: boolean
   score?: boolean
+  aroma?: boolean
+  acidity?: boolean
+  body?: boolean
+  sweetness?: boolean
+  aftertaste?: boolean
+  taster?: boolean
+  nextStep?: boolean
+  costIdr?: boolean
+  photo?: boolean
+  photoMime?: boolean
   notes?: boolean
   brewedAt?: boolean
   createdById?: boolean
@@ -1249,6 +1719,16 @@ export type MenuDevelopmentTrialSelectUpdateManyAndReturn<ExtArgs extends runtim
   servingMl?: boolean
   ratio?: boolean
   score?: boolean
+  aroma?: boolean
+  acidity?: boolean
+  body?: boolean
+  sweetness?: boolean
+  aftertaste?: boolean
+  taster?: boolean
+  nextStep?: boolean
+  costIdr?: boolean
+  photo?: boolean
+  photoMime?: boolean
   notes?: boolean
   brewedAt?: boolean
   createdById?: boolean
@@ -1271,6 +1751,16 @@ export type MenuDevelopmentTrialSelectScalar = {
   servingMl?: boolean
   ratio?: boolean
   score?: boolean
+  aroma?: boolean
+  acidity?: boolean
+  body?: boolean
+  sweetness?: boolean
+  aftertaste?: boolean
+  taster?: boolean
+  nextStep?: boolean
+  costIdr?: boolean
+  photo?: boolean
+  photoMime?: boolean
   notes?: boolean
   brewedAt?: boolean
   createdById?: boolean
@@ -1278,7 +1768,7 @@ export type MenuDevelopmentTrialSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MenuDevelopmentTrialOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "developmentId" | "doseGram" | "waterMl" | "brewTempC" | "brewSeconds" | "grindSetting" | "servingMl" | "ratio" | "score" | "notes" | "brewedAt" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["menuDevelopmentTrial"]>
+export type MenuDevelopmentTrialOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "developmentId" | "doseGram" | "waterMl" | "brewTempC" | "brewSeconds" | "grindSetting" | "servingMl" | "ratio" | "score" | "aroma" | "acidity" | "body" | "sweetness" | "aftertaste" | "taster" | "nextStep" | "costIdr" | "photo" | "photoMime" | "notes" | "brewedAt" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["menuDevelopmentTrial"]>
 export type MenuDevelopmentTrialInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   development?: boolean | Prisma.MenuDevelopmentDefaultArgs<ExtArgs>
@@ -1314,6 +1804,16 @@ export type $MenuDevelopmentTrialPayload<ExtArgs extends runtime.Types.Extension
     servingMl: number | null
     ratio: runtime.Decimal | null
     score: number
+    aroma: number | null
+    acidity: number | null
+    body: number | null
+    sweetness: number | null
+    aftertaste: number | null
+    taster: string | null
+    nextStep: string | null
+    costIdr: number | null
+    photo: runtime.Bytes | null
+    photoMime: string | null
     notes: string | null
     brewedAt: Date
     createdById: string | null
@@ -1756,6 +2256,16 @@ export interface MenuDevelopmentTrialFieldRefs {
   readonly servingMl: Prisma.FieldRef<"MenuDevelopmentTrial", 'Int'>
   readonly ratio: Prisma.FieldRef<"MenuDevelopmentTrial", 'Decimal'>
   readonly score: Prisma.FieldRef<"MenuDevelopmentTrial", 'Int'>
+  readonly aroma: Prisma.FieldRef<"MenuDevelopmentTrial", 'Int'>
+  readonly acidity: Prisma.FieldRef<"MenuDevelopmentTrial", 'Int'>
+  readonly body: Prisma.FieldRef<"MenuDevelopmentTrial", 'Int'>
+  readonly sweetness: Prisma.FieldRef<"MenuDevelopmentTrial", 'Int'>
+  readonly aftertaste: Prisma.FieldRef<"MenuDevelopmentTrial", 'Int'>
+  readonly taster: Prisma.FieldRef<"MenuDevelopmentTrial", 'String'>
+  readonly nextStep: Prisma.FieldRef<"MenuDevelopmentTrial", 'String'>
+  readonly costIdr: Prisma.FieldRef<"MenuDevelopmentTrial", 'Int'>
+  readonly photo: Prisma.FieldRef<"MenuDevelopmentTrial", 'Bytes'>
+  readonly photoMime: Prisma.FieldRef<"MenuDevelopmentTrial", 'String'>
   readonly notes: Prisma.FieldRef<"MenuDevelopmentTrial", 'String'>
   readonly brewedAt: Prisma.FieldRef<"MenuDevelopmentTrial", 'DateTime'>
   readonly createdById: Prisma.FieldRef<"MenuDevelopmentTrial", 'String'>

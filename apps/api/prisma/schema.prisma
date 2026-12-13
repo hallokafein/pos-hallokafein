@@ -1131,6 +1131,8 @@ model MenuDevelopment {
   name                String
   category            String                @default("Menu")
   description         String                @default("")
+  cupSize             String                @default("REGULAR") @map("cup_size")
+  revision            Int                   @default(1)
   targetMarginPercent Int                   @default(60) @map("target_margin_percent")
   status              MenuDevelopmentStatus @default(DRAFT)
   notes               String?
@@ -1187,6 +1189,16 @@ model MenuDevelopmentTrial {
   servingMl     Int?            @map("serving_ml")
   ratio         Decimal?        @db.Decimal(6, 3)
   score         Int
+  aroma         Int?
+  acidity       Int?
+  body          Int?
+  sweetness     Int?
+  aftertaste    Int?
+  taster        String?
+  nextStep      String?         @map("next_step")
+  costIdr       Int?            @map("cost_idr")
+  photo         Bytes?
+  photoMime     String?         @map("photo_mime")
   notes         String?
   brewedAt      DateTime        @default(now()) @map("brewed_at") @db.Timestamptz(3)
   createdById   String?         @map("created_by_id") @db.Uuid

@@ -1364,11 +1364,7 @@ export class InventoryService {
     return this.serializeBrewBase(created);
   }
 
-  async updateBrewBase(
-    outletId: string,
-    id: string,
-    input: UpdateBrewBaseDto,
-  ) {
+  async updateBrewBase(outletId: string, id: string, input: UpdateBrewBaseDto) {
     const existing = await this.prisma.brewBase.findFirst({
       where: { id, outletId },
       select: { id: true, name: true },
@@ -1459,7 +1455,8 @@ export class InventoryService {
       yieldMl,
       method: base.method,
       ratio,
-      ratioLabel: ratio === null ? null : `1:${ratio.toFixed(1).replace('.', ',')}`,
+      ratioLabel:
+        ratio === null ? null : `1:${ratio.toFixed(1).replace('.', ',')}`,
       isActive: base.isActive,
     };
   }
@@ -1475,7 +1472,9 @@ export class InventoryService {
       select: { id: true, yieldMl: true },
     });
     if (!base) {
-      throw new NotFoundException('Base seduh tidak ditemukan atau tidak aktif.');
+      throw new NotFoundException(
+        'Base seduh tidak ditemukan atau tidak aktif.',
+      );
     }
     return base;
   }
@@ -1917,6 +1916,17 @@ export class InventoryService {
             }
 
             await tx.inventoryRecipe.delete({ where: { id: recipeId } });
+            // Menu baru selalu punya baris turunan ber-FK Restrict, jadi
+            // bersihkan dulu agar menu tanpa riwayat order bisa dihapus.
+            const menuWhere = { outletId, menuItemId: recipe.menuItemId };
+            await tx.menuAvailabilityEvent.deleteMany({ where: menuWhere });
+            await tx.menuPriceHistory.deleteMany({ where: menuWhere });
+            await tx.menuRecipeVersion.deleteMany({ where: menuWhere });
+            await tx.discountPresetMenu.deleteMany({ where: menuWhere });
+            await tx.menuDevelopment.updateMany({
+              where: menuWhere,
+              data: { menuItemId: null },
+            });
             await tx.menuItem.delete({ where: { id: recipe.menuItemId } });
             return {
               deleted: true,

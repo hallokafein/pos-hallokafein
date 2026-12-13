@@ -27,10 +27,12 @@ export type AggregateMenuDevelopment = {
 }
 
 export type MenuDevelopmentAvgAggregateOutputType = {
+  revision: number | null
   targetMarginPercent: number | null
 }
 
 export type MenuDevelopmentSumAggregateOutputType = {
+  revision: number | null
   targetMarginPercent: number | null
 }
 
@@ -40,6 +42,8 @@ export type MenuDevelopmentMinAggregateOutputType = {
   name: string | null
   category: string | null
   description: string | null
+  cupSize: string | null
+  revision: number | null
   targetMarginPercent: number | null
   status: $Enums.MenuDevelopmentStatus | null
   notes: string | null
@@ -58,6 +62,8 @@ export type MenuDevelopmentMaxAggregateOutputType = {
   name: string | null
   category: string | null
   description: string | null
+  cupSize: string | null
+  revision: number | null
   targetMarginPercent: number | null
   status: $Enums.MenuDevelopmentStatus | null
   notes: string | null
@@ -76,6 +82,8 @@ export type MenuDevelopmentCountAggregateOutputType = {
   name: number
   category: number
   description: number
+  cupSize: number
+  revision: number
   targetMarginPercent: number
   status: number
   notes: number
@@ -91,10 +99,12 @@ export type MenuDevelopmentCountAggregateOutputType = {
 
 
 export type MenuDevelopmentAvgAggregateInputType = {
+  revision?: true
   targetMarginPercent?: true
 }
 
 export type MenuDevelopmentSumAggregateInputType = {
+  revision?: true
   targetMarginPercent?: true
 }
 
@@ -104,6 +114,8 @@ export type MenuDevelopmentMinAggregateInputType = {
   name?: true
   category?: true
   description?: true
+  cupSize?: true
+  revision?: true
   targetMarginPercent?: true
   status?: true
   notes?: true
@@ -122,6 +134,8 @@ export type MenuDevelopmentMaxAggregateInputType = {
   name?: true
   category?: true
   description?: true
+  cupSize?: true
+  revision?: true
   targetMarginPercent?: true
   status?: true
   notes?: true
@@ -140,6 +154,8 @@ export type MenuDevelopmentCountAggregateInputType = {
   name?: true
   category?: true
   description?: true
+  cupSize?: true
+  revision?: true
   targetMarginPercent?: true
   status?: true
   notes?: true
@@ -245,6 +261,8 @@ export type MenuDevelopmentGroupByOutputType = {
   name: string
   category: string
   description: string
+  cupSize: string
+  revision: number
   targetMarginPercent: number
   status: $Enums.MenuDevelopmentStatus
   notes: string | null
@@ -286,6 +304,8 @@ export type MenuDevelopmentWhereInput = {
   name?: Prisma.StringFilter<"MenuDevelopment"> | string
   category?: Prisma.StringFilter<"MenuDevelopment"> | string
   description?: Prisma.StringFilter<"MenuDevelopment"> | string
+  cupSize?: Prisma.StringFilter<"MenuDevelopment"> | string
+  revision?: Prisma.IntFilter<"MenuDevelopment"> | number
   targetMarginPercent?: Prisma.IntFilter<"MenuDevelopment"> | number
   status?: Prisma.EnumMenuDevelopmentStatusFilter<"MenuDevelopment"> | $Enums.MenuDevelopmentStatus
   notes?: Prisma.StringNullableFilter<"MenuDevelopment"> | string | null
@@ -310,6 +330,8 @@ export type MenuDevelopmentOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   category?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  cupSize?: Prisma.SortOrder
+  revision?: Prisma.SortOrder
   targetMarginPercent?: Prisma.SortOrder
   status?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -339,6 +361,8 @@ export type MenuDevelopmentWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"MenuDevelopment"> | string
   category?: Prisma.StringFilter<"MenuDevelopment"> | string
   description?: Prisma.StringFilter<"MenuDevelopment"> | string
+  cupSize?: Prisma.StringFilter<"MenuDevelopment"> | string
+  revision?: Prisma.IntFilter<"MenuDevelopment"> | number
   targetMarginPercent?: Prisma.IntFilter<"MenuDevelopment"> | number
   status?: Prisma.EnumMenuDevelopmentStatusFilter<"MenuDevelopment"> | $Enums.MenuDevelopmentStatus
   notes?: Prisma.StringNullableFilter<"MenuDevelopment"> | string | null
@@ -363,6 +387,8 @@ export type MenuDevelopmentOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   category?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  cupSize?: Prisma.SortOrder
+  revision?: Prisma.SortOrder
   targetMarginPercent?: Prisma.SortOrder
   status?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -389,6 +415,8 @@ export type MenuDevelopmentScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"MenuDevelopment"> | string
   category?: Prisma.StringWithAggregatesFilter<"MenuDevelopment"> | string
   description?: Prisma.StringWithAggregatesFilter<"MenuDevelopment"> | string
+  cupSize?: Prisma.StringWithAggregatesFilter<"MenuDevelopment"> | string
+  revision?: Prisma.IntWithAggregatesFilter<"MenuDevelopment"> | number
   targetMarginPercent?: Prisma.IntWithAggregatesFilter<"MenuDevelopment"> | number
   status?: Prisma.EnumMenuDevelopmentStatusWithAggregatesFilter<"MenuDevelopment"> | $Enums.MenuDevelopmentStatus
   notes?: Prisma.StringNullableWithAggregatesFilter<"MenuDevelopment"> | string | null
@@ -406,6 +434,8 @@ export type MenuDevelopmentCreateInput = {
   name: string
   category?: string
   description?: string
+  cupSize?: string
+  revision?: number
   targetMarginPercent?: number
   status?: $Enums.MenuDevelopmentStatus
   notes?: string | null
@@ -427,6 +457,8 @@ export type MenuDevelopmentUncheckedCreateInput = {
   name: string
   category?: string
   description?: string
+  cupSize?: string
+  revision?: number
   targetMarginPercent?: number
   status?: $Enums.MenuDevelopmentStatus
   notes?: string | null
@@ -446,6 +478,8 @@ export type MenuDevelopmentUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -467,6 +501,8 @@ export type MenuDevelopmentUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -487,6 +523,8 @@ export type MenuDevelopmentCreateManyInput = {
   name: string
   category?: string
   description?: string
+  cupSize?: string
+  revision?: number
   targetMarginPercent?: number
   status?: $Enums.MenuDevelopmentStatus
   notes?: string | null
@@ -504,6 +542,8 @@ export type MenuDevelopmentUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -519,6 +559,8 @@ export type MenuDevelopmentUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -562,6 +604,8 @@ export type MenuDevelopmentCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   category?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  cupSize?: Prisma.SortOrder
+  revision?: Prisma.SortOrder
   targetMarginPercent?: Prisma.SortOrder
   status?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -575,6 +619,7 @@ export type MenuDevelopmentCountOrderByAggregateInput = {
 }
 
 export type MenuDevelopmentAvgOrderByAggregateInput = {
+  revision?: Prisma.SortOrder
   targetMarginPercent?: Prisma.SortOrder
 }
 
@@ -584,6 +629,8 @@ export type MenuDevelopmentMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   category?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  cupSize?: Prisma.SortOrder
+  revision?: Prisma.SortOrder
   targetMarginPercent?: Prisma.SortOrder
   status?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -602,6 +649,8 @@ export type MenuDevelopmentMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   category?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  cupSize?: Prisma.SortOrder
+  revision?: Prisma.SortOrder
   targetMarginPercent?: Prisma.SortOrder
   status?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -615,6 +664,7 @@ export type MenuDevelopmentMinOrderByAggregateInput = {
 }
 
 export type MenuDevelopmentSumOrderByAggregateInput = {
+  revision?: Prisma.SortOrder
   targetMarginPercent?: Prisma.SortOrder
 }
 
@@ -818,6 +868,8 @@ export type MenuDevelopmentCreateWithoutOutletInput = {
   name: string
   category?: string
   description?: string
+  cupSize?: string
+  revision?: number
   targetMarginPercent?: number
   status?: $Enums.MenuDevelopmentStatus
   notes?: string | null
@@ -837,6 +889,8 @@ export type MenuDevelopmentUncheckedCreateWithoutOutletInput = {
   name: string
   category?: string
   description?: string
+  cupSize?: string
+  revision?: number
   targetMarginPercent?: number
   status?: $Enums.MenuDevelopmentStatus
   notes?: string | null
@@ -886,6 +940,8 @@ export type MenuDevelopmentScalarWhereInput = {
   name?: Prisma.StringFilter<"MenuDevelopment"> | string
   category?: Prisma.StringFilter<"MenuDevelopment"> | string
   description?: Prisma.StringFilter<"MenuDevelopment"> | string
+  cupSize?: Prisma.StringFilter<"MenuDevelopment"> | string
+  revision?: Prisma.IntFilter<"MenuDevelopment"> | number
   targetMarginPercent?: Prisma.IntFilter<"MenuDevelopment"> | number
   status?: Prisma.EnumMenuDevelopmentStatusFilter<"MenuDevelopment"> | $Enums.MenuDevelopmentStatus
   notes?: Prisma.StringNullableFilter<"MenuDevelopment"> | string | null
@@ -903,6 +959,8 @@ export type MenuDevelopmentCreateWithoutCreatedByInput = {
   name: string
   category?: string
   description?: string
+  cupSize?: string
+  revision?: number
   targetMarginPercent?: number
   status?: $Enums.MenuDevelopmentStatus
   notes?: string | null
@@ -922,6 +980,8 @@ export type MenuDevelopmentUncheckedCreateWithoutCreatedByInput = {
   name: string
   category?: string
   description?: string
+  cupSize?: string
+  revision?: number
   targetMarginPercent?: number
   status?: $Enums.MenuDevelopmentStatus
   notes?: string | null
@@ -950,6 +1010,8 @@ export type MenuDevelopmentCreateWithoutApprovedByInput = {
   name: string
   category?: string
   description?: string
+  cupSize?: string
+  revision?: number
   targetMarginPercent?: number
   status?: $Enums.MenuDevelopmentStatus
   notes?: string | null
@@ -969,6 +1031,8 @@ export type MenuDevelopmentUncheckedCreateWithoutApprovedByInput = {
   name: string
   category?: string
   description?: string
+  cupSize?: string
+  revision?: number
   targetMarginPercent?: number
   status?: $Enums.MenuDevelopmentStatus
   notes?: string | null
@@ -1029,6 +1093,8 @@ export type MenuDevelopmentCreateWithoutMenuItemInput = {
   name: string
   category?: string
   description?: string
+  cupSize?: string
+  revision?: number
   targetMarginPercent?: number
   status?: $Enums.MenuDevelopmentStatus
   notes?: string | null
@@ -1048,6 +1114,8 @@ export type MenuDevelopmentUncheckedCreateWithoutMenuItemInput = {
   name: string
   category?: string
   description?: string
+  cupSize?: string
+  revision?: number
   targetMarginPercent?: number
   status?: $Enums.MenuDevelopmentStatus
   notes?: string | null
@@ -1082,6 +1150,8 @@ export type MenuDevelopmentUpdateWithoutMenuItemInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1101,6 +1171,8 @@ export type MenuDevelopmentUncheckedUpdateWithoutMenuItemInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1119,6 +1191,8 @@ export type MenuDevelopmentCreateWithoutLinesInput = {
   name: string
   category?: string
   description?: string
+  cupSize?: string
+  revision?: number
   targetMarginPercent?: number
   status?: $Enums.MenuDevelopmentStatus
   notes?: string | null
@@ -1139,6 +1213,8 @@ export type MenuDevelopmentUncheckedCreateWithoutLinesInput = {
   name: string
   category?: string
   description?: string
+  cupSize?: string
+  revision?: number
   targetMarginPercent?: number
   status?: $Enums.MenuDevelopmentStatus
   notes?: string | null
@@ -1173,6 +1249,8 @@ export type MenuDevelopmentUpdateWithoutLinesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1193,6 +1271,8 @@ export type MenuDevelopmentUncheckedUpdateWithoutLinesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1211,6 +1291,8 @@ export type MenuDevelopmentCreateWithoutTrialsInput = {
   name: string
   category?: string
   description?: string
+  cupSize?: string
+  revision?: number
   targetMarginPercent?: number
   status?: $Enums.MenuDevelopmentStatus
   notes?: string | null
@@ -1231,6 +1313,8 @@ export type MenuDevelopmentUncheckedCreateWithoutTrialsInput = {
   name: string
   category?: string
   description?: string
+  cupSize?: string
+  revision?: number
   targetMarginPercent?: number
   status?: $Enums.MenuDevelopmentStatus
   notes?: string | null
@@ -1265,6 +1349,8 @@ export type MenuDevelopmentUpdateWithoutTrialsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1285,6 +1371,8 @@ export type MenuDevelopmentUncheckedUpdateWithoutTrialsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1303,6 +1391,8 @@ export type MenuDevelopmentCreateManyOutletInput = {
   name: string
   category?: string
   description?: string
+  cupSize?: string
+  revision?: number
   targetMarginPercent?: number
   status?: $Enums.MenuDevelopmentStatus
   notes?: string | null
@@ -1320,6 +1410,8 @@ export type MenuDevelopmentUpdateWithoutOutletInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1339,6 +1431,8 @@ export type MenuDevelopmentUncheckedUpdateWithoutOutletInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1358,6 +1452,8 @@ export type MenuDevelopmentUncheckedUpdateManyWithoutOutletInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1375,6 +1471,8 @@ export type MenuDevelopmentCreateManyCreatedByInput = {
   name: string
   category?: string
   description?: string
+  cupSize?: string
+  revision?: number
   targetMarginPercent?: number
   status?: $Enums.MenuDevelopmentStatus
   notes?: string | null
@@ -1391,6 +1489,8 @@ export type MenuDevelopmentCreateManyApprovedByInput = {
   name: string
   category?: string
   description?: string
+  cupSize?: string
+  revision?: number
   targetMarginPercent?: number
   status?: $Enums.MenuDevelopmentStatus
   notes?: string | null
@@ -1407,6 +1507,8 @@ export type MenuDevelopmentUpdateWithoutCreatedByInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1426,6 +1528,8 @@ export type MenuDevelopmentUncheckedUpdateWithoutCreatedByInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1444,6 +1548,8 @@ export type MenuDevelopmentUncheckedUpdateManyWithoutCreatedByInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1460,6 +1566,8 @@ export type MenuDevelopmentUpdateWithoutApprovedByInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1479,6 +1587,8 @@ export type MenuDevelopmentUncheckedUpdateWithoutApprovedByInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1497,6 +1607,8 @@ export type MenuDevelopmentUncheckedUpdateManyWithoutApprovedByInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  cupSize?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
   targetMarginPercent?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumMenuDevelopmentStatusFieldUpdateOperationsInput | $Enums.MenuDevelopmentStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1554,6 +1666,8 @@ export type MenuDevelopmentSelect<ExtArgs extends runtime.Types.Extensions.Inter
   name?: boolean
   category?: boolean
   description?: boolean
+  cupSize?: boolean
+  revision?: boolean
   targetMarginPercent?: boolean
   status?: boolean
   notes?: boolean
@@ -1579,6 +1693,8 @@ export type MenuDevelopmentSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   name?: boolean
   category?: boolean
   description?: boolean
+  cupSize?: boolean
+  revision?: boolean
   targetMarginPercent?: boolean
   status?: boolean
   notes?: boolean
@@ -1601,6 +1717,8 @@ export type MenuDevelopmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   name?: boolean
   category?: boolean
   description?: boolean
+  cupSize?: boolean
+  revision?: boolean
   targetMarginPercent?: boolean
   status?: boolean
   notes?: boolean
@@ -1623,6 +1741,8 @@ export type MenuDevelopmentSelectScalar = {
   name?: boolean
   category?: boolean
   description?: boolean
+  cupSize?: boolean
+  revision?: boolean
   targetMarginPercent?: boolean
   status?: boolean
   notes?: boolean
@@ -1635,7 +1755,7 @@ export type MenuDevelopmentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MenuDevelopmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "name" | "category" | "description" | "targetMarginPercent" | "status" | "notes" | "decisionNote" | "menuItemId" | "createdById" | "approvedById" | "approvedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["menuDevelopment"]>
+export type MenuDevelopmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "outletId" | "name" | "category" | "description" | "cupSize" | "revision" | "targetMarginPercent" | "status" | "notes" | "decisionNote" | "menuItemId" | "createdById" | "approvedById" | "approvedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["menuDevelopment"]>
 export type MenuDevelopmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   menuItem?: boolean | Prisma.MenuDevelopment$menuItemArgs<ExtArgs>
@@ -1674,6 +1794,8 @@ export type $MenuDevelopmentPayload<ExtArgs extends runtime.Types.Extensions.Int
     name: string
     category: string
     description: string
+    cupSize: string
+    revision: number
     targetMarginPercent: number
     status: $Enums.MenuDevelopmentStatus
     notes: string | null
@@ -2118,6 +2240,8 @@ export interface MenuDevelopmentFieldRefs {
   readonly name: Prisma.FieldRef<"MenuDevelopment", 'String'>
   readonly category: Prisma.FieldRef<"MenuDevelopment", 'String'>
   readonly description: Prisma.FieldRef<"MenuDevelopment", 'String'>
+  readonly cupSize: Prisma.FieldRef<"MenuDevelopment", 'String'>
+  readonly revision: Prisma.FieldRef<"MenuDevelopment", 'Int'>
   readonly targetMarginPercent: Prisma.FieldRef<"MenuDevelopment", 'Int'>
   readonly status: Prisma.FieldRef<"MenuDevelopment", 'MenuDevelopmentStatus'>
   readonly notes: Prisma.FieldRef<"MenuDevelopment", 'String'>

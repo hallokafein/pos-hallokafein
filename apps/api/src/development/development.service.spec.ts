@@ -22,6 +22,7 @@ function draftRow(overrides: Record<string, unknown> = {}) {
     name: 'Es kopi kelapa',
     category: 'Kopi',
     description: '',
+    cupSize: 'REGULAR',
     targetMarginPercent: 60,
     status: 'DRAFT',
     notes: null,
@@ -64,14 +65,27 @@ describe('DevelopmentService', () => {
   const inventoryItemFindMany = jest.fn<AnyFn>();
   const lineDeleteMany = jest.fn<AnyFn>();
   const lineCreateMany = jest.fn<AnyFn>();
+  const lineFindMany = jest.fn<AnyFn>();
+  const adjustStock = jest.fn<AnyFn>();
   const menuItemUpdate = jest.fn<AnyFn>();
   const trialCreate = jest.fn<AnyFn>();
   const createRecipe = jest.fn<AnyFn>();
   const deleteRecipe = jest.fn<AnyFn>();
 
   const prisma = {
-    menuDevelopment: { findMany, findFirst, create, update, updateMany, deleteMany },
-    menuDevelopmentLine: { deleteMany: lineDeleteMany, createMany: lineCreateMany },
+    menuDevelopment: {
+      findMany,
+      findFirst,
+      create,
+      update,
+      updateMany,
+      deleteMany,
+    },
+    menuDevelopmentLine: {
+      deleteMany: lineDeleteMany,
+      createMany: lineCreateMany,
+      findMany: lineFindMany,
+    },
     menuItem: { update: menuItemUpdate },
     menuDevelopmentTrial: { create: trialCreate },
     inventoryItem: { findMany: inventoryItemFindMany },
@@ -89,13 +103,15 @@ describe('DevelopmentService', () => {
 
   const service = new DevelopmentService(
     prisma as never,
-    { createRecipe, deleteRecipe } as never,
+    { createRecipe, deleteRecipe, adjustStock } as never,
   );
 
   beforeEach(() => {
     jest.clearAllMocks();
     deleteRecipe.mockResolvedValue({ deleted: true });
     updateMany.mockResolvedValue({ count: 1 });
+    trialCreate.mockResolvedValue({ id: 'trial-new' });
+    lineFindMany.mockResolvedValue([]);
   });
 
   it('menolak bahan yang tidak ditemukan atau nonaktif', async () => {
@@ -149,6 +165,40 @@ describe('DevelopmentService', () => {
     expect(update).not.toHaveBeenCalled();
   });
 
+  it('menyimpan ukuran gelas pada draf', async () => {
+    inventoryItemFindMany.mockResolvedValue([{ id: 'item-bean' }]);
+    create.mockResolvedValue(draftRow({ cupSize: 'LARGE' }));
+
+    const result = await service.create('outlet-1', 'user-1', {
+      name: 'Es kopi kelapa',
+      cupSize: 'LARGE',
+      lines: [{ inventoryItemId: 'item-bean', quantity: 18 }],
+    });
+
+    const call = create.mock.calls[0] as unknown as [
+      { data: { cupSize: string } },
+    ];
+    expect(call[0].data.cupSize).toBe('LARGE');
+    expect(result.cupSize).toBe('LARGE');
+  });
+
+  it('PATCH tanpa cupSize tidak mengubah ukuran gelas tersimpan', async () => {
+    findFirst
+      .mockResolvedValueOnce({ id: 'draft-1', status: 'DRAFT' })
+      .mockResolvedValueOnce(draftRow({ cupSize: 'LARGE' }));
+    update.mockResolvedValue(draftRow({ cupSize: 'LARGE' }));
+
+    const result = await service.update('outlet-1', 'draft-1', {
+      name: 'Es kopi kelapa besar',
+    });
+
+    const call = update.mock.calls[0] as unknown as [
+      { data: Record<string, unknown> },
+    ];
+    expect(call[0].data).not.toHaveProperty('cupSize');
+    expect(result.cupSize).toBe('LARGE');
+  });
+
   it('menyetujui draf lewat alur resep lalu menandai menu', async () => {
     findFirst.mockResolvedValue(
       draftRow({ status: 'TESTING', trials: [{ id: 'trial-1' }] }),
@@ -158,7 +208,12 @@ describe('DevelopmentService', () => {
       draftRow({
         status: 'APPROVED',
         menuItemId: 'menu-1',
-        menuItem: { id: 'menu-1', name: 'Es kopi kelapa', code: 'es-kopi-kelapa', price: 18750 },
+        menuItem: {
+          id: 'menu-1',
+          name: 'Es kopi kelapa',
+          code: 'es-kopi-kelapa',
+          price: 18750,
+        },
         approvedAt: new Date('2026-12-14T03:00:00Z'),
       }),
     );
@@ -237,17 +292,50 @@ describe('DevelopmentService', () => {
         }),
       );
 
+    lineFindMany.mockResolvedValue([
+      {
+        quantity: { toString: () => '18.000', valueOf: () => 18 },
+        inventoryItem: {
+          id: 'item-bean',
+          averageUnitCost: { toString: () => '250', valueOf: () => 250 },
+        },
+      },
+    ]);
+    adjustStock.mockResolvedValue({});
+
     const result = await service.addTrial('outlet-1', 'user-1', 'draft-1', {
       doseGram: 18,
       waterMl: 300,
+      aroma: 7,
+      taster: 'Rina',
+      nextStep: 'Giling lebih halus',
       score: 8,
     });
 
     const saved = trialCreate.mock.calls[0] as unknown as [
-      { data: { ratio: { toString(): string }; score: number } },
+      {
+        data: {
+          ratio: { toString(): string };
+          score: number;
+          costIdr: number;
+          aroma: number;
+          taster: string;
+          nextStep: string;
+        };
+      },
     ];
     expect(saved[0].data.score).toBe(8);
     expect(saved[0].data.ratio.toString()).toBe('16.667');
+    expect(saved[0].data.aroma).toBe(7);
+    expect(saved[0].data.taster).toBe('Rina');
+    expect(saved[0].data.nextStep).toBe('Giling lebih halus');
+    expect(saved[0].data.costIdr).toBe(4500);
+    expect(adjustStock).toHaveBeenCalledWith(
+      'outlet-1',
+      'user-1',
+      'item-bean',
+      expect.objectContaining({ quantityDelta: -18 }),
+    );
     expect(result.trialCount).toBe(1);
     expect(result.averageScore).toBe(8);
   });

@@ -450,6 +450,7 @@ class PosApiClient {
     required String name,
     String? category,
     String? description,
+    String cupSize = 'REGULAR',
     int targetMarginPercent = 60,
     String? notes,
     required List<Map<String, Object?>> lines,
@@ -462,6 +463,7 @@ class PosApiClient {
           'category': category.trim(),
         if (description != null && description.trim().isNotEmpty)
           'description': description.trim(),
+        'cupSize': cupSize,
         'targetMarginPercent': targetMarginPercent,
         if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
         'lines': lines,
@@ -476,6 +478,7 @@ class PosApiClient {
     required String name,
     String? category,
     String? description,
+    String cupSize = 'REGULAR',
     int targetMarginPercent = 60,
     String? notes,
     required List<Map<String, Object?>> lines,
@@ -486,6 +489,7 @@ class PosApiClient {
         'name': name.trim(),
         'category': category ?? 'Menu',
         'description': description?.trim() ?? '',
+        'cupSize': cupSize,
         'targetMarginPercent': targetMarginPercent,
         'notes': notes?.trim() ?? '',
         'lines': lines,
@@ -493,6 +497,32 @@ class PosApiClient {
       options: _authOptions(),
     );
     return response.data!;
+  }
+
+  Future<void> uploadTrialPhoto(
+    String trialId,
+    Uint8List bytes,
+    String mime,
+  ) async {
+    await _dio.post<void>(
+      '/api/v1/development/trials/${Uri.encodeComponent(trialId)}/photo',
+      data: FormData.fromMap({
+        'file': MultipartFile.fromBytes(
+          bytes,
+          filename: 'uji-coba.jpg',
+          contentType: DioMediaType.parse(mime),
+        ),
+      }),
+      options: _authOptions(),
+    );
+  }
+
+  Future<Uint8List> fetchTrialPhoto(String trialId) async {
+    final response = await _dio.get<List<int>>(
+      '/api/v1/development/trials/${Uri.encodeComponent(trialId)}/photo',
+      options: _authOptions()..responseType = ResponseType.bytes,
+    );
+    return Uint8List.fromList(response.data ?? const []);
   }
 
   Future<Map<String, dynamic>> addMenuDevelopmentTrial(
@@ -504,6 +534,13 @@ class PosApiClient {
     String? grindSetting,
     int? servingMl,
     required int score,
+    int? aroma,
+    int? acidity,
+    int? body,
+    int? sweetness,
+    int? aftertaste,
+    String? taster,
+    String? nextStep,
     String? notes,
   }) async {
     final response = await _dio.post<Map<String, dynamic>>(
@@ -517,6 +554,15 @@ class PosApiClient {
           'grindSetting': grindSetting.trim(),
         if (servingMl != null) 'servingMl': servingMl,
         'score': score,
+        if (aroma != null) 'aroma': aroma,
+        if (acidity != null) 'acidity': acidity,
+        if (body != null) 'body': body,
+        if (sweetness != null) 'sweetness': sweetness,
+        if (aftertaste != null) 'aftertaste': aftertaste,
+        if (taster != null && taster.trim().isNotEmpty)
+          'taster': taster.trim(),
+        if (nextStep != null && nextStep.trim().isNotEmpty)
+          'nextStep': nextStep.trim(),
         if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
       },
       options: _authOptions(),

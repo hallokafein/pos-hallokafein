@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../shared/app_theme.dart';
@@ -73,7 +74,7 @@ class _RndScreenState extends ConsumerState<RndScreen> {
 
   Future<void> _addDraft() async {
     if (_ingredients.isEmpty) {
-      _notify('Tambahkan bahan aktif sebelum membuat draf menu.');
+      _notify('Tambahkan bahan aktif sebelum mulai eksperimen.');
       return;
     }
     final input = await showDialog<_DraftInput>(
@@ -86,11 +87,12 @@ class _RndScreenState extends ConsumerState<RndScreen> {
             name: input.name,
             category: input.category,
             description: input.description,
+            cupSize: input.cupSize.name.toUpperCase(),
             targetMarginPercent: input.targetMarginPercent,
             notes: input.notes,
             lines: input.lines,
           );
-      _notify('Draf menu tersimpan.');
+      _notify('Eksperimen tersimpan.');
     });
   }
 
@@ -109,41 +111,97 @@ class _RndScreenState extends ConsumerState<RndScreen> {
             name: input.name,
             category: input.category,
             description: input.description,
+            cupSize: input.cupSize.name.toUpperCase(),
             targetMarginPercent: input.targetMarginPercent,
             notes: input.notes,
             lines: input.lines,
           );
-      _notify('Draf menu diperbarui.');
+      _notify('Eksperimen diperbarui.');
     });
   }
 
-  Future<void> _recordTrial(Map<String, dynamic> draft) async {
+  /// [source] diisi saat mengulang uji: hanya takaran yang disalin, rasa dinilai ulang.
+  Future<void> _recordTrial(
+    Map<String, dynamic> draft, {
+    Map<String, dynamic>? source,
+  }) async {
     final input = await showDialog<_TrialInput>(
       context: context,
-      builder: (_) => const _TrialDialog(),
+      builder: (_) => _TrialDialog(source: source),
     );
     if (input == null || !mounted) return;
     await _run(() async {
-      await ref.read(posApiClientProvider).addMenuDevelopmentTrial(
-            draft['id'] as String,
-            doseGram: input.doseGram,
-            waterMl: input.waterMl,
-            brewTempC: input.brewTempC,
-            brewSeconds: input.brewSeconds,
-            grindSetting: input.grindSetting,
-            servingMl: input.servingMl,
-            score: input.score,
-            notes: input.notes,
-          );
+      final api = ref.read(posApiClientProvider);
+      final updated = await api.addMenuDevelopmentTrial(
+        draft['id'] as String,
+        doseGram: input.doseGram,
+        waterMl: input.waterMl,
+        brewTempC: input.brewTempC,
+        brewSeconds: input.brewSeconds,
+        grindSetting: input.grindSetting,
+        servingMl: input.servingMl,
+        score: input.score,
+        aroma: input.aroma,
+        acidity: input.acidity,
+        body: input.body,
+        sweetness: input.sweetness,
+        aftertaste: input.aftertaste,
+        taster: input.taster,
+        nextStep: input.nextStep,
+        notes: input.notes,
+      );
+      final trials = (updated['trials'] as List<dynamic>? ?? const []);
+      final trialId = trials.isEmpty
+          ? null
+          : (trials.first as Map)['id']?.toString();
+      if (input.photo != null && trialId != null) {
+        await api.uploadTrialPhoto(
+          trialId,
+          input.photo!,
+          input.photoMime ?? 'image/jpeg',
+        );
+      }
       _notify('Uji coba tersimpan.');
     });
+  }
+
+  Future<void> _compare(Map<String, dynamic> draft) async {
+    final trials = (draft['trials'] as List<dynamic>? ?? const [])
+        .whereType<Map>()
+        .toList(growable: false);
+    await showDialog<void>(
+      context: context,
+      builder: (_) => _CompareDialog(trials: trials),
+    );
+  }
+
+  Future<void> _showPhoto(String trialId) async {
+    try {
+      final bytes =
+          await ref.read(posApiClientProvider).fetchTrialPhoto(trialId);
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          content: Image.memory(bytes, fit: BoxFit.contain),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Tutup'),
+            ),
+          ],
+        ),
+      );
+    } catch (error) {
+      _notify(_messageOf(error));
+    }
   }
 
   Future<void> _submit(Map<String, dynamic> draft) => _run(() async {
         await ref
             .read(posApiClientProvider)
             .submitMenuDevelopment(draft['id'] as String);
-        _notify('Draf diajukan untuk diuji.');
+        _notify('Eksperimen diajukan untuk diuji.');
       });
 
   Future<void> _approve(Map<String, dynamic> draft) async {
@@ -197,7 +255,7 @@ class _RndScreenState extends ConsumerState<RndScreen> {
       await ref
           .read(posApiClientProvider)
           .rejectMenuDevelopment(draft['id'] as String, reason: reason);
-      _notify('Draf ditolak.');
+      _notify('Eksperimen ditolak.');
     });
   }
 
@@ -205,7 +263,7 @@ class _RndScreenState extends ConsumerState<RndScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Hapus draf?'),
+        title: const Text('Hapus eksperimen?'),
         content: Text('${draft['name']} akan dihapus permanen.'),
         actions: [
           TextButton(
@@ -225,7 +283,7 @@ class _RndScreenState extends ConsumerState<RndScreen> {
       await ref
           .read(posApiClientProvider)
           .deleteMenuDevelopment(draft['id'] as String);
-      _notify('Draf dihapus.');
+      _notify('Eksperimen dihapus.');
     });
   }
 
@@ -249,7 +307,7 @@ class _RndScreenState extends ConsumerState<RndScreen> {
       appBar: AppBar(
         backgroundColor: AppPalette.canvas,
         foregroundColor: AppPalette.ink,
-        title: const Text('Mode RnD'),
+        title: const Text('Lab RnD'),
         actions: [
           IconButton(
             tooltip: 'Muat ulang',
@@ -264,7 +322,7 @@ class _RndScreenState extends ConsumerState<RndScreen> {
         backgroundColor: AppPalette.roast,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Draf menu'),
+        label: const Text('Eksperimen baru'),
       ),
       body: SafeArea(
         child: RefreshIndicator(
@@ -272,7 +330,7 @@ class _RndScreenState extends ConsumerState<RndScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
             children: [
-              const _Intro(),
+              _Intro(drafts: _drafts),
               const SizedBox(height: 16),
               if (_loading)
                 const Padding(
@@ -290,6 +348,10 @@ class _RndScreenState extends ConsumerState<RndScreen> {
                     busy: _busy,
                     onEdit: () => _editDraft(draft),
                     onRecordTrial: () => _recordTrial(draft),
+                    onRepeatTrial: (trial) =>
+                        _recordTrial(draft, source: trial),
+                    onCompare: () => _compare(draft),
+                    onPhoto: _showPhoto,
                     onSubmit: () => _submit(draft),
                     onApprove: () => _approve(draft),
                     onReject: () => _reject(draft),
@@ -306,40 +368,109 @@ class _RndScreenState extends ConsumerState<RndScreen> {
 }
 
 class _Intro extends StatelessWidget {
-  const _Intro();
+  const _Intro({required this.drafts});
+
+  final List<Map<String, dynamic>> drafts;
+
+  int _count(String status) => drafts
+      .where((draft) => draft['status']?.toString() == status)
+      .length;
 
   @override
   Widget build(BuildContext context) {
+    final running = _count('DRAFT') + _count('TESTING');
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppPalette.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppPalette.line),
+        color: AppPalette.roast,
+        borderRadius: BorderRadius.circular(20),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Riset menu baru',
+          const Row(
+            children: [
+              Icon(Icons.science_rounded, color: AppPalette.crema, size: 16),
+              SizedBox(width: 7),
+              Text(
+                'LAB RND',
+                style: TextStyle(
+                  color: AppPalette.crema,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.4,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Papan eksperimen',
             style: TextStyle(
-              color: AppPalette.ink,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              height: 1.15,
+              letterSpacing: -0.2,
             ),
           ),
-          SizedBox(height: 6),
-          Text(
-            'Susun bahan dan takaran, ajukan untuk diuji, lalu setujui. '
-            'Menu baru masuk katalog beserta resepnya hanya setelah disetujui.',
+          const SizedBox(height: 6),
+          const Text(
+            'Tulis ide rasa, uji dengan beberapa takaran, lalu catat skor rasa. '
+            'Menu baru masuk katalog hanya setelah eksperimennya lolos.',
             style: TextStyle(
-              color: AppPalette.inkSoft,
+              color: AppPalette.crema,
               fontSize: 12,
               height: 1.5,
             ),
           ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              _LabStat(value: '$running', label: 'berjalan'),
+              const SizedBox(width: 26),
+              _LabStat(value: '${_count('APPROVED')}', label: 'lolos'),
+              const SizedBox(width: 26),
+              _LabStat(value: '${_count('REJECTED')}', label: 'gagal'),
+            ],
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _LabStat extends StatelessWidget {
+  const _LabStat({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            height: 1,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          label,
+          style: const TextStyle(
+            color: AppPalette.crema,
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+            letterSpacing: .3,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -350,6 +481,9 @@ class _DraftCard extends StatelessWidget {
     required this.busy,
     required this.onEdit,
     required this.onRecordTrial,
+    required this.onRepeatTrial,
+    required this.onCompare,
+    required this.onPhoto,
     required this.onSubmit,
     required this.onApprove,
     required this.onReject,
@@ -360,6 +494,9 @@ class _DraftCard extends StatelessWidget {
   final bool busy;
   final VoidCallback onEdit;
   final VoidCallback onRecordTrial;
+  final ValueChanged<Map<String, dynamic>> onRepeatTrial;
+  final VoidCallback onCompare;
+  final ValueChanged<String> onPhoto;
   final VoidCallback onSubmit;
   final VoidCallback onApprove;
   final VoidCallback onReject;
@@ -377,6 +514,13 @@ class _DraftCard extends StatelessWidget {
     final hpp = draft['hpp'] as num? ?? 0;
     final price = draft['suggestedPrice'] as num? ?? 0;
     final margin = draft['targetMarginPercent'] as num? ?? 60;
+    final volume = _volumeOf(lines);
+    final cup = _cupSizeFrom(draft['cupSize']);
+    final latest = (draft['trials'] as List<dynamic>? ?? const [])
+        .whereType<Map>()
+        .firstOrNull;
+    final servingMl = (latest?['servingMl'] as num?)?.toDouble() ?? 0;
+    final cupOverflow = servingMl > cup.capacityMl;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -405,7 +549,8 @@ class _DraftCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      draft['category']?.toString() ?? 'Menu',
+                      '${draft['category'] ?? 'Menu'} · '
+                      'Resep v${(draft['revision'] as num? ?? 1).toInt()}',
                       style: const TextStyle(
                         color: AppPalette.inkFaint,
                         fontSize: 11,
@@ -413,6 +558,10 @@ class _DraftCard extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: _CupView(size: cup, volumeMl: volume, height: 44),
               ),
               _StatusChip(status: status),
             ],
@@ -455,8 +604,24 @@ class _DraftCard extends StatelessWidget {
               ),
             ],
           ),
+          if (cupOverflow) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Sajian terakhir ${inventoryQuantity(servingMl)} ml '
+              'melebihi gelas ${cup.label} (${cup.capacityMl} ml)',
+              style: const TextStyle(
+                color: AppPalette.warning,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
-          _TrialSummary(draft: draft),
+          _TrialSummary(
+            draft: draft,
+            onRepeat: onRepeatTrial,
+            onPhoto: onPhoto,
+          ),
           if (notes.isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(
@@ -476,6 +641,19 @@ class _DraftCard extends StatelessWidget {
               style: const TextStyle(
                 color: AppPalette.success,
                 fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              draft['soldQuantity'] == null
+                  ? 'Penjualan belum tercatat.'
+                  : 'Terjual ${draft['soldQuantity']} porsi · '
+                      '${formatRupiah((draft['soldRevenue'] as num? ?? 0).toInt())} '
+                      'sejak disetujui',
+              style: const TextStyle(
+                color: AppPalette.inkSoft,
+                fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -502,8 +680,15 @@ class _DraftCard extends StatelessWidget {
                   onPressed: busy ? null : onEdit,
                   child: const Text('Ubah'),
                 ),
-              if (status == 'DRAFT' || status == 'TESTING')
+              if ((draft['trialCount'] as num? ?? 0) >= 2)
                 OutlinedButton.icon(
+                  key: ValueKey('rnd-compare-$id'),
+                  onPressed: busy ? null : onCompare,
+                  icon: const Icon(Icons.compare_arrows_rounded, size: 18),
+                  label: const Text('Bandingkan'),
+                ),
+              if (status == 'DRAFT' || status == 'TESTING')
+                FilledButton.tonalIcon(
                   key: ValueKey('rnd-trial-$id'),
                   onPressed: busy ? null : onRecordTrial,
                   icon: const Icon(Icons.science_outlined, size: 18),
@@ -559,10 +744,10 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, foreground, background) = switch (status) {
-      'TESTING' => ('Uji', AppPalette.blue, AppPalette.blueBg),
-      'APPROVED' => ('Disetujui', AppPalette.success, AppPalette.successBg),
-      'REJECTED' => ('Ditolak', AppPalette.danger, AppPalette.dangerBg),
-      _ => ('Draf', AppPalette.warning, AppPalette.warningBg),
+      'TESTING' => ('Diuji', AppPalette.blue, AppPalette.blueBg),
+      'APPROVED' => ('Lolos', AppPalette.success, AppPalette.successBg),
+      'REJECTED' => ('Gagal', AppPalette.danger, AppPalette.dangerBg),
+      _ => ('Ide', AppPalette.warning, AppPalette.warningBg),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -584,63 +769,410 @@ class _StatusChip extends StatelessWidget {
 }
 
 class _TrialSummary extends StatelessWidget {
-  const _TrialSummary({required this.draft});
+  const _TrialSummary({
+    required this.draft,
+    required this.onRepeat,
+    required this.onPhoto,
+  });
 
   final Map<String, dynamic> draft;
+  final ValueChanged<Map<String, dynamic>> onRepeat;
+  final ValueChanged<String> onPhoto;
+
+  String _brew(Map trial) {
+    final parts = <String>[
+      if (trial['doseGram'] != null)
+        '${inventoryQuantity(trial['doseGram'])} g',
+      if (trial['waterMl'] != null)
+        '${inventoryQuantity(trial['waterMl'])} ml',
+      if (trial['ratio'] != null)
+        '1:${inventoryQuantity(trial['ratio'])}',
+      if (trial['brewTempC'] != null)
+        '${inventoryQuantity(trial['brewTempC'])} °C',
+      if (trial['brewSeconds'] != null) '${trial['brewSeconds']} dtk',
+    ];
+    return parts.join(' · ');
+  }
+
+  String _sensory(Map trial) {
+    final parts = <String>[
+      if (trial['aroma'] != null) 'A${trial['aroma']}',
+      if (trial['acidity'] != null) 'K${trial['acidity']}',
+      if (trial['body'] != null) 'B${trial['body']}',
+      if (trial['sweetness'] != null) 'M${trial['sweetness']}',
+      if (trial['aftertaste'] != null) 'L${trial['aftertaste']}',
+    ];
+    return parts.join(' ');
+  }
 
   @override
   Widget build(BuildContext context) {
-    final count = (draft['trialCount'] as num? ?? 0).toInt();
-    if (count == 0) {
-      return const Text(
-        'Belum ada uji coba. Catat minimal satu uji sebelum menyetujui.',
-        style: TextStyle(color: AppPalette.inkFaint, fontSize: 11),
+    final all = (draft['trials'] as List<dynamic>? ?? const [])
+        .whereType<Map>()
+        .toList(growable: false);
+    final trials = all.isNotEmpty
+        ? all
+        : [
+            if (draft['latestTrial'] is Map)
+              draft['latestTrial'] as Map<dynamic, dynamic>,
+          ];
+    final count = (draft['trialCount'] as num? ?? trials.length).toInt();
+    if (count == 0 || trials.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: AppPalette.surfaceSoft,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppPalette.line),
+        ),
+        child: const Row(
+          children: [
+            Icon(Icons.science_outlined, size: 15, color: AppPalette.lineStrong),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Belum ada uji. Catat uji pertama, lalu bandingkan skor rasa.',
+                style: TextStyle(color: AppPalette.inkFaint, fontSize: 11),
+              ),
+            ),
+          ],
+        ),
       );
     }
     final average = draft['averageScore'] as num?;
-    final latest = draft['latestTrial'] as Map? ?? const {};
-    final parts = <String>[
-      if (latest['doseGram'] != null)
-        '${inventoryQuantity(latest['doseGram'])} g',
-      if (latest['waterMl'] != null)
-        '${inventoryQuantity(latest['waterMl'])} ml',
-      if (latest['ratio'] != null)
-        '1:${inventoryQuantity(latest['ratio'])}',
-      if (latest['brewTempC'] != null)
-        '${inventoryQuantity(latest['brewTempC'])} °C',
-      if (latest['brewSeconds'] != null) '${latest['brewSeconds']} dtk',
-    ];
+    var best = 0;
+    var totalCost = 0;
+    for (final trial in trials) {
+      final score = (trial['score'] as num? ?? 0).toInt();
+      if (score > best) best = score;
+      totalCost += (trial['costIdr'] as num? ?? 0).toInt();
+    }
 
-    return Row(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.science_outlined, size: 15, color: AppPalette.roast),
-        const SizedBox(width: 6),
-        Expanded(
+        Row(
+          children: [
+            const Text(
+              'CATATAN UJI',
+              style: TextStyle(
+                color: AppPalette.inkFaint,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: .8,
+              ),
+            ),
+            const Spacer(),
+            Text(
+              average == null
+                  ? '$count uji'
+                  : '$count uji · rata-rata '
+                      '${average.toStringAsFixed(1).replaceAll('.', ',')}/9',
+              style: const TextStyle(
+                color: AppPalette.inkSoft,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        for (var index = 0; index < trials.length; index++)
+          _TrialRow(
+            number: count - index,
+            brew: _brew(trials[index]),
+            sensory: _sensory(trials[index]),
+            taster: trials[index]['taster']?.toString() ?? '',
+            nextStep: trials[index]['nextStep']?.toString() ?? '',
+            trialId: trials[index]['id']?.toString() ?? '',
+            hasPhoto: trials[index]['hasPhoto'] == true,
+            score: (trials[index]['score'] as num? ?? 0).toInt(),
+            best: (trials[index]['score'] as num? ?? 0).toInt() == best,
+            onRepeat: () => onRepeat(
+              Map<String, dynamic>.from(trials[index]),
+            ),
+            onPhoto: onPhoto,
+          ),
+        if (totalCost > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              'Biaya bahan uji ${formatRupiah(totalCost)} '
+              '(${trials.length} percobaan)',
+              style: const TextStyle(
+                color: AppPalette.inkFaint,
+                fontSize: 11,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _TrialRow extends StatelessWidget {
+  const _TrialRow({
+    required this.number,
+    required this.brew,
+    required this.sensory,
+    required this.taster,
+    required this.nextStep,
+    required this.trialId,
+    required this.hasPhoto,
+    required this.score,
+    required this.best,
+    required this.onRepeat,
+    required this.onPhoto,
+  });
+
+  final int number;
+  final String brew;
+  final String sensory;
+  final String taster;
+  final String nextStep;
+  final String trialId;
+  final bool hasPhoto;
+  final int score;
+  final bool best;
+  final VoidCallback onRepeat;
+  final ValueChanged<String> onPhoto;
+
+  @override
+  Widget build(BuildContext context) {
+    final who = [
+      if (taster.isNotEmpty) taster,
+      if (sensory.isNotEmpty) sensory,
+    ].join(' · ');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 26,
+            child: Text(
+              '#$number',
+              style: const TextStyle(
+                color: AppPalette.inkFaint,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  brew.isEmpty ? 'Takaran tidak dicatat' : brew,
+                  style: const TextStyle(
+                    color: AppPalette.inkSoft,
+                    fontSize: 11,
+                  ),
+                ),
+                if (who.isNotEmpty)
+                  Text(
+                    who,
+                    style: const TextStyle(
+                      color: AppPalette.inkFaint,
+                      fontSize: 11,
+                    ),
+                  ),
+                if (nextStep.isNotEmpty)
+                  Text(
+                    '→ $nextStep',
+                    style: const TextStyle(
+                      color: AppPalette.roast,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (hasPhoto)
+            IconButton(
+              tooltip: 'Lihat foto',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => onPhoto(trialId),
+              icon: const Icon(Icons.image_outlined, size: 16),
+            ),
+          IconButton(
+            key: ValueKey('rnd-repeat-$trialId'),
+            tooltip: 'Ulangi dengan ubahan',
+            visualDensity: VisualDensity.compact,
+            onPressed: onRepeat,
+            icon: const Icon(Icons.replay_rounded, size: 16),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: best ? AppPalette.roast : AppPalette.surfaceSoft,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: best ? AppPalette.roast : AppPalette.line,
+              ),
+            ),
+            child: Text(
+              '$score/9',
+              style: TextStyle(
+                color: best ? Colors.white : AppPalette.ink,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CompareDialog extends StatefulWidget {
+  const _CompareDialog({required this.trials});
+
+  final List<Map<dynamic, dynamic>> trials;
+
+  @override
+  State<_CompareDialog> createState() => _CompareDialogState();
+}
+
+class _CompareDialogState extends State<_CompareDialog> {
+  late Map<dynamic, dynamic> _left;
+  late Map<dynamic, dynamic> _right;
+
+  @override
+  void initState() {
+    super.initState();
+    _left = widget.trials[0];
+    _right = widget.trials[1];
+  }
+
+  String _value(Object? value) =>
+      value == null ? '—' : inventoryQuantity(value);
+
+  String _score(Object? value) => value == null ? '—' : '$value/9';
+
+  List<(String, String)> _rows() {
+    final pairs = <(String, Object?)>[
+      ('Dosis', 'doseGram'),
+      ('Air', 'waterMl'),
+      ('Rasio', 'ratio'),
+      ('Suhu', 'brewTempC'),
+      ('Waktu', 'brewSeconds'),
+      ('Giling', 'grindSetting'),
+      ('Sajian', 'servingMl'),
+      ('Skor', 'score'),
+      ('Aroma', 'aroma'),
+      ('Keasaman', 'acidity'),
+      ('Body', 'body'),
+      ('Kemanisan', 'sweetness'),
+      ('Aftertaste', 'aftertaste'),
+      ('Pencicip', 'taster'),
+      ('Langkah berikut', 'nextStep'),
+    ];
+    return [
+      for (final pair in pairs)
+        (
+          pair.$1,
+          '${pair.$2 == 'score' || pair.$2 == 'aroma' || pair.$2 == 'acidity' || pair.$2 == 'body' || pair.$2 == 'sweetness' || pair.$2 == 'aftertaste' ? _score(_left[pair.$2]) : _value(_left[pair.$2])}'
+              '  |  '
+              '${pair.$2 == 'score' || pair.$2 == 'aroma' || pair.$2 == 'acidity' || pair.$2 == 'body' || pair.$2 == 'sweetness' || pair.$2 == 'aftertaste' ? _score(_right[pair.$2]) : _value(_right[pair.$2])}'
+        ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final options = widget.trials.reversed.toList(growable: false);
+    int indexOf(Map<dynamic, dynamic> trial) =>
+        options.indexOf(trial).clamp(0, options.length - 1);
+    return AlertDialog(
+      title: const Text('Bandingkan uji'),
+      content: SizedBox(
+        width: 520,
+        child: SingleChildScrollView(
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                average == null
-                    ? '$count uji coba'
-                    : '$count uji · rata-rata '
-                        '${average.toStringAsFixed(1).replaceAll('.', ',')}/9',
-                style: const TextStyle(
-                  color: AppPalette.inkSoft,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: DropdownButton<int>(
+                      key: const ValueKey('rnd-compare-left'),
+                      isExpanded: true,
+                      value: indexOf(_left),
+                      items: [
+                        for (var i = 0; i < options.length; i++)
+                          DropdownMenuItem(
+                            value: i,
+                            child: Text('Uji #${options.length - i}'),
+                          ),
+                      ],
+                      onChanged: (value) => setState(
+                        () => _left = options[value ?? 0],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: DropdownButton<int>(
+                      key: const ValueKey('rnd-compare-right'),
+                      isExpanded: true,
+                      value: indexOf(_right),
+                      items: [
+                        for (var i = 0; i < options.length; i++)
+                          DropdownMenuItem(
+                            value: i,
+                            child: Text('Uji #${options.length - i}'),
+                          ),
+                      ],
+                      onChanged: (value) => setState(
+                        () => _right = options[value ?? 0],
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              if (parts.isNotEmpty)
-                Text(
-                  'Uji terakhir: ${parts.join(' · ')}',
-                  style: const TextStyle(
-                    color: AppPalette.inkFaint,
-                    fontSize: 11,
+              const Divider(height: 20),
+              for (final row in _rows())
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 120,
+                        child: Text(
+                          row.$1,
+                          style: const TextStyle(
+                            color: AppPalette.inkFaint,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          row.$2,
+                          style: const TextStyle(
+                            color: AppPalette.ink,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
             ],
           ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Tutup'),
         ),
       ],
     );
@@ -693,7 +1225,7 @@ class _EmptyCard extends StatelessWidget {
           Icon(Icons.science_outlined, size: 34, color: AppPalette.lineStrong),
           SizedBox(height: 12),
           Text(
-            'Belum ada draf menu',
+            'Belum ada eksperimen',
             style: TextStyle(
               color: AppPalette.ink,
               fontSize: 14,
@@ -702,7 +1234,8 @@ class _EmptyCard extends StatelessWidget {
           ),
           SizedBox(height: 6),
           Text(
-            'Mulai dari tombol "Draf menu" di kanan bawah.',
+            'Mulai dari ide rasa. Tekan "Eksperimen baru" di kanan bawah, '
+            'lalu uji takarannya satu per satu.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppPalette.inkFaint,
@@ -763,7 +1296,7 @@ class _ReasonDialogState extends State<_ReasonDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Tolak draf'),
+      title: const Text('Tolak eksperimen'),
       content: TextField(
         controller: _controller,
         autofocus: true,
@@ -798,6 +1331,15 @@ class _TrialInput {
     this.grindSetting,
     this.servingMl,
     required this.score,
+    this.aroma,
+    this.acidity,
+    this.body,
+    this.sweetness,
+    this.aftertaste,
+    this.taster,
+    this.nextStep,
+    this.photo,
+    this.photoMime,
     this.notes,
   });
 
@@ -808,26 +1350,85 @@ class _TrialInput {
   final String? grindSetting;
   final int? servingMl;
   final int score;
+  final int? aroma;
+  final int? acidity;
+  final int? body;
+  final int? sweetness;
+  final int? aftertaste;
+  final String? taster;
+  final String? nextStep;
+  final Uint8List? photo;
+  final String? photoMime;
   final String? notes;
 }
 
 class _TrialDialog extends StatefulWidget {
-  const _TrialDialog();
+  const _TrialDialog({this.source});
+
+  /// Uji sebelumnya yang takarannya disalin saat mengulang eksperimen.
+  final Map<String, dynamic>? source;
 
   @override
   State<_TrialDialog> createState() => _TrialDialogState();
 }
 
 class _TrialDialogState extends State<_TrialDialog> {
-  final _dose = TextEditingController();
-  final _water = TextEditingController();
-  final _temperature = TextEditingController();
-  final _seconds = TextEditingController();
-  final _grind = TextEditingController();
-  final _serving = TextEditingController();
+  late final TextEditingController _dose;
+  late final TextEditingController _water;
+  late final TextEditingController _temperature;
+  late final TextEditingController _seconds;
+  late final TextEditingController _grind;
+  late final TextEditingController _serving;
+  final _taster = TextEditingController();
+  final _nextStep = TextEditingController();
   final _notes = TextEditingController();
+  final Map<String, int?> _sensory = {};
   int? _score;
+  Uint8List? _photo;
+  String? _photoMime;
   String? _error;
+
+  static const _sensoryLabels = {
+    'aroma': 'Aroma',
+    'acidity': 'Keasaman',
+    'body': 'Body',
+    'sweetness': 'Kemanisan',
+    'aftertaste': 'Aftertaste',
+  };
+
+  String _prefill(String key) {
+    final value = widget.source?[key];
+    if (value == null) return '';
+    return key == 'doseGram' || key == 'waterMl' || key == 'brewTempC'
+        ? inventoryQuantity(value)
+        : value.toString();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _dose = TextEditingController(text: _prefill('doseGram'));
+    _water = TextEditingController(text: _prefill('waterMl'));
+    _temperature = TextEditingController(text: _prefill('brewTempC'));
+    _seconds = TextEditingController(text: _prefill('brewSeconds'));
+    _grind = TextEditingController(text: _prefill('grindSetting'));
+    _serving = TextEditingController(text: _prefill('servingMl'));
+  }
+
+  Future<void> _pickPhoto() async {
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1280,
+      imageQuality: 60,
+    );
+    if (picked == null) return;
+    final bytes = await picked.readAsBytes();
+    if (!mounted) return;
+    setState(() {
+      _photo = bytes;
+      _photoMime = picked.mimeType ?? 'image/jpeg';
+    });
+  }
 
   @override
   void dispose() {
@@ -837,6 +1438,8 @@ class _TrialDialogState extends State<_TrialDialog> {
     _seconds.dispose();
     _grind.dispose();
     _serving.dispose();
+    _taster.dispose();
+    _nextStep.dispose();
     _notes.dispose();
     super.dispose();
   }
@@ -845,6 +1448,15 @@ class _TrialDialogState extends State<_TrialDialog> {
     final text = controller.text.trim().replaceAll(',', '.');
     if (text.isEmpty) return null;
     return double.tryParse(text);
+  }
+
+  String _ratioPreview() {
+    final dose = _decimal(_dose);
+    final water = _decimal(_water);
+    if (dose == null || water == null || dose <= 0) {
+      return 'Isi dosis dan air untuk melihat rasio.';
+    }
+    return 'Rasio 1:${(water / dose).toStringAsFixed(1).replaceAll('.', ',')}';
   }
 
   int? _integer(TextEditingController controller) {
@@ -883,6 +1495,15 @@ class _TrialDialogState extends State<_TrialDialog> {
         grindSetting: _grind.text.trim().isEmpty ? null : _grind.text.trim(),
         servingMl: _integer(_serving),
         score: _score!,
+        aroma: _sensory['aroma'],
+        acidity: _sensory['acidity'],
+        body: _sensory['body'],
+        sweetness: _sensory['sweetness'],
+        aftertaste: _sensory['aftertaste'],
+        taster: _taster.text.trim().isEmpty ? null : _taster.text.trim(),
+        nextStep: _nextStep.text.trim().isEmpty ? null : _nextStep.text.trim(),
+        photo: _photo,
+        photoMime: _photoMime,
         notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
       ),
     );
@@ -892,7 +1513,7 @@ class _TrialDialogState extends State<_TrialDialog> {
   Widget build(BuildContext context) {
     final isWide = MediaQuery.sizeOf(context).width >= 640;
     return AlertDialog(
-      title: const Text('Catat uji coba'),
+      title: Text(widget.source == null ? 'Uji coba' : 'Ulangi uji coba'),
       content: SizedBox(
         width: isWide ? 520 : double.maxFinite,
         child: SingleChildScrollView(
@@ -912,6 +1533,7 @@ class _TrialDialogState extends State<_TrialDialog> {
                       fieldKey: 'rnd-trial-dose',
                       controller: _dose,
                       label: 'Dosis (g)',
+                      onChanged: (_) => setState(() {}),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -920,9 +1542,20 @@ class _TrialDialogState extends State<_TrialDialog> {
                       fieldKey: 'rnd-trial-water',
                       controller: _water,
                       label: 'Air (ml)',
+                      onChanged: (_) => setState(() {}),
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                _ratioPreview(),
+                key: const ValueKey('rnd-trial-ratio'),
+                style: const TextStyle(
+                  color: AppPalette.inkSoft,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const SizedBox(height: 10),
               Row(
@@ -1004,6 +1637,104 @@ class _TrialDialogState extends State<_TrialDialog> {
                 style: TextStyle(color: AppPalette.inkFaint, fontSize: 11),
               ),
               const SizedBox(height: 12),
+              const Text(
+                'PENILAIAN PER ATRIBUT (OPSIONAL)',
+                style: TextStyle(
+                  color: AppPalette.inkFaint,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: .6,
+                ),
+              ),
+              for (final entry in _sensoryLabels.entries)
+                Row(
+                  children: [
+                    SizedBox(
+                      width: 82,
+                      child: Text(
+                        entry.value,
+                        style: const TextStyle(
+                          color: AppPalette.inkSoft,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Slider(
+                        key: ValueKey('rnd-trial-${entry.key}'),
+                        value: (_sensory[entry.key] ?? 5).toDouble(),
+                        min: 1,
+                        max: 9,
+                        divisions: 8,
+                        label: '${_sensory[entry.key] ?? 5}',
+                        onChanged: (value) => setState(
+                          () => _sensory[entry.key] = value.round(),
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 20,
+                      child: Text(
+                        _sensory[entry.key]?.toString() ?? '–',
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(
+                          color: AppPalette.ink,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              const SizedBox(height: 8),
+              TextField(
+                key: const ValueKey('rnd-trial-taster'),
+                controller: _taster,
+                maxLength: 60,
+                decoration: const InputDecoration(
+                  labelText: 'Pencicip (opsional)',
+                  hintText: 'Nama yang mencicipi',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                  counterText: '',
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                key: const ValueKey('rnd-trial-next'),
+                controller: _nextStep,
+                maxLength: 200,
+                decoration: const InputDecoration(
+                  labelText: 'Langkah berikutnya (opsional)',
+                  hintText: 'Contoh: giling lebih halus, kurangi air 20 ml',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                  counterText: '',
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  OutlinedButton.icon(
+                    key: const ValueKey('rnd-trial-photo'),
+                    onPressed: _pickPhoto,
+                    icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+                    label: Text(_photo == null ? 'Foto hasil' : 'Ganti foto'),
+                  ),
+                  const SizedBox(width: 10),
+                  if (_photo != null)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.memory(
+                        _photo!,
+                        width: 56,
+                        height: 56,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
               TextField(
                 key: const ValueKey('rnd-trial-notes'),
                 controller: _notes,
@@ -1047,12 +1778,14 @@ class _TrialNumberField extends StatelessWidget {
     required this.controller,
     required this.label,
     this.decimal = false,
+    this.onChanged,
   });
 
   final String fieldKey;
   final TextEditingController controller;
   final String label;
   final bool decimal;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -1060,6 +1793,7 @@ class _TrialNumberField extends StatelessWidget {
       key: ValueKey(fieldKey),
       controller: controller,
       keyboardType: TextInputType.numberWithOptions(decimal: decimal),
+      onChanged: onChanged,
       inputFormatters: [
         FilteringTextInputFormatter.allow(
           decimal ? RegExp(r'[0-9.,]') : RegExp(r'[0-9]'),
@@ -1074,11 +1808,147 @@ class _TrialNumberField extends StatelessWidget {
   }
 }
 
+// Isi gelas memakai gram sebagai mililiter; satuan pcs tidak menambah volume.
+// shortcut: gram dianggap sama dengan mililiter, ganti bila perlu massa jenis.
+double _volumeOf(Iterable<Map<dynamic, dynamic>> lines) {
+  var total = 0.0;
+  for (final line in lines) {
+    final unit = line['baseUnit']?.toString();
+    if (unit != 'GRAM' && unit != 'MILLILITER') continue;
+    total += inventoryNumber(line['quantity']);
+  }
+  return total;
+}
+
+_CupSize _cupSizeFrom(Object? value) => switch (value) {
+      'ESPRESSO' => _CupSize.espresso,
+      'LARGE' => _CupSize.large,
+      _ => _CupSize.regular,
+    };
+
+enum _CupSize {
+  espresso('Espresso', 60),
+  regular('Reguler', 240),
+  large('Besar', 400);
+
+  const _CupSize(this.label, this.capacityMl);
+
+  final String label;
+  final int capacityMl;
+
+  String get volumeLabel => '$label · $capacityMl ml';
+}
+
+/// Gelas percobaan: bentuk mengikuti ukuran, isi mengikuti takaran bahan.
+class _CupView extends StatelessWidget {
+  const _CupView({
+    super.key,
+    required this.size,
+    required this.volumeMl,
+    this.height = 120,
+  });
+
+  final _CupSize size;
+  final double volumeMl;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final fill = (volumeMl / size.capacityMl).clamp(0.0, 1.0);
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: fill),
+      duration: still ? Duration.zero : const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, _) => CustomPaint(
+        size: Size(height * 0.78, height),
+        painter: _CupPainter(fill: value, size: size),
+      ),
+    );
+  }
+}
+
+class _CupPainter extends CustomPainter {
+  const _CupPainter({required this.fill, required this.size});
+
+  final double fill;
+  final _CupSize size;
+
+  @override
+  void paint(Canvas canvas, Size box) {
+    final w = box.width;
+    final h = box.height;
+    // Tiap ukuran punya siluet berbeda: cangkir pendek, gelas sedang, gelas tinggi.
+    final (insetTop, insetBottom, top, tall) = switch (size) {
+      _CupSize.espresso => (0.16, 0.26, 0.34, 0.48),
+      _CupSize.regular => (0.12, 0.22, 0.16, 0.70),
+      _CupSize.large => (0.20, 0.30, 0.08, 0.84),
+    };
+    final left = w * insetTop;
+    final right = w * (1 - insetTop);
+    final topY = h * top;
+    final bottomY = h * (top + tall);
+    final bottomLeft = w * insetBottom;
+    final bottomRight = w * (1 - insetBottom);
+    final radius = w * 0.07;
+
+    final cup = Path()
+      ..moveTo(left, topY)
+      ..lineTo(right, topY)
+      ..lineTo(bottomRight, bottomY - radius)
+      ..quadraticBezierTo(bottomRight, bottomY, bottomRight - radius, bottomY)
+      ..lineTo(bottomLeft + radius, bottomY)
+      ..quadraticBezierTo(bottomLeft, bottomY, bottomLeft, bottomY - radius)
+      ..close();
+
+    if (fill > 0) {
+      canvas.save();
+      canvas.clipPath(cup);
+      final level = bottomY - (bottomY - topY) * fill;
+      canvas.drawRect(
+        Rect.fromLTRB(left, level, right, bottomY),
+        Paint()..color = AppPalette.roast.withValues(alpha: .84),
+      );
+      canvas.drawRect(
+        Rect.fromLTRB(left, level, right, level + 1.5),
+        Paint()..color = AppPalette.crema.withValues(alpha: .9),
+      );
+      canvas.restore();
+    }
+
+    if (size == _CupSize.espresso) {
+      canvas.drawArc(
+        Rect.fromLTRB(right - w * .02, topY + h * .08, right + w * .28, topY + h * .34),
+        -1.3,
+        2.6,
+        false,
+        Paint()
+          ..color = AppPalette.inkSoft
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.8,
+      );
+    }
+
+    canvas.drawPath(
+      cup,
+      Paint()
+        ..color = AppPalette.inkSoft
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CupPainter oldDelegate) =>
+      oldDelegate.fill != fill || oldDelegate.size != size;
+}
+
 class _DraftInput {
   const _DraftInput({
     required this.name,
     required this.category,
     required this.description,
+    required this.cupSize,
     required this.targetMarginPercent,
     required this.notes,
     required this.lines,
@@ -1087,6 +1957,7 @@ class _DraftInput {
   final String name;
   final String? category;
   final String? description;
+  final _CupSize cupSize;
   final int targetMarginPercent;
   final String? notes;
   final List<Map<String, Object?>> lines;
@@ -1134,6 +2005,7 @@ class _DevelopmentDialogState extends State<_DevelopmentDialog> {
       text: (draft?['targetMarginPercent'] as num? ?? 60).toInt().toString(),
     );
     _notes = TextEditingController(text: draft?['notes']?.toString() ?? '');
+    _cup = _cupSizeFrom(draft?['cupSize']);
     final existing = (draft?['lines'] as List<dynamic>? ?? const [])
         .whereType<Map>()
         .toList(growable: false);
@@ -1167,6 +2039,23 @@ class _DevelopmentDialogState extends State<_DevelopmentDialog> {
     }
     return null;
   }
+
+  late _CupSize _cup;
+
+  double get _volumeMl {
+    var total = 0.0;
+    for (final line in _lines) {
+      final unit = _ingredient(line.itemId)?['baseUnit']?.toString();
+      if (unit != 'GRAM' && unit != 'MILLILITER') continue;
+      final quantity = double.tryParse(line.quantity.text.replaceAll(',', '.'));
+      if (quantity == null) continue;
+      total += quantity;
+    }
+    return total;
+  }
+
+  int _cupFillPercent() =>
+      (_volumeMl / _cup.capacityMl * 100).round().clamp(0, 999);
 
   double get _estimatedHpp {
     var total = 0.0;
@@ -1215,6 +2104,7 @@ class _DevelopmentDialogState extends State<_DevelopmentDialog> {
             : _category.text.trim(),
         description:
             _description.text.trim().isEmpty ? null : _description.text.trim(),
+        cupSize: _cup,
         targetMarginPercent: (margin ?? 60).clamp(0, 99),
         notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
         lines: lines,
@@ -1231,7 +2121,9 @@ class _DevelopmentDialogState extends State<_DevelopmentDialog> {
     final isWide = MediaQuery.sizeOf(context).width >= 640;
 
     return AlertDialog(
-      title: Text(widget.draft == null ? 'Draf menu baru' : 'Ubah draf menu'),
+      title: Text(
+        widget.draft == null ? 'Eksperimen baru' : 'Ubah eksperimen',
+      ),
       content: SizedBox(
         width: isWide ? 520 : double.maxFinite,
         child: SingleChildScrollView(
@@ -1239,12 +2131,95 @@ class _DevelopmentDialogState extends State<_DevelopmentDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const Text(
+                'Mulai dari ide. Takaran awal boleh kasar, nanti diuji dan '
+                'dibandingkan skor rasanya.',
+                style: TextStyle(
+                  color: AppPalette.inkFaint,
+                  fontSize: 12,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppPalette.surfaceSoft,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppPalette.line),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _CupView(
+                      key: const ValueKey('rnd-cup-view'),
+                      size: _cup,
+                      volumeMl: _volumeMl,
+                      height: 116,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'UKURAN GELAS',
+                            style: TextStyle(
+                              color: AppPalette.inkFaint,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: .8,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              for (final size in _CupSize.values)
+                                ChoiceChip(
+                                  key: ValueKey('rnd-cup-${size.name}'),
+                                  label: Text(size.label),
+                                  selected: _cup == size,
+                                  onSelected: (_) =>
+                                      setState(() => _cup = size),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '${inventoryQuantity(_volumeMl)} / '
+                            '${_cup.capacityMl} ml · '
+                            '${_cupFillPercent()}%',
+                            key: const ValueKey('rnd-cup-volume'),
+                            style: const TextStyle(
+                              color: AppPalette.ink,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          const Text(
+                            'Isi gelas bertambah saat takaran bahan diisi.',
+                            style: TextStyle(
+                              color: AppPalette.inkFaint,
+                              fontSize: 11,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
               TextField(
                 key: const ValueKey('rnd-name'),
                 controller: _name,
                 textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(
-                  labelText: 'Nama menu',
+                  labelText: 'Nama menu yang dicoba',
                   border: OutlineInputBorder(),
                 ),
               ),

@@ -52,7 +52,28 @@ export class DevelopmentService {
       include: this.include,
       orderBy: [{ updatedAt: 'desc' }],
     });
-    return rows.map((row) => this.toClient(row));
+    return Promise.all(rows.map((row) => this.withSales(outletId, row)));
+  }
+
+  /// Menu yang sudah lolos dilengkapi angka penjualan sejak tanggal persetujuan.
+  private async withSales(outletId: string, row: DevelopmentRow) {
+    const client = this.toClient(row);
+    if (row.status !== 'APPROVED' || !row.menuItemId || !row.approvedAt) {
+      return client;
+    }
+    const totals = await this.prisma.orderLine.aggregate({
+      where: {
+        outletId,
+        menuItemId: row.menuItemId,
+        order: { createdAt: { gte: row.approvedAt } },
+      },
+      _sum: { quantity: true, total: true },
+    });
+    return {
+      ...client,
+      soldQuantity: totals._sum.quantity ?? 0,
+      soldRevenue: totals._sum.total ?? 0,
+    };
   }
 
   async create(
@@ -68,6 +89,7 @@ export class DevelopmentService {
         name: input.name.trim(),
         category: input.category?.trim() || 'Menu',
         description: input.description?.trim() ?? '',
+        cupSize: input.cupSize ?? 'REGULAR',
         targetMarginPercent: input.targetMarginPercent ?? 60,
         notes: input.notes?.trim() || null,
         createdById: actorUserId,
@@ -78,11 +100,7 @@ export class DevelopmentService {
     return this.toClient(created);
   }
 
-  async update(
-    outletId: string,
-    id: string,
-    input: UpdateMenuDevelopmentDto,
-  ) {
+  async update(outletId: string, id: string, input: UpdateMenuDevelopmentDto) {
     const current = await this.prisma.menuDevelopment.findFirst({
       where: { id, outletId },
       select: { id: true, status: true },
@@ -108,6 +126,8 @@ export class DevelopmentService {
           ...(input.description !== undefined
             ? { description: input.description.trim() }
             : {}),
+          ...(input.cupSize !== undefined ? { cupSize: input.cupSize } : {}),
+          ...(lines ? { revision: { increment: 1 } } : {}),
           ...(input.targetMarginPercent !== undefined
             ? { targetMarginPercent: input.targetMarginPercent }
             : {}),
@@ -137,10 +157,13 @@ export class DevelopmentService {
   ) {
     const development = await this.prisma.menuDevelopment.findFirst({
       where: { id, outletId },
-      select: { id: true, status: true },
+      select: { id: true, name: true, status: true },
     });
     if (!development) throw new NotFoundException('Draf menu tidak ditemukan');
-    if (development.status === 'APPROVED' || development.status === 'REJECTED') {
+    if (
+      development.status === 'APPROVED' ||
+      development.status === 'REJECTED'
+    ) {
       throw new ConflictException(
         'Draf yang sudah diputuskan tidak bisa diuji lagi',
       );
@@ -150,7 +173,22 @@ export class DevelopmentService {
       input.doseGram == null ? null : new Prisma.Decimal(input.doseGram);
     const water =
       input.waterMl == null ? null : new Prisma.Decimal(input.waterMl);
-    await this.prisma.menuDevelopmentTrial.create({
+    const lines = await this.prisma.menuDevelopmentLine.findMany({
+      where: { outletId, developmentId: id },
+      include: {
+        inventoryItem: {
+          select: { id: true, averageUnitCost: true },
+        },
+      },
+    });
+    const costIdr = Math.round(
+      lines.reduce(
+        (total, line) =>
+          total + Number(line.quantity) * Number(line.inventoryItem.averageUnitCost),
+        0,
+      ),
+    );
+    const trial = await this.prisma.menuDevelopmentTrial.create({
       data: {
         outletId,
         developmentId: id,
@@ -166,10 +204,29 @@ export class DevelopmentService {
         grindSetting: input.grindSetting?.trim() || null,
         servingMl: input.servingMl ?? null,
         score: input.score,
+        aroma: input.aroma ?? null,
+        acidity: input.acidity ?? null,
+        body: input.body ?? null,
+        sweetness: input.sweetness ?? null,
+        aftertaste: input.aftertaste ?? null,
+        taster: input.taster?.trim() || null,
+        nextStep: input.nextStep?.trim() || null,
+        costIdr,
         notes: input.notes?.trim() || null,
         createdById: actorUserId,
       },
     });
+    // Bahan yang dipakai saat uji ikut mengurangi stok. Kalau stok tidak cukup,
+    // uji tetap tersimpan supaya catatan rasa tidak hilang.
+    for (const line of lines) {
+      await this.inventory
+        .adjustStock(outletId, actorUserId, line.inventoryItem.id, {
+          quantityDelta: -Number(line.quantity),
+          reason: `Uji RnD ${development.name}`.trim(),
+          idempotencyKey: `rnd-trial:${trial.id}:${line.inventoryItem.id}`,
+        })
+        .catch(() => undefined);
+    }
     return this.get(outletId, id);
   }
 
@@ -209,7 +266,12 @@ export class DevelopmentService {
 
     // Kunci draf dulu, supaya dua permintaan setuju tidak membuat dua menu.
     const claim = await this.prisma.menuDevelopment.updateMany({
-      where: { id, outletId, menuItemId: null, status: { in: [...OPEN_STATUSES] } },
+      where: {
+        id,
+        outletId,
+        menuItemId: null,
+        status: { in: [...OPEN_STATUSES] },
+      },
       data: {
         status: 'APPROVED',
         approvedById: actorUserId,
@@ -319,7 +381,36 @@ export class DevelopmentService {
       include: this.include,
     });
     if (!row) throw new NotFoundException('Draf menu tidak ditemukan');
-    return this.toClient(row);
+    return this.withSales(outletId, row);
+  }
+
+  async saveTrialPhoto(
+    outletId: string,
+    trialId: string,
+    file: { buffer: Buffer; mimetype: string },
+  ) {
+    if (!file.mimetype.startsWith('image/')) {
+      throw new ConflictException('Berkas foto harus berupa gambar');
+    }
+    const trial = await this.prisma.menuDevelopmentTrial.findFirst({
+      where: { id: trialId, outletId },
+      select: { id: true },
+    });
+    if (!trial) throw new NotFoundException('Uji coba tidak ditemukan');
+    await this.prisma.menuDevelopmentTrial.update({
+      where: { id: trialId },
+      data: { photo: new Uint8Array(file.buffer), photoMime: file.mimetype },
+    });
+    return { saved: true };
+  }
+
+  async readTrialPhoto(outletId: string, trialId: string) {
+    const trial = await this.prisma.menuDevelopmentTrial.findFirst({
+      where: { id: trialId, outletId },
+      select: { photo: true, photoMime: true },
+    });
+    if (!trial?.photo) throw new NotFoundException('Foto tidak ditemukan');
+    return { data: trial.photo, mime: trial.photoMime ?? 'image/jpeg' };
   }
 
   private normalizeLines(lines: DevelopmentLineDto[]) {
@@ -365,7 +456,7 @@ export class DevelopmentService {
     const suggestedPrice =
       margin >= 100 || hpp <= 0 ? 0 : Math.round((hpp * 100) / (100 - margin));
 
-        const trials = row.trials.map((trial) => ({
+    const trials = row.trials.map((trial) => ({
       id: trial.id,
       doseGram: trial.doseGram == null ? null : Number(trial.doseGram),
       waterMl: trial.waterMl == null ? null : Number(trial.waterMl),
@@ -375,16 +466,26 @@ export class DevelopmentService {
       servingMl: trial.servingMl,
       ratio: trial.ratio == null ? null : Number(trial.ratio),
       score: trial.score,
+      aroma: trial.aroma,
+      acidity: trial.acidity,
+      body: trial.body,
+      sweetness: trial.sweetness,
+      aftertaste: trial.aftertaste,
+      taster: trial.taster,
+      nextStep: trial.nextStep,
+      costIdr: trial.costIdr,
+      hasPhoto: Boolean(trial.photo),
       notes: trial.notes,
       brewedAt: trial.brewedAt.toISOString(),
     }));
-
 
     return {
       id: row.id,
       name: row.name,
       category: row.category,
       description: row.description,
+      cupSize: row.cupSize,
+      revision: row.revision,
       targetMarginPercent: margin,
       status: row.status,
       notes: row.notes,
@@ -397,6 +498,7 @@ export class DevelopmentService {
       hpp,
       suggestedPrice,
       lines,
+      trials,
       trialCount: trials.length,
       averageScore: trials.length
         ? Math.round(

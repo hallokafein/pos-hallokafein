@@ -1296,6 +1296,11 @@ describe('InventoryService', () => {
       orderLine: { count: jest.fn<(...args: never[]) => Promise<unknown>>() },
       recipeComponent: { count: recipeComponentCount },
       menuItem: { delete: menuDelete, update: menuUpdate },
+      menuAvailabilityEvent: { deleteMany: jest.fn() },
+      menuPriceHistory: { deleteMany: jest.fn() },
+      menuRecipeVersion: { deleteMany: jest.fn() },
+      discountPresetMenu: { deleteMany: jest.fn() },
+      menuDevelopment: { updateMany: jest.fn() },
     };
     transaction.mockImplementation(async (...args: never[]) => {
       const [operation] = args as unknown as [
@@ -1320,6 +1325,20 @@ describe('InventoryService', () => {
       where: { id: 'recipe-1' },
     });
     expect(menuDelete).toHaveBeenCalledWith({ where: { id: 'menu-1' } });
+    for (const model of [
+      'menuAvailabilityEvent',
+      'menuPriceHistory',
+      'menuRecipeVersion',
+      'discountPresetMenu',
+    ] as const) {
+      expect(tx[model].deleteMany).toHaveBeenCalledWith({
+        where: { outletId: 'outlet-1', menuItemId: 'menu-1' },
+      });
+    }
+    expect(tx.menuDevelopment.updateMany).toHaveBeenCalledWith({
+      where: { outletId: 'outlet-1', menuItemId: 'menu-1' },
+      data: { menuItemId: null },
+    });
   });
 
   it('keeps a linked menu inactive when recipe deletion would orphan order history', async () => {

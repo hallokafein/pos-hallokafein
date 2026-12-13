@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -7,8 +8,13 @@ import {
   Patch,
   Post,
   Req,
+  Res,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import type { Response } from 'express';
 import type { AuthenticatedRequest } from '../auth/auth.guard.js';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { OwnerGuard } from '../auth/owner.guard.js';
@@ -69,6 +75,36 @@ export class DevelopmentController {
       id,
       input,
     );
+  }
+
+  @Post('trials/:trialId/photo')
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 900 * 1024 } }))
+  uploadTrialPhoto(
+    @Req() request: AuthenticatedRequest,
+    @Param('trialId') trialId: string,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    if (!file) throw new BadRequestException('Berkas foto tidak diterima');
+    return this.development.saveTrialPhoto(
+      request.identity.outletId,
+      trialId,
+      file,
+    );
+  }
+
+  @Get('trials/:trialId/photo')
+  async trialPhoto(
+    @Req() request: AuthenticatedRequest,
+    @Param('trialId') trialId: string,
+    @Res() response: Response,
+  ) {
+    const photo = await this.development.readTrialPhoto(
+      request.identity.outletId,
+      trialId,
+    );
+    response.setHeader('Content-Type', photo.mime);
+    response.setHeader('Cache-Control', 'private, max-age=300');
+    response.send(Buffer.from(photo.data));
   }
 
   @Post(':id/approve')
