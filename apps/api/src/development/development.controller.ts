@@ -103,7 +103,9 @@ export class DevelopmentController {
       trialId,
     );
     response.setHeader('Content-Type', photo.mime);
-    response.setHeader('Cache-Control', 'private, max-age=300');
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    // Foto bisa diganti; jangan simpan versi lama di cache.
+    response.setHeader('Cache-Control', 'private, no-store');
     response.send(Buffer.from(photo.data));
   }
 

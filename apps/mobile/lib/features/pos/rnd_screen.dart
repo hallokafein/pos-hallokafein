@@ -63,6 +63,7 @@ class _RndScreenState extends ConsumerState<RndScreen> {
 
   String _messageOf(Object error) {
     final text = error.toString();
+    if (text.contains('413')) return 'Foto terlalu besar (maksimal 900 KB).';
     return text.replaceFirst('Exception: ', '');
   }
 
@@ -150,18 +151,24 @@ class _RndScreenState extends ConsumerState<RndScreen> {
         nextStep: input.nextStep,
         notes: input.notes,
       );
-      final trials = (updated['trials'] as List<dynamic>? ?? const []);
-      final trialId = trials.isEmpty
-          ? null
-          : (trials.first as Map)['id']?.toString();
+      final trialId = updated['trialId']?.toString();
+      var photoFailed = false;
       if (input.photo != null && trialId != null) {
-        await api.uploadTrialPhoto(
-          trialId,
-          input.photo!,
-          input.photoMime ?? 'image/jpeg',
-        );
+        try {
+          await api.uploadTrialPhoto(
+            trialId,
+            input.photo!,
+            input.photoMime ?? 'image/jpeg',
+          );
+        } catch (_) {
+          photoFailed = true;
+        }
       }
-      _notify('Uji coba tersimpan.');
+      _notify(
+        photoFailed
+            ? 'Uji tersimpan, foto gagal diunggah. Tambah foto dari baris uji.'
+            : 'Uji coba tersimpan.',
+      );
     });
   }
 
@@ -173,6 +180,30 @@ class _RndScreenState extends ConsumerState<RndScreen> {
       context: context,
       builder: (_) => _CompareDialog(trials: trials),
     );
+  }
+
+  /// Foto untuk uji yang sudah tersimpan, misalnya saat unggahan tadi gagal.
+  Future<void> _attachPhoto(String trialId) async {
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1280,
+      imageQuality: 60,
+    );
+    if (picked == null || !mounted) return;
+    final bytes = await picked.readAsBytes();
+    if (!mounted) return;
+    if (bytes.length > 900 * 1024) {
+      _notify('Foto terlalu besar (maksimal 900 KB).');
+      return;
+    }
+    await _run(() async {
+      await ref.read(posApiClientProvider).uploadTrialPhoto(
+            trialId,
+            bytes,
+            picked.mimeType ?? 'image/jpeg',
+          );
+      _notify('Foto tersimpan.');
+    });
   }
 
   Future<void> _showPhoto(String trialId) async {
@@ -361,6 +392,7 @@ class _RndScreenState extends ConsumerState<RndScreen> {
                         _recordTrial(draft, source: trial),
                     onCompare: () => _compare(draft),
                     onPhoto: _showPhoto,
+                    onAttachPhoto: _attachPhoto,
                     onSubmit: () => _submit(draft),
                     onApprove: () => _approve(draft),
                     onReject: () => _reject(draft),
@@ -493,6 +525,7 @@ class _DraftCard extends StatelessWidget {
     required this.onRepeatTrial,
     required this.onCompare,
     required this.onPhoto,
+    required this.onAttachPhoto,
     required this.onSubmit,
     required this.onApprove,
     required this.onReject,
@@ -506,6 +539,7 @@ class _DraftCard extends StatelessWidget {
   final ValueChanged<Map<String, dynamic>> onRepeatTrial;
   final VoidCallback onCompare;
   final ValueChanged<String> onPhoto;
+  final ValueChanged<String> onAttachPhoto;
   final VoidCallback onSubmit;
   final VoidCallback onApprove;
   final VoidCallback onReject;
@@ -631,6 +665,7 @@ class _DraftCard extends StatelessWidget {
             draft: draft,
             onRepeat: onRepeatTrial,
             onPhoto: onPhoto,
+            onAttachPhoto: onAttachPhoto,
           ),
           if (notes.isNotEmpty) ...[
             const SizedBox(height: 10),
@@ -783,11 +818,13 @@ class _TrialSummary extends StatelessWidget {
     required this.draft,
     required this.onRepeat,
     required this.onPhoto,
+    required this.onAttachPhoto,
   });
 
   final Map<String, dynamic> draft;
   final ValueChanged<Map<String, dynamic>> onRepeat;
   final ValueChanged<String> onPhoto;
+  final ValueChanged<String> onAttachPhoto;
 
   String _brew(Map trial) {
     final parts = <String>[
@@ -910,6 +947,7 @@ class _TrialSummary extends StatelessWidget {
               Map<String, dynamic>.from(trials[index]),
             ),
             onPhoto: onPhoto,
+            onAttachPhoto: onAttachPhoto,
           ),
         if (totalCost > 0)
           Padding(
@@ -946,6 +984,7 @@ class _TrialRow extends StatelessWidget {
     required this.best,
     required this.onRepeat,
     required this.onPhoto,
+    required this.onAttachPhoto,
   });
 
   final int number;
@@ -960,6 +999,7 @@ class _TrialRow extends StatelessWidget {
   final bool best;
   final VoidCallback onRepeat;
   final ValueChanged<String> onPhoto;
+  final ValueChanged<String> onAttachPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -1045,6 +1085,14 @@ class _TrialRow extends StatelessWidget {
               visualDensity: VisualDensity.compact,
               onPressed: () => onPhoto(trialId),
               icon: const Icon(Icons.image_outlined, size: 16),
+            )
+          else
+            IconButton(
+              key: ValueKey('rnd-attach-photo-$trialId'),
+              tooltip: 'Tambah foto',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => onAttachPhoto(trialId),
+              icon: const Icon(Icons.add_a_photo_outlined, size: 16),
             ),
           IconButton(
             key: ValueKey('rnd-repeat-$trialId'),
@@ -1487,6 +1535,10 @@ class _TrialDialogState extends State<_TrialDialog> {
     if (picked == null) return;
     final bytes = await picked.readAsBytes();
     if (!mounted) return;
+    if (bytes.length > 900 * 1024) {
+      setState(() => _error = 'Foto terlalu besar (maksimal 900 KB).');
+      return;
+    }
     setState(() {
       _photo = bytes;
       _photoMime = picked.mimeType ?? 'image/jpeg';

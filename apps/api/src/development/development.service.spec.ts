@@ -72,6 +72,8 @@ describe('DevelopmentService', () => {
   const trialUpdate = jest.fn<AnyFn>();
   const createRecipe = jest.fn<AnyFn>();
   const deleteRecipe = jest.fn<AnyFn>();
+  const orderLineAggregate = jest.fn<AnyFn>();
+  const orderLineGroupBy = jest.fn<AnyFn>();
 
   const prisma = {
     menuDevelopment: {
@@ -88,6 +90,7 @@ describe('DevelopmentService', () => {
       findMany: lineFindMany,
     },
     menuItem: { update: menuItemUpdate },
+    orderLine: { aggregate: orderLineAggregate, groupBy: orderLineGroupBy },
     menuDevelopmentTrial: { create: trialCreate, update: trialUpdate },
     inventoryItem: { findMany: inventoryItemFindMany },
     $transaction: jest.fn(
@@ -431,6 +434,72 @@ describe('DevelopmentService', () => {
     await expect(
       service.reject('outlet-1', 'user-owner', 'draft-1', 'Terlalu manis'),
     ).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('mengembalikan id uji yang baru dibuat', async () => {
+    findFirst
+      .mockResolvedValueOnce({ id: 'draft-1', name: 'Es kopi', status: 'DRAFT' })
+      .mockResolvedValueOnce(draftRow());
+    lineFindMany.mockResolvedValue([]);
+
+    const result = await service.addTrial('outlet-1', 'user-1', 'draft-1', {
+      score: 7,
+    });
+
+    expect(result.trialId).toBe('trial-new');
+  });
+
+  it('tidak menaikkan versi resep bila takaran sama', async () => {
+    update.mockResolvedValue({ id: 'draft-1' });
+    findFirst.mockResolvedValue(draftRow());
+    inventoryItemFindMany.mockResolvedValue([
+      { id: 'item-bean' },
+      { id: 'item-coconut' },
+    ]);
+
+    await service.update('outlet-1', 'draft-1', {
+      lines: [
+        { inventoryItemId: 'item-bean', quantity: 18 },
+        { inventoryItemId: 'item-coconut', quantity: 120 },
+      ],
+    });
+
+    const saved = update.mock.calls[0] as unknown as [
+      { data: Record<string, unknown> },
+    ];
+    expect(saved[0].data.revision).toBeUndefined();
+  });
+
+  it('menolak foto selain JPEG, PNG, dan WebP', async () => {
+    await expect(
+      service.saveTrialPhoto('outlet-1', 'trial-1', {
+        buffer: Buffer.from('<svg/>'),
+        mimetype: 'image/svg+xml',
+      }),
+    ).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('tidak menghitung pesanan yang dibatalkan sebagai penjualan', async () => {
+    findMany.mockResolvedValue([
+      draftRow({
+        status: 'APPROVED',
+        menuItemId: 'menu-1',
+        approvedAt: new Date('2026-12-01T00:00:00Z'),
+      }),
+    ]);
+    orderLineGroupBy.mockResolvedValue([
+      { menuItemId: 'menu-1', _sum: { quantity: 3, total: 45000 } },
+    ]);
+
+    const rows = await service.list('outlet-1');
+
+    const call = orderLineGroupBy.mock.calls[0] as unknown as [
+      { where: { order: { financialEvents: { none: { type: unknown } } } } },
+    ];
+    expect(call[0].where.order.financialEvents.none.type).toEqual({
+      in: ['VOID', 'REFUND'],
+    });
+    expect(rows[0].soldQuantity).toBe(3);
   });
 
   it('mengembalikan 404 saat draf tidak ada', async () => {

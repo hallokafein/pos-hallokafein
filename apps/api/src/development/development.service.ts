@@ -14,6 +14,33 @@ import {
 } from './development.dto.js';
 
 const OPEN_STATUSES = ['DRAFT', 'TESTING'] as const;
+const VOID_EVENTS = ['VOID', 'REFUND'] as const;
+const PHOTO_MIMES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+
+/// Foto tidak ikut diambil saat daftar dimuat; penanda ada foto memakai mime.
+const trialSelect = {
+  id: true,
+  doseGram: true,
+  waterMl: true,
+  brewTempC: true,
+  brewSeconds: true,
+  grindSetting: true,
+  servingMl: true,
+  ratio: true,
+  score: true,
+  aroma: true,
+  acidity: true,
+  body: true,
+  sweetness: true,
+  aftertaste: true,
+  taster: true,
+  nextStep: true,
+  costIdr: true,
+  stockIssue: true,
+  photoMime: true,
+  notes: true,
+  brewedAt: true,
+} satisfies Prisma.MenuDevelopmentTrialSelect;
 
 const developmentInclude = {
   lines: {
@@ -30,7 +57,7 @@ const developmentInclude = {
     orderBy: { createdAt: 'asc' },
   },
   menuItem: { select: { id: true, name: true, code: true, price: true } },
-  trials: { orderBy: { brewedAt: 'desc' } },
+  trials: { orderBy: { brewedAt: 'desc' }, select: trialSelect },
 } satisfies Prisma.MenuDevelopmentInclude;
 
 type DevelopmentRow = Prisma.MenuDevelopmentGetPayload<{
@@ -52,28 +79,68 @@ export class DevelopmentService {
       include: this.include,
       orderBy: [{ updatedAt: 'desc' }],
     });
-    return Promise.all(rows.map((row) => this.withSales(outletId, row)));
+    const approved = rows.filter(
+      (row) => row.status === 'APPROVED' && row.menuItemId && row.approvedAt,
+    );
+    if (approved.length === 0) {
+      return rows.map((row) => this.withSold(this.toClient(row), null));
+    }
+    // Satu query untuk semua menu yang lolos, bukan satu query per menu.
+    const totals = await this.prisma.orderLine.groupBy({
+      by: ['menuItemId'],
+      where: {
+        outletId,
+        OR: approved.map((row) => ({
+          menuItemId: row.menuItemId as string,
+          order: { createdAt: { gte: row.approvedAt as Date } },
+        })),
+        order: {
+          financialEvents: { none: { type: { in: [...VOID_EVENTS] } } },
+        },
+      },
+      _sum: { quantity: true, total: true },
+    });
+    const byMenu = new Map(totals.map((row) => [row.menuItemId, row]));
+    return rows.map((row) => {
+      const client = this.toClient(row);
+      const sum = row.menuItemId ? byMenu.get(row.menuItemId) : undefined;
+      if (row.status !== 'APPROVED' || !row.menuItemId) {
+        return this.withSold(client, null);
+      }
+      return this.withSold(client, sum?._sum ?? null);
+    });
+  }
+
+  private withSold(
+    client: ReturnType<DevelopmentService['toClient']>,
+    sum: { quantity: number | null; total: number | null } | null,
+  ) {
+    return {
+      ...client,
+      soldQuantity: sum?.quantity ?? null,
+      soldRevenue: sum?.total ?? null,
+    };
   }
 
   /// Menu yang sudah lolos dilengkapi angka penjualan sejak tanggal persetujuan.
   private async withSales(outletId: string, row: DevelopmentRow) {
     const client = this.toClient(row);
     if (row.status !== 'APPROVED' || !row.menuItemId || !row.approvedAt) {
-      return client;
+      return this.withSold(client, null);
     }
     const totals = await this.prisma.orderLine.aggregate({
       where: {
         outletId,
         menuItemId: row.menuItemId,
-        order: { createdAt: { gte: row.approvedAt } },
+        order: {
+          createdAt: { gte: row.approvedAt },
+          // Pesanan yang dibatalkan atau di-refund tidak dihitung terjual.
+          financialEvents: { none: { type: { in: [...VOID_EVENTS] } } },
+        },
       },
       _sum: { quantity: true, total: true },
     });
-    return {
-      ...client,
-      soldQuantity: totals._sum.quantity ?? 0,
-      soldRevenue: totals._sum.total ?? 0,
-    };
+    return this.withSold(client, totals._sum);
   }
 
   async create(
@@ -103,7 +170,11 @@ export class DevelopmentService {
   async update(outletId: string, id: string, input: UpdateMenuDevelopmentDto) {
     const current = await this.prisma.menuDevelopment.findFirst({
       where: { id, outletId },
-      select: { id: true, status: true },
+      select: {
+        id: true,
+        status: true,
+        lines: { select: { inventoryItemId: true, quantity: true } },
+      },
     });
     if (!current) throw new NotFoundException('Draf menu tidak ditemukan');
     if (current.status === 'APPROVED' || current.status === 'REJECTED') {
@@ -114,6 +185,8 @@ export class DevelopmentService {
 
     const lines = input.lines ? this.normalizeLines(input.lines) : null;
     if (lines) await this.assertIngredients(outletId, lines);
+    // Takaran yang sama tidak menaikkan nomor versi resep.
+    const linesChanged = lines != null && !this.linesEqual(current.lines, lines);
 
     await this.prisma.$transaction(async (tx) => {
       await tx.menuDevelopment.update({
@@ -127,7 +200,7 @@ export class DevelopmentService {
             ? { description: input.description.trim() }
             : {}),
           ...(input.cupSize !== undefined ? { cupSize: input.cupSize } : {}),
-          ...(lines ? { revision: { increment: 1 } } : {}),
+          ...(linesChanged ? { revision: { increment: 1 } } : {}),
           ...(input.targetMarginPercent !== undefined
             ? { targetMarginPercent: input.targetMarginPercent }
             : {}),
@@ -136,7 +209,7 @@ export class DevelopmentService {
             : {}),
         },
       });
-      if (lines) {
+      if (linesChanged) {
         await tx.menuDevelopmentLine.deleteMany({
           where: { outletId, developmentId: id },
         });
@@ -239,7 +312,20 @@ export class DevelopmentService {
         data: { stockIssue: stockIssues.join('; ') },
       });
     }
-    return this.get(outletId, id);
+    return { ...(await this.get(outletId, id)), trialId: trial.id };
+  }
+
+  private linesEqual(
+    current: { inventoryItemId: string; quantity: Prisma.Decimal }[],
+    next: { inventoryItemId: string; quantity: Prisma.Decimal }[],
+  ) {
+    if (current.length !== next.length) return false;
+    const byItem = new Map(
+      current.map((line) => [line.inventoryItemId, Number(line.quantity)]),
+    );
+    return next.every(
+      (line) => byItem.get(line.inventoryItemId) === Number(line.quantity),
+    );
   }
 
   /// Alasan singkat berbahasa Indonesia untuk baris uji yang stoknya gagal
@@ -381,6 +467,8 @@ export class DevelopmentService {
   }
 
   async remove(outletId: string, id: string) {
+    // Bahan dari uji yang sudah dicatat tetap dianggap terpakai; stok tidak
+    // dikembalikan saat draf dihapus.
     const result = await this.prisma.menuDevelopment.deleteMany({
       where: {
         id,
@@ -411,8 +499,8 @@ export class DevelopmentService {
     trialId: string,
     file: { buffer: Buffer; mimetype: string },
   ) {
-    if (!file.mimetype.startsWith('image/')) {
-      throw new ConflictException('Berkas foto harus berupa gambar');
+    if (!(PHOTO_MIMES as readonly string[]).includes(file.mimetype)) {
+      throw new ConflictException('Foto harus berformat JPEG, PNG, atau WebP');
     }
     const trial = await this.prisma.menuDevelopmentTrial.findFirst({
       where: { id: trialId, outletId },
@@ -497,7 +585,7 @@ export class DevelopmentService {
       nextStep: trial.nextStep,
       costIdr: trial.costIdr,
       stockIssue: trial.stockIssue,
-      hasPhoto: Boolean(trial.photo),
+      hasPhoto: Boolean(trial.photoMime),
       notes: trial.notes,
       brewedAt: trial.brewedAt.toISOString(),
     }));

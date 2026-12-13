@@ -37,6 +37,10 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('1 uji tanpa potong stok'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('rnd-attach-photo-trial-2')),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('rnd-submit-draft-1')), findsOneWidget);
     expect(
       find.byKey(const ValueKey('rnd-approve-draft-1')),
