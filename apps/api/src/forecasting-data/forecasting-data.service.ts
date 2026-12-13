@@ -95,18 +95,18 @@ export class ForecastingDataService {
     try {
       return await this.prisma.purchaseOrder.create({
         data: {
-          outletId,
-          supplierId: supplier.id,
+          // Nested create butuh `connect`, bukan kolom FK mentah.
+          outlet: { connect: { id: outletId } },
+          supplier: { connect: { id: supplier.id } },
           status: 'DRAFT',
           orderNumber: input.orderNumber?.trim() || null,
           expectedAt: input.expectedAt ? new Date(input.expectedAt) : null,
           notes: input.notes?.trim() || null,
           idempotencyKey: input.idempotencyKey,
           requestHash,
-          createdById: userId,
+          createdBy: { connect: { id: userId } },
           lines: {
             create: lines.map((line) => ({
-              outletId,
               inventoryItemId: line.inventoryItemId,
               quantityOrdered: new Prisma.Decimal(line.quantity),
               unitCost: line.unitCost,

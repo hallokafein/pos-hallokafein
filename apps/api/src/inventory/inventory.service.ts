@@ -3362,17 +3362,18 @@ export class InventoryService {
               throw new NotFoundException('Inventory item not found');
             }
 
+            // Hubungan induk wajib lewat `connect`: Prisma menolak kolom FK
+            // mentah bila baris anak dibuat sekaligus dalam satu create.
             const receipt = await tx.goodsReceipt.create({
               data: {
-                outletId,
-                supplierId: supplier.id,
-                receivedById: actorUserId,
+                outlet: { connect: { id: outletId } },
+                supplier: { connect: { id: supplier.id } },
+                receivedBy: { connect: { id: actorUserId } },
                 idempotencyKey: input.idempotencyKey,
                 requestHash,
                 reference: input.reference?.trim() || null,
                 lines: {
                   create: normalizedLines.map((line) => ({
-                    outletId,
                     inventoryItemId: line.inventoryItemId,
                     quantity: new Prisma.Decimal(line.quantity),
                     unitCost: line.unitCost,
@@ -3425,7 +3426,9 @@ export class InventoryService {
                   valueDelta: quantity.mul(unitCost),
                   idempotencyKey: `receipt:${input.idempotencyKey}:${item.id}`,
                   requestHash,
-                  reason: input.reference?.trim() || 'Goods receipt',
+                  // Constraint stok: gerakan dari penerimaan barang tidak boleh
+                  // membawa alasan; referensi ada di baris penerimaannya.
+                  reason: null,
                   goodsReceiptId: receipt.id,
                   createdById: actorUserId,
                 },
