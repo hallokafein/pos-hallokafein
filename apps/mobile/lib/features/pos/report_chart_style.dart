@@ -116,6 +116,10 @@ abstract final class ReportChart {
           return SideTitleWidget(
             meta: meta,
             space: 4,
+            // Label di titik terakhir/pertama duduk tepat di ujung plot, jadi
+            // separuh lebarnya keluar dari kotak grafik dan terpotong di layar
+            // sempit. fitInside menggesernya ke dalam sumbu.
+            fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
             child: Text(labels[index],
                 maxLines: 1, style: axisTextStyleSmall),
           );

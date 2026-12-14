@@ -94,11 +94,15 @@ class _ForecastChartState extends State<ForecastChart> {
     return spots;
   }
 
-  List<String> get _axisLabels {
+  /// Tanggal di sumbu bawah: awal, akhir data aktual, dan akhir prediksi.
+  /// Di grafik sempit tanggal tengah dilewati supaya label tidak bertumpuk.
+  List<String> _axisLabels({bool includeMiddle = true}) {
     final labels = List<String>.filled(_points, '');
     if (widget.historyDays.isNotEmpty) {
       labels[0] = _shortDay(widget.historyDays.first);
-      labels[widget.history.length - 1] = _shortDay(widget.historyDays.last);
+      if (includeMiddle) {
+        labels[widget.history.length - 1] = _shortDay(widget.historyDays.last);
+      }
     }
     if (widget.forecastDays.isNotEmpty) {
       labels[_points - 1] = _shortDay(widget.forecastDays.last);
@@ -162,7 +166,9 @@ class _ForecastChartState extends State<ForecastChart> {
                     lineTouchData: ReportChart.lineTouchOff,
                     titlesData: ReportChart.titles(
                       left: ReportChart.numberTitles(maximum: maximum),
-                      bottom: ReportChart.textTitles(_axisLabels),
+                      bottom: ReportChart.textTitles(constraints.maxWidth < 220
+                          ? _axisLabels(includeMiddle: false)
+                          : _axisLabels()),
                     ),
                     extraLinesData: ExtraLinesData(
                       verticalLines: [
