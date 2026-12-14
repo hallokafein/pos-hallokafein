@@ -722,7 +722,24 @@ class _InventoryStockReportTabState
     final coverDays = row['coverDays'];
     final cover = coverDays == null
         ? ''
-        : ' · cukup ${number(coverDays).toStringAsFixed(1).replaceAll('.', ',')} hari';
+        : ' \u00b7 cukup ${number(coverDays).toStringAsFixed(1).replaceAll('.', ',')} hari';
+    final tag = Text(urgent ? 'MENDESAK' : 'BELI ULANG',
+        style: TextStyle(
+            fontSize: 11,
+            letterSpacing: .6,
+            fontWeight: FontWeight.w800,
+            color: urgent ? AppPalette.warning : AppPalette.blue));
+    final cost = Text(formatRupiah(number(row['estimatedCost']).round()),
+        style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            fontFeatures: [FontFeature.tabularFigures()]));
+    final name = Text(row['name']?.toString() ?? 'Bahan',
+        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700));
+    final detail = Text(
+      'Beli ${quantity(row['suggestedQuantity'])} ${unitLabel(row['baseUnit'])}$cover',
+      style: const TextStyle(fontSize: 11, color: AppPalette.inkSoft),
+    );
     return Padding(
       key: ValueKey('restock-row-${row['code']}'),
       padding: const EdgeInsets.only(bottom: 10),
@@ -736,41 +753,39 @@ class _InventoryStockReportTabState
             color: urgent ? AppPalette.warning : AppPalette.blue,
           ),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(children: [
-                  Flexible(
-                    // Nama bahan boleh turun baris: di layar 273 px tag
-                    // status dan biaya memakai separuh lebar baris.
-                    child: Text(row['name']?.toString() ?? 'Bahan',
-                        style: const TextStyle(
-                            fontSize: 12, fontWeight: FontWeight.w700)),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(urgent ? 'MENDESAK' : 'BELI ULANG',
-                      style: TextStyle(
-                          fontSize: 11,
-                          letterSpacing: .6,
-                          fontWeight: FontWeight.w800,
-                          color:
-                              urgent ? AppPalette.warning : AppPalette.blue)),
-                ]),
-                const SizedBox(height: 2),
-                Text(
-                  'Beli ${quantity(row['suggestedQuantity'])} ${unitLabel(row['baseUnit'])}$cover',
-                  style:
-                      const TextStyle(fontSize: 11, color: AppPalette.inkSoft),
-                ),
-              ],
-            ),
+            child: LayoutBuilder(builder: (context, constraints) {
+              // Di layar sempit (273 px) tag status dan biaya turun ke bawah
+              // nama, jadi nama bahan memakai lebar penuh dan tidak terpecah
+              // jadi lima baris pendek.
+              if (constraints.maxWidth < 280) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    name,
+                    const SizedBox(height: 2),
+                    detail,
+                    const SizedBox(height: 4),
+                    Row(children: [tag, const Spacer(), cost]),
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    Flexible(child: name),
+                    const SizedBox(width: 6),
+                    tag,
+                    const Spacer(),
+                    const SizedBox(width: 10),
+                    cost,
+                  ]),
+                  const SizedBox(height: 2),
+                  detail,
+                ],
+              );
+            }),
           ),
-          const SizedBox(width: 10),
-          Text(formatRupiah(number(row['estimatedCost']).round()),
-              style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  fontFeatures: [FontFeature.tabularFigures()])),
         ],
       ),
     );
