@@ -10,20 +10,22 @@ abstract final class ReportChart {
   static const accent = AppPalette.warning;
 
   /// Lebar label sumbu nilai pada grafik batang, dipakai juga oleh uji ketuk.
-  static const barAxisWidth = 46.0;
+  static const barAxisWidth = 52.0;
 
   /// Lebar sumbu rupiah bawaan. Dipakai juga untuk memetakan ketukan ke titik.
-  static const moneyAxisWidth = 44.0;
+  static const moneyAxisWidth = 56.0;
 
+  /// Label sumbu 11 px: terkecil yang masih terbaca di ponsel di bawah cahaya
+  /// terang.
   static const axisTextStyleSmall = TextStyle(
     fontFamily: 'Roboto',
-    fontSize: 8,
+    fontSize: 11,
     color: AppPalette.inkFaint,
   );
 
   static const _averageLabelStyle = TextStyle(
     fontFamily: 'Roboto',
-    fontSize: 8,
+    fontSize: 11,
     color: AppPalette.inkFaint,
   );
 
@@ -84,7 +86,7 @@ abstract final class ReportChart {
   static SideTitles numberTitles({
     required double maximum,
     int ticks = 2,
-    double reservedSize = 28,
+    double reservedSize = 32,
   }) =>
       SideTitles(
         showTitles: true,
@@ -103,7 +105,7 @@ abstract final class ReportChart {
   /// Label sumbu bawah dari daftar teks; teks kosong tidak digambar.
   static SideTitles textTitles(List<String> labels) => SideTitles(
         showTitles: true,
-        reservedSize: 20,
+        reservedSize: 24,
         interval: 1,
         getTitlesWidget: (value, meta) {
           final index = value.round();
@@ -113,7 +115,8 @@ abstract final class ReportChart {
           return SideTitleWidget(
             meta: meta,
             space: 4,
-            child: Text(labels[index], style: axisTextStyleSmall),
+            child: Text(labels[index],
+                maxLines: 1, style: axisTextStyleSmall),
           );
         },
       );

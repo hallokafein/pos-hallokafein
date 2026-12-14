@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../../shared/app_theme.dart';
+import '../../shared/app_type.dart';
 import 'dashboard_forecast.dart';
 import 'dashboard_kpi.dart';
 import 'report_chart_style.dart';
@@ -40,30 +41,21 @@ class PredictionCard extends StatelessWidget {
         border: Border.all(color: AppPalette.line),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(
-            child: Text('Prediksi menu · 14 hari',
-                style: TextStyle(
-                    fontSize: compact ? 9 : 10,
-                    fontWeight: FontWeight.w800,
-                    color: AppPalette.inkSoft)),
+        const Text('Prediksi menu · 14 hari', style: AppType.cardTitle),
+        if (data != null) ...[
+          const SizedBox(height: 2),
+          Text(
+            '${data.name} · ${data.totalUnits} unit',
+            key: const ValueKey('prediction-summary'),
+            style: AppType.meta.copyWith(color: AppPalette.ink),
           ),
-          if (data != null)
-            Text(
-              '${data.name} · ${data.totalUnits} unit',
-              key: const ValueKey('prediction-summary'),
-              style: TextStyle(
-                  fontSize: compact ? 9 : 10, color: AppPalette.ink),
-            ),
-        ]),
+        ],
         const SizedBox(height: 8),
         if (data == null)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Text(reason ?? 'Belum ada penjualan menu',
-                key: const ValueKey('prediction-empty'),
-                style: TextStyle(
-                    fontSize: compact ? 10 : 11, color: AppPalette.inkFaint)),
+                key: const ValueKey('prediction-empty'), style: AppType.empty),
           )
         else ...[
           SizedBox(
@@ -106,8 +98,7 @@ class PredictionCard extends StatelessWidget {
           Text(
             '${forecastR2Label(data.r2)} · ${forecastMapeLabel(data.mape)}',
             key: const ValueKey('prediction-accuracy'),
-            style: TextStyle(
-                fontSize: compact ? 9 : 10, color: AppPalette.inkSoft),
+            style: AppType.meta,
           ),
         ],
       ]),
@@ -144,7 +135,6 @@ class _Legend extends StatelessWidget {
       children: [
         Container(width: 10, height: 2, color: color),
         const SizedBox(width: 4),
-        Text(label,
-            style: const TextStyle(fontSize: 9, color: AppPalette.inkSoft)),
+        Text(label, style: AppType.meta),
       ]);
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../shared/app_theme.dart';
+import '../../shared/app_type.dart';
 import 'revenue_target.dart';
 import 'sparkline.dart';
 
@@ -49,24 +50,15 @@ class RevenueTargetCard extends StatelessWidget {
         border: Border.all(color: AppPalette.line),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Omzet bersih · $periodLabel',
-            maxLines: 2,
-            style: TextStyle(
-                fontSize: compact ? 9 : 10, color: AppPalette.inkSoft)),
+        Text('Omzet bersih · $periodLabel', maxLines: 3, style: AppType.meta),
         const SizedBox(height: 6),
         Text(
           omzetValue == null ? '—' : compactRupiah(omzetValue),
           key: const ValueKey('dashboard-revenue-value'),
-          style: TextStyle(
-            fontFamily: 'Roboto',
-            fontSize: compact ? 22 : 31,
-            fontWeight: FontWeight.w700,
-            letterSpacing: compact ? -.6 : -1.1,
-            height: 1.08,
+          style: AppType.value(compact).copyWith(
             color: omzetValue == null
                 ? AppPalette.inkFaint
                 : AppPalette.roastDeep,
-            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
         if (sparkline.length >= 2) ...[
@@ -77,9 +69,8 @@ class RevenueTargetCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(delta!,
               key: const ValueKey('dashboard-revenue-delta'),
-              maxLines: 2,
-              style: TextStyle(
-                  fontSize: compact ? 9 : 10, color: AppPalette.inkSoft)),
+              maxLines: 4,
+              style: AppType.meta),
         ],
         if (progress != null) ...[
           const SizedBox(height: 8),
@@ -87,9 +78,8 @@ class RevenueTargetCard extends StatelessWidget {
             'dari ${compactRupiah(target!)} · '
             '${progress.reached ? 'tercapai' : 'kurang ${compactRupiah(progress.remaining)}'}',
             key: const ValueKey('revenue-target-label'),
-            maxLines: 3,
-            style: TextStyle(
-                fontSize: compact ? 9 : 10, color: AppPalette.inkSoft),
+            maxLines: 4,
+            style: AppType.meta,
           ),
           const SizedBox(height: 6),
           _TargetTrack(percent: progress.percent),

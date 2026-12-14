@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../shared/app_theme.dart';
+import '../../shared/app_type.dart';
 import 'dashboard_anomalies.dart';
 import 'dashboard_breakdown.dart';
 import 'revenue_target.dart';
@@ -30,7 +31,7 @@ class StockCard extends StatelessWidget {
           ? Text('Belum ada bahan di bawah batas restok',
               key: const ValueKey('stock-empty'),
               style: TextStyle(
-                  fontSize: compact ? 10 : 11, color: AppPalette.inkFaint))
+                  fontSize: 12, color: AppPalette.inkFaint))
           : Column(
               children: [
                 for (final row in rows)
@@ -69,14 +70,14 @@ class _StockRow extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: compact ? 10 : 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700)),
           ),
           Text(
             '${quantityText(available, unit)} / ${quantityText(threshold, unit)}',
             key: ValueKey('stock-${row['name']}'),
             style: TextStyle(
-                fontSize: compact ? 9 : 10, color: AppPalette.inkSoft),
+                fontSize: 11, color: AppPalette.inkSoft),
           ),
         ]),
         const SizedBox(height: 4),
@@ -109,7 +110,7 @@ class MenuCard extends StatelessWidget {
             ? Text('Belum ada menu terjual',
                 key: const ValueKey('menu-empty'),
                 style: TextStyle(
-                    fontSize: compact ? 10 : 11, color: AppPalette.inkFaint))
+                    fontSize: 12, color: AppPalette.inkFaint))
             : Column(children: [
                 for (final menu in menus)
                   Padding(
@@ -123,14 +124,14 @@ class MenuCard extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                      fontSize: compact ? 10 : 11,
+                                      fontSize: 12,
                                       color: AppPalette.ink)),
                             ),
                             Text(
                               '${menu.units} · ${menu.percentLabel}',
                               key: ValueKey('menu-${menu.name}'),
                               style: TextStyle(
-                                  fontSize: compact ? 9 : 10,
+                                  fontSize: 11,
                                   color: AppPalette.inkSoft),
                             ),
                           ]),
@@ -166,7 +167,7 @@ class PaymentCard extends StatelessWidget {
             ? Text('Belum ada pembayaran untuk rentang ini',
                 key: const ValueKey('payment-empty'),
                 style: TextStyle(
-                    fontSize: compact ? 10 : 11, color: AppPalette.inkFaint))
+                    fontSize: 12, color: AppPalette.inkFaint))
             : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 SizedBox(
                   height: 3,
@@ -190,14 +191,14 @@ class PaymentCard extends StatelessWidget {
                       Expanded(
                         child: Text(share.label,
                             style: TextStyle(
-                                fontSize: compact ? 10 : 11,
+                                fontSize: 12,
                                 color: AppPalette.ink)),
                       ),
                       Text(
                         '${compactRupiah(share.amount)} · ${share.percentLabel}',
                         key: ValueKey('payment-${share.method}'),
                         style: TextStyle(
-                            fontSize: compact ? 9 : 10,
+                            fontSize: 11,
                             color: AppPalette.inkSoft),
                       ),
                     ]),
@@ -222,7 +223,7 @@ class AnomalyCard extends StatelessWidget {
             ? Text('Tidak ada anomali omzet',
                 key: const ValueKey('anomaly-empty'),
                 style: TextStyle(
-                    fontSize: compact ? 10 : 11, color: AppPalette.inkFaint))
+                    fontSize: 12, color: AppPalette.inkFaint))
             : Column(children: [
                 for (final item in items)
                   Padding(
@@ -244,7 +245,7 @@ class AnomalyCard extends StatelessWidget {
                               '(biasa ${compactRupiah(item.expected)})',
                               key: ValueKey('anomaly-${item.day}'),
                               style: TextStyle(
-                                  fontSize: compact ? 10 : 11,
+                                  fontSize: 12,
                                   color: AppPalette.ink),
                             ),
                           ),
@@ -278,11 +279,7 @@ class _Card extends StatelessWidget {
           border: Border.all(color: AppPalette.line),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title,
-              style: TextStyle(
-                  fontSize: compact ? 9 : 10,
-                  fontWeight: FontWeight.w800,
-                  color: AppPalette.inkSoft)),
+          Text(title, style: AppType.cardTitle),
           const SizedBox(height: 8),
           child,
         ]),

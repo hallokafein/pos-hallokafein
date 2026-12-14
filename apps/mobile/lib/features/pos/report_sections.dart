@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../shared/app_theme.dart';
+import 'choice_segments.dart';
 
 /// Satu bagian laporan: label pendek untuk chip dan isinya.
 class ReportSection {
@@ -51,7 +51,19 @@ class _ReportSectionsState extends State<ReportSections> {
           onSelected: (index) => setState(() => _selected = index),
         ),
         SizedBox(height: widget.gap),
-        widget.sections[selected].child,
+        AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 180),
+          switchInCurve: Curves.easeOut,
+          switchOutCurve: Curves.easeIn,
+          transitionBuilder: (child, animation) =>
+              FadeTransition(opacity: animation, child: child),
+          child: KeyedSubtree(
+            key: ValueKey('report-section-$selected'),
+            child: widget.sections[selected].child,
+          ),
+        ),
       ],
     );
   }
@@ -71,42 +83,10 @@ class ReportSectionChips extends StatelessWidget {
   final ValueChanged<int> onSelected;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            for (var index = 0; index < labels.length; index++) ...[
-              if (index > 0) const SizedBox(width: 8),
-              Semantics(
-                button: true,
-                selected: index == selected,
-                child: OutlinedButton(
-                  key: ValueKey('section-chip-$index'),
-                  onPressed: index == selected ? null : () => onSelected(index),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 34),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    foregroundColor: index == selected
-                        ? AppPalette.surface
-                        : AppPalette.ink,
-                    backgroundColor: index == selected
-                        ? AppPalette.roast
-                        : AppPalette.surface,
-                    disabledForegroundColor: AppPalette.surface,
-                    disabledBackgroundColor: AppPalette.roast,
-                    side: BorderSide(
-                        color: index == selected
-                            ? AppPalette.roast
-                            : AppPalette.line),
-                    shape: const RoundedRectangleBorder(),
-                    textStyle: const TextStyle(
-                        fontSize: 11, fontWeight: FontWeight.w700),
-                  ),
-                  child: Text(labels[index]),
-                ),
-              ),
-            ],
-          ],
-        ),
+  Widget build(BuildContext context) => ChoiceSegments(
+        labels: labels,
+        keys: [for (var index = 0; index < labels.length; index++) 'section-chip-$index'],
+        selected: selected,
+        onSelected: onSelected,
       );
 }

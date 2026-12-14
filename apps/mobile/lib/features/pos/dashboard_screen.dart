@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../shared/app_theme.dart';
+import '../../shared/app_type.dart';
+import 'choice_segments.dart';
 import 'dashboard_anomalies.dart';
 import 'dashboard_attention.dart';
 import 'dashboard_attention_card.dart';
@@ -37,8 +39,13 @@ class DashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
+  static const _rangeDays = [1, 7, 30];
+
   bool _loading = true;
   bool _failed = false;
+  // Satu bagian selain omzet gagal dimuat. Bagian lain tetap tampil, dan
+  // pengguna diberi tahu supaya tidak menyangka datanya memang kosong.
+  bool _partialFailure = false;
   int _windowDays = 1;
   int _hourWindow = 7;
   // Kategori kartu yang tampil pada layar ponsel: 0 penjualan, 1 menu,
@@ -78,6 +85,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       setState(() {
         _loading = true;
         _failed = false;
+        _partialFailure = false;
       });
     }
     // 60 hari: cukup untuk 30 hari terakhir dan 30 hari pembandingnya.
@@ -126,8 +134,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     });
   }
 
-  /// Penanda air ETL. Gagal dimuat berarti badge hilang, bukan diisi jam
-  /// karangan; angka lain tetap tampil.
+  /// Prediksi dan umur data menjelaskan keadaannya sendiri di kartu, jadi
+  /// kegagalannya tidak ikut ditandai "sebagian data gagal dimuat".
   Future<DataFreshness?> _loadFreshness(PosApiClient api) async {
     try {
       return parseFreshness(await api.fetchFreshness());
@@ -159,6 +167,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               .toList(growable: false);
       return (payments: read('payments'), menus: read('menus'));
     } catch (_) {
+      _partialFailure = true;
       return (
         payments: const <Map<String, dynamic>>[],
         menus: const <Map<String, dynamic>>[],
@@ -177,6 +186,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           .map((row) => Map<String, dynamic>.from(row))
           .toList(growable: false);
     } catch (_) {
+      _partialFailure = true;
       return const [];
     }
   }
@@ -190,6 +200,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     try {
       return await api.fetchSalesComparison(day: day);
     } catch (_) {
+      _partialFailure = true;
       return null;
     }
   }
@@ -209,6 +220,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       final List<Map<String, dynamic>> hours = read('businessHours');
       return (targets: targets, hours: hours);
     } catch (_) {
+      _partialFailure = true;
       return (
         targets: const <Map<String, dynamic>>[],
         hours: const <Map<String, dynamic>>[],
@@ -225,8 +237,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     try {
       return await api.fetchSalesHourly(from: from, to: to);
     } catch (_) {
+      _partialFailure = true;
       return const [];
     }
+  }
+
+  /// Indeks rentang terpilih pada [ChoiceSegments].
+  int get _rangeIndex {
+    final index = _rangeDays.indexOf(_windowDays);
+    return index < 0 ? 0 : index;
   }
 
   /// Jumlah target harian yang berlaku di rentang ini. `null` bila belum ada
@@ -291,92 +310,160 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    // Di bawah 1000 px satu kolom. Mulai 1000 px dua kolom: kiri 58%, kanan
-    // 42%, sesuai bagian 2.1 dokumen rencana.
-    final compact = width < 1000;
-    final wide = !compact;
     final kpi = DashboardKpi.fromRows(
       _rows,
       today: _today,
       windowDays: _windowDays,
       comparison: _comparison,
     );
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('RINGKASAN · ${_periodLabel.toUpperCase()}',
-            style: const TextStyle(
-                fontSize: 9,
-                letterSpacing: 1.2,
-                fontWeight: FontWeight.w800,
-                color: AppPalette.inkFaint)),
-        const SizedBox(height: 7),
-        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          const Expanded(
-            child: Text('Ringkasan outlet',
-                style: TextStyle(
-                    fontSize: 23,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -.6)),
-          ),
-          if (_freshness != null)
-            FreshnessBadge(freshness: _freshness!, onRefresh: _load),
-        ]),
-        const SizedBox(height: 12),
-        _RangePicker(
-          selected: _windowDays,
-          compact: compact,
-          onChanged: (days) => setState(() => _windowDays = days),
-        ),
-        const SizedBox(height: 12),
-        if (_loading)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 26),
-            child: Center(
-              child: SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return LayoutBuilder(builder: (context, constraints) {
+      // Lebar halaman dipakai untuk susunan besar. Tiap kartu tetap mengukur
+      // ruangnya sendiri, jadi kolom sempit tidak memakai ukuran layar lebar.
+      final width = constraints.maxWidth;
+      final wide = width >= 1000;
+      final compact = width < 1000;
+      final chips = width < 700;
+      return SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('RINGKASAN · ${_periodLabel.toUpperCase()}',
+              style: AppType.sectionLabel),
+          const SizedBox(height: 7),
+          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            const Expanded(
+              child: Text('Ringkasan outlet', style: AppType.screenTitle),
             ),
-          )
-        else if (_failed)
-          _ErrorPanel(onRetry: _load)
-        else ...[
-          DashboardKpiGrid(
-            omzet: kpi.omzet,
-            target: _targetTotal,
-            kpi: kpi,
-            periodLabel: _periodLabel,
-            previousLabel: _previousLabel,
+            if (_freshness != null)
+              FreshnessBadge(freshness: _freshness!, onRefresh: _load),
+          ]),
+          const SizedBox(height: 12),
+          ChoiceSegments(
+            labels: const ['Hari ini', '7 hari', '30 hari'],
+            keys: const ['range-today', 'range-7', 'range-30'],
+            selected: _rangeIndex,
+            onSelected: (index) =>
+                setState(() => _windowDays = _rangeDays[index]),
           ),
           const SizedBox(height: 12),
-          if (wide)
-            _TwoColumns(
-              left: [
-                RevenueChartCard(series: kpi.revenueSeries, compact: compact),
-                HoursCard(
-                  totals: hourTotals(
-                    _hourly,
-                    day: _hourWindow == 1 ? _today : null,
+          if (_loading)
+            const _DashboardSkeleton()
+          else if (_failed)
+            _ErrorPanel(onRetry: _load)
+          else ...[
+            if (_partialFailure) ...[
+              _PartialNotice(onRetry: _load),
+              const SizedBox(height: 12),
+            ],
+            DashboardKpiGrid(
+              omzet: kpi.omzet,
+              target: _targetTotal,
+              kpi: kpi,
+              periodLabel: _periodLabel,
+              previousLabel: _previousLabel,
+            ),
+            const SizedBox(height: 12),
+            if (wide)
+              _TwoColumns(
+                left: [
+                  (compact) => RevenueChartCard(
+                      series: kpi.revenueSeries, compact: compact),
+                  (compact) => HoursCard(
+                        totals: hourTotals(
+                          _hourly,
+                          day: _hourWindow == 1 ? _today : null,
+                        ),
+                        closedHours: _closedHours(),
+                        windowDays: _hourWindow,
+                        onChanged: (days) =>
+                            setState(() => _hourWindow = days),
+                        compact: compact,
+                      ),
+                  (compact) => WeekdayCard(
+                        bars: _weekdayBars,
+                        busiest: busiestWeekday(_weekdayBars),
+                        quietest: quietestWeekday(_weekdayBars),
+                        compact: compact,
+                      ),
+                  (compact) =>
+                      MenuCard(menus: topMenus(_menus), compact: compact),
+                  (compact) =>
+                      PaymentCard(shares: _paymentShares, compact: compact),
+                ],
+                right: [
+                  (compact) => AttentionCard(
+                        items: buildAttentionItems(
+                          restockSuggestions: _restock,
+                          linesWithoutHpp: kpi.marginLinesWithoutHpp,
+                        ),
+                        compact: compact,
+                        onOpen: widget.onOpenTab == null
+                            ? null
+                            : (target) =>
+                                widget.onOpenTab!(attentionTabLabel(target)),
+                      ),
+                  (compact) =>
+                      StockCard(items: _restock, compact: compact),
+                  (compact) => PredictionCard(
+                        forecast: menuForecast(_forecast),
+                        reason: forecastEmptyReason(_forecast),
+                        compact: compact,
+                      ),
+                  (compact) => AnomalyCard(
+                        items: salesAnomalies(_rows, today: _today),
+                        compact: compact,
+                      ),
+                ],
+              )
+            else ...[
+              if (chips) ...[
+                ReportSectionChips(
+                  labels: const ['Penjualan', 'Menu', 'Operasional'],
+                  selected: _section,
+                  onSelected: (index) => setState(() => _section = index),
+                ),
+                const SizedBox(height: 12),
+                AnimatedSwitcher(
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 180),
+                  switchInCurve: Curves.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  transitionBuilder: (child, animation) =>
+                      FadeTransition(opacity: animation, child: child),
+                  child: _CardStack(
+                    key: ValueKey('dashboard-section-$_section'),
+                    builders: _cardsFor(_section, kpi),
+                    compact: compact,
                   ),
-                  closedHours: _closedHours(),
-                  windowDays: _hourWindow,
-                  onChanged: (days) => setState(() => _hourWindow = days),
+                ),
+              ] else
+                _CardStack(
+                  builders: [
+                    for (var section = 0; section < 3; section++)
+                      ..._cardsFor(section, kpi),
+                  ],
                   compact: compact,
                 ),
-                WeekdayCard(
-                  bars: _weekdayBars,
-                  busiest: busiestWeekday(_weekdayBars),
-                  quietest: quietestWeekday(_weekdayBars),
-                  compact: compact,
-                ),
+            ],
+          ],
+        ]),
+      );
+    });
+  }
+
+  /// Kartu untuk satu kategori. Layar ponsel menampilkan satu kategori,
+  /// layar lebar menampilkannya semua.
+  List<_CardBuilder> _cardsFor(int section, DashboardKpi kpi) =>
+      switch (section) {
+        1 => [
+            (compact) =>
                 MenuCard(menus: topMenus(_menus), compact: compact),
+            (compact) =>
                 PaymentCard(shares: _paymentShares, compact: compact),
-              ],
-              right: [
-                AttentionCard(
+          ],
+        2 => [
+            (compact) => AttentionCard(
                   items: buildAttentionItems(
                     restockSuggestions: _restock,
                     linesWithoutHpp: kpi.marginLinesWithoutHpp,
@@ -387,102 +474,69 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       : (target) =>
                           widget.onOpenTab!(attentionTabLabel(target)),
                 ),
-                StockCard(items: _restock, compact: compact),
-                PredictionCard(
+            (compact) => StockCard(items: _restock, compact: compact),
+            (compact) => AnomalyCard(
+                  items: salesAnomalies(_rows, today: _today),
+                  compact: compact,
+                ),
+            (compact) => PredictionCard(
                   forecast: menuForecast(_forecast),
                   reason: forecastEmptyReason(_forecast),
                   compact: compact,
                 ),
-                AnomalyCard(
-                  items: salesAnomalies(_rows, today: _today),
-                  compact: compact,
-                ),
-              ],
-            )
-          else ...[
-            if (width < 700) ...[
-              ReportSectionChips(
-                labels: const ['Penjualan', 'Menu', 'Operasional'],
-                selected: _section,
-                onSelected: (index) => setState(() => _section = index),
-              ),
-              const SizedBox(height: 12),
-            ],
-            for (final card in width < 700
-                ? _cardsFor(_section, kpi, compact)
-                : [
-                    for (var section = 0; section < 3; section++)
-                      ..._cardsFor(section, kpi, compact),
-                  ])
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: card,
-              ),
-          ],
-        ],
-      ]),
-    );
-  }
-
-  /// Kartu untuk satu kategori. Layar ponsel menampilkan satu kategori,
-  /// layar lebar menampilkan semuanya.
-  List<Widget> _cardsFor(int section, DashboardKpi kpi, bool compact) =>
-      switch (section) {
-        1 => [
-            MenuCard(menus: topMenus(_menus), compact: compact),
-            PaymentCard(shares: _paymentShares, compact: compact),
-          ],
-        2 => [
-            AttentionCard(
-              items: buildAttentionItems(
-                restockSuggestions: _restock,
-                linesWithoutHpp: kpi.marginLinesWithoutHpp,
-              ),
-              compact: compact,
-              onOpen: widget.onOpenTab == null
-                  ? null
-                  : (target) => widget.onOpenTab!(attentionTabLabel(target)),
-            ),
-            StockCard(items: _restock, compact: compact),
-            AnomalyCard(
-              items: salesAnomalies(_rows, today: _today),
-              compact: compact,
-            ),
-            PredictionCard(
-              forecast: menuForecast(_forecast),
-              reason: forecastEmptyReason(_forecast),
-              compact: compact,
-            ),
           ],
         _ => [
-            RevenueChartCard(series: kpi.revenueSeries, compact: compact),
-            HoursCard(
-              totals: hourTotals(
-                _hourly,
-                day: _hourWindow == 1 ? _today : null,
-              ),
-              closedHours: _closedHours(),
-              windowDays: _hourWindow,
-              onChanged: (days) => setState(() => _hourWindow = days),
-              compact: compact,
-            ),
-            WeekdayCard(
-              bars: _weekdayBars,
-              busiest: busiestWeekday(_weekdayBars),
-              quietest: quietestWeekday(_weekdayBars),
-              compact: compact,
-            ),
+            (compact) => RevenueChartCard(
+                series: kpi.revenueSeries, compact: compact),
+            (compact) => HoursCard(
+                  totals: hourTotals(
+                    _hourly,
+                    day: _hourWindow == 1 ? _today : null,
+                  ),
+                  closedHours: _closedHours(),
+                  windowDays: _hourWindow,
+                  onChanged: (days) => setState(() => _hourWindow = days),
+                  compact: compact,
+                ),
+            (compact) => WeekdayCard(
+                  bars: _weekdayBars,
+                  busiest: busiestWeekday(_weekdayBars),
+                  quietest: quietestWeekday(_weekdayBars),
+                  compact: compact,
+                ),
           ],
       };
 }
 
-/// Dua kolom tetap: kiri 58%, kanan 42%, celah 12 px. Tiap kolom bertumpuk
-/// dengan celah 12 px. Tinggi kartu mengikuti isinya, rata atas.
+/// Satu kartu; `compact` mengikuti lebar ruang yang dipakai kartu itu.
+typedef _CardBuilder = Widget Function(bool compact);
+
+/// Tumpukan kartu dengan celah 12 px.
+class _CardStack extends StatelessWidget {
+  const _CardStack({super.key, required this.builders, required this.compact});
+
+  final List<_CardBuilder> builders;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var index = 0; index < builders.length; index++) ...[
+            if (index > 0) const SizedBox(height: 12),
+            builders[index](compact),
+          ],
+        ],
+      );
+}
+
+/// Dua kolom tetap: kiri 58%, kanan 42%, celah 12 px. Tiap kolom mengukur
+/// lebarnya sendiri sebelum memilih ukuran kartu.
 class _TwoColumns extends StatelessWidget {
   const _TwoColumns({required this.left, required this.right});
 
-  final List<Widget> left;
-  final List<Widget> right;
+  final List<_CardBuilder> left;
+  final List<_CardBuilder> right;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -490,82 +544,160 @@ class _TwoColumns extends StatelessWidget {
         children: [
           Expanded(
             flex: 58,
-            child: Column(
-              key: const ValueKey('dashboard-column-left'),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: _stacked(left),
-            ),
+            child: _Column(columnKey: 'dashboard-column-left', cards: left),
           ),
           const SizedBox(width: 12),
           Expanded(
             flex: 42,
-            child: Column(
-              key: const ValueKey('dashboard-column-right'),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: _stacked(right),
-            ),
+            child: _Column(columnKey: 'dashboard-column-right', cards: right),
           ),
         ],
       );
-
-  static List<Widget> _stacked(List<Widget> cards) => [
-        for (var index = 0; index < cards.length; index++) ...[
-          if (index > 0) const SizedBox(height: 12),
-          cards[index],
-        ],
-      ];
 }
 
-/// Tiga tombol kecil. Bawaannya `Hari ini`.
-class _RangePicker extends StatelessWidget {
-  const _RangePicker({
-    required this.selected,
-    required this.compact,
-    required this.onChanged,
-  });
+class _Column extends StatelessWidget {
+  const _Column({required this.columnKey, required this.cards});
 
-  final int selected;
-  final bool compact;
-  final ValueChanged<int> onChanged;
-
-  static const _options = [
-    (days: 1, label: 'Hari ini', key: 'range-today'),
-    (days: 7, label: '7 hari', key: 'range-7'),
-    (days: 30, label: '30 hari', key: 'range-30'),
-  ];
+  final String columnKey;
+  final List<_CardBuilder> cards;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final option in _options)
-            OutlinedButton(
-              key: ValueKey(option.key),
-              onPressed:
-                  selected == option.days ? null : () => onChanged(option.days),
-              style: OutlinedButton.styleFrom(
-                minimumSize: Size(0, 36),
-                padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 14),
-                foregroundColor: selected == option.days
-                    ? AppPalette.surface
-                    : AppPalette.ink,
-                backgroundColor: selected == option.days
-                    ? AppPalette.roast
-                    : AppPalette.surface,
-                disabledForegroundColor: AppPalette.surface,
-                disabledBackgroundColor: AppPalette.roast,
-                side: BorderSide(
-                    color: selected == option.days
-                        ? AppPalette.roast
-                        : AppPalette.line),
-                shape: const RoundedRectangleBorder(),
-                textStyle: TextStyle(
-                    fontSize: compact ? 11 : 12, fontWeight: FontWeight.w700),
-              ),
-              child: Text(option.label),
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, constraints) {
+        final compact = constraints.maxWidth < 520;
+        return Column(
+          key: ValueKey(columnKey),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var index = 0; index < cards.length; index++) ...[
+              if (index > 0) const SizedBox(height: 12),
+              cards[index](compact),
+            ],
+          ],
+        );
+      });
+}
+
+/// Kerangka kartu saat memuat: bentuk yang sama dengan isi aslinya, supaya
+/// halaman tidak melompat saat data datang. Tanpa animasi berulang.
+class _DashboardSkeleton extends StatelessWidget {
+  const _DashboardSkeleton();
+
+  @override
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, constraints) {
+        final fourUp = constraints.maxWidth >= 620;
+        Widget row(List<Widget> blocks) => Row(
+              children: [
+                for (var index = 0; index < blocks.length; index++) ...[
+                  if (index > 0) const SizedBox(width: 12),
+                  Expanded(child: blocks[index]),
+                ],
+              ],
+            );
+        return Column(
+          key: const ValueKey('dashboard-skeleton'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (fourUp)
+              row([
+                for (var index = 0; index < 4; index++)
+                  const SizedBox(height: 104, child: _SkeletonCard()),
+              ])
+            else ...[
+              row([
+                for (var index = 0; index < 2; index++)
+                  const SizedBox(height: 92, child: _SkeletonCard()),
+              ]),
+              const SizedBox(height: 12),
+              row([
+                for (var index = 0; index < 2; index++)
+                  const SizedBox(height: 92, child: _SkeletonCard()),
+              ]),
+            ],
+            const SizedBox(height: 12),
+            const SizedBox(height: 240, child: _SkeletonCard(lines: 4)),
+          ],
+        );
+      });
+}
+
+class _SkeletonCard extends StatelessWidget {
+  const _SkeletonCard({this.lines = 2});
+
+  final int lines;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppPalette.surface,
+          border: Border.all(color: AppPalette.line),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const _SkeletonBar(width: 72, height: 10),
+            const SizedBox(height: 10),
+            const _SkeletonBar(width: 104, height: 22),
+            for (var line = 2; line < lines; line++) ...[
+              const SizedBox(height: 10),
+              const _SkeletonBar(width: double.infinity, height: 10),
+            ],
+          ],
+        ),
+      );
+}
+
+class _SkeletonBar extends StatelessWidget {
+  const _SkeletonBar({required this.width, required this.height});
+
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: width,
+        height: height,
+        color: AppPalette.cremaDark,
+      );
+}
+
+/// Satu bagian gagal dimuat, bagian lain tetap tampil.
+class _PartialNotice extends StatelessWidget {
+  const _PartialNotice({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        key: const ValueKey('dashboard-partial-error'),
+        padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+        decoration: BoxDecoration(
+          color: AppPalette.warningBg,
+          border: Border.all(color: AppPalette.warning.withValues(alpha: .35)),
+        ),
+        child: Row(children: [
+          const Icon(Icons.error_outline, size: 16, color: AppPalette.warning),
+          const SizedBox(width: 8),
+          const Expanded(
+            child: Text(
+              'Sebagian data gagal dimuat. Angka lain tetap tampil.',
+              style: AppType.body,
             ),
-        ],
+          ),
+          TextButton(
+            key: const ValueKey('dashboard-partial-retry'),
+            onPressed: onRetry,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 40),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              textStyle: const TextStyle(
+                  fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+            child: const Text('Muat ulang'),
+          ),
+        ]),
       );
 }
 
@@ -583,11 +715,19 @@ class _ErrorPanel extends StatelessWidget {
           border: Border.all(color: AppPalette.danger.withValues(alpha: .3)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Omzet tidak dapat dimuat.',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+          const Text(
+            'Omzet tidak dapat dimuat.',
+            style: TextStyle(
+                fontSize: 12,
+                height: 1.3,
+                fontWeight: FontWeight.w800,
+                color: AppPalette.ink),
+          ),
           const SizedBox(height: 4),
-          const Text('Periksa koneksi dan mode Owner, lalu coba lagi.',
-              style: TextStyle(fontSize: 10, color: AppPalette.inkSoft)),
+          const Text(
+            'Periksa koneksi dan mode Owner, lalu coba lagi.',
+            style: AppType.meta,
+          ),
           const SizedBox(height: 8),
           OutlinedButton(
             key: const ValueKey('dashboard-retry'),

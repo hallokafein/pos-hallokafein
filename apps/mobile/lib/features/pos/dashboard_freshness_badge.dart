@@ -27,7 +27,7 @@ class FreshnessBadge extends StatelessWidget {
     final label = freshnessLabel(freshness, now: now);
     final pill = Container(
       key: const ValueKey('dashboard-freshness-badge'),
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: stale ? AppPalette.warningBg : AppPalette.cremaDark,
         border: Border.all(
@@ -37,7 +37,7 @@ class FreshnessBadge extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 9,
+          fontSize: 11,
           fontWeight: FontWeight.w700,
           color: stale ? AppPalette.warning : AppPalette.inkFaint,
         ),

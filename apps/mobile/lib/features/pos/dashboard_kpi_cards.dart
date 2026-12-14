@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../shared/app_theme.dart';
+import '../../shared/app_type.dart';
 import 'dashboard_kpi.dart';
 import 'revenue_target.dart';
 import 'revenue_target_card.dart';
@@ -28,10 +29,15 @@ class DashboardKpiGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     const gap = 12.0;
     return LayoutBuilder(builder: (context, constraints) {
-      // Ambang mengikuti lebar layar, bukan lebar isi setelah padding, supaya
-      // susunan sama dengan aturan dokumen.
+      // Susunan baris mengikuti lebar layar, tetapi ukuran huruf mengikuti
+      // lebar kartu: empat kartu sejajar selalu lebih sempit dari satu kartu
+      // selebar halaman.
       final screenWidth = MediaQuery.sizeOf(context).width;
-      final compact = screenWidth < 1000;
+      final fourUp = screenWidth >= 700;
+      final cardWidth = fourUp
+          ? (constraints.maxWidth - gap * 3) / 4
+          : (constraints.maxWidth - gap) / 2;
+      final compact = cardWidth < 300;
       final omzetCard = RevenueTargetCard(
         omzet: omzet,
         target: target,
@@ -69,7 +75,7 @@ class DashboardKpiGrid extends StatelessWidget {
         compact: compact,
       );
 
-      if (screenWidth < 700) {
+      if (!fourUp) {
         final half = (constraints.maxWidth - gap) / 2;
         return Column(children: [
           _Row(cards: [omzetCard, transactions], half: half, gap: gap),
@@ -93,10 +99,10 @@ class DashboardKpiGrid extends StatelessWidget {
     final yesterdayTransactions = kpi.transactionsPrevious;
     if (today == null || yesterday == null || yesterday <= 0) return null;
     if (yesterdayTransactions == null || yesterdayTransactions < 5) {
-      return 'dari ${compactRupiah(yesterday)}';
+      return 'vs $previousLabel ${compactRupiah(yesterday)}';
     }
     return '${signedPercent((today - yesterday) / yesterday * 100)} '
-        'vs ${compactRupiah(yesterday)}';
+        'vs $previousLabel ${compactRupiah(yesterday)}';
   }
 
   /// Pembanding margin 28 hari, ditambah peringatan HPP yang belum lengkap.
@@ -107,7 +113,7 @@ class DashboardKpiGrid extends StatelessWidget {
     final margin = kpi.marginPercent;
     if (baseline != null && margin != null) {
       final diff = margin - baseline;
-      parts.add('${diff >= 0 ? '+' : ''}$diff poin dari $baseline%');
+      parts.add('${diff >= 0 ? '+' : ''}$diff poin vs $baseline%');
     }
     if (kpi.marginLinesWithoutHpp > 0) {
       parts.add('${kpi.marginLinesWithoutHpp} baris tanpa HPP');
@@ -121,10 +127,10 @@ class DashboardKpiGrid extends StatelessWidget {
     final ticket = kpi.averageTicket;
     if (baseline == null || ticket == null || baseline <= 0) return null;
     if (kpi.averageTicketBaselineTransactions < 5) {
-      return 'dari ${kpi.averageTicketBaselineTransactions} transaksi';
+      return 'dasar hanya ${kpi.averageTicketBaselineTransactions} transaksi';
     }
     return '${signedPercent((ticket - baseline) / baseline * 100)} '
-        'dari ${compactRupiah(baseline)}';
+        'vs ${compactRupiah(baseline)}';
   }
 }
 
@@ -181,30 +187,18 @@ class _KpiCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label,
-                maxLines: 2,
-                style: TextStyle(
-                    fontSize: compact ? 9 : 10, color: AppPalette.inkSoft)),
+            Text(label, maxLines: 2, style: AppType.meta),
             const SizedBox(height: 6),
             Text(
               value,
-              style: TextStyle(
-                fontFamily: 'Roboto',
-                fontSize: compact ? 22 : 31,
-                fontWeight: FontWeight.w700,
-                letterSpacing: compact ? -.6 : -1.1,
-                height: 1.08,
-                color: value == '—' ? AppPalette.inkFaint : AppPalette.roastDeep,
-                fontFeatures: const [FontFeature.tabularFigures()],
+              style: AppType.value(compact).copyWith(
+                color:
+                    value == '—' ? AppPalette.inkFaint : AppPalette.roastDeep,
               ),
             ),
             if (note != null && note!.isNotEmpty) ...[
               const SizedBox(height: 6),
-              Text(note!,
-                  maxLines: 3,
-                  style: TextStyle(
-                      fontSize: compact ? 9 : 10,
-                      color: AppPalette.inkSoft)),
+              Text(note!, maxLines: 3, style: AppType.meta),
             ],
           ],
         ),

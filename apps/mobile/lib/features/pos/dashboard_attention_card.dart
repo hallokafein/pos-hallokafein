@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../shared/app_theme.dart';
+import '../../shared/app_type.dart';
 import 'dashboard_attention.dart';
 
 /// Blok "Perlu perhatian": maksimal lima baris, urut dari paling mendesak.
@@ -29,27 +30,19 @@ class AttentionCard extends StatelessWidget {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Text('Perlu perhatian',
-                style: TextStyle(
-                    fontSize: compact ? 9 : 10,
-                    fontWeight: FontWeight.w800,
-                    color: AppPalette.inkSoft)),
+            Text('Perlu perhatian', style: AppType.cardTitle),
             if (items.isNotEmpty) ...[
               const SizedBox(width: 6),
               Text('(${items.length})',
                   key: const ValueKey('dashboard-attention-count'),
-                  style: TextStyle(
-                      fontSize: compact ? 9 : 10,
-                      color: AppPalette.inkFaint)),
+                  style: AppType.meta),
             ],
           ]),
           const SizedBox(height: 8),
           if (items.isEmpty)
             Text('Tidak ada yang mendesak',
                 key: const ValueKey('dashboard-attention-empty'),
-                style: TextStyle(
-                    fontSize: compact ? 10 : 11,
-                    color: AppPalette.inkFaint))
+                style: AppType.empty)
           else
             for (final item in items)
               _AttentionRow(
@@ -90,9 +83,7 @@ class _AttentionRow extends StatelessWidget {
             },
           ),
           Expanded(
-            child: Text(item.text,
-                style: TextStyle(
-                    fontSize: compact ? 10 : 11, color: AppPalette.ink)),
+            child: Text(item.text, style: AppType.body),
           ),
         ]),
       );

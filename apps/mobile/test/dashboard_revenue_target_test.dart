@@ -225,7 +225,7 @@ void main() {
       await pumpDashboard(tester, api);
 
       expect(find.text('Rp 744rb'), findsOneWidget);
-      expect(find.text('+7,8% vs Rp 690rb'), findsOneWidget);
+      expect(find.text('+7,8% vs kemarin Rp 690rb'), findsOneWidget);
       expect(find.text('dari Rp 1,5jt · kurang Rp 756rb'), findsOneWidget);
       expect(find.byKey(const ValueKey('revenue-target-track')), findsOneWidget);
       expect(shiftIsoDay(api.lastTo!, -59), api.lastFrom);
@@ -242,14 +242,14 @@ void main() {
       expect(find.text('+4 vs kemarin'), findsOneWidget);
       // 744.000 ÷ 24 = 31.000, dibanding 8.400.000 ÷ 280 = 30.000.
       expect(find.text('Rp 31rb'), findsOneWidget);
-      expect(find.text('+3,3% dari Rp 30rb'), findsOneWidget);
+      expect(find.text('+3,3% vs Rp 30rb'), findsOneWidget);
       // (744.000 − 380.000) ÷ 744.000 = 48,9%, tampil 49%.
       expect(find.text('49%*'), findsOneWidget);
       final sparkline = tester.widget<Sparkline>(find.byType(Sparkline));
       expect(sparkline.points, hasLength(13));
       expect(sparkline.points.last, 744000);
       // Hari dasar HPP-nya setengah omzet, jadi margin dasar 50%.
-      expect(find.text('-1 poin dari 50% · 3 baris tanpa HPP'), findsOneWidget);
+      expect(find.text('-1 poin vs 50% · 3 baris tanpa HPP'), findsOneWidget);
     });
 
     testWidgets('margin baseline hides when the base days have no HPP',
@@ -283,7 +283,7 @@ void main() {
       await pumpDashboard(tester, api);
 
       expect(find.text('Rp 744rb'), findsOneWidget);
-      expect(find.text('+7,8% vs Rp 690rb'), findsOneWidget);
+      expect(find.text('+7,8% vs kemarin Rp 690rb'), findsOneWidget);
       expect(find.text('+4 vs kemarin'), findsOneWidget);
     });
 
@@ -351,7 +351,7 @@ void main() {
 
       expect(find.text('RINGKASAN · 7 HARI TERAKHIR'), findsOneWidget);
       expect(find.text('Omzet bersih · 7 hari terakhir'), findsOneWidget);
-      expect(find.textContaining('vs 7 hari sebelumnya'), findsOneWidget);
+      expect(find.textContaining('vs 7 hari sebelumnya'), findsWidgets);
       // Target harian 1,5jt dijumlahkan untuk 7 hari.
       expect(find.textContaining('dari Rp 10,5jt'), findsOneWidget);
 
@@ -359,7 +359,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('RINGKASAN · 30 HARI TERAKHIR'), findsOneWidget);
-      expect(find.textContaining('vs 30 hari sebelumnya'), findsOneWidget);
+      expect(find.textContaining('vs 30 hari sebelumnya'), findsWidgets);
 
       await tester.tap(find.byKey(const ValueKey('range-today')));
       await tester.pumpAndSettle();
@@ -378,10 +378,10 @@ void main() {
       );
       await pumpDashboard(tester, api);
 
-      expect(find.text('dari 4 transaksi'), findsOneWidget);
+      expect(find.text('dasar hanya 4 transaksi'), findsOneWidget);
       expect(find.textContaining('% dari'), findsNothing);
       // Kemarin 4 transaksi: omzet dibandingkan dengan rupiahnya saja.
-      expect(find.text('dari Rp 100rb'), findsOneWidget);
+      expect(find.text('vs kemarin Rp 100rb'), findsOneWidget);
       expect(find.textContaining('% vs'), findsNothing);
     });
 

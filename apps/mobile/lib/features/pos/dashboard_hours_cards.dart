@@ -2,6 +2,8 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../../shared/app_theme.dart';
+import '../../shared/app_type.dart';
+import 'choice_segments.dart';
 import 'dashboard_hours.dart';
 import 'report_chart_style.dart';
 import 'revenue_target.dart';
@@ -44,35 +46,30 @@ class HoursCard extends StatelessWidget {
         Row(children: [
           Expanded(
             child: Text('Jam ramai · ${windowDays == 7 ? '7 hari' : 'hari ini'}',
-                style: TextStyle(
-                    fontSize: compact ? 9 : 10,
-                    fontWeight: FontWeight.w800,
-                    color: AppPalette.inkSoft)),
+                style: AppType.cardTitle),
           ),
-          if (peak != null)
-            Text(
-              '${hourLabel(peak)} · ${compactRupiah(totals[peak])}',
-              key: const ValueKey('hours-peak'),
-              style: TextStyle(
-                  fontSize: compact ? 9 : 10, color: AppPalette.ink),
+          if (peak != null) ...[
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                '${hourLabel(peak)} · ${compactRupiah(totals[peak])}',
+                key: const ValueKey('hours-peak'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.right,
+                style: AppType.meta,
+              ),
             ),
+          ],
         ]),
         const SizedBox(height: 8),
-        Row(children: [
-          _SmallToggle(
-            toggleKey: 'hours-7',
-            label: '7 hari',
-            selected: windowDays == 7,
-            onTap: () => onChanged(7),
-          ),
-          const SizedBox(width: 6),
-          _SmallToggle(
-            toggleKey: 'hours-today',
-            label: 'Hari ini',
-            selected: windowDays == 1,
-            onTap: () => onChanged(1),
-          ),
-        ]),
+        ChoiceSegments(
+          labels: const ['7 hari', 'Hari ini'],
+          keys: const ['hours-7', 'hours-today'],
+          selected: windowDays == 7 ? 0 : 1,
+          onSelected: (index) => onChanged(index == 0 ? 7 : 1),
+          dense: true,
+        ),
         const SizedBox(height: 10),
         SizedBox(
           height: 140,
@@ -122,10 +119,7 @@ class HoursCard extends StatelessWidget {
               : Center(
                   child: Text('Belum ada omzet untuk rentang ini',
                       key: const ValueKey('hours-empty'),
-                      style: TextStyle(
-                          fontSize: compact ? 10 : 11,
-                          color: AppPalette.inkFaint)),
-                ),
+                      style: AppType.empty)),
         ),
       ]),
     );
@@ -175,17 +169,19 @@ class WeekdayCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(
-            child: Text('Hari ramai · 7 hari',
-                style: TextStyle(
-                    fontSize: compact ? 9 : 10,
-                    fontWeight: FontWeight.w800,
-                    color: AppPalette.inkSoft)),
+            child: Text('Hari ramai · 7 hari', style: AppType.cardTitle),
           ),
-          if (quiet != null)
-            Text('paling sepi: ${quiet.label}',
-                key: const ValueKey('weekday-quietest'),
-                style: TextStyle(
-                    fontSize: compact ? 9 : 10, color: AppPalette.inkSoft)),
+          if (quiet != null) ...[
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text('paling sepi: ${quiet.label}',
+                  key: const ValueKey('weekday-quietest'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.right,
+                  style: AppType.meta),
+            ),
+          ],
         ]),
         const SizedBox(height: 10),
         SizedBox(
@@ -195,9 +191,7 @@ class WeekdayCard extends StatelessWidget {
               ? Center(
                   child: Text('Belum ada omzet 7 hari terakhir',
                       key: const ValueKey('weekday-empty'),
-                      style: TextStyle(
-                          fontSize: compact ? 10 : 11,
-                          color: AppPalette.inkFaint)),
+                      style: AppType.empty),
                 )
               : BarChart(
                   BarChartData(
@@ -232,39 +226,4 @@ class WeekdayCard extends StatelessWidget {
       ]),
     );
   }
-}
-
-class _SmallToggle extends StatelessWidget {
-  const _SmallToggle({
-    required this.toggleKey,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String toggleKey;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => OutlinedButton(
-        key: ValueKey(toggleKey),
-        onPressed: selected ? null : onTap,
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 28),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          foregroundColor: selected ? AppPalette.surface : AppPalette.ink,
-          backgroundColor:
-              selected ? AppPalette.roast : AppPalette.surface,
-          disabledForegroundColor: AppPalette.surface,
-          disabledBackgroundColor: AppPalette.roast,
-          side: BorderSide(
-              color: selected ? AppPalette.roast : AppPalette.line),
-          shape: const RoundedRectangleBorder(),
-          textStyle:
-              const TextStyle(fontSize: 10, fontWeight: FontWeight.w700),
-        ),
-        child: Text(label),
-      );
 }

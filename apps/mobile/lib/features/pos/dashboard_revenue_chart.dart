@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../../shared/app_theme.dart';
+import '../../shared/app_type.dart';
 import 'dashboard_kpi.dart';
 import 'report_chart_style.dart';
 import 'revenue_target.dart';
@@ -67,21 +68,26 @@ class _RevenueChartCardState extends State<RevenueChartCard> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Text('Omzet 14 hari',
-              style: TextStyle(
-                  fontSize: widget.compact ? 9 : 10,
-                  fontWeight: FontWeight.w800,
-                  color: AppPalette.inkSoft)),
-          const Spacer(),
-          if (selected != null)
-            Text(
-              '${shortDayLabel(selected.day)} · '
-              '${compactRupiah(selected.omzet)}',
-              key: const ValueKey('revenue-chart-selected'),
-              style: TextStyle(
-                  fontSize: widget.compact ? 9 : 10,
-                  color: AppPalette.ink),
+          const Expanded(
+            child: Text('Omzet 14 hari',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppType.cardTitle),
+          ),
+          if (selected != null) ...[
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                '${shortDayLabel(selected.day)} · '
+                '${compactRupiah(selected.omzet)}',
+                key: const ValueKey('revenue-chart-selected'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.right,
+                style: AppType.meta.copyWith(color: AppPalette.ink),
+              ),
             ),
+          ],
         ]),
         const SizedBox(height: 8),
         if (!hasData)
@@ -90,9 +96,7 @@ class _RevenueChartCardState extends State<RevenueChartCard> {
             child: Center(
               child: Text('Belum ada omzet 14 hari terakhir',
                   key: const ValueKey('revenue-chart-empty'),
-                  style: TextStyle(
-                      fontSize: widget.compact ? 10 : 11,
-                      color: AppPalette.inkFaint)),
+                  style: AppType.empty),
             ),
           )
         else
