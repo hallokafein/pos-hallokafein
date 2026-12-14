@@ -97,9 +97,12 @@ class _SegmentState extends State<_Segment> {
           duration:
               reduceMotion ? Duration.zero : const Duration(milliseconds: 120),
           curve: Curves.easeOut,
-          alignment: Alignment.center,
-          constraints: BoxConstraints(minHeight: widget.dense ? 34 : 40),
-          padding: EdgeInsets.symmetric(horizontal: widget.dense ? 10 : 14),
+          // Tanpa `alignment`, lebar segmen mengikuti teksnya. `alignment`
+          // membuat segmen melebar penuh di dalam Wrap.
+          padding: EdgeInsets.symmetric(
+            horizontal: widget.dense ? 10 : 14,
+            vertical: widget.dense ? 9 : 12,
+          ),
           decoration: BoxDecoration(
             color: fill,
             border: Border.all(

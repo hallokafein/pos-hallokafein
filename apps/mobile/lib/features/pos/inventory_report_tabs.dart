@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../shared/app_theme.dart';
+import '../../shared/app_type.dart';
 import '../../shared/skeleton.dart';
 import 'inventory_format.dart';
 import 'pos_api_client.dart';
@@ -335,14 +336,17 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Opname & biaya bulanan',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              style: AppType.sectionTitle),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(
                 child: TextFormField(
               key: const ValueKey('stocktake-period'),
               initialValue: selectedPeriod,
-              decoration: const InputDecoration(labelText: 'Periode (YYYY-MM)'),
+              decoration: const InputDecoration(
+                labelText: 'Periode',
+                hintText: 'YYYY-MM',
+              ),
               onFieldSubmitted: (value) {
                 if (!RegExp(r'^\d{4}-(0[1-9]|1[0-2])$').hasMatch(value)) return;
 
@@ -459,7 +463,7 @@ mixin _InventoryReportState<T extends ConsumerStatefulWidget>
         Text(
             'Estimasi harga pokok ${rupiah(totals['theoreticalHpp'])} · tercatat ${coverage['hppLines'] ?? 0} dari ${coverage['salesLines'] ?? 0} baris'),
         Text(report['note']?.toString() ?? '',
-            style: const TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
+            style: const TextStyle(fontSize: 11, color: AppPalette.inkFaint)),
       ]),
     );
   }
@@ -595,9 +599,8 @@ class _InventoryStockReportTabState
               children: [
                 Row(children: [
                   const Expanded(
-                    child: Text('Stok bahan baku',
-                        style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.w800)),
+                    child:
+                        Text('Stok bahan baku', style: AppType.sectionTitle),
                   ),
                   Text('${items.length} bahan',
                       style: const TextStyle(
@@ -661,16 +664,13 @@ class _InventoryStockReportTabState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Expanded(
-                  child: Text('Saran belanja bahan',
-                      style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -.2)),
+                  child:
+                      Text('Saran belanja bahan', style: AppType.sectionTitle),
                 ),
                 if (suggestions.isNotEmpty)
                   Text('${suggestions.length} bahan',
                       style: const TextStyle(
-                          fontSize: 10,
+                          fontSize: 11,
                           fontWeight: FontWeight.w800,
                           color: AppPalette.inkFaint)),
               ],
@@ -679,7 +679,7 @@ class _InventoryStockReportTabState
             const Text(
                 'Target 30 hari pemakaian · saran saja, tidak membuat pembelian.',
                 style: TextStyle(
-                    fontSize: 10, height: 1.35, color: AppPalette.inkFaint)),
+                    fontSize: 11, height: 1.35, color: AppPalette.inkFaint)),
             const SizedBox(height: 12),
             if (restockReport == null)
               const Text('Saran belanja belum dapat dimuat.',
@@ -741,16 +741,16 @@ class _InventoryStockReportTabState
               children: [
                 Row(children: [
                   Flexible(
+                    // Nama bahan boleh turun baris: di layar 273 px tag
+                    // status dan biaya memakai separuh lebar baris.
                     child: Text(row['name']?.toString() ?? 'Bahan',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.w700)),
+                            fontSize: 12, fontWeight: FontWeight.w700)),
                   ),
                   const SizedBox(width: 6),
                   Text(urgent ? 'MENDESAK' : 'BELI ULANG',
                       style: TextStyle(
-                          fontSize: 9,
+                          fontSize: 11,
                           letterSpacing: .6,
                           fontWeight: FontWeight.w800,
                           color:
@@ -825,7 +825,7 @@ class _InventoryStockReportTabState
                         true)
                       Text(item['category'] as String,
                           style: const TextStyle(
-                              fontSize: 10, color: AppPalette.inkFaint)),
+                              fontSize: 11, color: AppPalette.inkFaint)),
                   ]),
             ),
             Container(
@@ -838,7 +838,7 @@ class _InventoryStockReportTabState
               ),
               child: Text(status,
                   style: TextStyle(
-                      color: color, fontSize: 9, fontWeight: FontWeight.w800)),
+                      color: color, fontSize: 11, fontWeight: FontWeight.w800)),
             ),
           ]),
           const SizedBox(height: 11),
@@ -855,7 +855,7 @@ class _InventoryStockReportTabState
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('STOK TERSISA',
                   style: TextStyle(
-                      fontSize: 9,
+                      fontSize: 11,
                       letterSpacing: .7,
                       color: AppPalette.inkFaint,
                       fontWeight: FontWeight.w800)),
@@ -863,7 +863,7 @@ class _InventoryStockReportTabState
               Text(packageSummary,
                   key: ValueKey('stock-quantity-${item['id']}'),
                   style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 24,
                       fontWeight: FontWeight.w800,
                       color: depleted || low
                           ? AppPalette.warning
@@ -873,13 +873,13 @@ class _InventoryStockReportTabState
                 Text(
                     '${quantity(onHand)} $baseUnit total · 1 $packageLabel = ${quantity(packageQuantity)} $baseUnit',
                     style: const TextStyle(
-                        fontSize: 10, color: AppPalette.inkFaint)),
+                        fontSize: 11, color: AppPalette.inkFaint)),
               ],
               if (reorderLevel > 0) ...[
                 const SizedBox(height: 3),
                 Text('Stok minimum ${quantity(reorderLevel)} $baseUnit',
                     style: const TextStyle(
-                        fontSize: 10, color: AppPalette.inkSoft)),
+                        fontSize: 11, color: AppPalette.inkSoft)),
               ],
             ]),
           ),
@@ -892,7 +892,7 @@ class _InventoryStockReportTabState
                 onPressed: () => _editPackage(item),
                 icon: const Icon(Icons.inventory_2_outlined, size: 15),
                 label:
-                    const Text('Atur kemasan', style: TextStyle(fontSize: 10)),
+                    const Text('Atur kemasan', style: TextStyle(fontSize: 11)),
               ),
             ),
           ],
@@ -937,11 +937,11 @@ class _InventoryStockReportTabState
             const SizedBox(width: 7),
             const Expanded(
               child: Text('Pemakaian & riwayat stok',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                  style: AppType.sectionTitle),
             ),
             Text('${movements.length} catatan',
                 style:
-                    const TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
+                    const TextStyle(fontSize: 11, color: AppPalette.inkFaint)),
           ]),
           const SizedBox(height: 4),
           const Text(
@@ -1010,7 +1010,7 @@ class _InventoryStockReportTabState
           for (final movement in movements) _movementCard(movement),
           if (movements.length >= 500)
             const Text('500 pergerakan terbaru ditampilkan.',
-                style: TextStyle(fontSize: 10, color: AppPalette.inkFaint)),
+                style: TextStyle(fontSize: 11, color: AppPalette.inkFaint)),
         ],
       );
 
@@ -1088,7 +1088,7 @@ class _InventoryStockReportTabState
                   if (hasLinkedMenu)
                     Text('Menu/resep: $menuName',
                         style: const TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.w800)),
+                            fontSize: 12, fontWeight: FontWeight.w800)),
                   Text(
                     'Bahan keluar: ${currentIngredientName ?? 'Tidak diketahui'} · ${quantity(delta.abs())} ${unitLabel(item?['baseUnit'])}',
                     style: const TextStyle(
@@ -1100,20 +1100,20 @@ class _InventoryStockReportTabState
                           ? 'Terpakai per menu: ${quantity(actualUsagePerMenu)} ${unitLabel(item?['baseUnit'])} × ${quantity(menuQuantity)} menu'
                           : 'Bahan ini tidak ada di resep saat transaksi; cek riwayat resep.',
                       style: const TextStyle(
-                          fontSize: 10, color: AppPalette.inkSoft),
+                          fontSize: 11, color: AppPalette.inkSoft),
                     ),
                   if (kind == 'SALE_CONSUMPTION' && !hasLinkedMenu)
                     const Text('Transaksi lama tidak terhubung ke nama menu.',
                         style: TextStyle(
-                            fontSize: 10, color: AppPalette.inkFaint)),
+                            fontSize: 11, color: AppPalette.inkFaint)),
                   if (hasLinkedMenu && recipeIngredients.isNotEmpty)
                     Text('Komposisi resep: $recipeIngredients',
                         style: const TextStyle(
-                            fontSize: 10, color: AppPalette.inkSoft)),
+                            fontSize: 11, color: AppPalette.inkSoft)),
                   Text(
                     '$timestamp${reason == null ? '' : ' · $reason'}',
                     style: const TextStyle(
-                        fontSize: 9, color: AppPalette.inkFaint),
+                        fontSize: 11, color: AppPalette.inkFaint),
                   ),
                 ],
               ),

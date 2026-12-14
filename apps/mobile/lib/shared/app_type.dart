@@ -26,6 +26,15 @@ abstract final class AppType {
     color: AppPalette.ink,
   );
 
+  /// Judul bagian di dalam tab laporan, misalnya `Stok bahan baku`.
+  static const sectionTitle = TextStyle(
+    fontSize: 14,
+    height: 1.25,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -.2,
+    color: AppPalette.ink,
+  );
+
   /// Judul kartu.
   static const cardTitle = TextStyle(
     fontSize: 12,

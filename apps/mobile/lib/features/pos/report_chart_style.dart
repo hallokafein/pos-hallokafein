@@ -9,11 +9,12 @@ abstract final class ReportChart {
   static const primary = AppPalette.roast;
   static const accent = AppPalette.warning;
 
-  /// Lebar label sumbu nilai pada grafik batang, dipakai juga oleh uji ketuk.
-  static const barAxisWidth = 52.0;
-
-  /// Lebar sumbu rupiah bawaan. Dipakai juga untuk memetakan ketukan ke titik.
+  /// Lebar sumbu rupiah bawaan. Dipakai juga untuk memetakan ketukan ke titik
+  /// pada grafik batang, supaya sentuhan dan plot memakai acuan yang sama.
   static const moneyAxisWidth = 56.0;
+
+  /// Nama lama untuk lebar sumbu grafik batang.
+  static const barAxisWidth = moneyAxisWidth;
 
   /// Label sumbu 11 px: terkecil yang masih terbaca di ponsel di bawah cahaya
   /// terang.
