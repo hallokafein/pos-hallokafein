@@ -27,6 +27,8 @@ coverage/
 /review-ui.xml
 
 # Local agent state
+/.planning/
+/DOCS-SEED-DEPLOY-PROD.md
 /.freebuff/
 /.superpowers/
 /.agents/
@@ -46,6 +48,13 @@ coverage/
 **/*.jks
 **/*.keystore
 apps/mobile/android/build/
+
+# Local test helpers
+apps/api/test/.manual_*
+
+# Editor temp files
+*.$*.bkp
+*.$*.dtmp
 
 # Local database and logs
 backups/
