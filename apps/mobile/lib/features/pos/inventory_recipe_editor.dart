@@ -346,6 +346,11 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
             });
       }).toList(growable: false);
 
+  bool _isBaseIngredient(String itemId) =>
+      _selectedIngredients.contains(_key(itemId, ''));
+
+  double _baseQuantityOf(String itemId) => _quantities[_key(itemId, '')] ?? 0;
+
   void _addSize() {
     final id = 'size-${DateTime.now().microsecondsSinceEpoch}';
     setState(() {
@@ -393,11 +398,17 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
   }
 
   List<Map<String, dynamic>> _selectedSizeItems(String sizeId) => widget.items
-      .where((item) => _sizeIngredientIds[sizeId]?.contains(item['id']) == true)
+      .where((item) =>
+          _isBaseIngredient(item['id'] as String) ||
+          _sizeIngredientIds[sizeId]?.contains(item['id']) == true)
       .toList(growable: false);
 
   Future<void> _addSizeIngredient(String sizeId) async {
     final selected = _sizeIngredientIds[sizeId] ??= <String>{};
+    final baseIds = widget.items
+        .where((item) => _isBaseIngredient(item['id'] as String))
+        .map((item) => item['id'] as String)
+        .toSet();
     final item = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
       isScrollControlled: true,
@@ -405,7 +416,9 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
       builder: (_) => _InventoryIngredientPicker(
         items: widget.items
             .where((item) =>
-                item['isActive'] == true && !selected.contains(item['id']))
+                item['isActive'] == true &&
+                !selected.contains(item['id']) &&
+                !baseIds.contains(item['id']))
             .toList(growable: false),
       ),
     );
@@ -557,7 +570,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Divider(height: 24),
-        const Text('Langkah 3 · Pilihan tambahan',
+        const Text('Pilihan tambahan',
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
         const Padding(
           padding: EdgeInsets.only(top: 4, bottom: 8),
@@ -800,7 +813,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
           const SizedBox(height: 5),
           const Text(
-            'Setiap ukuran menambahkan harga pokok penuh bahan ukuran di atas harga menu dasar. Kasir wajib memilih ukuran.',
+            'Isi tambahan bahan tiap ukuran di atas takaran default bahan utama. HPP ukuran = bahan dasar + tambahan, dibulatkan ke rupiah. Kasir wajib memilih ukuran.',
             style: TextStyle(color: AppPalette.inkFaint, fontSize: 10),
           ),
           const SizedBox(height: 8),
@@ -856,9 +869,9 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                     onChanged: (_) => setState(() {}),
                     keyboardType: const TextInputType.numberWithOptions(),
                     decoration: const InputDecoration(
-                      labelText: 'Harga pokok manual (Rp, opsional)',
+                      labelText: 'Tambahan HPP manual (Rp, opsional)',
                       helperText:
-                          'Kosongkan untuk hitung otomatis dari bahan.',
+                          'Kosongkan untuk hitung otomatis dari tambahan bahan.',
                       isDense: true,
                     ),
                   ),
@@ -877,36 +890,40 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                   if (_selectedSizeItems(entry.key).isEmpty)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 8),
-                      child: Text('Belum ada bahan ukuran dipilih.',
+                      child: Text(
+                          'Belum ada bahan utama. Tambahkan bahan utama di atas dulu.',
                           style: TextStyle(
                               color: AppPalette.inkFaint, fontSize: 10)),
                     ),
                   for (final item in _selectedSizeItems(entry.key))
                     Row(children: [
                       Expanded(
-                        child: Text(
-                          '${item['name']} · ${_selectedUnitCost(item)}',
-                          style: const TextStyle(fontSize: 10),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(item['name']?.toString() ?? 'Bahan',
+                                style: const TextStyle(fontSize: 10)),
+                            Text(
+                              _isBaseIngredient(item['id'] as String)
+                                  ? 'Default ${_quantityText(_baseQuantityOf(item['id'] as String))} ${_unit(item['baseUnit'])}'
+                                  : _selectedUnitCost(item),
+                              style: const TextStyle(
+                                  color: AppPalette.inkFaint, fontSize: 9),
+                            ),
+                          ],
                         ),
                       ),
                       SizedBox(
-                        width: 84,
-                        child: item['baseUnit'] == 'EACH'
-                            ? Align(
-                                alignment: Alignment.centerRight,
-                                child: Text(
-                                  '${_quantityText(_sizeQuantities[entry.key]![item['id']] ?? 1)} pcs',
-                                  style: const TextStyle(fontSize: 12),
-                                ),
-                              )
-                            : TextFormField(
+                        width: 92,
+                        child: TextFormField(
                           key: ValueKey(
                               'recipe-size-quantity-${entry.key}-${item['id']}'),
-                          initialValue: _sizeQuantities[entry.key]![item['id']] ==
-                                  null
-                              ? ''
-                              : _quantityText(
-                                  _sizeQuantities[entry.key]![item['id']]!),
+                          initialValue:
+                              (_sizeQuantities[entry.key]![item['id']] ?? 0) <=
+                                      0
+                                  ? ''
+                                  : _quantityText(
+                                      _sizeQuantities[entry.key]![item['id']]!),
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
                           inputFormatters: [
@@ -914,7 +931,9 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                                 RegExp(r'^\d*\.?\d{0,3}')),
                           ],
                           decoration: InputDecoration(
-                            labelText: _unit(item['baseUnit']),
+                            labelText: 'Tambah',
+                            suffixText: _unit(item['baseUnit']),
+                            hintText: '0',
                             isDense: true,
                           ),
                           validator: (value) {
@@ -922,9 +941,9 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                             if (text.isEmpty) return null;
                             final amount = double.tryParse(text);
                             if (amount == null ||
-                                amount <= 0 ||
+                                amount < 0 ||
                                 amount > 1000000) {
-                              return 'Takaran > 0';
+                              return 'Takaran tidak valid';
                             }
                             if (item['baseUnit'] == 'EACH' &&
                                 amount != amount.roundToDouble()) {
@@ -945,12 +964,14 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                       ),
                       SizedBox(
                         width: 32,
-                        child: IconButton(
-                          tooltip: 'Hapus ${item['name']} dari ukuran',
-                          onPressed: () => _removeSizeIngredient(
-                              entry.key, item['id'] as String),
-                          icon: const Icon(Icons.close_rounded, size: 17),
-                        ),
+                        child: _isBaseIngredient(item['id'] as String)
+                            ? const SizedBox.shrink()
+                            : IconButton(
+                                tooltip: 'Hapus ${item['name']} dari ukuran',
+                                onPressed: () => _removeSizeIngredient(
+                                    entry.key, item['id'] as String),
+                                icon: const Icon(Icons.close_rounded, size: 17),
+                              ),
                       ),
                     ]),
                   for (final subrecipe in _selectedSizeSubrecipes(entry.key))
@@ -966,9 +987,9 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                         child: TextFormField(
                           key: ValueKey(
                               'recipe-size-subrecipe-quantity-${entry.key}-${subrecipe['id']}'),
-                          initialValue: _quantityText(
-                              _sizeSubrecipeQuantities[entry.key]![subrecipe['id']] ??
-                                  1),
+                          initialValue: _quantityText(_sizeSubrecipeQuantities[
+                                  entry.key]![subrecipe['id']] ??
+                              1),
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
                           decoration: const InputDecoration(
@@ -1013,8 +1034,8 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                                             ?.contains(row['id']) !=
                                         true))
                                   ListTile(
-                                    title: Text(row['name']?.toString() ??
-                                        'Subresep'),
+                                    title: Text(
+                                        row['name']?.toString() ?? 'Subresep'),
                                     onTap: () => Navigator.pop(
                                         sheetContext, row['id'] as String),
                                   ),
@@ -1037,7 +1058,7 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Harga pokok bahan ukuran: ${formatRupiah(_sizeHpp(entry.key).round())}${(_sizeManualHpp[entry.key]?.text.trim().isNotEmpty ?? false) ? ' (manual)' : ''}',
+                    'HPP ukuran: ${formatRupiah((_hpp + _sizeHpp(entry.key)).round())} · tambahan ${formatRupiah(_sizeHpp(entry.key).round())}${(_sizeManualHpp[entry.key]?.text.trim().isNotEmpty ?? false) ? ' (manual)' : ''}',
                     style: const TextStyle(
                         color: AppPalette.roast,
                         fontSize: 11,
@@ -1062,20 +1083,21 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
 
   double _autoSizeHpp(String sizeId) =>
       (_sizeQuantities[sizeId]?.entries.fold<double>(0, (total, entry) {
-        final item = widget.items.firstWhere(
-          (item) => item['id'] == entry.key,
-          orElse: () => const {},
-        );
-        return total + entry.value * _number(item['averageUnitCost']);
-      }) ??
+            final item = widget.items.firstWhere(
+              (item) => item['id'] == entry.key,
+              orElse: () => const {},
+            );
+            return total + entry.value * _number(item['averageUnitCost']);
+          }) ??
           0) +
-      (_sizeSubrecipeQuantities[sizeId]?.entries.fold<double>(0, (total, entry) {
-        final recipe = _availableSubrecipes.firstWhere(
-          (row) => row['id'] == entry.key,
-          orElse: () => const {},
-        );
-        return total + entry.value * _number(recipe['hpp']);
-      }) ??
+      (_sizeSubrecipeQuantities[sizeId]?.entries.fold<double>(0,
+              (total, entry) {
+            final recipe = _availableSubrecipes.firstWhere(
+              (row) => row['id'] == entry.key,
+              orElse: () => const {},
+            );
+            return total + entry.value * _number(recipe['hpp']);
+          }) ??
           0);
 
   // Tambahan harga ukuran = HPP bahan ukuran itu sendiri, tanpa margin.
@@ -1396,12 +1418,6 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                     value: _createMenu,
                     onChanged: (value) => setState(() => _createMenu = value),
                   ),
-                _modifierMappingStep(),
-                const SizedBox(height: 10),
-                if (_menuCode != null || _createMenu) ...[
-                  _sizeVariantSection(),
-                  const SizedBox(height: 10),
-                ],
                 TextFormField(
                   key: const ValueKey('recipe-menu-category'),
                   controller: _category,
@@ -1529,6 +1545,12 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                         title: 'Resep · ${option.name}'),
                     _replacementSelector(option.id, option.name),
                   ],
+                _modifierMappingStep(),
+                if (_menuCode != null || _createMenu) ...[
+                  const SizedBox(height: 10),
+                  _sizeVariantSection(),
+                ],
+                const SizedBox(height: 10),
                 if (widget.canSetMenuPrice &&
                     (_menuCode != null ||
                         _createMenu ||
@@ -1864,17 +1886,15 @@ class _InventoryRecipeEditorState extends State<InventoryRecipeEditor> {
                   final sizeVariants = _sizeNames.entries
                       .map((entry) {
                         final ownLines = [
-                          ..._sizeQuantities[entry.key]!.entries
-                              .where((line) =>
-                                  line.value > 0 &&
-                                  (_sizeIngredientIds[entry.key]
-                                          ?.contains(line.key) ??
-                                      false))
+                          ..._sizeQuantities[entry.key]!
+                              .entries
+                              .where((line) => line.value > 0)
                               .map((line) => <String, Object?>{
                                     'inventoryItemId': line.key,
                                     'quantity': line.value,
                                   }),
-                          ..._sizeSubrecipeQuantities[entry.key]!.entries
+                          ..._sizeSubrecipeQuantities[entry.key]!
+                              .entries
                               .where((line) =>
                                   line.value > 0 &&
                                   (_sizeSubrecipeIds[entry.key]

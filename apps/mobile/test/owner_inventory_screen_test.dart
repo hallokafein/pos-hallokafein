@@ -2237,20 +2237,10 @@ void main() {
     final removeBaseIngredient =
         find.byKey(const ValueKey('recipe-remove-ingredient-inventory-1:'));
     await tester.ensureVisible(removeBaseIngredient);
-    await tester.ensureVisible(find.byKey(const ValueKey('recipe-add-size')));
-    await tester.tap(find.byKey(const ValueKey('recipe-add-size')));
+    final addSize = find.byKey(const ValueKey('recipe-add-size'));
+    await tester.ensureVisible(addSize);
+    await tester.tap(addSize);
     await tester.pumpAndSettle();
-    expect(
-      find.byWidgetPredicate((widget) =>
-          widget is TextFormField &&
-          widget.key is ValueKey<String> &&
-          (widget.key as ValueKey<String>)
-              .value
-              .startsWith('recipe-size-quantity-')),
-      findsNothing,
-      reason:
-          'size quantity fields appear only after an ingredient is selected',
-    );
     final sizeNameField = find.byWidgetPredicate((widget) =>
         widget is TextFormField &&
         widget.key is ValueKey<String> &&
@@ -2259,16 +2249,11 @@ void main() {
         (tester.widget<TextFormField>(sizeNameField).key as ValueKey<String>)
             .value;
     final sizeId = sizeNameKey.substring('recipe-size-name-'.length);
-    final addSizeIngredient =
-        find.byKey(ValueKey('recipe-size-add-ingredient-$sizeId'));
-    await tester.ensureVisible(addSizeIngredient);
-    await tester.tap(addSizeIngredient);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('recipe-pick-inventory-1')));
-    await tester.pumpAndSettle();
     await tester.enterText(sizeNameField, 'Large');
     final sizeQuantity =
         find.byKey(ValueKey('recipe-size-quantity-$sizeId-inventory-1'));
+    expect(sizeQuantity, findsOneWidget,
+        reason: 'a new size shows the base ingredients by default');
     await tester.ensureVisible(sizeQuantity);
     await tester.enterText(sizeQuantity, '2');
 
@@ -2357,7 +2342,9 @@ void main() {
       (name: 'Large', adjustment: '6000'),
     ];
     for (final size in sizes) {
-      await tester.tap(find.byKey(const ValueKey('recipe-add-size')));
+      final addSize = find.byKey(const ValueKey('recipe-add-size'));
+      await tester.ensureVisible(addSize);
+      await tester.tap(addSize);
       await tester.pumpAndSettle();
       final nameField = find
           .byWidgetPredicate((widget) =>
@@ -2377,15 +2364,10 @@ void main() {
       await tester.ensureVisible(priceField);
       await tester.enterText(priceField, size.adjustment);
 
-      final addIngredient =
-          find.byKey(ValueKey('recipe-size-add-ingredient-$sizeId'));
-      await tester.ensureVisible(addIngredient);
-      await tester.tap(addIngredient);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('recipe-pick-inventory-1')));
-      await tester.pumpAndSettle();
       final quantity =
           find.byKey(ValueKey('recipe-size-quantity-$sizeId-inventory-1'));
+      expect(quantity, findsOneWidget,
+          reason: 'new sizes default to the base ingredients');
       await tester.ensureVisible(quantity);
       await tester.enterText(quantity, '1');
       await tester.pumpAndSettle();
@@ -2444,7 +2426,9 @@ void main() {
     await tester.tap(find.text('Latte'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('recipe-add-size')));
+    final addSize = find.byKey(const ValueKey('recipe-add-size'));
+    await tester.ensureVisible(addSize);
+    await tester.tap(addSize);
     await tester.pumpAndSettle();
     final nameField = find
         .byWidgetPredicate((widget) =>
@@ -2460,15 +2444,10 @@ void main() {
             .substring('recipe-size-name-'.length);
     await tester.enterText(nameField, 'Large');
 
-    final addIngredient =
-        find.byKey(ValueKey('recipe-size-add-ingredient-$sizeId'));
-    await tester.ensureVisible(addIngredient);
-    await tester.tap(addIngredient);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('recipe-pick-inventory-1')));
-    await tester.pumpAndSettle();
     final quantity =
         find.byKey(ValueKey('recipe-size-quantity-$sizeId-inventory-1'));
+    expect(quantity, findsOneWidget,
+        reason: 'new sizes default to the base ingredients');
     await tester.ensureVisible(quantity);
     await tester.enterText(quantity, '2');
     await tester.pumpAndSettle();
@@ -2515,7 +2494,9 @@ void main() {
 
     final sizeIds = <String>[];
     for (final name in ['Regular', 'Large']) {
-      await tester.tap(find.byKey(const ValueKey('recipe-add-size')));
+      final addSize = find.byKey(const ValueKey('recipe-add-size'));
+      await tester.ensureVisible(addSize);
+      await tester.tap(addSize);
       await tester.pumpAndSettle();
       final nameField = find
           .byWidgetPredicate((widget) =>
@@ -2532,15 +2513,10 @@ void main() {
       sizeIds.add(sizeId);
       await tester.enterText(nameField, name);
 
-      final addIngredient =
-          find.byKey(ValueKey('recipe-size-add-ingredient-$sizeId'));
-      await tester.ensureVisible(addIngredient);
-      await tester.tap(addIngredient);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('recipe-pick-inventory-1')));
-      await tester.pumpAndSettle();
       final quantity =
           find.byKey(ValueKey('recipe-size-quantity-$sizeId-inventory-1'));
+      expect(quantity, findsOneWidget,
+          reason: 'new sizes default to the base ingredients');
       await tester.ensureVisible(quantity);
       await tester.enterText(quantity, '2');
       await tester.pumpAndSettle();
@@ -2552,11 +2528,11 @@ void main() {
     await tester.ensureVisible(manualField);
     await tester.enterText(manualField, '9000');
     await tester.pumpAndSettle();
-    expect(find.text('Harga pokok bahan ukuran: Rp9.000 (manual)'),
+    expect(find.text('HPP ukuran: Rp9.054 · tambahan Rp9.000 (manual)'),
         findsOneWidget);
 
     // Large: left empty, so the auto HPP is used: 2 units x averageUnitCost 3 = Rp 6.
-    expect(find.text('Harga pokok bahan ukuran: Rp6'), findsOneWidget);
+    expect(find.text('HPP ukuran: Rp60 · tambahan Rp6'), findsOneWidget);
 
     final saveRecipe = find.widgetWithText(FilledButton, 'Simpan resep');
     await tester.ensureVisible(saveRecipe);
