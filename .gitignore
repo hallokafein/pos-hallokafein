@@ -29,6 +29,8 @@ coverage/
 # Local agent state
 /.freebuff/
 /.superpowers/
+/.agents/
+/.tmp/
 
 # Local secrets
 .env
@@ -39,8 +41,11 @@ coverage/
 
 # Production signing material
 **/key.properties
+**/key.properties.*
+!**/key.properties.example
 **/*.jks
 **/*.keystore
+apps/mobile/android/build/
 
 # Local database and logs
 backups/
